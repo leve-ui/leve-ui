@@ -1,4 +1,4 @@
-import { component$, useSignal, useStyles$ } from '@builder.io/qwik';
+import { component$, useComputed$, useSignal, useStyles$ } from '@builder.io/qwik';
 import { Field } from '@leve-ui/field';
 import { Select } from '@leve-ui/select';
 import { LuCheck, LuChevronDown } from '@qwikest/icons/lucide';
@@ -15,7 +15,8 @@ export default component$(() => {
   const country = useSignal<string | null>(null);
   const submitted = useSignal(false);
   const result = useSignal<string | null>(null);
-  const isInvalid = submitted.value && country.value === null;
+  const invalid = useComputed$(() => submitted.value && country.value === null);
+  const status = useComputed$(() => (result.value !== null ? `Submitted: ${result.value}` : ''));
 
   return (
     <form
@@ -33,7 +34,7 @@ export default component$(() => {
         result.value = null;
       }}
     >
-      <Field.Root hasDescription invalid={isInvalid} required class="select-field">
+      <Field.Root hasDescription invalid={invalid.value} required class="select-field">
         <Field.Label class="select-field-label">Country</Field.Label>
         {/* position: relative keeps HiddenInput anchored inside Root */}
         <Select.Root bind:value={country} class="select-field-root">
@@ -58,11 +59,7 @@ export default component$(() => {
         <Field.Description class="select-field-description">
           Used for shipping and tax calculation.
         </Field.Description>
-        {isInvalid && (
-          <Field.ErrorMessage class="select-field-error">
-            Please select a country.
-          </Field.ErrorMessage>
-        )}
+        <Field.ErrorMessage class="select-field-error">Please select a country.</Field.ErrorMessage>
       </Field.Root>
       <div class="select-field-actions">
         <button type="submit" class="select-field-button">
@@ -78,7 +75,7 @@ export default component$(() => {
           Reset
         </button>
       </div>
-      {result.value !== null && <p class="select-field-status">Submitted: {result.value}</p>}
+      <p class="select-field-status">{status.value}</p>
     </form>
   );
 });
