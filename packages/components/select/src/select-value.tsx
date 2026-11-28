@@ -16,7 +16,7 @@ export const SelectValue = component$<SelectValueProps>(({ placeholder, ...props
 
   return (
     <span {...props} data-leve-select-value="" data-placeholder={dataAttr(isPlaceholder)}>
-      {isPlaceholder ? (placeholder ?? <Slot />) : context.selectedText.value}
+      {isPlaceholder ? (placeholder ?? <Slot />) : context.selectedText.value || <Slot />}
     </span>
   );
 });
