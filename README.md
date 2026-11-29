@@ -106,6 +106,7 @@ Style each part however you like, for example with data attributes:
 | [`@leve-ui/file-upload`](./packages/components/file-upload) | Drag-and-drop and click file upload with validation and form support |
 | [`@leve-ui/steps`](./packages/components/steps) | Guides users through a multi-step workflow with linear and non-linear navigation |
 | [`@leve-ui/listbox`](./packages/components/listbox) | A list of options supporting single and multiple selection with keyboard navigation |
+| [`@leve-ui/tree-view`](./packages/components/tree-view) | A hierarchical list with expandable branches, selection, and keyboard navigation |
 
 ## Inspirations
 
