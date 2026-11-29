@@ -107,6 +107,7 @@ Style each part however you like, for example with data attributes:
 | [`@leve-ui/steps`](./packages/components/steps) | Guides users through a multi-step workflow with linear and non-linear navigation |
 | [`@leve-ui/listbox`](./packages/components/listbox) | A list of options supporting single and multiple selection with keyboard navigation |
 | [`@leve-ui/tree-view`](./packages/components/tree-view) | A hierarchical list with expandable branches, selection, and keyboard navigation |
+| [`@leve-ui/select`](./packages/components/select) | A dropdown list for picking an option from a set of choices |
 
 ## Inspirations
 

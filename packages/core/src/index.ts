@@ -29,6 +29,7 @@ export * from '@leve-ui/popover';
 export * from '@leve-ui/progress';
 export * from '@leve-ui/radio-group';
 export * from '@leve-ui/rating-group';
+export * from '@leve-ui/select';
 export * from '@leve-ui/separator';
 export * from '@leve-ui/slider';
 export * from '@leve-ui/steps';
