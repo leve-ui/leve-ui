@@ -124,7 +124,7 @@ Use `PinInput.HiddenInput` to submit the joined PIN in a `<form>` and reset all 
 Uses a `role="group"` container of native `<input>` elements.
 
 - Provide an accessible name for `PinInput.Root` via `Field.Label`, `aria-label`, or `aria-labelledby`.
-- Each `PinInput.Input` outputs a default `aria-label` such as `"Digit 1 of 4"` (when `length` is set) or `"Digit 1"`.
+- Each `PinInput.Input` outputs a default `aria-label` such as `"Digit 1 of 4"` (when `length` is set) or `"Digit 1"` for `type="numeric"`, and `"Character 1 of 4"` or `"Character 1"` for `type="alphanumeric"`.
 - Inside `Field.Root`, `Field.Label`'s `for` attribute is wired to the first `PinInput.Input` (`index={0}`).
 - `PinInput.HiddenInput` is hidden from assistive technology and tab order with `aria-hidden="true"` and `tabIndex={-1}`.
 

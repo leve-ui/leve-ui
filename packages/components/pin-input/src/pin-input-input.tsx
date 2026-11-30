@@ -92,7 +92,10 @@ export const PinInputInput = component$<PinInputInputProps>((props) => {
         : (props.id ?? context.ids.input)
       : props.id;
   const total = context.length.value;
-  const defaultAriaLabel = total ? `Digit ${index + 1} of ${total}` : `Digit ${index + 1}`;
+  const labelPrefix = context.type.value === 'alphanumeric' ? 'Character' : 'Digit';
+  const defaultAriaLabel = total
+    ? `${labelPrefix} ${index + 1} of ${total}`
+    : `${labelPrefix} ${index + 1}`;
 
   const handleFocus$ = $((event: FocusEvent, target: HTMLInputElement) => {
     const el = target || (event.target as HTMLInputElement);
