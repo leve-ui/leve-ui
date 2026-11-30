@@ -1,4 +1,4 @@
-import { $ } from '@builder.io/qwik';
+import { $, component$, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,6 +11,7 @@ const { Clipboard } = await import('./index');
 
 const copyCalls: string[] = [];
 const statusCalls: boolean[] = [];
+const getValueCalls: { tagName: string; hasTriggerAttr: boolean }[] = [];
 
 async function waitFor(condition: () => boolean, maxAttempts = 50) {
   for (let i = 0; i < maxAttempts && !condition(); i++) {
@@ -22,6 +23,7 @@ describe('Clipboard', () => {
   afterEach(() => {
     copyCalls.length = 0;
     statusCalls.length = 0;
+    getValueCalls.length = 0;
     destroyAnnouncer();
     vi.restoreAllMocks();
   });
@@ -169,5 +171,167 @@ describe('Clipboard', () => {
     expect(root?.hasAttribute('value')).toBe(false);
     expect(root?.hasAttribute('timeout')).toBe(false);
     expect(root?.hasAttribute('copiedAnnouncement')).toBe(false);
+  });
+
+  it('tracks reactive value prop updates across Input and Trigger', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+
+    const ReactiveClipboard = component$(() => {
+      const text = useSignal('pnpm add @leve-ui/clipboard');
+      return (
+        <div>
+          <button
+            type="button"
+            data-update=""
+            onClick$={() => {
+              text.value = 'npm install @leve-ui/core';
+            }}
+          >
+            Update
+          </button>
+          <Clipboard.Root value={text.value}>
+            <Clipboard.Input />
+            <Clipboard.Trigger>Copy</Clipboard.Trigger>
+          </Clipboard.Root>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<ReactiveClipboard />);
+
+    const input = screen.querySelector('[data-leve-clipboard-input]') as HTMLInputElement | null;
+    expect(input?.value).toBe('pnpm add @leve-ui/clipboard');
+
+    await userEvent('[data-update]', 'click');
+    expect(input?.value).toBe('npm install @leve-ui/core');
+
+    await userEvent('[data-leve-clipboard-trigger]', 'click');
+    expect(writeText).toHaveBeenCalledWith('npm install @leve-ui/core');
+  });
+
+  it('resolves value lazily via getValue$ with the trigger element and announces', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+
+    const getValue$ = $((trigger: HTMLButtonElement) => {
+      getValueCalls.push({
+        tagName: trigger.tagName,
+        hasTriggerAttr: trigger.hasAttribute('data-leve-clipboard-trigger'),
+      });
+      return trigger.closest('[data-wrapper]')?.querySelector('pre')?.textContent ?? '';
+    });
+    const onCopy$ = $((val: string) => {
+      copyCalls.push(val);
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    (globalThis as unknown as { document: Document }).document =
+      screen.ownerDocument as unknown as Document;
+
+    await render(
+      <div data-wrapper="">
+        <Clipboard.Root
+          value="fallback value"
+          getValue$={getValue$}
+          copiedAnnouncement="Snippet copied"
+          onCopy$={onCopy$}
+        >
+          <Clipboard.Trigger>Copy</Clipboard.Trigger>
+        </Clipboard.Root>
+        <pre>const answer = 42;</pre>
+      </div>,
+    );
+
+    expect(getValueCalls).toEqual([]);
+
+    await userEvent('[data-leve-clipboard-trigger]', 'click');
+
+    expect(getValueCalls).toEqual([{ tagName: 'BUTTON', hasTriggerAttr: true }]);
+    expect(writeText).toHaveBeenCalledWith('const answer = 42;');
+    expect(copyCalls).toEqual(['const answer = 42;']);
+
+    const root = screen.querySelector('[data-leve-clipboard]');
+    expect(root?.getAttribute('data-state')).toBe('copied');
+    expect(root?.getAttribute('data-copied')).toBe('');
+
+    await waitFor(
+      () =>
+        document.querySelector('[data-leve-announcer-region="polite"]')?.textContent ===
+        'Snippet copied',
+    );
+    const region = document.querySelector('[data-leve-announcer-region="polite"]');
+    expect(region?.textContent).toBe('Snippet copied');
+  });
+
+  it('skips copying and keeps idle state when getValue$ returns null or empty string', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+
+    const onCopy$ = $((val: string) => {
+      copyCalls.push(val);
+    });
+    const onStatusChange$ = $((copied: boolean) => {
+      statusCalls.push(copied);
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(
+      <div>
+        <Clipboard.Root
+          data-null=""
+          getValue$={$(() => null)}
+          onCopy$={onCopy$}
+          onStatusChange$={onStatusChange$}
+        >
+          <Clipboard.Trigger data-null-trigger="">Copy null</Clipboard.Trigger>
+        </Clipboard.Root>
+        <Clipboard.Root
+          data-empty=""
+          getValue$={$(() => '')}
+          onCopy$={onCopy$}
+          onStatusChange$={onStatusChange$}
+        >
+          <Clipboard.Trigger data-empty-trigger="">Copy empty</Clipboard.Trigger>
+        </Clipboard.Root>
+      </div>,
+    );
+
+    await userEvent('[data-null-trigger]', 'click');
+    await userEvent('[data-empty-trigger]', 'click');
+
+    expect(writeText).not.toHaveBeenCalled();
+    expect(copyCalls).toEqual([]);
+    expect(statusCalls).toEqual([]);
+
+    const nullRoot = screen.querySelector('[data-null]');
+    const emptyRoot = screen.querySelector('[data-empty]');
+    expect(nullRoot?.getAttribute('data-state')).toBe('idle');
+    expect(nullRoot?.hasAttribute('data-copied')).toBe(false);
+    expect(emptyRoot?.getAttribute('data-state')).toBe('idle');
+    expect(emptyRoot?.hasAttribute('data-copied')).toBe(false);
+  });
+
+  it('does not leak getValue$ onto the Root element', async () => {
+    const { screen, render } = await createDOM();
+    await render(
+      <Clipboard.Root getValue$={$(() => 'dynamic')}>
+        <Clipboard.Trigger>Copy</Clipboard.Trigger>
+      </Clipboard.Root>,
+    );
+
+    const root = screen.querySelector('[data-leve-clipboard]');
+    expect(root?.hasAttribute('getValue$')).toBe(false);
+    expect(root?.hasAttribute('getvalue$')).toBe(false);
   });
 });
