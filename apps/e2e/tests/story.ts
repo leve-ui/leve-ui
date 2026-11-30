@@ -18,12 +18,27 @@ export const gotoStory = (
     `/iframe.html?id=${storyId}&viewMode=story${focusGuards ? '&globals=focusGuards:!true' : ''}`,
   );
 
+type GotoDocsOptions = {
+  /**
+   * ストーリーごとの Qwik コンテナに一意な `q:base` を付けず、`useId()` の id を重複させる
+   * （.storybook/preview.tsx の duplicateIds）。#167 の複数コンテナ重複 ID テストで使う。
+   */
+  duplicateIds?: boolean;
+};
+
 /**
- * ストーリーの Docs ページを開きます。Docs ページはストーリーごとに別の Qwik コンテナで描くため、
- * `useId()` の id が重複します。複数コンテナでのパーツ同士の参照を確かめるテストで使います（#167）。
+ * ストーリーの Docs ページを開きます。
+ * `duplicateIds: true` を指定すると各ストーリーの Qwik コンテナで `useId()` の id が重複し、
+ * 複数コンテナでのパーツ同士の参照を確かめるテスト（#167）に使えます。
  */
-export const gotoDocs = (page: Page, component: string) =>
-  page.goto(`/iframe.html?id=components-${component}--docs&viewMode=docs`);
+export const gotoDocs = (
+  page: Page,
+  component: string,
+  { duplicateIds = false }: GotoDocsOptions = {},
+) =>
+  page.goto(
+    `/iframe.html?id=components-${component}--docs&viewMode=docs${duplicateIds ? '&globals=duplicateIds:!true' : ''}`,
+  );
 
 /** 開いたポップアップが、Trigger の近く（下または横）にあることを確かめるための距離 */
 export const distance = (

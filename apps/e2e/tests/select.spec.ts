@@ -286,7 +286,7 @@ test.describe('Select（Field 連携）', () => {
 });
 
 test('複数の Qwik コンテナがあるページでも、Trigger の下に開く（#167）', async ({ page }) => {
-  await gotoDocs(page, 'select');
+  await gotoDocs(page, 'select', { duplicateIds: true });
   const trigger = page.getByRole('combobox', { name: 'Fruit' }).last();
   await expect(trigger).toBeVisible({ timeout: 15_000 });
   await trigger.scrollIntoViewIfNeeded();

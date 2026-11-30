@@ -442,7 +442,7 @@ test.describe('Menu（コンテキストメニュー）', () => {
 test('複数の Qwik コンテナがあるページでも、押した Trigger の隣に開く（#167）', async ({
   page,
 }) => {
-  await gotoDocs(page, 'menu');
+  await gotoDocs(page, 'menu', { duplicateIds: true });
   // The Docs page renders each story in its own container, so the ids are the same in each
   const trigger = page.getByRole('button', { name: 'File' });
   await expect(trigger).toBeVisible({ timeout: 15_000 });
