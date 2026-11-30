@@ -1,10 +1,10 @@
-import { $, component$, Resource, useResource$, useSignal } from '@builder.io/qwik';
+import { $, component$, Resource, useResource$ } from '@builder.io/qwik';
+import { Clipboard } from '@leve-ui/clipboard';
 import { Collapsible } from '@leve-ui/collapsible';
 import { Tabs } from '@leve-ui/tabs';
 import { css } from 'styled-system/css';
 import type { Locale } from '../../i18n/locales';
 import { t } from '../../i18n/translate';
-import { useLocale } from '../../i18n/use-locale';
 import { LuCheck, LuChevronRight, LuCopy, LuExternalLink } from '../icons';
 import { loadDemoSource } from './demo-highlighted';
 
@@ -110,32 +110,10 @@ const collapsibleTriggerStyles = css({
   '&[data-state="closed"] [data-label="hide"]': { display: 'none' },
 });
 
-const CopyButton = component$(() => {
-  const locale = useLocale();
-  const copied = useSignal(false);
-
-  // TODO(leve-ui): replace with Clipboard (#47)
-  const copy$ = $(async (_: Event, button: HTMLButtonElement) => {
-    const panel = button
-      .closest('[data-docs-demo]')
-      ?.querySelector('[data-leve-tabs-content]:not([hidden]) pre');
-    if (!panel?.textContent) return;
-    await navigator.clipboard.writeText(panel.textContent);
-    copied.value = true;
-    setTimeout(() => {
-      copied.value = false;
-    }, 2000);
-  });
-
+const getValue$ = $((trigger: HTMLButtonElement) => {
   return (
-    <button
-      type="button"
-      class={iconButtonStyles}
-      aria-label={copied.value ? t(locale, 'Copied') : t(locale, 'Copy code')}
-      onClick$={copy$}
-    >
-      {copied.value ? <LuCheck aria-hidden="true" /> : <LuCopy aria-hidden="true" />}
-    </button>
+    trigger.closest('[data-docs-demo]')?.querySelector('[data-leve-tabs-content]:not([hidden]) pre')
+      ?.textContent ?? ''
   );
 });
 
@@ -189,7 +167,26 @@ export function DemoCode({ name, files, locale }: DemoCodeProps) {
           >
             <LuExternalLink aria-hidden="true" />
           </a>
-          <CopyButton />
+          <Clipboard.Root
+            getValue$={getValue$}
+            copiedAnnouncement={t(locale, 'Copied')}
+            class={css({ display: 'inline-flex' })}
+          >
+            <Clipboard.Trigger class={iconButtonStyles} aria-label={t(locale, 'Copy code')}>
+              <Clipboard.Indicator
+                class={css({
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  '& [data-icon="copied"]': { display: 'none' },
+                  '&[data-state="copied"] [data-icon="idle"]': { display: 'none' },
+                  '&[data-state="copied"] [data-icon="copied"]': { display: 'block' },
+                })}
+              >
+                <LuCopy data-icon="idle" aria-hidden="true" />
+                <LuCheck data-icon="copied" aria-hidden="true" />
+              </Clipboard.Indicator>
+            </Clipboard.Trigger>
+          </Clipboard.Root>
         </div>
       </div>
       {files.map(({ file, source, html }) => (
