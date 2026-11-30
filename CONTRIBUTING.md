@@ -40,7 +40,7 @@ pnpm test           # unit tests (Vitest)
 pnpm typecheck      # type checks
 pnpm e2e            # E2E tests (Playwright; starts Storybook on port 6106). One browser: pnpm e2e -- --project=chromium
                     # E2E_STATIC=1 pnpm e2e tests the static Storybook build instead, like CI (build it first)
-                    # Fails if the port is in use; E2E_PORT=6107 picks another, E2E_REUSE=1 reuses a running server
+                    # Uses the first free port from 6106; E2E_PORT=6107 fixes it, E2E_REUSE=1 reuses a running server on 6106
 pnpm check:fix      # lint, format, and sort imports (Biome)
 pnpm changeset      # describe your change for the changelog
 pnpm component:new <name> <part,...>   # scaffold a new component package
