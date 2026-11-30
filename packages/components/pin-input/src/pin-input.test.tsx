@@ -59,8 +59,24 @@ describe('PinInput', () => {
     expect(inputs[0].getAttribute('inputmode')).toBe('text');
     expect(inputs[0].getAttribute('autocomplete')).toBe('off');
     expect(inputs[0].getAttribute('aria-label')).toBe('First char');
-    expect(inputs[1].getAttribute('aria-label')).toBe('Digit 2');
+    expect(inputs[1].getAttribute('aria-label')).toBe('Character 2');
     expect(inputs[0].getAttribute('placeholder')).toBe('*');
+  });
+
+  it('uses Character prefix in default aria-label for alphanumeric type when length is set', async () => {
+    const { screen, render } = await createDOM();
+    await render(
+      <PinInput.Root type="alphanumeric" length={4}>
+        <PinInput.Input index={0} />
+        <PinInput.Input index={1} />
+        <PinInput.Input index={2} />
+        <PinInput.Input index={3} />
+      </PinInput.Root>,
+    );
+
+    const inputs = getInputs(screen);
+    expect(inputs[0].getAttribute('aria-label')).toBe('Character 1 of 4');
+    expect(inputs[3].getAttribute('aria-label')).toBe('Character 4 of 4');
   });
 
   it('forwards arbitrary props and protects library attributes', async () => {

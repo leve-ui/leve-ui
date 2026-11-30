@@ -41,8 +41,8 @@ test.describe('PinInput', () => {
     await expect(digit1).toBeFocused();
 
     await gotoStory(page, 'components-pininput--alphanumeric');
-    const alpha1 = page.getByRole('textbox', { name: 'Digit 1 of 4' });
-    const alpha2 = page.getByRole('textbox', { name: 'Digit 2 of 4' });
+    const alpha1 = page.getByRole('textbox', { name: 'Character 1 of 4' });
+    const alpha2 = page.getByRole('textbox', { name: 'Character 2 of 4' });
     await alpha1.focus();
     await page.keyboard.press('A');
     await expect(alpha1).toHaveValue('A');
