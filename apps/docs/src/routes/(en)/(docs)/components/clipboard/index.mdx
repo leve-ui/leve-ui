@@ -51,6 +51,12 @@ Pass `timeout` (in milliseconds) to control how long `data-state="copied"` remai
 
 <Demo id="clipboard/custom-timeout" collapsed />
 
+### Dynamic value
+
+Pass `getValue$` to resolve the text to copy lazily when the trigger is activated—for example, reading from the DOM without serializing large strings during SSR. When `getValue$` returns `null`, `undefined`, or an empty string, copying is skipped.
+
+<Demo id="clipboard/dynamic-value" collapsed />
+
 ## API Reference
 
 ### Root

@@ -8,6 +8,9 @@ import customTimeoutCss from './demos/clipboard/custom-timeout.css?raw';
 import DefaultDemo from './demos/clipboard/default';
 import defaultSource from './demos/clipboard/default?raw';
 import defaultCss from './demos/clipboard/default.css?raw';
+import DynamicValueDemo from './demos/clipboard/dynamic-value';
+import dynamicValueSource from './demos/clipboard/dynamic-value?raw';
+import dynamicValueCss from './demos/clipboard/dynamic-value.css?raw';
 import { demoSource } from './source';
 
 const meta: Meta = {
@@ -35,6 +38,15 @@ export const CustomTimeout: Story = {
   parameters: {
     docs: {
       source: { code: demoSource(customTimeoutSource, customTimeoutCss, 'custom-timeout.css') },
+    },
+  },
+};
+
+export const DynamicValue: Story = {
+  render: () => <DynamicValueDemo />,
+  parameters: {
+    docs: {
+      source: { code: demoSource(dynamicValueSource, dynamicValueCss, 'dynamic-value.css') },
     },
   },
 };

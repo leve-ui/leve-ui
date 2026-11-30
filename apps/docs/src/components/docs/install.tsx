@@ -1,12 +1,5 @@
-import {
-  $,
-  component$,
-  createContextId,
-  type Signal,
-  useContext,
-  useSignal,
-} from '@builder.io/qwik';
-import { Tabs } from '@leve-ui/core';
+import { component$, createContextId, type Signal, useContext, useSignal } from '@builder.io/qwik';
+import { Clipboard, Tabs } from '@leve-ui/core';
 import { css } from 'styled-system/css';
 import { t } from '../../i18n/translate';
 import { useLocale } from '../../i18n/use-locale';
@@ -39,16 +32,6 @@ export const Install = component$<InstallProps>((props) => {
     props.package === '@leve-ui/core' ? ['@leve-ui/core'] : [props.package, '@leve-ui/core'];
   const selectedPkg = useSignal<string>(packages[0]);
   const selectedPm = useContext(packageManagerContextId);
-  const copied = useSignal(false);
-
-  const copy$ = $(() => {
-    const { full } = formatCommand(selectedPm.value as PackageManager, selectedPkg.value);
-    navigator.clipboard.writeText(full);
-    copied.value = true;
-    setTimeout(() => {
-      copied.value = false;
-    }, 2000);
-  });
 
   return (
     <div
@@ -112,36 +95,51 @@ export const Install = component$<InstallProps>((props) => {
             ))}
           </Tabs.List>
 
-          <button
-            type="button"
-            onClick$={copy$}
-            aria-label={t(locale, 'Copy install command')}
-            class={css({
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              w: '8',
-              h: '8',
-              borderRadius: 'md',
-              bg: 'transparent',
-              border: 'none',
-              color: 'fg-muted',
-              cursor: 'pointer',
-              _hover: { color: 'fg-default', bg: 'bg-muted' },
-              _focusVisible: {
-                outline: '2px solid',
-                outlineColor: 'accent-default',
-                outlineOffset: '2px',
-              },
-              '& svg': { w: '15px', h: '15px' },
-            })}
+          <Clipboard.Root
+            value={formatCommand(selectedPm.value as PackageManager, selectedPkg.value).full}
+            copiedAnnouncement={t(locale, 'Copied to clipboard')}
+            class={css({ display: 'inline-flex' })}
           >
-            {copied.value ? (
-              <LuCheck aria-hidden="true" class={css({ color: 'accent-text' })} />
-            ) : (
-              <LuCopy aria-hidden="true" />
-            )}
-          </button>
+            <Clipboard.Trigger
+              aria-label={t(locale, 'Copy install command')}
+              class={css({
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                w: '8',
+                h: '8',
+                borderRadius: 'md',
+                bg: 'transparent',
+                border: 'none',
+                color: 'fg-muted',
+                cursor: 'pointer',
+                _hover: { color: 'fg-default', bg: 'bg-muted' },
+                _focusVisible: {
+                  outline: '2px solid',
+                  outlineColor: 'accent-default',
+                  outlineOffset: '2px',
+                },
+                '& svg': { w: '15px', h: '15px' },
+              })}
+            >
+              <Clipboard.Indicator
+                class={css({
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  '& [data-icon="copied"]': { display: 'none' },
+                  '&[data-state="copied"] [data-icon="idle"]': { display: 'none' },
+                  '&[data-state="copied"] [data-icon="copied"]': { display: 'block' },
+                })}
+              >
+                <LuCopy data-icon="idle" aria-hidden="true" />
+                <LuCheck
+                  data-icon="copied"
+                  aria-hidden="true"
+                  class={css({ color: 'accent-text' })}
+                />
+              </Clipboard.Indicator>
+            </Clipboard.Trigger>
+          </Clipboard.Root>
         </div>
 
         {packages.map((pkg) => (

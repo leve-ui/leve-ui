@@ -14,8 +14,12 @@ import { announce, dataAttr } from '@leve-ui/utils';
 import { clipboardContextId } from './clipboard-context';
 
 export type ClipboardRootProps = PropsOf<'div'> & {
-  /** The text value to copy to the clipboard. */
-  value: string;
+  /** The text value to copy to the clipboard. Optional when `getValue$` is provided. */
+  value?: string;
+  /** Resolves the text to copy lazily when the trigger is activated (for example by reading from the DOM). Takes precedence over `value`. */
+  getValue$?: QRL<
+    (trigger: HTMLButtonElement) => string | null | undefined | Promise<string | null | undefined>
+  >;
   /**
    * Duration in milliseconds before `copied` resets to `false`.
    * @default 2000
@@ -81,66 +85,69 @@ async function copyText(text: string): Promise<boolean> {
  * There is no WAI-ARIA APG pattern for clipboard widgets; this component uses a native
  * `<button type="button">` trigger and announces copy confirmation via `@leve-ui/utils` `announce()`.
  */
-export const ClipboardRoot = component$<ClipboardRootProps>(
-  ({
-    value,
-    timeout = 2000,
-    copiedAnnouncement = 'Copied to clipboard',
+export const ClipboardRoot = component$<ClipboardRootProps>((allProps) => {
+  const {
+    value: _value,
+    getValue$: _getValue$,
+    timeout: _timeout,
+    copiedAnnouncement: _copiedAnnouncement,
     onCopy$,
     onStatusChange$,
     ...restProps
-  }) => {
-    const copied = useSignal(false);
-    const timerKey = useId();
-    const valueSignal = useComputed$(() => value);
-    const timeoutSignal = useComputed$(() => timeout);
-    const announcementSignal = useComputed$(() => copiedAnnouncement);
+  } = allProps;
+  const copied = useSignal(false);
+  const timerKey = useId();
+  const valueSignal = useComputed$(() => allProps.value ?? '');
+  const timeoutSignal = useComputed$(() => allProps.timeout ?? 2000);
+  const announcementSignal = useComputed$(
+    () => allProps.copiedAnnouncement ?? 'Copied to clipboard',
+  );
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: clean up any pending reset timer on unmount
-    useVisibleTask$(
-      ({ cleanup }) => {
-        cleanup(() => clearResetTimer(timerKey));
-      },
-      { strategy: 'document-ready' },
-    );
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: clean up any pending reset timer on unmount
+  useVisibleTask$(
+    ({ cleanup }) => {
+      cleanup(() => clearResetTimer(timerKey));
+    },
+    { strategy: 'document-ready' },
+  );
 
-    const copy$ = $(async () => {
-      const val = valueSignal.value;
-      const ok = await copyText(val);
-      if (!ok) return;
+  const copy$ = $(async (_event: Event, trigger: HTMLButtonElement) => {
+    const val = allProps.getValue$ ? await allProps.getValue$(trigger) : valueSignal.value;
+    if (val == null || (allProps.getValue$ && val === '')) return;
+    const ok = await copyText(val);
+    if (!ok) return;
 
-      copied.value = true;
-      announce(announcementSignal.value);
-      await onCopy$?.(val);
-      await onStatusChange$?.(true);
+    copied.value = true;
+    announce(announcementSignal.value);
+    await onCopy$?.(val);
+    await onStatusChange$?.(true);
 
-      clearResetTimer(timerKey);
-      const duration = timeoutSignal.value;
-      if (Number.isFinite(duration) && duration >= 0) {
-        const handle = setTimeout(() => {
-          resetTimers.delete(timerKey);
-          copied.value = false;
-          void onStatusChange$?.(false);
-        }, duration);
-        resetTimers.set(timerKey, handle);
-      }
-    });
+    clearResetTimer(timerKey);
+    const duration = timeoutSignal.value;
+    if (Number.isFinite(duration) && duration >= 0) {
+      const handle = setTimeout(() => {
+        resetTimers.delete(timerKey);
+        copied.value = false;
+        void onStatusChange$?.(false);
+      }, duration);
+      resetTimers.set(timerKey, handle);
+    }
+  });
 
-    useContextProvider(clipboardContextId, {
-      value: valueSignal,
-      copied,
-      copy$,
-    });
+  useContextProvider(clipboardContextId, {
+    value: valueSignal,
+    copied,
+    copy$,
+  });
 
-    return (
-      <div
-        {...restProps}
-        data-leve-clipboard=""
-        data-state={copied.value ? 'copied' : 'idle'}
-        data-copied={dataAttr(copied.value)}
-      >
-        <Slot />
-      </div>
-    );
-  },
-);
+  return (
+    <div
+      {...restProps}
+      data-leve-clipboard=""
+      data-state={copied.value ? 'copied' : 'idle'}
+      data-copied={dataAttr(copied.value)}
+    >
+      <Slot />
+    </div>
+  );
+});
