@@ -6,6 +6,10 @@ const isCI = !!process.env.CI;
 // E2E_STATIC=1 serves the static Storybook build instead of the dev server (used in CI): the dev
 // server compiles each story on its first visit, which made the first tests time out
 const isStatic = !!process.env.E2E_STATIC;
+// Reuse a server already listening on PORT only when E2E_REUSE=1. By default Playwright starts its
+// own server and fails if the port is taken, so tests never silently run against a Storybook
+// started from another checkout (e.g. a second git worktree).
+const reuse = !isCI && !!process.env.E2E_REUSE;
 
 /**
  * Storybook に対して E2E テストを実行します。
@@ -33,7 +37,7 @@ export default defineConfig({
       ? `node serve-static.mjs ${PORT}`
       : `pnpm --filter @leve-ui/storybook exec storybook dev -p ${PORT} --ci --no-open`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !isCI,
+    reuseExistingServer: reuse,
     timeout: 120_000,
   },
 });

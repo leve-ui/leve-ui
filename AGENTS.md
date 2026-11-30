@@ -13,9 +13,9 @@ Qwik 向けの Headless UI ライブラリ。pnpm workspace + Turborepo のモ�
 pnpm build        # 全パッケージビルド
 pnpm test         # ユニットテスト
 pnpm typecheck    # 型チェック
-pnpm e2e          # E2E（Storybook を 6106 番ポートで自動起動）
+pnpm e2e          # E2E（Storybook を 6106 番ポートで自動起動。E2E_PORT で変更、E2E_REUSE=1 で起動済みのサーバーを再利用）
 pnpm check:fix    # Biome（lint + format + import 整理）
-pnpm storybook    # Storybook (6006)
+pnpm storybook    # Storybook (6006。PORT=<番号> で変更)
 pnpm docs         # ドキュメントサイト
 pnpm changeset    # 変更記録
 ```

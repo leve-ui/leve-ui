@@ -15,7 +15,7 @@
     },
     "e2e": {
       "cache": false,
-      "passThroughEnv": ["E2E_STATIC", "E2E_PORT"],
+      "passThroughEnv": ["E2E_STATIC", "E2E_PORT", "E2E_REUSE"],
       "outputs": ["playwright-report/**", "test-results/**"]
     },
     "dev": {

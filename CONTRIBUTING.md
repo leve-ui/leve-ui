@@ -33,13 +33,14 @@ During development, the docs site and Storybook import library source files dire
 ## Commands
 
 ```sh
-pnpm storybook      # Storybook at http://localhost:6006
+pnpm storybook      # Storybook at http://localhost:6006 (another port: PORT=6007 pnpm storybook)
 pnpm docs           # documentation site
 pnpm build          # build all packages
 pnpm test           # unit tests (Vitest)
 pnpm typecheck      # type checks
 pnpm e2e            # E2E tests (Playwright; starts Storybook on port 6106). One browser: pnpm e2e -- --project=chromium
                     # E2E_STATIC=1 pnpm e2e tests the static Storybook build instead, like CI (build it first)
+                    # Fails if the port is in use; E2E_PORT=6107 picks another, E2E_REUSE=1 reuses a running server
 pnpm check:fix      # lint, format, and sort imports (Biome)
 pnpm changeset      # describe your change for the changelog
 pnpm component:new <name> <part,...>   # scaffold a new component package
