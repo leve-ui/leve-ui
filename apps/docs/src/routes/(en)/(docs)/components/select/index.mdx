@@ -9,6 +9,8 @@ Displays a list of options for the user to pick from—triggered by a button.
 
 Select follows the [Select-Only Combobox WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/).
 
+Use `Field.Select` ([Field](/components/field/)) when a native `<select>` is enough, `Select` for a custom-styled dropdown without typing, and [Combobox](/components/combobox/) when users need to type to filter options.
+
 <Demo id="select/default" />
 
 ## Installation
@@ -126,6 +128,8 @@ Use `bind:value` to read and update the selected value with a signal. Setting it
 | `data-leve-select-value` | Always present |
 | `data-placeholder` | Present when no option is selected |
 
+When `defaultValue` or `bind:value` has an initial value, `Select.Value` resolves the matching option's text from the DOM on the client. Pass fallback text as children (for example, `<Select.Value>Banana</Select.Value>`) so the initial label renders during SSR before the client resolves it.
+
 ### HiddenInput
 
 <PropsTable component="select" part="HiddenInput" />
@@ -193,6 +197,8 @@ Focus stays on the trigger, so style the highlighted option with `[data-highligh
 | --- | --- |
 | `data-leve-select-item-indicator` | Always present |
 | `data-state` | `"checked"` \| `"unchecked"` |
+
+It has the `hidden` attribute while the option is unselected. If you set `display` on it, hide it again with `[hidden] { display: none; }`.
 
 ### Group
 
