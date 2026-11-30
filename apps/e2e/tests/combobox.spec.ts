@@ -263,7 +263,7 @@ test.describe('Combobox（グループと autoHighlight）', () => {
 });
 
 test('複数の Qwik コンテナがあるページでも、Input の下に開く（#167）', async ({ page }) => {
-  await gotoDocs(page, 'combobox');
+  await gotoDocs(page, 'combobox', { duplicateIds: true });
   // The Docs page renders each story in its own container, so the ids are the same in each
   const input = page.getByRole('combobox', { name: 'Fruit' }).last();
   await expect(input).toBeVisible({ timeout: 15_000 });
