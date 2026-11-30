@@ -1,7 +1,7 @@
-import { $, component$, useSignal } from '@builder.io/qwik';
+import { component$ } from '@builder.io/qwik';
 import type { DocumentHead } from '@builder.io/qwik-city';
 import { Link } from '@builder.io/qwik-city';
-import { Switch } from '@leve-ui/core';
+import { Clipboard, Switch } from '@leve-ui/core';
 import { css } from 'styled-system/css';
 import corePkg from '../../../../../packages/core/package.json';
 import {
@@ -29,7 +29,13 @@ const componentItems =
     .find((section) => section.items.some((i) => i.href === '/components/accordion/'))
     ?.items.filter((item) => item.href !== '/components/') ?? [];
 
-const plannedItems = [msg('Select'), msg('Slider'), msg('Date Picker')];
+const plannedItems = [
+  msg('Date Input'),
+  msg('Date Picker'),
+  msg('Tour'),
+  msg('Color Picker'),
+  msg('Scroll Area'),
+];
 
 const variantCardStyles = css({
   bg: 'bg-canvas',
@@ -61,15 +67,6 @@ const variantCaptionStyles = css({
 
 export default component$(() => {
   const locale = useLocale();
-  const installCopied = useSignal(false);
-
-  const copyInstall$ = $(() => {
-    navigator.clipboard.writeText('pnpm add @leve-ui/core');
-    installCopied.value = true;
-    setTimeout(() => {
-      installCopied.value = false;
-    }, 2000);
-  });
 
   const principles = [
     {
@@ -253,40 +250,50 @@ export default component$(() => {
             </a>
           </div>
 
-          <button
-            type="button"
-            onClick$={copyInstall$}
-            aria-label={t(locale, 'Copy install command')}
-            class={css({
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '3',
-              bg: 'bg-subtle',
-              border: '1px solid {colors.border-default}',
-              borderRadius: 'lg',
-              px: '4',
-              py: '2.5',
-              fontFamily: 'mono',
-              fontSize: '14px',
-              cursor: 'pointer',
-              transition: 'border-color 0.15s ease',
-              _hover: { borderColor: 'accent-default' },
-              _focusVisible: {
-                outline: '2px solid',
-                outlineColor: 'accent-default',
-                outlineOffset: '2px',
-              },
-              '& svg': { w: '15px', h: '15px', color: 'fg-subtle' },
-            })}
+          <Clipboard.Root
+            value="pnpm add @leve-ui/core"
+            copiedAnnouncement={t(locale, 'Copied to clipboard')}
           >
-            <span class={css({ color: 'fg-subtle' })}>$</span>
-            <span class={css({ color: 'fg-default' })}>pnpm add @leve-ui/core</span>
-            {installCopied.value ? (
-              <LuCheck aria-hidden="true" class={css({ color: 'accent-text!' })} />
-            ) : (
-              <LuCopy aria-hidden="true" />
-            )}
-          </button>
+            <Clipboard.Trigger
+              aria-label={t(locale, 'Copy install command')}
+              class={css({
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '3',
+                bg: 'bg-subtle',
+                border: '1px solid {colors.border-default}',
+                borderRadius: 'lg',
+                px: '4',
+                py: '2.5',
+                fontFamily: 'mono',
+                fontSize: '14px',
+                cursor: 'pointer',
+                transition: 'border-color 0.15s ease',
+                _hover: { borderColor: 'accent-default' },
+                _focusVisible: {
+                  outline: '2px solid',
+                  outlineColor: 'accent-default',
+                  outlineOffset: '2px',
+                },
+                '& svg': { w: '15px', h: '15px', color: 'fg-subtle' },
+              })}
+            >
+              <span class={css({ color: 'fg-subtle' })}>$</span>
+              <span class={css({ color: 'fg-default' })}>pnpm add @leve-ui/core</span>
+              <Clipboard.Indicator
+                class={css({
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  '& [data-icon="copied"]': { display: 'none', color: 'accent-text!' },
+                  '&[data-state="copied"] [data-icon="idle"]': { display: 'none' },
+                  '&[data-state="copied"] [data-icon="copied"]': { display: 'block' },
+                })}
+              >
+                <LuCopy data-icon="idle" aria-hidden="true" />
+                <LuCheck data-icon="copied" aria-hidden="true" />
+              </Clipboard.Indicator>
+            </Clipboard.Trigger>
+          </Clipboard.Root>
         </div>
       </section>
 
@@ -651,10 +658,13 @@ export default component$(() => {
                 color: 'fg-default',
               })}
             >
-              {t(locale, '26 components, more on the way')}
+              {t(locale, '{count} components, more on the way').replace(
+                '{count}',
+                String(COMPONENT_COUNT),
+              )}
             </h2>
             <p class={css({ fontSize: '17px', color: 'fg-muted' })}>
-              {t(locale, 'Inputs, collections and date pickers are next on the roadmap.')}
+              {t(locale, 'Date inputs, date pickers, tours and more are next on the roadmap.')}
             </p>
           </div>
 
