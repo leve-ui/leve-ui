@@ -18,8 +18,15 @@ on:
       - ".github/workflows/docs-deploy.yml"
   # Called by release.yml after packages are published to update production docs (adr/0039).
   workflow_call:
-  # Allows a maintainer to deploy production docs manually (e.g. for docs-only or translation updates).
+  # Allows a maintainer to deploy production docs manually (e.g. for docs-only or translation updates),
+  # or to deploy a preview for a specific PR (e.g. release PRs dispatched from release.yml).
   workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Optional pull request number to post the preview URL comment to"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -36,8 +43,8 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     # Cancel any older in-progress preview for the same PR; keep production deploys ordered without canceling.
     concurrency:
-      group: docs-deploy-${{ github.event.pull_request.number || github.ref }}
-      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+      group: docs-deploy-${{ github.event.pull_request.number || inputs.pr_number || github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' || inputs.pr_number != '' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -64,14 +71,21 @@ jobs:
           command: pages deploy dist --project-name=leve-ui-docs --branch=${{ env.DEPLOY_BRANCH }} --commit-hash=${{ env.DEPLOY_SHA }} --commit-dirty=true
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
       - name: Comment on pull request
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || inputs.pr_number != ''
         uses: actions/github-script@v8
         env:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
           ALIAS_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
           COMMIT_SHA: ${{ env.DEPLOY_SHA }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
         with:
           script: |
+            const rawPrNumber = (process.env.PR_NUMBER || '').trim();
+            if (!/^[1-9]\d*$/.test(rawPrNumber)) {
+              throw new Error(`Invalid PR_NUMBER: "${rawPrNumber}"`);
+            }
+            const issueNumber = Number(rawPrNumber);
+
             const marker = '<!-- docs-preview -->';
             const shortSha = (process.env.COMMIT_SHA || '').slice(0, 7);
             const deploymentUrl = (process.env.DEPLOYMENT_URL || '').trim();
@@ -85,7 +99,7 @@ jobs:
             const comments = await github.paginate(github.rest.issues.listComments, {
               owner: context.repo.owner,
               repo: context.repo.repo,
-              issue_number: context.issue.number,
+              issue_number: issueNumber,
               per_page: 100,
             });
 
@@ -104,7 +118,7 @@ jobs:
               await github.rest.issues.createComment({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                issue_number: context.issue.number,
+                issue_number: issueNumber,
                 body,
               });
             }
@@ -113,10 +127,11 @@ jobs:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
           ALIAS_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
           COMMIT_SHA: ${{ env.DEPLOY_SHA }}
+          IS_PREVIEW: ${{ github.event_name == 'pull_request' || inputs.pr_number != '' }}
         run: |
           SHORT_SHA="${COMMIT_SHA:0:7}"
           {
-            if [ "${{ github.event_name }}" = "pull_request" ]; then
+            if [ "$IS_PREVIEW" = "true" ]; then
               echo "### Docs preview"
             else
               echo "### Docs deploy"

@@ -54,6 +54,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+      - name: Deploy Docs preview on the release PR
+        if: steps.changesets.outputs.has-changesets == 'true' && steps.changesets.outputs.pr-number != ''
+        continue-on-error: true
+        run: gh workflow run docs-deploy.yml --repo "$GITHUB_REPOSITORY" --ref changeset-release/main -f pr_number="$PR_NUMBER"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.changesets.outputs.pr-number }}
+
+      - name: Deploy Storybook preview on the release PR
+        if: steps.changesets.outputs.has-changesets == 'true' && steps.changesets.outputs.pr-number != ''
+        continue-on-error: true
+        run: gh workflow run storybook-preview.yml --repo "$GITHUB_REPOSITORY" --ref changeset-release/main -f pr_number="$PR_NUMBER"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.changesets.outputs.pr-number }}
+
   # Update production docs and Storybook only when packages are actually published (adr/0039).
   deploy-docs:
     name: Deploy docs
