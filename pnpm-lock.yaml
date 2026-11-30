@@ -80,6 +80,9 @@ importers:
       '@leve-ui/collapsible':
         specifier: workspace:*
         version: link:../../packages/components/collapsible
+      '@leve-ui/combobox':
+        specifier: workspace:*
+        version: link:../../packages/components/combobox
       '@leve-ui/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -161,6 +164,9 @@ importers:
       '@leve-ui/tags-input':
         specifier: workspace:*
         version: link:../../packages/components/tags-input
+      '@leve-ui/toast':
+        specifier: workspace:*
+        version: link:../../packages/components/toast
       '@leve-ui/toggle':
         specifier: workspace:*
         version: link:../../packages/components/toggle
