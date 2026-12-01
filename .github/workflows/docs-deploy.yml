@@ -70,6 +70,13 @@ jobs:
           workingDirectory: apps/docs
           command: pages deploy dist --project-name=leve-ui-docs --branch=${{ env.DEPLOY_BRANCH }} --commit-hash=${{ env.DEPLOY_SHA }} --commit-dirty=true
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+      - name: Generate GitHub App token
+        id: app-token
+        if: github.event_name == 'pull_request' || inputs.pr_number != ''
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.LEVE_BOT_APP_ID }}
+          private-key: ${{ secrets.LEVE_BOT_PRIVATE_KEY }}
       - name: Comment on pull request
         if: github.event_name == 'pull_request' || inputs.pr_number != ''
         uses: actions/github-script@v8
@@ -79,6 +86,7 @@ jobs:
           COMMIT_SHA: ${{ env.DEPLOY_SHA }}
           PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
         with:
+          github-token: ${{ steps.app-token.outputs.token }}
           script: |
             const rawPrNumber = (process.env.PR_NUMBER || '').trim();
             if (!/^[1-9]\d*$/.test(rawPrNumber)) {
