@@ -38,24 +38,25 @@
   cursor: default;
 }
 
-.listbox-multiple-item:hover:not([data-disabled]) {
-  background: light-dark(#f1f5f9, #ffffff14);
-}
-
 .listbox-multiple-item[data-state="checked"] {
-  background: light-dark(#f1f5f9, #ffffff14);
+  color: light-dark(#006ce9, #4cb8ff);
   font-weight: 500;
-}
-
-/* Active descendant highlight takes precedence over selected background */
-.listbox-multiple-item[data-highlighted] {
-  background: #009dfd;
-  color: #ffffff;
 }
 
 .listbox-multiple-item[data-disabled] {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .listbox-multiple-item:hover:not([data-disabled]) {
+    background: light-dark(#f1f5f9, #ffffff14);
+  }
+}
+
+/* Active descendant highlight while navigating with the keyboard */
+.listbox-multiple-list:focus-visible .listbox-multiple-item[data-highlighted] {
+  background: light-dark(#f1f5f9, #ffffff14);
 }
 
 .listbox-multiple-indicator {
