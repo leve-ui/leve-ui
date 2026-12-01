@@ -71,13 +71,21 @@ jobs:
         with:
           node-version-file: .node-version
 
+      - name: Generate GitHub App token
+        id: app-token
+        if: steps.guard.outputs.run_review == 'true'
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.LEVE_BOT_APP_ID }}
+          private-key: ${{ secrets.LEVE_BOT_PRIVATE_KEY }}
+
       - name: Run Gemini PR Review
         if: steps.guard.outputs.run_review == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-3.8-flash
           GEMINI_THINKING_LEVEL: medium
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
           OUTPUT_FILE: /tmp/gemini-review.md
@@ -86,6 +94,6 @@ jobs:
       - name: Post Review Comment
         if: steps.guard.outputs.run_review == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
         run: gh pr comment "$PR_NUMBER" --repo "${{ github.repository }}" --body-file /tmp/gemini-review.md
