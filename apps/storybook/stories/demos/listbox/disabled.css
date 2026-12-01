@@ -38,6 +38,11 @@
   font-size: 14px;
 }
 
+.listbox-disabled-item[data-state="checked"] {
+  color: light-dark(#006ce9, #4cb8ff);
+  font-weight: 500;
+}
+
 .listbox-disabled-indicator {
   display: inline-flex;
   align-items: center;

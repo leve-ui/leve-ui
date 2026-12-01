@@ -129,16 +129,30 @@ test.describe('Listbox (Default)', () => {
     await expectHighlighted('Blackberry');
   });
 
-  test('クリック直後でホバー中でもハイライト項目の背景色がホバースタイルに上書きされない', async ({
+  test('選択項目は青文字になりフォーカスが外れても維持され、キーボード移動時のみハイライト背景が出る', async ({
     page,
   }) => {
-    const { option, expectHighlighted } = await setupDefault(page);
+    const { listbox, option, expectHighlighted } = await setupDefault(page);
+    const after = page.getByRole('button', { name: 'After' });
 
     await option('Banana').click();
     await expectHighlighted('Banana');
     await expect(option('Banana')).toHaveAttribute('aria-selected', 'true');
-    await expect(option('Banana')).toHaveCSS('background-color', 'rgb(0, 157, 253)');
-    await expect(option('Banana')).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await expect(option('Banana')).toHaveCSS('color', 'rgb(0, 108, 233)');
+
+    // Blurring keeps the selected accent text with no lingering background
+    await after.click();
+    await expect(option('Banana')).not.toHaveAttribute('data-highlighted', '');
+    await expect(option('Banana')).toHaveCSS('color', 'rgb(0, 108, 233)');
+    await expect(option('Banana')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+    // Keyboard focus (:focus-visible) shows the subtle highlight background on the active option
+    await after.focus();
+    await pressTab(page, { shift: true });
+    await expect(listbox).toBeFocused();
+    await expectHighlighted('Banana');
+    await expect(option('Banana')).toHaveCSS('color', 'rgb(0, 108, 233)');
+    await expect(option('Banana')).toHaveCSS('background-color', 'rgb(241, 245, 249)');
   });
 });
 
@@ -203,16 +217,13 @@ test.describe('Listbox (Multiple)', () => {
     await expect(option('Onion')).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('複数選択でもクリック直後のホバー中にハイライト項目の背景色が上書きされない', async ({
-    page,
-  }) => {
+  test('複数選択でも選択項目は青文字になり、ホバーしても文字色が維持される', async ({ page }) => {
     const { option } = await setupMultiple(page);
 
     await option('Bacon').click();
     await expect(option('Bacon')).toHaveAttribute('data-highlighted', '');
     await expect(option('Bacon')).toHaveAttribute('aria-selected', 'true');
-    await expect(option('Bacon')).toHaveCSS('background-color', 'rgb(0, 157, 253)');
-    await expect(option('Bacon')).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await expect(option('Bacon')).toHaveCSS('color', 'rgb(0, 108, 233)');
   });
 });
 
