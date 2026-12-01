@@ -1,6 +1,7 @@
 import { GLOBALS_UPDATED, SET_GLOBALS, UPDATE_GLOBALS } from 'storybook/internal/core-events';
 import { addons } from 'storybook/manager-api';
 import {
+  applyDocumentTheme,
   getStorybookTheme,
   parseThemePreference,
   readInitialThemePreference,
@@ -11,6 +12,8 @@ import {
 
 const initialPreference = readInitialThemePreference();
 const initialMode = resolveThemeMode(initialPreference);
+
+applyDocumentTheme(initialMode);
 
 addons.setConfig({
   theme: getStorybookTheme(initialMode),
@@ -25,6 +28,7 @@ addons.register('leve-ui/theme', (api) => {
     const nextMode = resolveThemeMode(preference);
     if (nextMode !== currentMode) {
       currentMode = nextMode;
+      applyDocumentTheme(nextMode);
       api.setOptions({ theme: getStorybookTheme(nextMode) });
     }
   };

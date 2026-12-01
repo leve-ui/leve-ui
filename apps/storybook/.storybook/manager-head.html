@@ -1,0 +1,46 @@
+<script>
+  (() => {
+    try {
+      let pref;
+      const globals = new URLSearchParams(window.location.search).get('globals');
+      if (globals) {
+        for (const entry of globals.split(';')) {
+          const [key, value] = entry.split(':');
+          if (key === 'theme' && (value === 'light' || value === 'dark' || value === 'system')) {
+            pref = value;
+            break;
+          }
+        }
+      }
+      if (!pref) {
+        const stored = window.localStorage.getItem('leve-ui-storybook-theme');
+        if (stored === 'light' || stored === 'dark' || stored === 'system') {
+          pref = stored;
+        }
+      }
+      const mode =
+        pref === 'light' || pref === 'dark'
+          ? pref
+          : window.matchMedia?.('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+      document.documentElement.dataset.theme = mode;
+      document.documentElement.style.colorScheme = mode;
+    } catch {}
+  })();
+</script>
+<style>
+  :root {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    background-color: light-dark(#f8fafc, #151934);
+    color: light-dark(#0f172a, #ffffff);
+  }
+</style>

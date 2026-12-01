@@ -4,7 +4,7 @@ import type { DocsContextProps, Parameters, RenderContext } from 'storybook/inte
 import type { Decorator, Preview, QwikRenderer } from 'storybook-framework-qwik';
 import './preview.css';
 import {
-  applyPreviewTheme,
+  applyDocumentTheme,
   getStorybookTheme,
   parseThemePreference,
   readInitialThemePreference,
@@ -16,14 +16,14 @@ import {
 let containerSeq = 0;
 let currentThemePreference: ThemePreference = readInitialThemePreference();
 
-applyPreviewTheme(resolveThemeMode(currentThemePreference));
+applyDocumentTheme(resolveThemeMode(currentThemePreference));
 
 const darkMediaQuery =
   typeof window !== 'undefined' ? window.matchMedia?.('(prefers-color-scheme: dark)') : undefined;
 
 darkMediaQuery?.addEventListener('change', () => {
   if (currentThemePreference === 'system') {
-    applyPreviewTheme(resolveThemeMode('system'));
+    applyDocumentTheme(resolveThemeMode('system'));
   }
 });
 
@@ -53,7 +53,7 @@ const createThemedDocsRenderer = async () => {
       }
 
       let renderedMode = resolveThemeMode(currentThemePreference);
-      applyPreviewTheme(renderedMode);
+      applyDocumentTheme(renderedMode);
 
       let disposed = false;
 
@@ -62,7 +62,7 @@ const createThemedDocsRenderer = async () => {
         const nextMode = resolveThemeMode(currentThemePreference);
         if (nextMode === renderedMode) return;
         renderedMode = nextMode;
-        applyPreviewTheme(nextMode);
+        applyDocumentTheme(nextMode);
         void inner
           .render(context, { ...docsParameter, theme: getStorybookTheme(nextMode) }, element)
           .catch(() => {});
@@ -126,7 +126,7 @@ export const renderToCanvas = async (
 
 const withTheme: Decorator = (Story, { globals }) => {
   currentThemePreference = parseThemePreference(globals.theme);
-  applyPreviewTheme(resolveThemeMode(currentThemePreference));
+  applyDocumentTheme(resolveThemeMode(currentThemePreference));
   return Story();
 };
 

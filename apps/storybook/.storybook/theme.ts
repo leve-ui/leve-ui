@@ -136,7 +136,7 @@ export function readInitialThemePreference(): ThemePreference {
   return readUrlThemePreference() ?? readStoredThemePreference();
 }
 
-export function applyPreviewTheme(mode: ResolvedTheme): void {
+export function applyDocumentTheme(mode: ResolvedTheme): void {
   if (typeof document === 'undefined') return;
   document.documentElement.dataset.theme = mode;
   document.documentElement.style.colorScheme = mode;
