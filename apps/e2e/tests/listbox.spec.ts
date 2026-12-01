@@ -133,6 +133,7 @@ test.describe('Listbox (Default)', () => {
     page,
   }) => {
     const { listbox, option, expectHighlighted } = await setupDefault(page);
+    const before = page.getByRole('button', { name: 'Before' });
     const after = page.getByRole('button', { name: 'After' });
 
     await option('Banana').click();
@@ -147,8 +148,9 @@ test.describe('Listbox (Default)', () => {
     await expect(option('Banana')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 
     // Keyboard focus (:focus-visible) shows the subtle highlight background on the active option
-    await after.focus();
-    await pressTab(page, { shift: true });
+    await before.focus();
+    await expect(before).toBeFocused();
+    await pressTab(page);
     await expect(listbox).toBeFocused();
     await expectHighlighted('Banana');
     await expect(option('Banana')).toHaveCSS('color', 'rgb(0, 108, 233)');
