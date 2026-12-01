@@ -53,8 +53,10 @@
   cursor: default;
 }
 
-.listbox-grouped-item:hover {
-  background: light-dark(#f1f5f9, #ffffff14);
+@media (hover: hover) {
+  .listbox-grouped-item:hover:not([data-highlighted]) {
+    background: light-dark(#f1f5f9, #ffffff14);
+  }
 }
 
 .listbox-grouped-item[data-highlighted] {

@@ -23,9 +23,11 @@
   cursor: pointer;
 }
 
-.toolbar-vertical-item:hover:not(:disabled) {
-  background: light-dark(#f1f5f9, #ffffff14);
-  color: light-dark(#0f172a, #ffffff);
+@media (hover: hover) {
+  .toolbar-vertical-item:hover:not(:disabled):not([data-state="on"]) {
+    background: light-dark(#f1f5f9, #ffffff14);
+    color: light-dark(#0f172a, #ffffff);
+  }
 }
 
 /* Pressed Toggle */

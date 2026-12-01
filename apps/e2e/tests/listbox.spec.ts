@@ -128,6 +128,18 @@ test.describe('Listbox (Default)', () => {
     await page.keyboard.type('b');
     await expectHighlighted('Blackberry');
   });
+
+  test('クリック直後でホバー中でもハイライト項目の背景色がホバースタイルに上書きされない', async ({
+    page,
+  }) => {
+    const { option, expectHighlighted } = await setupDefault(page);
+
+    await option('Banana').click();
+    await expectHighlighted('Banana');
+    await expect(option('Banana')).toHaveAttribute('aria-selected', 'true');
+    await expect(option('Banana')).toHaveCSS('background-color', 'rgb(0, 157, 253)');
+    await expect(option('Banana')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  });
 });
 
 test.describe('Listbox (Multiple)', () => {
@@ -189,6 +201,18 @@ test.describe('Listbox (Multiple)', () => {
     await expect(option('Onion')).toHaveAttribute('aria-selected', 'false');
     await page.keyboard.press('Meta+a');
     await expect(option('Onion')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('複数選択でもクリック直後のホバー中にハイライト項目の背景色が上書きされない', async ({
+    page,
+  }) => {
+    const { option } = await setupMultiple(page);
+
+    await option('Bacon').click();
+    await expect(option('Bacon')).toHaveAttribute('data-highlighted', '');
+    await expect(option('Bacon')).toHaveAttribute('aria-selected', 'true');
+    await expect(option('Bacon')).toHaveCSS('background-color', 'rgb(0, 157, 253)');
+    await expect(option('Bacon')).toHaveCSS('color', 'rgb(255, 255, 255)');
   });
 });
 

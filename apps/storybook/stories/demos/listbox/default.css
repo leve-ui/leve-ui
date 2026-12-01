@@ -40,8 +40,10 @@
   cursor: default;
 }
 
-.listbox-default-item:hover:not([data-disabled]) {
-  background: light-dark(#f1f5f9, #ffffff14);
+@media (hover: hover) {
+  .listbox-default-item:hover:not([data-disabled]):not([data-highlighted]) {
+    background: light-dark(#f1f5f9, #ffffff14);
+  }
 }
 
 /* Active descendant highlight while the listbox is focused */

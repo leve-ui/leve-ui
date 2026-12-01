@@ -38,8 +38,10 @@
   cursor: default;
 }
 
-.listbox-multiple-item:hover:not([data-disabled]) {
-  background: light-dark(#f1f5f9, #ffffff14);
+@media (hover: hover) {
+  .listbox-multiple-item:hover:not([data-disabled]):not([data-highlighted]) {
+    background: light-dark(#f1f5f9, #ffffff14);
+  }
 }
 
 .listbox-multiple-item[data-state="checked"] {
