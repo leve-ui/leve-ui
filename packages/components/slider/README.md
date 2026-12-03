@@ -1,0 +1,23 @@
+<!-- Generated from package.json by .github/scripts/package-readmes.mjs. Do not edit. -->
+
+# @leve-ui/slider
+
+Headless, WAI-ARIA compliant Slider component for Qwik: single-thumb and multi-thumb range slider with keyboard and pointer support.
+
+Part of [leve-ui](https://leve-ui.dev). It ships no CSS: style each part with classes or `data-*` attributes.
+
+## Installation
+
+```sh
+pnpm add @leve-ui/slider
+```
+
+This component is also included in [`@leve-ui/core`](https://www.npmjs.com/package/@leve-ui/core), which bundles every component.
+
+## Documentation
+
+Usage, examples, and the API reference: https://leve-ui.dev/components/slider/
+
+## License
+
+[MIT](https://github.com/leve-ui/leve-ui/blob/main/LICENSE)

@@ -9,6 +9,7 @@
  * - <name>  kebab-case のコンポーネント名（例: dialog, radio-group）
  * - parts   Root 以外のパーツ名（kebab-case、カンマ区切り）。Root は常に生成されます。
  */
+import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +64,7 @@ mkdirSync(pkgDir, { recursive: true });
 writeJson(join(pkgDir, 'package.json'), {
   name: pkgName,
   version: '0.0.0',
-  description: `Headless, WAI-ARIA compliant ${Name} component for Qwik. Bring your own styles.`,
+  description: `Headless, WAI-ARIA compliant ${Name} component for Qwik: TODO one-line summary.`,
   homepage: `https://leve-ui.dev/components/${name}/`,
   bugs: { url: 'https://github.com/leve-ui/leve-ui/issues' },
   repository: {
@@ -358,23 +359,11 @@ const sbPkg = readJson(sbPkgPath);
 sbPkg.devDependencies = sortObject({ ...sbPkg.devDependencies, [pkgName]: 'workspace:*' });
 writeJson(sbPkgPath, sbPkg);
 
-// README の Packages 表に行を追加する
-const readmePath = join(ROOT, 'README.md');
-const readme = readFileSync(readmePath, 'utf8');
-if (!readme.includes(`[\`${pkgName}\`]`)) {
-  const lines = readme.split('\n');
-  const header = lines.findIndex((l) => l.startsWith('| Package |'));
-  if (header !== -1) {
-    let last = header + 1;
-    while (lines[last + 1]?.startsWith('|')) last++;
-    lines.splice(
-      last + 1,
-      0,
-      `| [\`${pkgName}\`](./packages/components/${name}) | TODO: one-line description |`,
-    );
-    writeFileSync(readmePath, lines.join('\n'));
-  }
-}
+// パッケージの README を package.json から生成する
+execFileSync('node', [join(ROOT, '.github/scripts/package-readmes.mjs'), name], {
+  stdio: 'ignore',
+});
+created.push(relative(ROOT, join(pkgDir, 'README.md')));
 
 console.log(`✔ ${pkgName} を生成しました\n`);
 console.log('作成したファイル:');
@@ -383,5 +372,7 @@ console.log('\n更新したファイル:');
 console.log('  ~ packages/core/package.json');
 console.log('  ~ packages/core/src/index.ts');
 console.log('  ~ apps/storybook/package.json');
-console.log('  ~ README.md（Packages 表。説明文の TODO を書き換えること）');
+console.log(
+  '\npackage.json の description の TODO を英語の 1 行説明に書き換えたら、pnpm readme:generate で README を更新してください。',
+);
 console.log('\n次に実行してください: pnpm install && pnpm check:fix');

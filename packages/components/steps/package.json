@@ -1,7 +1,7 @@
 {
   "name": "@leve-ui/steps",
   "version": "0.0.0",
-  "description": "Headless, WAI-ARIA compliant Steps component for Qwik. Bring your own styles.",
+  "description": "Headless, WAI-ARIA compliant Steps component for Qwik: guides users through a multi-step workflow with linear and non-linear navigation.",
   "homepage": "https://leve-ui.dev/components/steps/",
   "bugs": {
     "url": "https://github.com/leve-ui/leve-ui/issues"

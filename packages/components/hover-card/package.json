@@ -1,7 +1,7 @@
 {
   "name": "@leve-ui/hover-card",
   "version": "0.1.1",
-  "description": "Headless, WAI-ARIA compliant HoverCard component for Qwik. Bring your own styles.",
+  "description": "Headless, WAI-ARIA compliant HoverCard component for Qwik: a preview of a link's content, shown when the link is hovered or focused.",
   "homepage": "https://leve-ui.dev/components/hover-card/",
   "bugs": {
     "url": "https://github.com/leve-ui/leve-ui/issues"

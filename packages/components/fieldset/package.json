@@ -1,7 +1,7 @@
 {
   "name": "@leve-ui/fieldset",
   "version": "0.2.1",
-  "description": "Headless, WAI-ARIA compliant Fieldset component for Qwik. Bring your own styles.",
+  "description": "Headless, WAI-ARIA compliant Fieldset component for Qwik: groups related form controls under a single legend.",
   "homepage": "https://leve-ui.dev/components/fieldset/",
   "bugs": {
     "url": "https://github.com/leve-ui/leve-ui/issues"

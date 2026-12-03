@@ -1,0 +1,23 @@
+<!-- Generated from package.json by .github/scripts/package-readmes.mjs. Do not edit. -->
+
+# @leve-ui/accordion
+
+Headless, WAI-ARIA compliant Accordion component for Qwik: a vertically stacked set of headings that each reveal a section of content.
+
+Part of [leve-ui](https://leve-ui.dev). It ships no CSS: style each part with classes or `data-*` attributes.
+
+## Installation
+
+```sh
+pnpm add @leve-ui/accordion
+```
+
+This component is also included in [`@leve-ui/core`](https://www.npmjs.com/package/@leve-ui/core), which bundles every component.
+
+## Documentation
+
+Usage, examples, and the API reference: https://leve-ui.dev/components/accordion/
+
+## License
+
+[MIT](https://github.com/leve-ui/leve-ui/blob/main/LICENSE)
