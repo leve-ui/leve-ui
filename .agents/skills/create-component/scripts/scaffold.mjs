@@ -361,7 +361,7 @@ writeJson(sbPkgPath, sbPkg);
 
 // パッケージの README を package.json から生成する
 execFileSync('node', [join(ROOT, '.github/scripts/package-readmes.mjs'), name], {
-  stdio: 'ignore',
+  stdio: ['ignore', 'ignore', 'inherit'],
 });
 created.push(relative(ROOT, join(pkgDir, 'README.md')));
 

@@ -1,5 +1,9 @@
 <!-- Generated from package.json by .github/scripts/package-readmes.mjs. Do not edit. -->
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/leve-ui/leve-ui/main/.github/assets/logo-dark.svg" alt="leve-ui" width="240">
+</p>
+
 # @leve-ui/editable
 
 Headless, WAI-ARIA compliant Editable component for Qwik: inline editable text field that switches between preview and edit modes.

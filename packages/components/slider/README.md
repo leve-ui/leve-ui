@@ -1,5 +1,9 @@
 <!-- Generated from package.json by .github/scripts/package-readmes.mjs. Do not edit. -->
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/leve-ui/leve-ui/main/.github/assets/logo-dark.svg" alt="leve-ui" width="240">
+</p>
+
 # @leve-ui/slider
 
 Headless, WAI-ARIA compliant Slider component for Qwik: single-thumb and multi-thumb range slider with keyboard and pointer support.

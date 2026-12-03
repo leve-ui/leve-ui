@@ -1,5 +1,9 @@
 <!-- Generated from package.json by .github/scripts/package-readmes.mjs. Do not edit. -->
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/leve-ui/leve-ui/main/.github/assets/logo-dark.svg" alt="leve-ui" width="240">
+</p>
+
 # @leve-ui/tabs
 
 Headless, WAI-ARIA compliant Tabs component for Qwik: a set of layered sections of content that display one panel at a time.

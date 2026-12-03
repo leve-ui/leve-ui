@@ -1,5 +1,9 @@
 <!-- Generated from package.json by .github/scripts/package-readmes.mjs. Do not edit. -->
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/leve-ui/leve-ui/main/.github/assets/logo-dark.svg" alt="leve-ui" width="240">
+</p>
+
 # @leve-ui/select
 
 Headless, WAI-ARIA compliant Select component for Qwik: a dropdown list for picking an option from a set of choices.

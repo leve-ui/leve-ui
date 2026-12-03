@@ -1,5 +1,9 @@
 <!-- Generated from package.json by .github/scripts/package-readmes.mjs. Do not edit. -->
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/leve-ui/leve-ui/main/.github/assets/logo-dark.svg" alt="leve-ui" width="240">
+</p>
+
 # @leve-ui/toast
 
 Headless, WAI-ARIA compliant Toast component for Qwik: short messages added from code, stacked and announced.

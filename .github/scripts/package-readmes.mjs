@@ -18,6 +18,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const COMPONENTS = join(ROOT, 'packages/components');
 const REPO = 'https://github.com/leve-ui/leve-ui';
+const LOGO_URL =
+  'https://raw.githubusercontent.com/leve-ui/leve-ui/main/.github/assets/logo-dark.svg';
 
 const args = process.argv.slice(2);
 const check = args.includes('--check');
@@ -26,6 +28,10 @@ const only = args.filter((a) => !a.startsWith('--'));
 /** Builds the README for a component package. */
 function renderReadme(pkg) {
   return `<!-- Generated from package.json by .github/scripts/package-readmes.mjs. Do not edit. -->
+
+<p align="center">
+  <img src="${LOGO_URL}" alt="leve-ui" width="240">
+</p>
 
 # ${pkg.name}
 
@@ -51,7 +57,13 @@ Usage, examples, and the API reference: ${pkg.homepage}
 `;
 }
 
-const names = only.length > 0 ? only : readdirSync(COMPONENTS).sort();
+const names =
+  only.length > 0
+    ? only
+    : readdirSync(COMPONENTS, { withFileTypes: true })
+        .filter((d) => d.isDirectory())
+        .map((d) => d.name)
+        .sort();
 const stale = [];
 
 for (const name of names) {
