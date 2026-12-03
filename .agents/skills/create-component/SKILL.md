@@ -28,13 +28,13 @@ pnpm install
   - `package.json` に `license: "MIT"`・`repository`・`homepage`・`bugs` を設定し、ルートの `LICENSE` をコピーする
   - `apps/storybook/stories/<name>.stories.tsx` と demo（`apps/storybook/stories/demos/<name>/default.tsx` と `default.css`）、`apps/e2e/tests/<name>.spec.ts` を生成する
   - `packages/core`（`@leve-ui/core`）の `dependencies` と `src/index.ts`、`apps/storybook` の `devDependencies` に登録する
-  - `README.md` の Packages 表に行を追加する（説明文は `TODO` になっているので、英語の 1 行説明に書き換える）
+  - `package.json` から `packages/components/<name>/README.md`（npm のページに出る）を生成する。`description` の `TODO` を英語の 1 行説明に書き換えたら、`pnpm readme:generate` で README を作り直す（README は手で編集しない。CI の `pnpm readme:check` で検証される）
 
 ## 3. 実装する
 
 `.agents/rules/accessibility.md` と `.agents/rules/component-architecture.md` に従う。見本は `packages/components/avatar`。
 
-- 雛形の `TODO`（README の Packages 表、demo のスタイルを含む）をすべて解消する。要素は仮で `div` になっているので、APG に合わせて変える（`button`、`h2` など）。
+- 雛形の `TODO`（`package.json` の `description`、demo のスタイルを含む）をすべて解消する。要素は仮で `div` になっているので、APG に合わせて変える（`button`、`h2` など）。
 - `<name>-context.ts` に共有する状態を定義し、Root で `useContextProvider` する。
 - 必須の `role` / `aria-*` / `data-state` は `{...props}` の後に書く。イベントは `[internal$, props.onXxx$]` で合成する。
 - パーツ間の ID 関連付けは `useId()`。2 つ以上のコンポーネントで使うロジックは `packages/utils` に置く。

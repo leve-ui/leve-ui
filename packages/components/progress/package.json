@@ -1,7 +1,7 @@
 {
   "name": "@leve-ui/progress",
   "version": "0.1.2",
-  "description": "Headless, WAI-ARIA compliant Progress component for Qwik. Bring your own styles.",
+  "description": "Headless, WAI-ARIA compliant Progress component for Qwik: shows how far a task has progressed, including an indeterminate state.",
   "homepage": "https://leve-ui.dev/components/progress/",
   "bugs": {
     "url": "https://github.com/leve-ui/leve-ui/issues"

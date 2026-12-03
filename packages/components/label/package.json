@@ -1,7 +1,7 @@
 {
   "name": "@leve-ui/label",
   "version": "0.1.2",
-  "description": "Headless, WAI-ARIA compliant Label component for Qwik. Bring your own styles.",
+  "description": "Headless, WAI-ARIA compliant Label component for Qwik: accessible label for a custom control.",
   "homepage": "https://leve-ui.dev/components/label/",
   "bugs": {
     "url": "https://github.com/leve-ui/leve-ui/issues"

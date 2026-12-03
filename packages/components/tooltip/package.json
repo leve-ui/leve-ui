@@ -1,7 +1,7 @@
 {
   "name": "@leve-ui/tooltip",
   "version": "0.1.1",
-  "description": "Headless, WAI-ARIA compliant Tooltip component for Qwik. Bring your own styles.",
+  "description": "Headless, WAI-ARIA compliant Tooltip component for Qwik: a short description that appears when a button is hovered or focused.",
   "homepage": "https://leve-ui.dev/components/tooltip/",
   "bugs": {
     "url": "https://github.com/leve-ui/leve-ui/issues"

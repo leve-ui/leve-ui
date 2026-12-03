@@ -74,6 +74,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm exec biome ci .
+      - name: Check that package READMEs match package.json
+        run: pnpm readme:check
 
   typecheck:
     name: Typecheck

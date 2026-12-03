@@ -1,7 +1,7 @@
 {
   "name": "@leve-ui/avatar",
   "version": "0.1.2",
-  "description": "Headless, WAI-ARIA compliant Avatar component for Qwik. Bring your own styles.",
+  "description": "Headless, WAI-ARIA compliant Avatar component for Qwik: an image element with a fallback for representing the user.",
   "keywords": [
     "qwik",
     "headless-ui",

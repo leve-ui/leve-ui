@@ -1,7 +1,7 @@
 {
   "name": "@leve-ui/editable",
   "version": "0.1.0",
-  "description": "Headless, WAI-ARIA compliant Editable component for Qwik. Bring your own styles.",
+  "description": "Headless, WAI-ARIA compliant Editable component for Qwik: inline editable text field that switches between preview and edit modes.",
   "homepage": "https://leve-ui.dev/components/editable/",
   "bugs": {
     "url": "https://github.com/leve-ui/leve-ui/issues"

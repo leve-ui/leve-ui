@@ -1,7 +1,7 @@
 {
   "name": "@leve-ui/meter",
   "version": "0.1.2",
-  "description": "Headless, WAI-ARIA compliant Meter component for Qwik. Bring your own styles.",
+  "description": "Headless, WAI-ARIA compliant Meter component for Qwik: shows a scalar value within a known range, such as storage usage.",
   "homepage": "https://leve-ui.dev/components/meter/",
   "bugs": {
     "url": "https://github.com/leve-ui/leve-ui/issues"
