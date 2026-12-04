@@ -68,30 +68,17 @@ if (pr) {
       encoding: 'utf8',
     },
   ).trim();
-  execFileSync(
-    'gh',
-    [
-      'api',
-      '--method',
-      'POST',
-      `repos/${repo}/check-runs`,
-      '-f',
-      `name=${CHECK_NAME}`,
-      '-f',
-      `head_sha=${headSha}`,
-      '-f',
-      'status=completed',
-      '-f',
-      `conclusion=${ok ? 'success' : 'failure'}`,
-      '-f',
-      `details_url=${process.env.GITHUB_SERVER_URL}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID}`,
-      '-f',
-      `output[title]=${title}`,
-      '-f',
-      `output[summary]=${summary}`,
-    ],
-    { stdio: ['ignore', 'ignore', 'inherit'] },
-  );
+  execFileSync('gh', ['api', '--method', 'POST', `repos/${repo}/check-runs`, '--input', '-'], {
+    input: JSON.stringify({
+      name: CHECK_NAME,
+      head_sha: headSha,
+      status: 'completed',
+      conclusion: ok ? 'success' : 'failure',
+      details_url: `${process.env.GITHUB_SERVER_URL}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID}`,
+      output: { title, summary },
+    }),
+    stdio: ['pipe', 'ignore', 'inherit'],
+  });
   console.log(`Reported "${CHECK_NAME}" on #${pr} (${headSha}).`);
   // The check run on the release PR is the signal; keep the push to main green.
   process.exit(0);
