@@ -2,12 +2,14 @@
 /**
  * Single-shot PR review script powered by the Gemini REST API.
  *
- * Collects the PR metadata, filtered diff, full contents of modified files,
- * AGENTS.md, and path-relevant rule files under .agents/rules/, then requests
- * one structured review from Gemini and writes it to OUTPUT_FILE.
+ * Collects the PR metadata, filtered diff, modified logic files (excluding
+ * newly added files already shown in full in the diff), prior review discussion,
+ * AGENTS.md, path-relevant rule files, and referenced ADRs, then requests one
+ * grounded, evidence-based review from Gemini and writes it to OUTPUT_FILE.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const apiKey = process.env.GEMINI_API_KEY;
 const model = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
@@ -22,8 +24,11 @@ if (!apiKey || !repo || !prNumber) {
 }
 
 const MAX_DIFF_CHARS = 120_000;
-const MAX_FILE_CHARS = 20_000;
-const MAX_TOTAL_FILES_CHARS = 100_000;
+const MAX_FILE_CHARS = 15_000;
+const MAX_TOTAL_FILES_CHARS = 60_000;
+const MAX_COMMENTS_CHARS = 8_000;
+const MAX_ADR_FILES = 3;
+const MAX_ADR_CHARS = 12_000;
 
 const IGNORED_PATTERNS = [
   /^pnpm-lock\.yaml$/,
@@ -31,6 +36,10 @@ const IGNORED_PATTERNS = [
   /(^|\/)(dist|lib|lib-types|storybook-static|styled-system)\//,
   /\.(svg|png|jpe?g|gif|webp|ico|woff2?|pen)$/i,
 ];
+
+// Only send full file contents for modified code/workflow files; config, CSS,
+// Markdown, and newly added files are already sufficiently represented in the diff.
+const FULL_CONTENT_EXT = /\.(?:[cm]?[jt]sx?|ya?ml|sh)$/i;
 
 function isIgnored(filePath) {
   return IGNORED_PATTERNS.some((pattern) => pattern.test(filePath));
@@ -46,30 +55,44 @@ function runGh(args) {
 function filterDiff(rawDiff) {
   const sections = rawDiff.split(/(?=^diff --git )/m);
   const kept = [];
+  const addedFiles = new Set();
+
   for (const section of sections) {
     if (!section.trim()) continue;
     const match = section.match(/^diff --git a\/(.+?) b\/(.+?)$/m);
     const filePath = match ? match[2] : '';
     if (filePath && isIgnored(filePath)) continue;
+    if (filePath && /^new file mode /m.test(section)) {
+      addedFiles.add(filePath);
+    }
     kept.push(section);
   }
+
   const combined = kept.join('');
-  if (combined.length <= MAX_DIFF_CHARS) return combined;
-  return `${combined.slice(0, MAX_DIFF_CHARS)}\n\n... [diff truncated at ${MAX_DIFF_CHARS} chars]`;
+  const diff =
+    combined.length <= MAX_DIFF_CHARS
+      ? combined
+      : `${combined.slice(0, MAX_DIFF_CHARS)}\n\n... [diff truncated at ${MAX_DIFF_CHARS} chars]`;
+
+  return { diff, addedFiles };
 }
 
 function selectRuleFiles(filePaths) {
-  const rules = new Set(['.agents/rules/git-commit.md']);
+  const rules = new Set();
   for (const path of filePaths) {
     if (path.startsWith('packages/components/')) {
       rules.add('.agents/rules/accessibility.md');
       rules.add('.agents/rules/component-architecture.md');
       rules.add('.agents/rules/testing.md');
       rules.add('.agents/rules/project-structure.md');
+      rules.add('.agents/rules/git-commit.md');
     } else if (path.startsWith('packages/core/') || path.startsWith('packages/utils/')) {
       rules.add('.agents/rules/component-architecture.md');
       rules.add('.agents/rules/testing.md');
       rules.add('.agents/rules/project-structure.md');
+      rules.add('.agents/rules/git-commit.md');
+    } else if (path.startsWith('.changeset/')) {
+      rules.add('.agents/rules/git-commit.md');
     } else if (path.startsWith('apps/storybook/')) {
       rules.add('.agents/rules/storybook.md');
       rules.add('.agents/rules/testing.md');
@@ -84,16 +107,29 @@ function selectRuleFiles(filePaths) {
       path === 'CONTRIBUTING.md'
     ) {
       rules.add('.agents/rules/project-structure.md');
+      rules.add('.agents/rules/git-commit.md');
     }
   }
   return [...rules].filter((rulePath) => existsSync(rulePath));
 }
 
-function readChangedFiles(filePaths) {
+function filePriority(filePath) {
+  if (filePath.startsWith('packages/')) return 0;
+  if (filePath.startsWith('.github/')) return 1;
+  if (filePath.startsWith('apps/docs/')) return 2;
+  if (filePath.startsWith('apps/e2e/')) return 3;
+  if (filePath.startsWith('apps/storybook/')) return 4;
+  return 5;
+}
+
+function readChangedFiles(filePaths, addedFiles) {
+  const sortedPaths = [...filePaths].sort((a, b) => filePriority(a) - filePriority(b));
   const chunks = [];
   let totalChars = 0;
-  for (const path of filePaths) {
-    if (isIgnored(path) || !existsSync(path)) continue;
+
+  for (const path of sortedPaths) {
+    if (isIgnored(path) || addedFiles.has(path) || !FULL_CONTENT_EXT.test(path)) continue;
+    if (!existsSync(path)) continue;
     let content;
     try {
       content = readFileSync(path, 'utf8');
@@ -105,19 +141,84 @@ function readChangedFiles(filePaths) {
       content.length > MAX_FILE_CHARS
         ? `${content.slice(0, MAX_FILE_CHARS)}\n... [truncated at ${MAX_FILE_CHARS} chars]`
         : content;
-    if (totalChars + trimmed.length > MAX_TOTAL_FILES_CHARS) break;
+    if (totalChars + trimmed.length > MAX_TOTAL_FILES_CHARS) continue;
     totalChars += trimmed.length;
     chunks.push(`### ${path}\n\`\`\`\n${trimmed}\n\`\`\``);
   }
   return chunks.join('\n\n');
 }
 
+function readAdrIndex() {
+  if (!existsSync('adr/README.md')) return '';
+  const content = readFileSync('adr/README.md', 'utf8');
+  const indexStart = content.indexOf('## Index');
+  return indexStart >= 0 ? content.slice(indexStart).trim() : content.trim();
+}
+
+function readReferencedAdrs(text) {
+  if (!existsSync('adr')) return '';
+  const ids = new Set();
+  for (const match of text.matchAll(/\badr\/(\d{4})\b/gi)) {
+    ids.add(match[1]);
+  }
+  if (ids.size === 0) return '';
+
+  const adrEntries = readdirSync('adr').filter((name) => /^\d{4}-.*\.md$/.test(name));
+  const chunks = [];
+  let totalChars = 0;
+
+  for (const id of ids) {
+    if (chunks.length >= MAX_ADR_FILES) break;
+    const fileName = adrEntries.find((name) => name.startsWith(`${id}-`));
+    if (!fileName) continue;
+    const filePath = join('adr', fileName);
+    const content = readFileSync(filePath, 'utf8').trim();
+    if (totalChars + content.length > MAX_ADR_CHARS) break;
+    totalChars += content.length;
+    chunks.push(`### ${filePath}\n${content}`);
+  }
+  return chunks.join('\n\n');
+}
+
+function isNoiseComment(body) {
+  const trimmed = body.trim();
+  if (!trimmed) return true;
+  if (trimmed.includes('<!-- storybook-preview -->')) return true;
+  if (trimmed.includes('<!-- docs-preview -->')) return true;
+  if (trimmed.includes('<!-- coderabbit-ai-generated:')) return true;
+  if (/^# Gemini PR Review\s+No issues found\.?$/s.test(trimmed)) return true;
+  return false;
+}
+
+function formatPriorDiscussion(comments) {
+  const relevant = (comments ?? [])
+    .filter((c) => typeof c?.body === 'string' && !isNoiseComment(c.body))
+    .map((c) => {
+      const author = c.author?.login ?? 'unknown';
+      const createdAt = c.createdAt ? ` (${c.createdAt.slice(0, 10)})` : '';
+      return `### @${author}${createdAt}\n${c.body.trim()}`;
+    });
+
+  if (relevant.length === 0) return '';
+
+  // Keep the most recent comments within the character budget.
+  const selected = [];
+  let totalChars = 0;
+  for (let i = relevant.length - 1; i >= 0; i--) {
+    const entry = relevant[i];
+    if (totalChars + entry.length > MAX_COMMENTS_CHARS) break;
+    totalChars += entry.length;
+    selected.unshift(entry);
+  }
+  return selected.join('\n\n');
+}
+
 const prData = JSON.parse(
-  runGh(['pr', 'view', prNumber, '--repo', repo, '--json', 'title,body,files']),
+  runGh(['pr', 'view', prNumber, '--repo', repo, '--json', 'title,body,files,comments']),
 );
 const changedPaths = (prData.files ?? []).map((f) => f.path);
 const rawDiff = runGh(['pr', 'diff', prNumber, '--repo', repo]);
-const diff = filterDiff(rawDiff);
+const { diff, addedFiles } = filterDiff(rawDiff);
 
 if (!diff.trim()) {
   writeFileSync(outputFile, '# Gemini PR Review\n\nNo issues found.\n');
@@ -130,10 +231,20 @@ const ruleFiles = selectRuleFiles(changedPaths);
 const rulesContent = ruleFiles
   .map((rulePath) => `### ${rulePath}\n${readFileSync(rulePath, 'utf8')}`)
   .join('\n\n');
-const changedFilesContent = readChangedFiles(changedPaths);
+const changedFilesContent = readChangedFiles(changedPaths, addedFiles);
+const adrIndex = readAdrIndex();
+const referencedAdrs = readReferencedAdrs(`${prData.body ?? ''}\n${diff}`);
+const priorDiscussion = formatPriorDiscussion(prData.comments);
 
-const systemInstruction = `You are an assertive, thorough code reviewer for \`leve-ui\` (a Headless UI library for Qwik).
+const systemInstruction = `You are an accurate, evidence-based code reviewer for \`leve-ui\` (a Headless UI library for Qwik).
 Review the Pull Request in English.
+
+Accuracy & anti-hallucination rules (CRITICAL):
+- Verify external facts before reporting an issue: whenever you evaluate external GitHub Actions, CLI flags, npm/Node APIs, Qwik APIs, or WAI-ARIA specs (especially version-specific outputs or options such as \`@v2\` vs \`@v1\`), use Google Search to verify the exact version referenced in the PR. If you cannot verify a claim, do NOT report it.
+- Ground every finding in direct evidence from the diff, provided files, rules, or verified documentation. Never speculate or flag stylistic preferences.
+- Respect \`Prior Review Discussion\`: if the PR author already explained why a behavior is intentional or verified against a specific version/ADR, do NOT repeat that finding unless the current code actually contradicts their explanation.
+- Check the ADR Index and attached ADRs so you do not flag intentional architectural decisions as bugs.
+- Self-check every finding before outputting and drop anything with low confidence. Returning \`No issues found.\` is always better than posting a false positive.
 
 Focus strictly on:
 - Bugs, security vulnerabilities, edge cases, and Qwik SSR/hydration pitfalls (\`useId()\`, avoiding \`Math.random()\`, \`useVisibleTask$\` justification, parent/child state ordering)
@@ -167,31 +278,36 @@ Output requirements:
 
 No issues found.`;
 
-const userPrompt = `# Pull Request #${prNumber}
+const promptSections = [
+  `# Pull Request #${prNumber}`,
+  `## Title\n${prData.title ?? ''}`,
+  `## Body\n${prData.body ?? ''}`,
+  `## Changed Files\n${(prData.files ?? []).map((f) => `- ${f.path} (+${f.additions}/-${f.deletions})`).join('\n')}`,
+];
 
-## Title
-${prData.title ?? ''}
+if (priorDiscussion) {
+  promptSections.push(`## Prior Review Discussion\n${priorDiscussion}`);
+}
+if (agentsMd) {
+  promptSections.push(`## Repository Guidelines (AGENTS.md)\n${agentsMd}`);
+}
+if (rulesContent) {
+  promptSections.push(`## Relevant Rules\n${rulesContent}`);
+}
+if (adrIndex) {
+  promptSections.push(`## ADR Index (adr/README.md)\n${adrIndex}`);
+}
+if (referencedAdrs) {
+  promptSections.push(`## Referenced ADRs\n${referencedAdrs}`);
+}
+if (changedFilesContent) {
+  promptSections.push(
+    `## Full Contents of Modified Code Files (excluding newly added files already in Diff)\n${changedFilesContent}`,
+  );
+}
+promptSections.push(`## Diff\n\`\`\`diff\n${diff}\n\`\`\``);
 
-## Body
-${prData.body ?? ''}
-
-## Changed Files
-${(prData.files ?? []).map((f) => `- ${f.path} (+${f.additions}/-${f.deletions})`).join('\n')}
-
-## Repository Guidelines (AGENTS.md)
-${agentsMd}
-
-## Relevant Rules
-${rulesContent}
-
-## Full Contents of Modified Files
-${changedFilesContent}
-
-## Diff
-\`\`\`diff
-${diff}
-\`\`\`
-`;
+const userPrompt = `${promptSections.join('\n\n')}\n`;
 
 const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
@@ -211,8 +327,9 @@ const response = await fetch(endpoint, {
         parts: [{ text: userPrompt }],
       },
     ],
+    tools: [{ googleSearch: {} }],
     generationConfig: {
-      temperature: 0.2,
+      temperature: 0.1,
       thinkingConfig: {
         thinkingLevel,
       },
@@ -227,7 +344,8 @@ if (!response.ok) {
 }
 
 const data = await response.json();
-const parts = data.candidates?.[0]?.content?.parts ?? [];
+const candidate = data.candidates?.[0];
+const parts = candidate?.content?.parts ?? [];
 const reviewText = parts
   .filter((part) => !part.thought && typeof part.text === 'string')
   .map((part) => part.text)
@@ -237,6 +355,11 @@ const reviewText = parts
 if (!reviewText) {
   console.error('Gemini API returned an empty review:', JSON.stringify(data));
   process.exit(1);
+}
+
+const searchQueries = candidate?.groundingMetadata?.webSearchQueries ?? [];
+if (searchQueries.length > 0) {
+  console.log(`Google Search queries (${searchQueries.length}): ${searchQueries.join(' | ')}`);
 }
 
 if (data.usageMetadata) {
