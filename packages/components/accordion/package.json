@@ -1,7 +1,7 @@
 {
   "name": "@leve-ui/accordion",
   "version": "0.1.2",
-  "description": "Headless, WAI-ARIA compliant Accordion component for Qwik. Bring your own styles.",
+  "description": "Headless, WAI-ARIA compliant Accordion component for Qwik: a vertically stacked set of headings that each reveal a section of content.",
   "homepage": "https://leve-ui.dev/components/accordion/",
   "bugs": {
     "url": "https://github.com/leve-ui/leve-ui/issues"

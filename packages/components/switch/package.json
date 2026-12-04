@@ -1,7 +1,7 @@
 {
   "name": "@leve-ui/switch",
   "version": "0.3.0",
-  "description": "Headless, WAI-ARIA compliant Switch component for Qwik. Bring your own styles.",
+  "description": "Headless, WAI-ARIA compliant Switch component for Qwik: a control that toggles a setting on or off.",
   "homepage": "https://leve-ui.dev/components/switch/",
   "bugs": {
     "url": "https://github.com/leve-ui/leve-ui/issues"

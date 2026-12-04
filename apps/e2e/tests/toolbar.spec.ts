@@ -106,6 +106,11 @@ test.describe('Toolbar', () => {
 
     await page.keyboard.press('ArrowUp');
     await expect(undo).toBeFocused();
+
+    // Clicking the toggle keeps its active color while hovered
+    await grid.click();
+    await expect(grid).toHaveAttribute('data-state', 'on');
+    await expect(grid).toHaveCSS('color', 'rgb(0, 157, 253)');
   });
 
   test('as にカスタムリンクコンポーネントを渡しても矢印移動とクリックハンドラが機能する', async ({

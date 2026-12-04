@@ -1,0 +1,92 @@
+<script>
+  (() => {
+    try {
+      let pref;
+      const globals = new URLSearchParams(window.location.search).get('globals');
+      if (globals) {
+        for (const entry of globals.split(';')) {
+          const [key, value] = entry.split(':');
+          if (key === 'theme' && (value === 'light' || value === 'dark' || value === 'system')) {
+            pref = value;
+            break;
+          }
+        }
+      }
+      if (!pref) {
+        const stored = window.localStorage.getItem('leve-ui-storybook-theme');
+        if (stored === 'light' || stored === 'dark' || stored === 'system') {
+          pref = stored;
+        }
+      }
+      const mode =
+        pref === 'light' || pref === 'dark'
+          ? pref
+          : window.matchMedia?.('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+      document.documentElement.dataset.theme = mode;
+      document.documentElement.style.colorScheme = mode;
+    } catch {}
+  })();
+</script>
+<style>
+  :root {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  .sb-preparing-story,
+  .sb-preparing-docs {
+    background-color: light-dark(#ffffff, #151934);
+    color: light-dark(#0f172a, #ffffff);
+  }
+
+  .sb-loader {
+    border-color: light-dark(rgba(15, 23, 42, 0.16), rgba(255, 255, 255, 0.2));
+    border-top-color: #009dfd;
+    mix-blend-mode: normal;
+  }
+
+  .sb-previewBlock {
+    background: light-dark(#ffffff, #1b2045);
+    border-color: light-dark(#e2e8f0, rgba(255, 255, 255, 0.12));
+    box-shadow: light-dark(rgba(0, 0, 0, 0.1) 0 1px 3px 0, none);
+  }
+
+  .sb-previewBlock_header {
+    box-shadow: light-dark(#e2e8f0, rgba(255, 255, 255, 0.12)) 0 -1px 0 0 inset;
+  }
+
+  .sb-previewBlock_icon,
+  .sb-argstableBlock th span,
+  .sb-argstableBlock td span,
+  .sb-argstableBlock-body button {
+    background-color: light-dark(#e2e8f0, rgba(255, 255, 255, 0.12));
+  }
+
+  .sb-argstableBlock-body {
+    box-shadow: light-dark(
+      rgba(0, 0, 0, 0.1) 0 1px 3px 1px,
+      rgba(255, 255, 255, 0.12) 0 0 0 1px
+    );
+  }
+
+  .sb-argstableBlock-body tr:not(:first-child) {
+    border-top-color: light-dark(#e2e8f0, rgba(255, 255, 255, 0.12));
+  }
+
+  .sb-argstableBlock-body td {
+    background: light-dark(#ffffff, #1b2045);
+  }
+
+  .sb-nopreview_main,
+  .sb-nopreview_main * {
+    background: light-dark(#f8fafc, #1b2045);
+    color: light-dark(#0f172a, #ffffff);
+  }
+</style>

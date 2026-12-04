@@ -96,7 +96,7 @@ test.describe('Popover', () => {
 test('複数の Qwik コンテナがあるページでも、押した Trigger の隣に開く（#167）', async ({
   page,
 }) => {
-  await gotoDocs(page, 'popover');
+  await gotoDocs(page, 'popover', { duplicateIds: true });
   // The Docs page renders each story in its own container, so the ids are the same in each
   const trigger = page.getByRole('button', { name: 'Dimensions' }).last();
   await expect(trigger).toBeVisible({ timeout: 15_000 });

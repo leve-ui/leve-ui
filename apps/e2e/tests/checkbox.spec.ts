@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { pressTab } from './keyboard';
-import { gotoStory } from './story';
+import { gotoDocs, gotoStory } from './story';
 
 test.describe('Checkbox', () => {
   test('Space で checked になる', async ({ page }) => {
@@ -190,5 +190,29 @@ test.describe('Checkbox', () => {
       await expect(svelte).toBeChecked();
       await expect(status).toHaveText('Selected: react, svelte');
     });
+  });
+
+  test('Docs ページで別ストーリーの Label をクリックしても先頭の Default が切り替わらない（#271）', async ({
+    page,
+  }) => {
+    await gotoDocs(page, 'checkbox');
+    const firstDefault = page
+      .getByRole('checkbox', { name: 'Accept terms and conditions' })
+      .first();
+    const checkedControl = page.getByRole('checkbox', { name: 'Subscribe to newsletter' });
+    const checkedLabel = page.getByText('Subscribe to newsletter', { exact: true });
+
+    await expect(checkedLabel).toBeVisible({ timeout: 15_000 });
+    await expect(firstDefault).not.toBeChecked();
+    await expect(checkedControl).toBeChecked();
+
+    await checkedLabel.scrollIntoViewIfNeeded();
+    await checkedLabel.click();
+    await expect(checkedControl).not.toBeChecked();
+    await expect(firstDefault).not.toBeChecked();
+
+    await checkedLabel.click();
+    await expect(checkedControl).toBeChecked();
+    await expect(firstDefault).not.toBeChecked();
   });
 });

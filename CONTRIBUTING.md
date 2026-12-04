@@ -155,7 +155,7 @@ pnpm component:new dialog trigger,overlay,content,title,description,close
 pnpm install
 ```
 
-The scaffold creates the package, a story, an E2E test, and registers the package in `@leve-ui/core` and Storybook. Then implement it following the guidelines above, fill in its row in the README's package table, and add its docs page at `apps/docs/src/routes/(en)/(docs)/components/<name>/index.mdx` (use the Avatar or Checkbox page as a template; list it in `apps/docs/src/docs-nav.ts` and the components index).
+The scaffold creates the package, a story, an E2E test, and registers the package in `@leve-ui/core` and Storybook. Then implement it following the guidelines above, replace the `TODO` in the package's `description` with a one-line summary and run `pnpm readme:generate` (package READMEs are generated from `package.json`; don't edit them by hand), and add its docs page at `apps/docs/src/routes/(en)/(docs)/components/<name>/index.mdx` (use the Avatar or Checkbox page as a template; list it in `apps/docs/src/docs-nav.ts` and the components index).
 
 You don't need to publish anything. After your pull request is merged, a maintainer publishes the new package to npm (see [For Maintainers](#for-maintainers)).
 

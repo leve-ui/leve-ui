@@ -1,7 +1,7 @@
 {
   "name": "@leve-ui/field",
   "version": "0.3.0",
-  "description": "Headless, WAI-ARIA compliant Field component for Qwik. Bring your own styles.",
+  "description": "Headless, WAI-ARIA compliant Field component for Qwik: label, description and error message wiring for form controls.",
   "homepage": "https://leve-ui.dev/components/field/",
   "bugs": {
     "url": "https://github.com/leve-ui/leve-ui/issues"

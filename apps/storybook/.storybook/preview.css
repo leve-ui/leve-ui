@@ -1,0 +1,15 @@
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html,
+body {
+  font-family: "Roboto", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: light-dark(#ffffff, #151934);
+  color: light-dark(#0f172a, #ffffff);
+  -webkit-font-smoothing: antialiased;
+}

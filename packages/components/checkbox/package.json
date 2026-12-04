@@ -1,7 +1,7 @@
 {
   "name": "@leve-ui/checkbox",
   "version": "0.3.0",
-  "description": "Headless, WAI-ARIA compliant Checkbox component for Qwik. Bring your own styles.",
+  "description": "Headless, WAI-ARIA compliant Checkbox component for Qwik: a control that toggles between checked, unchecked, or indeterminate states.",
   "homepage": "https://leve-ui.dev/components/checkbox/",
   "bugs": {
     "url": "https://github.com/leve-ui/leve-ui/issues"

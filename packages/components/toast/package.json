@@ -1,7 +1,7 @@
 {
   "name": "@leve-ui/toast",
   "version": "0.1.1",
-  "description": "Headless, WAI-ARIA compliant Toast component for Qwik. Bring your own styles.",
+  "description": "Headless, WAI-ARIA compliant Toast component for Qwik: short messages added from code, stacked and announced.",
   "homepage": "https://leve-ui.dev/components/toast/",
   "bugs": {
     "url": "https://github.com/leve-ui/leve-ui/issues"

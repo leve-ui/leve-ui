@@ -35,7 +35,9 @@
     "component:new": "node .agents/skills/create-component/scripts/scaffold.mjs",
     "adr:new": "node .agents/skills/write-adr/scripts/new-adr.mjs",
     "package:bootstrap": "node .github/scripts/bootstrap-package.mjs",
-    "package:check-npm": "node .github/scripts/check-npm-packages.mjs"
+    "package:check-npm": "node .github/scripts/check-npm-packages.mjs",
+    "readme:generate": "node .github/scripts/package-readmes.mjs",
+    "readme:check": "node .github/scripts/package-readmes.mjs --check"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.6",

@@ -19,6 +19,7 @@ leve-ui/
 │   ├── core/                      # @leve-ui/core       全部入り（再エクスポートのみ）
 │   ├── components/
 │   │   └── <name>/                # @leve-ui/<name>     個別コンポーネント
+│   │       ├── README.md                  # npm 用。package.json から生成（pnpm readme:generate、手で編集しない）
 │   │       └── src/
 │   │           ├── index.ts               # 公開 API（namespace export と型）
 │   │           ├── <name>.ts              # パーツの束ね（Root, Trigger, ...）
