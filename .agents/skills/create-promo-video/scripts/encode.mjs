@@ -57,6 +57,8 @@ if (!frames || frames.length < 5) {
 
 fs.mkdirSync(outDir, { recursive: true });
 
+const escapeConcatPath = (filePath) => filePath.replace(/\\/g, '/').replace(/'/g, "'\\''");
+
 const concatPath = path.join(inDir, 'frames.txt');
 const lines = [];
 for (let i = 0; i < frames.length; i++) {
@@ -69,10 +71,10 @@ for (let i = 0; i < frames.length; i++) {
     const targetTotal = recordEndSec - recordStartSec;
     dur = Math.max(holdOutro, Math.min(3.6, targetTotal - elapsedByFrames));
   }
-  lines.push(`file '${cur.file}'`);
+  lines.push(`file '${escapeConcatPath(cur.file)}'`);
   lines.push(`duration ${dur.toFixed(4)}`);
 }
-lines.push(`file '${frames[frames.length - 1].file}'`);
+lines.push(`file '${escapeConcatPath(frames[frames.length - 1].file)}'`);
 fs.writeFileSync(concatPath, `${lines.join('\n')}\n`);
 
 const mp4Path = path.join(outDir, `${baseName}.mp4`);

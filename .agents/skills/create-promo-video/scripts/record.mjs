@@ -123,11 +123,15 @@ async function main() {
   const baseUrl = `http://127.0.0.1:${port}`;
   const url = `${baseUrl}/iframe.html?id=${encodeURIComponent(storyId)}&viewMode=story&globals=theme:${encodeURIComponent(theme)}`;
 
+  let browser;
+  let cdp;
+  let recording = false;
+
   try {
     await waitForServer(baseUrl);
     console.log(`Storybook ready. Opening ${url}`);
 
-    const browser = await chromium.launch({
+    browser = await chromium.launch({
       headless: true,
       args: ['--font-render-hinting=none', '--disable-lcd-text', '--force-color-profile=srgb'],
     });
@@ -145,10 +149,9 @@ async function main() {
     await page.waitForFunction((key) => Boolean(window[key]), readyGlobal, { timeout: 30_000 });
     await sleep(600);
 
-    const cdp = await context.newCDPSession(page);
+    cdp = await context.newCDPSession(page);
     const frames = [];
     let frameIndex = 0;
-    let recording = false;
 
     cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
       try {
@@ -179,7 +182,6 @@ async function main() {
 
     recording = false;
     await cdp.send('Page.stopScreencast');
-    await browser.close();
 
     const manifestPath = path.join(outDir, 'frames.json');
     fs.writeFileSync(
@@ -190,6 +192,11 @@ async function main() {
       `Captured ${frames.length} raw frames over ${(recordEndSec - recordStartSec).toFixed(2)}s -> ${manifestPath}`,
     );
   } finally {
+    if (recording) {
+      recording = false;
+      await cdp?.send('Page.stopScreencast').catch(() => {});
+    }
+    await browser?.close().catch(() => {});
     sb.kill('SIGTERM');
   }
 }
