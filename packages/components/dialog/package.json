@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/dialog",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Headless, WAI-ARIA compliant Dialog component for Qwik: a modal window that asks the user for input or a decision.",
   "homepage": "https://leve-ui.dev/components/dialog/",
   "bugs": {

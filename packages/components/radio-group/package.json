@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/radio-group",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Headless, WAI-ARIA compliant RadioGroup component for Qwik: a set of checkable buttons where only one item can be checked at a time.",
   "homepage": "https://leve-ui.dev/components/radio-group/",
   "bugs": {

@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/number-input",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Headless, WAI-ARIA compliant NumberInput component for Qwik: numeric text field with increment/decrement triggers and locale-aware formatting.",
   "homepage": "https://leve-ui.dev/components/number-input/",
   "bugs": {

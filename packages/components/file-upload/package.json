@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/file-upload",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Headless, WAI-ARIA compliant FileUpload component for Qwik: drag-and-drop and click file upload with validation and form support.",
   "homepage": "https://leve-ui.dev/components/file-upload/",
   "bugs": {

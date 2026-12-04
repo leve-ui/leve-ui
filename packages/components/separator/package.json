@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/separator",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Headless, WAI-ARIA compliant Separator component for Qwik: visually or semantically separates content.",
   "homepage": "https://leve-ui.dev/components/separator/",
   "bugs": {

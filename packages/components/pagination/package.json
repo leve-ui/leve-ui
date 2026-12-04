@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/pagination",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Headless, WAI-ARIA compliant Pagination component for Qwik: navigation for moving across pages of content, supporting button and link modes.",
   "homepage": "https://leve-ui.dev/components/pagination/",
   "bugs": {

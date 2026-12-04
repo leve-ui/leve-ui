@@ -1,5 +1,64 @@
 # @leve-ui/core
 
+## 0.4.0
+
+### Minor Changes
+
+- [#266](https://github.com/leve-ui/leve-ui/pull/266) [`2d400ec`](https://github.com/leve-ui/leve-ui/commit/2d400ec493af392571d816bfa5cf33558fd7563a) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Add `getValue$` prop to `Clipboard.Root` for lazy/DOM value resolution and keep `value` reactive across prop updates.
+
+- [#256](https://github.com/leve-ui/leve-ui/pull/256) [`c0cffbd`](https://github.com/leve-ui/leve-ui/commit/c0cffbd199cf6ccdb8d3d068ee8a5aa12efbc632) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Add the Listbox component (`@leve-ui/listbox`) following the WAI-ARIA APG Listbox pattern with single and multiple selection, option groups, typeahead, range selection, and `aria-activedescendant` focus management.
+
+- [#258](https://github.com/leve-ui/leve-ui/pull/258) [`9b4e203`](https://github.com/leve-ui/leve-ui/commit/9b4e2033910288a718465350a2654e4b651203e2) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Add `@leve-ui/select` component and re-export it from `@leve-ui/core`
+
+- [#255](https://github.com/leve-ui/leve-ui/pull/255) [`4aa77db`](https://github.com/leve-ui/leve-ui/commit/4aa77db09d153aa08460fe43863b6c42b769a5e3) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Add the Steps component (`@leve-ui/steps`) for multi-step workflows with linear mode, vertical orientation, and controlled state support.
+
+- [#257](https://github.com/leve-ui/leve-ui/pull/257) [`aad2521`](https://github.com/leve-ui/leve-ui/commit/aad25215e2c5baa354a564f3399f20b6ebd3d775) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Add the Tree View component (`@leve-ui/tree-view`) following the WAI-ARIA APG Tree View pattern with roving tabindex, single/multiple selection, controlled/uncontrolled expansion, and keyboard navigation.
+
+### Patch Changes
+
+- [#279](https://github.com/leve-ui/leve-ui/pull/279) [`a683aa6`](https://github.com/leve-ui/leve-ui/commit/a683aa60d2e2f3e765453cad4424e2e06aa5c415) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Add a README to the npm package and a one-line summary to the package description.
+- Updated dependencies [[`a683aa6`](https://github.com/leve-ui/leve-ui/commit/a683aa60d2e2f3e765453cad4424e2e06aa5c415), [`2d400ec`](https://github.com/leve-ui/leve-ui/commit/2d400ec493af392571d816bfa5cf33558fd7563a), [`c0cffbd`](https://github.com/leve-ui/leve-ui/commit/c0cffbd199cf6ccdb8d3d068ee8a5aa12efbc632), [`9b4e203`](https://github.com/leve-ui/leve-ui/commit/9b4e2033910288a718465350a2654e4b651203e2), [`4aa77db`](https://github.com/leve-ui/leve-ui/commit/4aa77db09d153aa08460fe43863b6c42b769a5e3), [`aad2521`](https://github.com/leve-ui/leve-ui/commit/aad25215e2c5baa354a564f3399f20b6ebd3d775), [`8f0a733`](https://github.com/leve-ui/leve-ui/commit/8f0a73385afb281f8b414246c9a1dd8007c83ff8)]:
+  - @leve-ui/accordion@0.1.3
+  - @leve-ui/alert@0.2.2
+  - @leve-ui/avatar@0.1.3
+  - @leve-ui/breadcrumb@0.2.2
+  - @leve-ui/checkbox@0.3.1
+  - @leve-ui/clipboard@0.2.0
+  - @leve-ui/collapsible@0.1.3
+  - @leve-ui/combobox@0.2.1
+  - @leve-ui/dialog@0.1.2
+  - @leve-ui/drawer@0.1.2
+  - @leve-ui/editable@0.1.1
+  - @leve-ui/field@0.3.1
+  - @leve-ui/fieldset@0.2.2
+  - @leve-ui/file-upload@0.1.1
+  - @leve-ui/hover-card@0.1.2
+  - @leve-ui/label@0.1.3
+  - @leve-ui/listbox@0.1.0
+  - @leve-ui/menu@0.1.2
+  - @leve-ui/meter@0.1.3
+  - @leve-ui/number-input@0.1.1
+  - @leve-ui/pagination@0.1.1
+  - @leve-ui/password-input@0.1.1
+  - @leve-ui/pin-input@0.1.1
+  - @leve-ui/popover@0.1.2
+  - @leve-ui/progress@0.1.3
+  - @leve-ui/radio-group@0.3.1
+  - @leve-ui/rating-group@0.1.1
+  - @leve-ui/select@0.1.0
+  - @leve-ui/separator@0.1.3
+  - @leve-ui/slider@0.1.1
+  - @leve-ui/steps@0.1.0
+  - @leve-ui/switch@0.3.1
+  - @leve-ui/tabs@0.2.2
+  - @leve-ui/tags-input@0.1.1
+  - @leve-ui/toast@0.1.2
+  - @leve-ui/toggle@0.2.2
+  - @leve-ui/toggle-group@0.2.2
+  - @leve-ui/toolbar@0.1.2
+  - @leve-ui/tooltip@0.1.2
+  - @leve-ui/tree-view@0.1.0
+
 ## 0.3.0
 
 ### Minor Changes
