@@ -4,6 +4,11 @@
     "translation": "最大値です。",
     "where": ["props: Meter.Root max", "props: Progress.Root max"]
   },
+  "002358ad7490dbf1": {
+    "source": "Multiple only. Selects all enabled options.",
+    "translation": "複数選択のみ。有効なすべてのオプションを選択します。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
   "003081783c8fe05a": {
     "source": "A panel that opens next to the content while the page stays usable, such as the details of a row in a table.",
     "translation": "テーブル行の詳細など、ページが操作可能なままコンテンツの横に開くパネルです。",
@@ -59,15 +64,20 @@
     "translation": "この個別のタグアイテムを無効にします。",
     "where": ["props: TagsInput.Item disabled"]
   },
-  "02eabf8e8a719d33": {
-    "source": "Input components: Number Input, Password Input, Pin Input, Slider, Rating Group, Clipboard, File Upload and Pagination.",
-    "translation": "入力コンポーネント：Number Input、Password Input、Pin Input、Slider、Rating Group、Clipboard、File Upload、Pagination。",
-    "where": ["src/routes/(en)/(docs)/overview/roadmap/index.mdx"]
+  "030ffb646ebf0805": {
+    "source": "The item's <x0/>",
+    "translation": "アイテムの<x0/>",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "0374789054c14996": {
     "source": "Parts that are hidden, such as closed Collapsible content or inactive Tabs panels, use the <x0/> attribute. If your CSS sets <x1/> on such a part, add a rule so that it stays hidden:",
     "translation": "閉じたCollapsibleのコンテンツや非アクティブなTabsのパネルなど、非表示になるパーツは<x0/>属性を使用します。そのようなパーツにCSSで<x1/>を設定する場合は、非表示のままになるようルールを追加してください。",
     "where": ["src/routes/(en)/(docs)/overview/styling/index.mdx"]
+  },
+  "03a7185ce76d18ca": {
+    "source": "Disables all items in the tree view.",
+    "translation": "ツリービュー内のすべてのアイテムを無効化します。",
+    "where": ["props: TreeView.Root disabled"]
   },
   "03af1d3996be4103": {
     "source": "<x0/> / <x1/> (on <x2/>)",
@@ -162,10 +172,16 @@
     "source": "Whether arrow keys wrap from the last item to the first and vice versa.",
     "translation": "矢印キーで最後の項目から最初の項目へ、またはその逆に循環するかどうかです。",
     "where": [
+      "props: Listbox.Root loop",
       "props: RadioGroup.Root loop",
       "props: ToggleGroup.Root loop",
       "props: Toolbar.Root loop"
     ]
+  },
+  "05c77372e01b831e": {
+    "source": "Whether multiple tree items can be selected at once.",
+    "translation": "複数のツリーアイテムを同時に選択できるかどうかです。",
+    "where": ["props: TreeView.Root multiple"]
   },
   "05efdaca0a3508dd": {
     "source": "Selects the focused item's value.",
@@ -205,13 +221,29 @@
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/popover/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/tooltip/index.mdx"
     ]
+  },
+  "07028f9de99266e1": {
+    "source": "Called when the selected value changes.",
+    "translation": "選択された値が変更されたときに呼び出されます。",
+    "where": ["props: Select.Root onValueChange$"]
   },
   "074221d22653f257": {
     "source": "Pass <x0/> to <x1/>, <x2/>, and <x3/> to render <x4/> elements. You can also pass a router link component such as Qwik City's <x5/> to <x6/>:",
     "translation": "<x1/>、<x2/>、および<x3/>に<x0/>を渡すと、<x4/>要素がレンダリングされます。Qwik Cityの<x5/>などのルーターリンクコンポーネントを<x6/>に渡すこともできます。",
     "where": ["src/routes/(en)/(docs)/components/pagination/index.mdx"]
+  },
+  "076c28554779cd3d": {
+    "source": "Whether a value is required in a form. Inside a Field, the Field's <x0/> also applies.",
+    "translation": "フォームで値が必須かどうかを指定します。Field内では、Fieldの<x0/>も適用されます。",
+    "where": ["props: Select.Root required"]
+  },
+  "0787c618840ddfa7": {
+    "source": "<x0/> on <x1/> prevents opening and disables <x2/> and <x3/>.",
+    "translation": "<x1/>に<x0/>を指定すると開くことができなくなり、<x2/>と<x3/>が無効になります。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
   },
   "07a815a8d68a39a1": {
     "source": "Use <x0>uncontrolled</x0> when only the component needs the state, for example a disclosure that the user opens and closes.",
@@ -227,6 +259,7 @@
       "props: Menu.Content alignOffset",
       "props: Menu.SubContent alignOffset",
       "props: Popover.Content alignOffset",
+      "props: Select.Content alignOffset",
       "props: Tooltip.Content alignOffset"
     ]
   },
@@ -245,6 +278,11 @@
     "translation": "SubmitTrigger",
     "where": ["src/routes/(en)/(docs)/components/editable/index.mdx"]
   },
+  "08d342aab42d67bd": {
+    "source": "Use <x0/> to read and update the selected value with a signal. Setting it to <x1/> restores the placeholder.",
+    "translation": "シグナルで選択された値を読み取りおよび更新するには、<x0/>を使用します。<x1/>を設定するとプレースホルダーに戻ります。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "08deae58f01f55bd": {
     "source": "Button that copies the value to the clipboard when activated.",
     "translation": "アクティブ化されたときに値をクリップボードにコピーするボタンです。",
@@ -259,11 +297,6 @@
     "source": "Marks the password input as read-only. Inside a Field, the Field's <x0/> also applies.",
     "translation": "パスワード入力を読み取り専用にします。Field内では、Fieldの<x0/>も適用されます。",
     "where": ["props: PasswordInput.Root readOnly"]
-  },
-  "09486b13c84f951c": {
-    "source": "Use <x0/> for a native <x1/> control.",
-    "translation": "ネイティブの<x1/>コントロールには<x0/>を使用します。",
-    "where": ["src/routes/(en)/(docs)/components/field/index.mdx"]
   },
   "096970ad72c1651d": {
     "source": "Disables the next page trigger. Automatically disabled when on the last page.",
@@ -289,6 +322,11 @@
     "source": "The initial list of files (uncontrolled).",
     "translation": "ファイルの初期リストです（非制御）。",
     "where": ["props: FileUpload.Root defaultFiles"]
+  },
+  "0a48daf3d491eda3": {
+    "source": "Present when its parent item or the Root is disabled",
+    "translation": "親アイテムまたはRootが無効化されている場合に付与",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "0a92e19dcf195490": {
     "source": "What the Field sets on the control",
@@ -356,6 +394,7 @@
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/label/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
@@ -366,8 +405,10 @@
       "src/routes/(en)/(docs)/components/progress/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/separator/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
@@ -375,7 +416,8 @@
       "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx",
-      "src/routes/(en)/(docs)/components/tooltip/index.mdx"
+      "src/routes/(en)/(docs)/components/tooltip/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
   },
   "0b6580a290c6b84f": {
@@ -390,6 +432,7 @@
       "props: HoverCard.Content sideOffset",
       "props: Menu.Content sideOffset",
       "props: Popover.Content sideOffset",
+      "props: Select.Content sideOffset",
       "props: Tooltip.Content sideOffset"
     ]
   },
@@ -428,6 +471,11 @@
     "translation": "<x0/>を持つタブのリストです。",
     "where": ["src/routes/(en)/(docs)/components/tabs/index.mdx"]
   },
+  "0c24b736bc784f48": {
+    "source": "<x0/> renders <x1/>, named by its <x2/>. <x3/> is hidden from assistive technologies with <x4/>, since <x5/> conveys the state.",
+    "translation": "<x0/>は、<x2/>によって名前付けされた<x1/>をレンダリングします。<x5/>が状態を伝えるため、<x3/>は<x4/>によって支援技術から隠されます。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "0c3bce28803843e2": {
     "source": "The values of the items that are open initially (uncontrolled).",
     "translation": "初期状態で開いているアイテムの値です（非制御）。",
@@ -453,10 +501,20 @@
     "translation": "最初または最後の有効な入力へフォーカスを移動します。",
     "where": ["src/routes/(en)/(docs)/components/pin-input/index.mdx"]
   },
+  "0cd2452306dc01fb": {
+    "source": "Closes the listbox and moves focus to the next focusable element.",
+    "translation": "リストボックスを閉じ、次のフォーカス可能な要素にフォーカスを移動します。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "0cd9bc1953dff319": {
     "source": "<x0/> (default) for results of a user action, announced right away. <x1/> for background tasks, announced after the current speech.",
     "translation": "<x0/>（デフォルト）はユーザー操作の結果向けで、すぐに読み上げられます。<x1/>はバックグラウンドタスク向けで、現在の読み上げの後に読み上げられます。",
     "where": ["src/routes/(en)/(docs)/components/toast/index.mdx"]
+  },
+  "0d03d23f2c51fe71": {
+    "source": "Moves focus to the next visible enabled item whose label starts with the typed characters.",
+    "translation": "入力された文字でラベルが始まる、次の表示されている有効なアイテムにフォーカスを移動します。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "0d1f93ce9fa4f76f": {
     "source": "Called when the numeric value changes.",
@@ -493,6 +551,14 @@
     "translation": "フォームフィールドにはWAI-ARIA APGパターンがありません。Fieldはネイティブの<x0/>、<x1/>、<x2/>、<x3/>要素を使用し、それらを<x4/>、<x5/>、<x6/>で関連付けます。",
     "where": ["src/routes/(en)/(docs)/components/field/index.mdx"]
   },
+  "0de4d4feeff6d966": {
+    "source": "Present when no option is selected",
+    "translation": "オプションが選択されていない場合に存在します。",
+    "where": [
+      "src/routes/(en)/(docs)/components/select/index.mdx",
+      "src/routes/(en)/(docs)/overview/styling/index.mdx"
+    ]
+  },
   "0e10ff85f9eb213f": {
     "source": "The side of the SubTrigger to place the submenu on. It flips when there is no room.",
     "translation": "サブメニューを配置するSubTriggerの辺です。スペースがない場合は反転します。",
@@ -521,6 +587,7 @@
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/progress/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx"
     ]
@@ -545,7 +612,9 @@
     "translation": "<x0/>が<x1/>のときに付与されます",
     "where": [
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
-      "src/routes/(en)/(docs)/components/pagination/index.mdx"
+      "src/routes/(en)/(docs)/components/pagination/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
   },
   "0ed77fd2619ba8ab": {
@@ -566,7 +635,8 @@
     "translation": "反転後の最終的な配置側",
     "where": [
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
-      "src/routes/(en)/(docs)/components/menu/index.mdx"
+      "src/routes/(en)/(docs)/components/menu/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx"
     ]
   },
   "0f40e54a3bce8566": {
@@ -589,10 +659,25 @@
     "translation": "設定先",
     "where": ["src/routes/(en)/(docs)/overview/styling/index.mdx"]
   },
+  "0f80e5de428ddac1": {
+    "source": "Set <x0/> on any <x1/> that has a child <x2/>, so <x3/> is emitted accurately during SSR and omitted on leaf items.",
+    "translation": "子に<x2/>を持つ<x1/>には<x0/>を設定してください。これにより、SSR時に<x3/>が正確に出力され、リーフアイテムでは省略されます。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+  },
+  "0fc63eb29343f0b2": {
+    "source": "<x0/> renders <x1/>, named by its <x2/>. <x3/> is hidden from assistive technologies with <x4/>, since <x5/> conveys the selection state.",
+    "translation": "<x0/>は<x2/>によって名前が付けられた<x1/>をレンダリングします。<x5/>が選択状態を伝えるため、<x3/>は<x4/>によって支援技術から隠されます。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
   "10046ced36b1f9e0": {
     "source": "Configure <x0/>, <x1/>, <x2/>, and <x3/> (for <x4/> / <x5/>).",
     "translation": "<x0/>、<x1/>、<x2/>、および<x3/>（<x4/> / <x5/>用）を設定します。",
     "where": ["src/routes/(en)/(docs)/components/number-input/index.mdx"]
+  },
+  "1012e8cdd3237102": {
+    "source": "Whether the select value is invalid. Inside a Field, the Field's <x0/> also applies.",
+    "translation": "選択値が無効かどうかを指定します。Field内では、Fieldの<x0/>も適用されます。",
+    "where": ["props: Select.Trigger invalid"]
   },
   "1017dc26a2f296a4": {
     "source": "Called when the card is shown or hidden by a user interaction.",
@@ -609,6 +694,11 @@
     "translation": "表示または非表示にされるコンテンツです。",
     "where": ["src/routes/(en)/(docs)/components/collapsible/index.mdx"]
   },
+  "10dcbc54756bc8f3": {
+    "source": "The label for the trigger and the accessible name of the listbox.",
+    "translation": "トリガーのラベルおよびリストボックスのアクセシブルな名前です。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "10ebbe0cb193c785": {
     "source": "<x0/> (on <x1/>)",
     "translation": "<x0/>（<x1/>上）",
@@ -624,10 +714,30 @@
     "translation": "<x0>WAI-ARIA APG Spinbuttonパターン</x0>に準拠しています。",
     "where": ["src/routes/(en)/(docs)/components/number-input/index.mdx"]
   },
+  "1160a1b1805cf411": {
+    "source": "Inside a <x0>Field</x0>, the trigger receives the Field's id, label, description, error message, <x1/>, <x2/>, and <x3/> states.",
+    "translation": "<x0>Field</x0>内では、トリガーはFieldのid、ラベル、説明、エラーメッセージ、および<x1/>、<x2/>、<x3/>の状態を受け取ります。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
+  "118748e5dcf37923": {
+    "source": "Field and Form",
+    "translation": "Fieldとフォーム",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
+  "118d501f9529d014": {
+    "source": "<x0/> on <x1/> disables that item (and any items nested inside it), and <x2/> on <x3/> disables the whole tree. Arrow keys and typeahead skip disabled items.",
+    "translation": "<x1/>の<x0/>はそのアイテム（およびその内部にネストされたすべてのアイテム）を無効化し、<x3/>の<x2/>はツリー全体を無効化します。矢印キーと先行入力は無効化されたアイテムをスキップします。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+  },
   "11d23ccf7b047e4c": {
     "source": "Alphanumeric",
     "translation": "英数字",
     "where": ["src/routes/(en)/(docs)/components/pin-input/index.mdx"]
+  },
+  "122b4a51c234bfd0": {
+    "source": "A signal with the values of the selected items (controlled).",
+    "translation": "選択された項目の値を持つシグナルです（制御済み）。",
+    "where": ["props: Listbox.Root bind:value", "props: TreeView.Root bind:value"]
   },
   "12610309c86c70d2": {
     "source": "Complies with the <x0>Accordion WAI-ARIA design pattern</x0>.",
@@ -644,6 +754,8 @@
     "translation": "ItemText",
     "where": [
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx"
     ]
   },
@@ -672,6 +784,11 @@
     "translation": "一度に複数のファイルを選択できるかどうかを指定します。",
     "where": ["props: FileUpload.Root multiple"]
   },
+  "13ed17678520ef9b": {
+    "source": "<x0/> renders <x1/>, named by the label. Options render <x2/> with <x3/>; disabled options render <x4/> and are skipped by arrow keys and typeahead.",
+    "translation": "<x0/>はラベルによって名前付けされた<x1/>をレンダリングします。オプションは<x3/>付きの<x2/>をレンダリングし、無効なオプションは<x4/>をレンダリングして矢印キーとタイプアヘッドでスキップされます。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "1405a63e8a78b85c": {
     "source": "Character",
     "translation": "文字",
@@ -683,7 +800,8 @@
     "where": [
       "src/routes/(en)/(docs)/components/accordion/index.mdx",
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
-      "src/routes/(en)/(docs)/components/toggle-group/index.mdx"
+      "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
   },
   "141a1cf506c960ae": {
@@ -747,7 +865,12 @@
   "14f34284b05437cd": {
     "source": "Slider",
     "translation": "Slider",
-    "where": ["src/routes/(en)/(docs)/components/slider/index.mdx", "src/routes/(en)/index.tsx"]
+    "where": ["src/routes/(en)/(docs)/components/slider/index.mdx"]
+  },
+  "14fd4831091a3437": {
+    "source": "Focus stays on the trigger, so style the highlighted option with <x0/>, not <x1/>.",
+    "translation": "フォーカスはトリガーに留まるため、ハイライトされたオプションのスタイル設定には<x1/>ではなく<x0/>を使用します。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
   },
   "151b9d8818d6c78f": {
     "source": "Moves focus to the last enabled item.",
@@ -757,7 +880,7 @@
   "152256c3c470a9c7": {
     "source": "Whether ArrowDown on the last item moves to the first one, and ArrowUp on the first to the last.",
     "translation": "最後のアイテムでArrowDownを押したときに最初のアイテムへ移動し、最初のアイテムでArrowUpを押したときに最後のアイテムへ移動するかどうかです。",
-    "where": ["props: Combobox.Root loop", "props: Menu.Root loop"]
+    "where": ["props: Combobox.Root loop", "props: Menu.Root loop", "props: Select.Root loop"]
   },
   "1539e8061467195e": {
     "source": "When the percentage alone does not describe the progress (for example, \"3 of 10 files\"), set <x0/>.",
@@ -768,6 +891,11 @@
     "source": "Shared <x0/> attribute passed to descendant <x1/> elements.",
     "translation": "子孫の<x1/>要素に渡される共有の<x0/>属性。",
     "where": ["props: Checkbox.Group name"]
+  },
+  "1544818e549d0b4b": {
+    "source": "Typeahead: jumps to the matching enabled option (and opens the listbox if closed).",
+    "translation": "タイプアヘッド：一致する有効なオプションにジャンプします（閉じている場合はリストボックスを開きます）。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
   },
   "1546641064d28d21": {
     "source": "Size percentage from start to end thumb",
@@ -839,6 +967,11 @@
     "translation": "<x0>M1: スタンドアロン</x0>",
     "where": ["src/routes/(en)/(docs)/overview/roadmap/index.mdx"]
   },
+  "166dc176f371769d": {
+    "source": "Each <x0/> renders <x1/> with <x2/>, <x3/> (computed from nesting depth or <x4/>), and roving <x5/> (<x6/> on the active tab stop, <x7/> on all other items).",
+    "translation": "各<x0/>は、<x2/>、<x3/>（ネストの深さまたは<x4/>から算出）、およびロービング<x5/>（アクティブなタブストップでは<x6/>、その他のすべてのアイテムでは<x7/>）を備えた<x1/>をレンダリングします。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+  },
   "167cd5bf3eae73dc": {
     "source": "Wraps the image and the fallback, and tracks the loading status.",
     "translation": "画像とフォールバックをラップし、読み込み状態を追跡します。",
@@ -853,6 +986,11 @@
     "source": "The value is always an array of the pressed items' values, also with <x0/> (empty or one value). It is uncontrolled with <x1/>, or controlled with <x2/>. <x3/> is called when the pressed items change. With <x4/>, pressing the pressed item releases it.",
     "translation": "値は<x0/>の場合も含めて常に押された項目の値の配列（空または1つの値）になります。<x1/>で非制御、<x2/>で制御されます。押された項目が変更されると<x3/>が呼び出されます。<x4/>の場合、押された項目を押すと解除されます。",
     "where": ["src/routes/(en)/(docs)/components/toggle-group/index.mdx"]
+  },
+  "16e8842219584f49": {
+    "source": "The tree container (<x0/>). Holds selection, expansion, and focus state.",
+    "translation": "ツリーコンテナ（<x0/>）です。選択、展開、フォーカスの状態を保持します。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "1738da394425e3c0": {
     "source": "The Content gets inline <x0/>, <x1/> and <x2/> while it is open, since its position depends on the Trigger. It matches <x3/> while shown; use it with <x4/> to animate it. Set <x5/> (for example <x6/>) only on <x7/>: on the Content itself, it would override the browser's <x8/> of the closed popover.",
@@ -932,6 +1070,16 @@
     "translation": "コントロール側",
     "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
   },
+  "196505d86794f8e8": {
+    "source": "Moves focus into or out of the listbox. When focused, highlights the first selected enabled option or the first enabled option.",
+    "translation": "リストボックスの内外にフォーカスを移動します。フォーカス時には、最初に選択されている有効なオプション、または最初の有効なオプションをハイライトします。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
+  "19a915df24a59b21": {
+    "source": "Horizontal only. Moves highlight to the next / previous enabled option (reversed in RTL). Wraps when <x0/> is <x1/>.",
+    "translation": "横方向のみ。ハイライトを次／前の有効なオプションに移動します（RTLでは逆方向になります）。<x0/>が<x1/>の場合はループします。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
   "1a0b54d48a732bad": {
     "source": "The button that opens and closes the content.",
     "translation": "コンテンツを開閉するボタンです。",
@@ -941,6 +1089,11 @@
     "source": "Set to <x0/> when a <x1/> is rendered, so that the control is described by it (<x2/>).",
     "translation": "<x1/>がレンダリングされるときに<x0/>を設定し、コントロールがそれによって説明されるようにします（<x2/>）。",
     "where": ["props: Field.Root hasDescription"]
+  },
+  "1a40cf3957021d2d": {
+    "source": "Total number of steps. Used to clamp the active step and disable <x0/> on the last step.",
+    "translation": "ステップの合計数です。アクティブなステップの範囲制限や、最後のステップで<x0/>を無効にするために使用されます。",
+    "where": ["props: Steps.Root count"]
   },
   "1a4806b553ca6e6e": {
     "source": "Toasts close on their own only while the user is not on them: the timer pauses while the pointer is over the Region, focus is in it, the window is in the background, or a toast is being swiped. A toast with an Action never closes on its own.",
@@ -977,7 +1130,9 @@
     "translation": "GroupLabel",
     "where": [
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
-      "src/routes/(en)/(docs)/components/menu/index.mdx"
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
+      "src/routes/(en)/(docs)/components/menu/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx"
     ]
   },
   "1ae19334ea040167": {
@@ -1009,6 +1164,11 @@
     "source": "The maximum value of the slider.",
     "translation": "スライダーの最大値です。",
     "where": ["props: Slider.Root max"]
+  },
+  "1bf3d3655e894593": {
+    "source": "Called when the selected items change.",
+    "translation": "選択された項目が変更されたときに呼び出されます。",
+    "where": ["props: Listbox.Root onValueChange$", "props: TreeView.Root onValueChange$"]
   },
   "1c0807d164d01eb8": {
     "source": "Hides the tooltip. Focus stays on the Trigger.",
@@ -1075,6 +1235,11 @@
     "translation": "ファイルアップロードコントロールを読み取り専用としてマークします。Field内では、継承された<x0/>も適用されます。",
     "where": ["props: FileUpload.Root readOnly"]
   },
+  "1d275f81c6b356ae": {
+    "source": "Groups and Looping",
+    "translation": "グループとループ",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "1d289028b79437ae": {
     "source": "Attribute",
     "translation": "属性",
@@ -1100,6 +1265,24 @@
     "translation": "同時に選択できるチェックボックスの最大数。",
     "where": ["props: Checkbox.Group maxSelectedValues"]
   },
+  "1dc2b7e61b8a984e": {
+    "source": "It has the <x0/> attribute while the option is unselected. If you set <x1/> on it, hide it again with <x2/>.",
+    "translation": "オプションが選択されていない間、<x0/>属性が付与されます。<x1/>を設定する場合は、<x2/>で再び非表示にしてください。",
+    "where": [
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx"
+    ]
+  },
+  "1de3df70ddf4faab": {
+    "source": "Steps",
+    "translation": "Steps",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
+  },
+  "1e5a9df4415f53ba": {
+    "source": "Wraps the parts and holds the selected value and open state.",
+    "translation": "パーツをラップし、選択された値と開閉状態を保持します。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "1e89ce7018a70971": {
     "source": "Fills the current slot with a valid character and moves focus to the next input.",
     "translation": "現在のスロットに有効な文字を入力し、次の入力へフォーカスを移動します。",
@@ -1108,7 +1291,10 @@
   "1ea82bf9f1b89257": {
     "source": "NextTrigger",
     "translation": "NextTrigger",
-    "where": ["src/routes/(en)/(docs)/components/pagination/index.mdx"]
+    "where": [
+      "src/routes/(en)/(docs)/components/pagination/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx"
+    ]
   },
   "1eb2aeb65840c836": {
     "source": "Holds the value to copy, manages the timed <x0/> state, and announces copy confirmation.",
@@ -1135,6 +1321,11 @@
     "translation": "垂直スライダーにするには<x0/>を設定します。",
     "where": ["src/routes/(en)/(docs)/components/slider/index.mdx"]
   },
+  "1f57682a7793383e": {
+    "source": "Closes the listbox without changing the value and keeps focus on the trigger.",
+    "translation": "値を変更せずにリストボックスを閉じ、フォーカスをトリガーに維持します。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "1f87d7e05144349d": {
     "source": "Whether to flip and shift the tooltip to keep it in the viewport.",
     "translation": "ビューポート内に収めるためにツールチップを反転・シフトするかどうかを指定します。",
@@ -1149,6 +1340,11 @@
     "source": "Styling a parent by a child's state",
     "translation": "子の状態に応じた親のスタイリング",
     "where": ["src/routes/(en)/(docs)/overview/styling/index.mdx"]
+  },
+  "1feb3ee30f800cbb": {
+    "source": "0-based nesting depth (<x0/> at the root level)",
+    "translation": "0始まりのネストの深さ（ルートレベルでは<x0/>）",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "1ff57a29d7c9d11b": {
     "source": "Next",
@@ -1220,11 +1416,6 @@
     "translation": "Field内ではIDがFieldから取得され、<x0/>は無視されます（<x1>ADR 0024</x1>）。",
     "where": ["src/routes/(en)/(docs)/components/switch/index.mdx"]
   },
-  "232f3f03eb6d2e70": {
-    "source": "Each <x0/> outputs a default <x1/> such as <x2/> (when <x3/> is set) or <x4/>.",
-    "translation": "各<x0/>は、<x2/>（<x3/>が設定されている場合）や<x4/>などのデフォルトの<x1/>を出力します。",
-    "where": ["src/routes/(en)/(docs)/components/pin-input/index.mdx"]
-  },
   "234815b142b27c34": {
     "source": "The final side of the Content",
     "translation": "Contentの最終的な配置側",
@@ -1259,6 +1450,11 @@
     "source": "Inside a <x0/>, <x1/> points to the input, and <x2/>, <x3/>, and inherited states are wired automatically.",
     "translation": "<x0/>内では、<x1/>が入力欄を参照し、<x2/>、<x3/>、および継承される状態が自動的に連携されます。",
     "where": ["src/routes/(en)/(docs)/components/tags-input/index.mdx"]
+  },
+  "241aeecc493b2c7c": {
+    "source": "Ordered list container for step items.",
+    "translation": "ステップアイテム用の順序付きリストコンテナです。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
   },
   "241f3712f54ce5b4": {
     "source": "The initial PIN value array (uncontrolled).",
@@ -1425,6 +1621,11 @@
     "translation": "Alertは<x0>Alert WAI-ARIAデザインパターン</x0>に準拠しています。",
     "where": ["src/routes/(en)/(docs)/components/alert/index.mdx"]
   },
+  "295379bf42d8b4cf": {
+    "source": "The text displayed in <x0/> when the option is selected.",
+    "translation": "オプションが選択されたときに<x0/>に表示されるテキストです。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "29a066710463b87a": {
     "source": "Name the tab list with <x0/> or <x1/> on <x2/>.",
     "translation": "<x2/>の<x0/>または<x1/>でタブリストに名前を付けます。",
@@ -1440,11 +1641,6 @@
     "translation": "<x0/>（または<x1/>）は、<x3/> / <x4/>を介して<x2/>に関連付けられます。",
     "where": ["src/routes/(en)/(docs)/components/editable/index.mdx"]
   },
-  "2a0964606ea9e25c": {
-    "source": "Switch, Checkbox and Radio Group are built from a <x0/> (or elements with a <x1/>) so that you can style their inner parts. These elements do not take part in native forms by themselves. Add the <x2/> part to include the value in form submissions and <x3/>:",
-    "translation": "Switch、Checkbox、Radio Groupは、内部のパーツをスタイリングできるように<x0/>（または<x1/>を持つ要素）から構築されています。これらの要素自体はネイティブフォームには関与しません。フォーム送信や<x3/>に値を含めるには、<x2/>パーツを追加してください：",
-    "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
-  },
   "2a2844bb2596750b": {
     "source": "Present when on the first page, or when <x0/> is <x1/>",
     "translation": "最初のページにある場合、または<x0/>が<x1/>の場合に付与されます",
@@ -1458,12 +1654,21 @@
   "2a78025de6aae5e7": {
     "source": "Select",
     "translation": "Select",
-    "where": ["src/routes/(en)/(docs)/components/field/index.mdx", "src/routes/(en)/index.tsx"]
+    "where": [
+      "src/routes/(en)/(docs)/components/field/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
+      "src/routes/(en)/(docs)/overview/styling/index.mdx"
+    ]
   },
   "2aec5cfdeaf4cc8d": {
     "source": "Every part has a <x0/> attribute (the Root has <x1/>). Use it to style parts without adding classes, for example in a design system that wraps leve-ui:",
     "translation": "すべてのパーツには<x0/>属性（Rootには<x1/>）があります。たとえばleve-uiをラップするデザインシステムなどで、クラスを追加せずにパーツをスタイリングするために使用します。",
     "where": ["src/routes/(en)/(docs)/overview/styling/index.mdx"]
+  },
+  "2b03069240b2f610": {
+    "source": "Name the tree with <x0/> or <x1/> on <x2/> (<x3/>). When <x4/> is <x5/>, <x6/> is added.",
+    "translation": "<x2/>（<x3/>）に<x0/>または<x1/>を指定してツリーに名前を付けます。<x4/>が<x5/>の場合、<x6/>が追加されます。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "2b0ddb8da09ae446": {
     "source": "Disables this individual input.",
@@ -1561,6 +1766,11 @@
     "translation": "隠しinput要素はチェック状態、<x0/>、および<x1/>状態に追従し、<x4/>または<x5/>から<x2/>と<x3/>を継承するため、ネイティブのフォーム送信や<x6/>の検証が機能します（<x7>ADR 0026</x7>）。インラインスタイルで絶対配置されているため、<x8/>には<x9/>を指定してください。",
     "where": ["src/routes/(en)/(docs)/components/checkbox/index.mdx"]
   },
+  "2d7a5f286a69a73e": {
+    "source": "<x0/> has <x1/> so decorative chevrons and checkmarks do not clutter screen reader output or typeahead matching.",
+    "translation": "<x0/>には<x1/>が設定されているため、装飾用のシェブロンやチェックマークがスクリーンリーダーの出力や先行入力のマッチングを妨げません。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+  },
   "2d84071cca3ef6a0": {
     "source": "Inside <x0/>, <x1/>'s <x2/> attribute is wired to the first <x3/> (<x4/>).",
     "translation": "<x0/>内では、<x1/>の<x2/>属性が最初の<x3/>（<x4/>）に連携されます。",
@@ -1608,11 +1818,6 @@
     "source": "Moves focus backwards, in the same way.",
     "translation": "同様に、逆方向にフォーカスを移動します。",
     "where": ["src/routes/(en)/(docs)/components/drawer/index.mdx"]
-  },
-  "2ec1f632e52335a9": {
-    "source": "The Root also exposes <x0/>, <x1/> and <x2/> for styling.",
-    "translation": "Rootもスタイリング用に<x0/>、<x1/>、<x2/>を公開しています。",
-    "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
   },
   "2ee0df4b7c24b8ba": {
     "source": "<x0/> lays the group out in a row. It sets <x1/> and <x2/>.",
@@ -1725,6 +1930,11 @@
       "src/routes/(en)/(docs)/components/tags-input/index.mdx"
     ]
   },
+  "32fe680eaa654b58": {
+    "source": "Moves focus to the first or last visible enabled item.",
+    "translation": "最初または最後の表示されている有効なアイテムにフォーカスを移動します。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+  },
   "332d9533b46b6ab6": {
     "source": "Message announced to screen readers via the live region when copied.",
     "translation": "コピー時にライブリージョンを通じてスクリーンリーダーに通知されるメッセージです。",
@@ -1781,7 +1991,10 @@
     "where": [
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
-      "src/routes/(en)/(docs)/components/menu/index.mdx"
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
+      "src/routes/(en)/(docs)/components/menu/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
   },
   "35113d730f4cdcf8": {
@@ -1798,6 +2011,16 @@
     "source": "<x0>Getting started</x0>: install leve-ui and render your first component.",
     "translation": "<x0>はじめに</x0>：leve-uiをインストールし、最初のコンポーネントをレンダリングします。",
     "where": ["src/routes/(en)/(docs)/overview/introduction/index.mdx"]
+  },
+  "3563f72724be4162": {
+    "source": "Moves focus into the tree (to the active tab stop) or out of the tree.",
+    "translation": "フォーカスをツリー内（アクティブなタブストップ）またはツリー外に移動します。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+  },
+  "3567cfd116baaa6d": {
+    "source": "Pass <x0/> on <x1/> to allow selecting multiple items at once and set <x2/>.",
+    "translation": "<x1/>に<x0/>を渡すと、複数のアイテムを同時に選択できるようになり、<x2/>が設定されます。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "35813a3bc2daa077": {
     "source": "The placeholder character shown in empty inputs.",
@@ -1826,6 +2049,11 @@
     "source": "Marks the password input as required. Inside a Field, the Field's <x0/> also applies.",
     "translation": "パスワード入力を必須にします。Field内では、Fieldの<x0/>も適用されます。",
     "where": ["props: PasswordInput.Root required"]
+  },
+  "36686c4df0a69d54": {
+    "source": "Activates its parent step when clicked. Automatically disabled when blocked by <x0/> mode or item <x1/>.",
+    "translation": "クリックすると親のステップをアクティブにします。<x0/>モードまたはアイテムの<x1/>によってブロックされている場合は自動的に無効になります。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
   },
   "36896aefe16c400d": {
     "source": "A button that closes the popover. Use <x0/> to render another element or component.",
@@ -1858,6 +2086,11 @@
       "src/routes/(en)/(docs)/components/pin-input/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx"
     ]
+  },
+  "36f5894b1338888f": {
+    "source": "Resolves the text to copy lazily when the trigger is activated (for example by reading from the DOM). Takes precedence over <x0/>.",
+    "translation": "トリガーがアクティブになったときにコピーするテキストを遅延解決します（たとえばDOMから読み取るなど）。<x0/>より優先されます。",
+    "where": ["props: Clipboard.Root getValue$"]
   },
   "36fd976f80ddfe37": {
     "source": "Checkbox and Radio Items",
@@ -1894,6 +2127,11 @@
     "translation": "leve-uiにスタイルは含まれていますか？",
     "where": ["src/routes/(en)/(docs)/overview/faq/index.mdx"]
   },
+  "376cf4a104218a78": {
+    "source": "Represents a single step at <x0/> and sets <x1/> when active.",
+    "translation": "<x0/>の位置にある単一のステップを表し、アクティブなときに<x1/>を設定します。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
+  },
   "379cd645bee37758": {
     "source": "Where the Region is placed. Output as <x0/> on the Region and the toasts.",
     "translation": "Regionが配置される場所です。Regionとトーストに<x0/>として出力されます。",
@@ -1919,7 +2157,10 @@
     "translation": "ItemIndicator",
     "where": [
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
-      "src/routes/(en)/(docs)/components/menu/index.mdx"
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
+      "src/routes/(en)/(docs)/components/menu/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
   },
   "382ae13af1491849": {
@@ -2089,6 +2330,16 @@
     "translation": "アイテムを選択不可にするかどうかです。矢印キーではスキップされます。",
     "where": ["props: Combobox.Item disabled"]
   },
+  "3d1da09161c0caa0": {
+    "source": "Displays the selected option's text or a placeholder.",
+    "translation": "選択されたオプションのテキストまたはプレースホルダーを表示します。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
+  "3d428b4888a76f9d": {
+    "source": "Present when the enclosing item is a branch",
+    "translation": "囲んでいるアイテムがブランチである場合に付与",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+  },
   "3d4aa8b2bbc4e7f5": {
     "source": "The distance swiped so far, while <x0/>",
     "translation": "<x0/>の間にこれまでにスワイプされた距離",
@@ -2113,6 +2364,11 @@
     "source": "Navigation",
     "translation": "ナビゲーション",
     "where": ["src/components/header/header.tsx"]
+  },
+  "3dcef8e8ecf465b1": {
+    "source": "Each <x0/> renders <x1/> and <x2/>. Disabled options render <x3/> and are skipped by arrow keys, <x4/>/<x5/>, and typeahead.",
+    "translation": "各<x0/>は<x1/>と<x2/>をレンダリングします。無効なオプションは<x3/>をレンダリングし、矢印キー、<x4/>/<x5/>、およびタイプアヘッドでスキップされます。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
   },
   "3e03998480d243a8": {
     "source": "API stability",
@@ -2199,6 +2455,16 @@
     "translation": "ページネーションコントロールの順序なしリストです。アイテム、トリガー、省略記号を<x0/>で囲みます。",
     "where": ["src/routes/(en)/(docs)/components/pagination/index.mdx"]
   },
+  "417182c3786cdfc1": {
+    "source": "Activates the focused trigger or navigation button.",
+    "translation": "フォーカスされているトリガーまたはナビゲーションボタンをアクティブにします。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
+  },
+  "4184291571108e03": {
+    "source": "Disables this item and any nested items inside it.",
+    "translation": "このアイテムおよびその内部にネストされたすべてのアイテムを無効化します。",
+    "where": ["props: TreeView.Item disabled"]
+  },
   "418a4f7c137fa1a8": {
     "source": "The Label gets a generated <x0/> that the Root references with <x1/>. If you pass your own <x2/>, also pass the same value as <x3/> to the Root.",
     "translation": "Labelには自動生成された<x0/>が付与され、Rootはそれを<x1/>で参照します。独自の<x2/>を渡す場合は、同じ値を<x3/>としてRootにも渡してください。",
@@ -2216,6 +2482,11 @@
     "source": "Whether the content is open initially (uncontrolled).",
     "translation": "コンテンツが初期状態で開いているかどうかを指定します（非制御）。",
     "where": ["props: Collapsible.Root defaultOpen"]
+  },
+  "428c6210175a91c0": {
+    "source": "Use <x0/> for a native <x1/> control. For a custom-styled dropdown listbox, use <x2>Select</x2> inside <x3/> instead.",
+    "translation": "ネイティブの<x1/>コントロールには<x0/>を使用します。カスタムスタイルのドロップダウンリストボックスには、代わりに<x3/>内で<x2>Select</x2>を使用してください。",
+    "where": ["src/routes/(en)/(docs)/components/field/index.mdx"]
   },
   "42943443e8240179": {
     "source": "<x0>M2: Overlay</x0>",
@@ -2250,7 +2521,7 @@
   "43483fac661e06fb": {
     "source": "Whether to flip and shift the listbox to keep it in the viewport.",
     "translation": "ビューポート内に収まるようにリストボックスを反転・シフトするかどうかです。",
-    "where": ["props: Combobox.Content avoidCollisions"]
+    "where": ["props: Combobox.Content avoidCollisions", "props: Select.Content avoidCollisions"]
   },
   "435610ad334d0831": {
     "source": "The width of the Trigger (or Anchor)",
@@ -2261,6 +2532,11 @@
     "source": "When <x0/> is <x1/> and <x2/> is <x3/>, the trigger of the open item has <x4/>, because it cannot be closed.",
     "translation": "<x0/>が<x1/>かつ<x2/>が<x3/>の場合、開いている項目のトリガーは閉じることができないため、<x4/>が付与されます。",
     "where": ["src/routes/(en)/(docs)/components/accordion/index.mdx"]
+  },
+  "436e0f4ec78f84c9": {
+    "source": "The value of the item. Unique in the listbox.",
+    "translation": "アイテムの値です。リストボックス内で一意である必要があります。",
+    "where": ["props: Listbox.Item value"]
   },
   "441b46b7b5a23b79": {
     "source": "Set <x0/> to prevent interaction and remove thumbs from the tab order.",
@@ -2322,6 +2598,7 @@
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/label/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
@@ -2332,8 +2609,10 @@
       "src/routes/(en)/(docs)/components/progress/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/separator/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
@@ -2341,7 +2620,8 @@
       "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx",
-      "src/routes/(en)/(docs)/components/tooltip/index.mdx"
+      "src/routes/(en)/(docs)/components/tooltip/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
   },
   "44d97e4633f4174a": {
@@ -2402,7 +2682,8 @@
       "src/routes/(en)/(docs)/components/pin-input/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
-      "src/routes/(en)/(docs)/components/tags-input/index.mdx"
+      "src/routes/(en)/(docs)/components/tags-input/index.mdx",
+      "src/routes/(en)/(docs)/overview/styling/index.mdx"
     ]
   },
   "4637e99b28a1ce11": {
@@ -2420,6 +2701,11 @@
     "translation": "Textarea",
     "where": ["src/routes/(en)/(docs)/components/field/index.mdx"]
   },
+  "468eef7c4fff6bac": {
+    "source": "There is no dedicated WAI-ARIA APG pattern for Steps. Steps uses a semantic ordered list (<x0/> in <x1/> and <x2/> in <x3/>), sets <x4/> on the active step item, and hides decorative indicators and separators with <x5/>.",
+    "translation": "Stepsには専用のWAI-ARIA APGパターンはありません。Stepsはセマンティックな順序付きリスト（<x1/>内に<x0/>、<x3/>内に<x2/>）を使用し、アクティブなステップアイテムに<x4/>を設定し、装飾用のインジケーターやセパレーターを<x5/>で非表示にします。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
+  },
   "469d85078c95f5a3": {
     "source": "<x0/> turns an option on or off, and <x1/> selects one value of a <x2/>. Both take <x3/> signals like the other controls. Space changes them without closing the menu; a click or Enter changes them and closes it.",
     "translation": "<x0/>はオプションのオンまたはオフを切り替え、<x1/>は<x2/>の値を1つ選択します。どちらも他のコントロールと同様に<x3/>シグナルを受け取ります。Spaceではメニューを閉じずに状態を変更し、クリックまたはEnterでは状態を変更してメニューを閉じます。",
@@ -2429,6 +2715,11 @@
     "source": "Whether to set <x0/> on the first input.",
     "translation": "最初の入力に<x0/>を設定するかどうかを指定します。",
     "where": ["props: PinInput.Root otp"]
+  },
+  "46dbc2d92fe01b2f": {
+    "source": "Nested group of child items (<x0/>). Hidden while its parent branch is collapsed.",
+    "translation": "子アイテムのネストされたグループ（<x0/>）です。親ブランチが折りたたまれている間は非表示になります。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "472590ae974d4c1f": {
     "source": "Provider",
@@ -2482,6 +2773,8 @@
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/popover/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tooltip/index.mdx"
     ]
@@ -2500,6 +2793,11 @@
     "source": "A panel that blocks the page, such as the navigation menu on small screens.",
     "translation": "小画面でのナビゲーションメニューなど、ページをブロックするパネルです。",
     "where": ["src/routes/(en)/(docs)/components/drawer/index.mdx"]
+  },
+  "480ccf600b800350": {
+    "source": "0-based index of this step item.",
+    "translation": "このステップアイテムの0始まりのインデックスです。",
+    "where": ["props: Steps.Item index"]
   },
   "480df747380a30c4": {
     "source": "Edits the draft value. Renders <x0/> when <x1/> is <x2/>.",
@@ -2551,6 +2849,11 @@
     "translation": "チェック状態は<x0/>で非制御、または<x1/>で制御されます。ユーザーが変更すると<x2/>が呼び出されます。<x3/>状態のチェックボックスを切り替えるとチェック状態になります。<x4/>内では、グループの選択された値と照合するために<x5/>を渡します。",
     "where": ["src/routes/(en)/(docs)/components/checkbox/index.mdx"]
   },
+  "49256d7a3eec4f5a": {
+    "source": "Multiple + horizontal only. Moves highlight and extends range selection.",
+    "translation": "複数選択かつ横方向のみ。ハイライトを移動し、範囲選択を拡張します。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
   "49506ddda20cb93e": {
     "source": "Moves focus to the first / last enabled item.",
     "translation": "最初または最後の有効な項目にフォーカスを移動します。",
@@ -2576,6 +2879,11 @@
     "translation": "初期状態で選択されているタブの値（非制御）です。",
     "where": ["props: Tabs.Root defaultValue"]
   },
+  "49eaf1338e24d9c3": {
+    "source": "Bind a <x0/> with <x1/> to read and update the active 0-based step index from outside.",
+    "translation": "<x1/>で<x0/>をバインドすると、外部からアクティブな0始まりのステップインデックスを読み取りおよび更新できます。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
+  },
   "4a31ef522ea1ae47": {
     "source": "Whether the card is shown initially (uncontrolled).",
     "translation": "カードを初期状態で表示するかどうかです（非制御）。",
@@ -2590,6 +2898,11 @@
     "source": "Only one item is in the tab sequence: the last focused item, the first pressed item, or the first enabled item when nothing is pressed.",
     "translation": "タブシーケンスに含まれるのは1つの項目のみです。最後にフォーカスされた項目、最初に押された項目、または何も押されていない場合は最初の有効な項目になります。",
     "where": ["src/routes/(en)/(docs)/components/toggle-group/index.mdx"]
+  },
+  "4ab21835f115b129": {
+    "source": "Present when the item or the listbox is disabled",
+    "translation": "アイテムまたはリストボックスが無効な場合に設定されます。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
   },
   "4ad0d89da0b24b82": {
     "source": "Selects the focused item. <x0/> does nothing.",
@@ -2636,6 +2949,11 @@
     "translation": "0.5刻みの評価",
     "where": ["src/routes/(en)/(docs)/components/rating-group/index.mdx"]
   },
+  "4c4be11e93bb55fe": {
+    "source": "The layout orientation of the steps list.",
+    "translation": "ステップリストのレイアウトの向きです。",
+    "where": ["props: Steps.Root orientation"]
+  },
   "4c5dcc36f86faec9": {
     "source": "The link that shows the card. Use <x0/> to render another element or a router link component.",
     "translation": "カードを表示するリンクです。別の要素やルーターリンクコンポーネントをレンダリングするには<x0/>を使用します。",
@@ -2669,10 +2987,10 @@
     "translation": "ページに戻る前に完了させる必要があるタスクや決定です。",
     "where": ["src/routes/(en)/(docs)/components/drawer/index.mdx"]
   },
-  "4d4cf5e2abeb57df": {
-    "source": "Components for choosing from a list: Listbox, Select, Tree View and Steps.",
-    "translation": "リストから選択するためのコンポーネント：Listbox、Select、Tree View、Steps。",
-    "where": ["src/routes/(en)/(docs)/overview/roadmap/index.mdx"]
+  "4d5d3675d3147ae3": {
+    "source": "Expands all closed enabled sibling branches at the same level without moving focus.",
+    "translation": "フォーカスを移動せずに、同じレベルの閉じている有効な兄弟ブランチをすべて展開します。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "4d72008d0b409386": {
     "source": "The side of the Trigger to place the tooltip on. It flips when there is no room.",
@@ -2698,6 +3016,11 @@
     "source": "Group container (<x0/>) that manages the value array, completion state, and Field wiring.",
     "translation": "値の配列、完了状態、およびFieldの連携を管理するグループコンテナ（<x0/>）です。",
     "where": ["src/routes/(en)/(docs)/components/pin-input/index.mdx"]
+  },
+  "4e360d8eb3c7f6b9": {
+    "source": "Date Input",
+    "translation": "Date Input",
+    "where": ["src/routes/(en)/index.tsx"]
   },
   "4e57f90d0bed6021": {
     "source": "<x0/> controls the selected tab with a signal. The buttons outside the tabs change it.",
@@ -2725,6 +3048,7 @@
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/label/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
@@ -2735,8 +3059,10 @@
       "src/routes/(en)/(docs)/components/progress/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/separator/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
@@ -2744,7 +3070,8 @@
       "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx",
-      "src/routes/(en)/(docs)/components/tooltip/index.mdx"
+      "src/routes/(en)/(docs)/components/tooltip/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
   },
   "4e8f27928c55fcf3": {
@@ -2822,6 +3149,11 @@
     "translation": "次のタグにハイライトを移動するか、テキスト入力欄に戻ります。",
     "where": ["src/routes/(en)/(docs)/components/tags-input/index.mdx"]
   },
+  "51561a07356e3aac": {
+    "source": "Date inputs, date pickers, tours and more are next on the roadmap.",
+    "translation": "日付入力、日付ピッカー、ツアーなどが次のロードマップに予定されています。",
+    "where": ["src/routes/(en)/index.tsx"]
+  },
   "517d60dc2876f159": {
     "source": "The label becomes the accessible name of the associated control. Set <x0/> to the control's <x1/>, or wrap the control in the label.",
     "translation": "ラベルは関連付けられたコントロールのアクセシブルな名前になります。<x0/>にコントロールの<x1/>を設定するか、ラベルでコントロールをラップしてください。",
@@ -2839,6 +3171,11 @@
     "source": "It has the <x0/> attribute while there is nothing to clear. If you set <x1/> on it, hide it again with <x2/>.",
     "translation": "クリアするものがない間は<x0/>属性が付与されます。<x1/>を設定する場合は、<x2/>で再度非表示にしてください。",
     "where": ["src/routes/(en)/(docs)/components/combobox/index.mdx"]
+  },
+  "5247797dd5a291e4": {
+    "source": "The listbox (<x0/>). Holds the selected values and active descendant highlight.",
+    "translation": "リストボックス（<x0/>）です。選択された値とアクティブな子孫のハイライトを保持します。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
   },
   "52677a022d1b0840": {
     "source": "A callback when the user changes the value",
@@ -2866,6 +3203,7 @@
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/label/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
@@ -2876,8 +3214,10 @@
       "src/routes/(en)/(docs)/components/progress/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/separator/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
@@ -2885,7 +3225,8 @@
       "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx",
-      "src/routes/(en)/(docs)/components/tooltip/index.mdx"
+      "src/routes/(en)/(docs)/components/tooltip/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
   },
   "52701e83f6f50565": {
@@ -2902,6 +3243,11 @@
     "source": "The separator. Has no children.",
     "translation": "区切り線です。子要素を持ちません。",
     "where": ["src/routes/(en)/(docs)/components/separator/index.mdx"]
+  },
+  "52be6578a231ae63": {
+    "source": "The value is always an array of the selected options' values, also in single-select mode (empty or one value). Use <x0/> for uncontrolled usage or <x1/> for controlled usage, and listen to changes with <x2/>.",
+    "translation": "値は単一選択モードでも常に選択されたオプションの値の配列（空または1つの値）になります。非制御で使用する場合は<x0/>を、制御で使用する場合は<x1/>を使用し、変更の監視には<x2/>を使用します。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
   },
   "52da90ac7ceeeb6c": {
     "source": "No. leve-ui ships no CSS and outputs no <x0/> or <x1/> of its own. You style each part with classes and with the <x2/> attributes the library outputs. See <x3>Styling</x3>.",
@@ -2927,6 +3273,11 @@
     "source": "The panel of a tab, with <x0/>. Always rendered, and hidden while its tab is not selected.",
     "translation": "<x0/>を持つタブのパネルです。常にレンダリングされ、対応するタブが選択されていない間は非表示になります。",
     "where": ["src/routes/(en)/(docs)/components/tabs/index.mdx"]
+  },
+  "5444f15652974b3a": {
+    "source": "Navigates to the next step. Automatically disabled on the last step.",
+    "translation": "次のステップに移動します。最後のステップでは自動的に無効になります。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
   },
   "546422ec674dbfc9": {
     "source": "The value used to match against the surrounding <x0/>'s <x1/> array and for <x2/>.",
@@ -2992,6 +3343,11 @@
     "source": "<x0/> in a horizontal toolbar, <x1/> in a vertical one",
     "translation": "水平ツールバーでは<x0/>、垂直ツールバーでは<x1/>",
     "where": ["src/routes/(en)/(docs)/components/toolbar/index.mdx"]
+  },
+  "569777cf2fd2dd98": {
+    "source": "The listbox (<x0/>).",
+    "translation": "リストボックス（<x0/>）です。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
   },
   "5707fa530ae9795b": {
     "source": "Is a component missing? Search the <x0>issues</x0> and open a new one if it is not there.",
@@ -3070,6 +3426,11 @@
     "source": "Complies with the <x0>Radio Group WAI-ARIA design pattern</x0>.",
     "translation": "<x0>Radio Group WAI-ARIAデザインパターン</x0>に準拠しています。",
     "where": ["src/routes/(en)/(docs)/components/radio-group/index.mdx"]
+  },
+  "58c598eef945e4a9": {
+    "source": "Inside a <x0>Field</x0>, <x1/> receives the Field's id, label, description, error message, <x2/>, <x3/>, and <x4/> states. Add <x5/> to participate in native <x6/> submission and reset.",
+    "translation": "<x0>Field</x0>内では、<x1/>はFieldのid、ラベル、説明、エラーメッセージ、および<x2/>、<x3/>、<x4/>の状態を受け取ります。ネイティブの<x6/>の送信とリセットに参加させるには、<x5/>を追加します。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
   },
   "5917fcb7f0bcf242": {
     "source": "With Value Text",
@@ -3174,6 +3535,16 @@
     "translation": "<x0/>が<x1/>の場合、<x2/>には<x3/>が設定されるため、キーボードユーザーはTabキーで移動して編集モードに入ることができます。",
     "where": ["src/routes/(en)/(docs)/components/editable/index.mdx"]
   },
+  "5aed03056947bae8": {
+    "source": "The group has the <x0/> attribute while its parent branch is collapsed.",
+    "translation": "親ブランチが折りたたまれている間、グループには<x0/>属性が付与されます。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+  },
+  "5b04a839ecab6102": {
+    "source": "Custom controls without a native input element — including Switch, Checkbox, Radio Group, Select, Combobox, Slider, Rating Group, Pin Input, Tags Input, and File Upload — are built from elements such as <x0/> or <x1/>-based widgets so that you can style their inner parts. These elements do not take part in native forms by themselves. Add the <x2/> part so that the control submits values in <x3/>, participates in native <x4/> validation, and resets back to the initial value on native <x5/> reset:",
+    "translation": "Switch、Checkbox、Radio Group、Select、Combobox、Slider、Rating Group、Pin Input、Tags Input、File Uploadなど、ネイティブのinput要素を持たないカスタムコントロールは、内部パーツをスタイリングできるように<x0/>や<x1/>ベースのウィジェットなどの要素から構築されています。これらの要素は単体ではネイティブフォームに参加しません。コントロールが<x3/>で値を送信し、ネイティブの<x4/>バリデーションに参加し、ネイティブの<x5/>のリセット時に初期値へ戻るようにするには、<x2/>パーツを追加します：",
+    "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
+  },
   "5bad7f6052a2bc44": {
     "source": "Overrides the element IDs of the parts. Inside a Field, <x0/> and <x1/> IDs are inherited from the Field.",
     "translation": "パーツの要素IDを上書きします。Field内では、<x0/>および<x1/>のIDはFieldから継承されます。",
@@ -3219,10 +3590,20 @@
     "translation": "ディスク使用量やバッテリー残量など、既知の範囲内の値を表します。",
     "where": ["src/routes/(en)/(docs)/components/meter/index.mdx"]
   },
+  "5db15703f32a1bf3": {
+    "source": "Button with <x0/> that toggles the listbox. Focus stays here.",
+    "translation": "リストボックスを切り替える<x0/>を持つボタンです。フォーカスはここに留まります。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "5de74a81b192304c": {
     "source": "Range",
     "translation": "範囲",
     "where": ["src/routes/(en)/(docs)/components/slider/index.mdx"]
+  },
+  "5e0af8e28cb1a6b4": {
+    "source": "Tree View",
+    "translation": "Tree View",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "5e23ec6a300dc60a": {
     "source": "Mode",
@@ -3297,6 +3678,11 @@
     "translation": "トップレイヤーにある<x0/>要素のツールチップです。段落内に配置できるよう<x1/>になっています。",
     "where": ["src/routes/(en)/(docs)/components/tooltip/index.mdx"]
   },
+  "60281713497c376e": {
+    "source": "Pass <x0/> to resolve the text to copy lazily when the trigger is activated—for example, reading from the DOM without serializing large strings during SSR. When <x1/> returns <x2/>, <x3/>, or an empty string, copying is skipped.",
+    "translation": "トリガーがアクティブになったときにコピーするテキストを遅延解決するには、<x0/>を渡します（たとえば、SSR中に大きな文字列をシリアライズせずにDOMから読み取る場合など）。<x1/>が<x2/>、<x3/>、または空文字列を返した場合、コピーはスキップされます。",
+    "where": ["src/routes/(en)/(docs)/components/clipboard/index.mdx"]
+  },
   "602ee8b51be39e91": {
     "source": "<x0/> on <x1/> disables the dropzone, trigger, hidden input, and delete buttons.",
     "translation": "<x1/>に<x0/>を指定すると、ドロップゾーン、トリガー、非表示の入力、削除ボタンが無効になります。",
@@ -3357,6 +3743,11 @@
     "translation": "アコーディオンの向きです。これにより、フォーカスを移動する矢印キーが決まります。",
     "where": ["props: Accordion.Root orientation"]
   },
+  "6123c9db28cdd909": {
+    "source": "Opens the listbox if closed and highlights the last enabled option.",
+    "translation": "閉じている場合はリストボックスを開き、最後の有効なオプションをハイライトします。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "613673634a0efdb1": {
     "source": "Moves focus to the Region. Change it with the Provider's <x0/>.",
     "translation": "Regionにフォーカスを移動します。変更するにはProviderの<x0/>を使用します。",
@@ -3402,6 +3793,11 @@
     "translation": "0始まりの<x0/>にある個別の文字入力です。",
     "where": ["src/routes/(en)/(docs)/components/pin-input/index.mdx"]
   },
+  "63113d4099708c32": {
+    "source": "<x0/> on <x1/> removes it from the tab order (<x2/>) and disables every option. <x3/> on an individual <x4/> prevents selection and skips it during keyboard navigation and typeahead.",
+    "translation": "<x1/>に<x0/>を指定すると、タブ順序から除外され（<x2/>）、すべてのオプションが無効になります。個別の<x4/>に<x3/>を指定すると、選択できなくなり、キーボードナビゲーションおよびタイプアヘッドでスキップされます。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
   "6321e5a7fd0928ee": {
     "source": "Roles, states, keyboard and focus follow the APG. Verified with E2E tests.",
     "translation": "ロール、ステート、キーボード、フォーカスはAPGに準拠しています。E2Eテストで検証済みです。",
@@ -3420,6 +3816,7 @@
       "src/routes/(en)/(docs)/components/password-input/index.mdx",
       "src/routes/(en)/(docs)/components/pin-input/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx"
     ]
@@ -3428,6 +3825,11 @@
     "source": "Complies with the <x0>Menu Button WAI-ARIA design pattern</x0>.",
     "translation": "<x0>Menu Button WAI-ARIAデザインパターン</x0>に準拠しています。",
     "where": ["src/routes/(en)/(docs)/components/menu/index.mdx"]
+  },
+  "63b1ea9f84545ac4": {
+    "source": "Overrides <x0/> for this item. Derived from nesting depth (<x1/> at the root level) by default.",
+    "translation": "このアイテムの<x0/>を上書きします。デフォルトではネストの深さ（ルートレベルでは<x1/>）から算出されます。",
+    "where": ["props: TreeView.Item level"]
   },
   "63f55b6ea2e8497a": {
     "source": "Called when the text in the input changes. <x0/> tells why: <x1/> when the user typed, <x2/>, <x3/> or <x4/> otherwise. Filter only on <x5/> to show all the items when the listbox opens again after a selection.",
@@ -3491,12 +3893,16 @@
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/pagination/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
-      "src/routes/(en)/(docs)/components/toggle-group/index.mdx"
+      "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
   },
   "6552e0a03f007fed": {
@@ -3591,6 +3997,11 @@
     "source": "Accordion",
     "translation": "Accordion",
     "where": ["src/routes/(en)/(docs)/components/accordion/index.mdx"]
+  },
+  "6874825c507162b5": {
+    "source": "<x0/> and <x1/> render <x2/> so screen readers skip decorative numbers, icons, and connector lines.",
+    "translation": "<x0/>および<x1/>は<x2/>をレンダリングするため、スクリーンリーダーは装飾用の番号、アイコン、接続線をスキップします。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
   },
   "687c02a44503e553": {
     "source": "The width of the Trigger, for example to make the menu at least as wide",
@@ -3708,11 +4119,6 @@
     "translation": "<x0/>は横並びの項目を区切ります。",
     "where": ["src/routes/(en)/(docs)/components/separator/index.mdx"]
   },
-  "6aaec85c8d717b4a": {
-    "source": "26 components, more on the way",
-    "translation": "26個のコンポーネント、さらに追加予定",
-    "where": ["src/routes/(en)/index.tsx"]
-  },
   "6ad2b0ef9f47a790": {
     "source": "Moving the pointer onto the card keeps it open, so its links can be clicked (WCAG 1.4.13 Content on Hover or Focus).",
     "translation": "カード上にポインターを移動しても開いたままになるため、内部のリンクをクリックできます（WCAG 1.4.13 Content on Hover or Focus）。",
@@ -3742,6 +4148,11 @@
     "source": "Do I need to install every package?",
     "translation": "すべてのパッケージをインストールする必要がありますか？",
     "where": ["src/routes/(en)/(docs)/overview/faq/index.mdx"]
+  },
+  "6b97743ddf63287f": {
+    "source": "A unique value that identifies this tree item.",
+    "translation": "このツリーアイテムを識別する一意の値です。",
+    "where": ["props: TreeView.Item value"]
   },
   "6be7fc9e3159649c": {
     "source": "Called when editing is cancelled and the draft reverts to the committed value.",
@@ -3788,6 +4199,11 @@
     "translation": "コンポーネントのリクエスト",
     "where": ["src/routes/(en)/(docs)/overview/roadmap/index.mdx"]
   },
+  "6d1346121afc3943": {
+    "source": "Whether this item is a branch node that can be expanded or collapsed. Set <x0/> on items that contain a nested <x1/>.",
+    "translation": "このアイテムが展開・折りたたみ可能なブランチノードかどうかを指定します。ネストされた<x1/>を含むアイテムには<x0/>を設定します。",
+    "where": ["props: TreeView.Item branch"]
+  },
   "6d15578fe2106224": {
     "source": "The Control is a <x0/> with <x1/>, and the Label is connected to it, so the switch works with the keyboard (Space, Enter) and is announced correctly by screen readers. You did not have to write any of that.",
     "translation": "Controlは<x1/>を持つ<x0/>であり、Labelもそれに紐付けられているため、スイッチはキーボード（Space、Enter）で操作でき、スクリーンリーダーでも正しく読み上げられます。これらの処理を自分で記述する必要はありませんでした。",
@@ -3802,6 +4218,11 @@
     "source": "Draggable, focusable thumb with <x0/> and <x1/>.",
     "translation": "<x0/>と<x1/>を持つ、ドラッグおよびフォーカス可能なサムです。",
     "where": ["src/routes/(en)/(docs)/components/slider/index.mdx"]
+  },
+  "6d6e4d3382db07ea": {
+    "source": "Opens the listbox if closed and highlights the first enabled option.",
+    "translation": "閉じている場合はリストボックスを開き、最初の有効なオプションをハイライトします。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
   },
   "6d9828179f7b4303": {
     "source": "CancelTrigger",
@@ -3863,6 +4284,8 @@
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
       "src/routes/(en)/(docs)/components/pagination/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/toast/index.mdx"
     ]
@@ -3883,7 +4306,10 @@
   "6fac39e2845bb812": {
     "source": "Characters",
     "translation": "文字キー",
-    "where": ["src/routes/(en)/(docs)/components/combobox/index.mdx"]
+    "where": [
+      "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx"
+    ]
   },
   "6fb5d36261177cdf": {
     "source": "Destination URL. When provided and <x0/> is omitted, renders an <x1/> element instead of <x2/>.",
@@ -3897,7 +4323,10 @@
   "6fdbfa6955435de2": {
     "source": "A group of options, named by its GroupLabel.",
     "translation": "オプションのグループです。GroupLabelによって名前が付けられます。",
-    "where": ["src/routes/(en)/(docs)/components/combobox/index.mdx"]
+    "where": [
+      "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx"
+    ]
   },
   "6ffdd070a892c3ab": {
     "source": "When copying succeeds, <x0/> announces <x1/> (default <x2/>) via a polite live region (<x3/> from <x4/>).",
@@ -3927,6 +4356,11 @@
       "src/routes/(en)/(docs)/components/password-input/index.mdx"
     ]
   },
+  "70a2e5987147ccb6": {
+    "source": "Components for choosing from a list. Implemented: Listbox, Select, Tree View and Steps.",
+    "translation": "リストから選択するためのコンポーネント。実装済み：Listbox、Select、Tree View、Steps。",
+    "where": ["src/routes/(en)/(docs)/overview/roadmap/index.mdx"]
+  },
   "70a6cbd88c734eb6": {
     "source": "Separator is not focusable and has no keyboard interaction.",
     "translation": "Separatorはフォーカス不可であり、キーボード操作はありません。",
@@ -3937,10 +4371,35 @@
     "translation": "コンポーネントはパーツの集合であり、1つのDOM要素に対して1つのパーツが対応します。パーツを自分で組み合わせて構成します：",
     "where": ["src/routes/(en)/(docs)/overview/introduction/index.mdx"]
   },
+  "7130f03ed846b012": {
+    "source": "Visual check mark shown when the option is selected, hidden otherwise.",
+    "translation": "オプションが選択されているときに表示され、それ以外のときは非表示になる視覚的なチェックマークです。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
+  "7151c769079542e0": {
+    "source": "Present when the item, an ancestor item, or the Root is disabled",
+    "translation": "アイテム、祖先アイテム、またはRootが無効化されている場合に付与",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+  },
+  "718fc5cd1b7a974d": {
+    "source": "Use <x0/> (<x1>Field</x1>) when a native <x2/> is enough, <x3/> for a custom-styled dropdown without typing, and <x4>Combobox</x4> when users need to type to filter options.",
+    "translation": "ネイティブの<x2/>で十分な場合は<x0/>（<x1>Field</x1>）を、入力なしのカスタムスタイルドロップダウンには<x3/>を、ユーザーが入力して選択肢を絞り込む必要がある場合は<x4>Combobox</x4>を使用してください。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "719991b7f255fa15": {
     "source": "Disabled items render <x0/>. They are announced but cannot be selected, and arrow keys skip them.",
     "translation": "無効化された項目は<x0/>をレンダリングします。読み上げはされますが選択できず、矢印キーではスキップされます。",
     "where": ["src/routes/(en)/(docs)/components/menu/index.mdx"]
+  },
+  "719aea336720c781": {
+    "source": "The text used by typeahead when the item's text content is not suitable.",
+    "translation": "アイテムのテキストコンテンツが適さない場合にタイプアヘッドで使用されるテキストです。",
+    "where": ["props: TreeView.Item textValue"]
+  },
+  "71c216b1aa7ffd96": {
+    "source": "Input components. Implemented: Number Input, Password Input, Pin Input, Slider, Rating Group, Clipboard, File Upload, Pagination, Tags Input and Editable.",
+    "translation": "入力コンポーネント。実装済み：Number Input、Password Input、Pin Input、Slider、Rating Group、Clipboard、File Upload、Pagination、Tags Input、Editable。",
+    "where": ["src/routes/(en)/(docs)/overview/roadmap/index.mdx"]
   },
   "71d2abe20fc04532": {
     "source": "Moves focus to the first enabled item and selects it.",
@@ -3998,6 +4457,7 @@
     "where": [
       "src/routes/(en)/(docs)/components/separator/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx"
@@ -4037,6 +4497,16 @@
     "source": "Called when the user commits a value change (on pointerup or keyboard interaction).",
     "translation": "ユーザーが値の変更を確定したとき（pointerupまたはキーボード操作時）に呼び出されます。",
     "where": ["props: Slider.Root onValueCommit$"]
+  },
+  "73bf9f0a84a3be07": {
+    "source": "<x0/> renders <x1/> with <x2/>, <x3/>, <x4/>, and <x5/>. Focus stays on the trigger, and <x6/> points to the highlighted option while open.",
+    "translation": "<x0/>は、<x2/>、<x3/>、<x4/>、<x5/>を備えた<x1/>をレンダリングします。フォーカスはトリガーに留まり、開いている間は<x6/>がハイライトされたオプションを指します。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
+  "73cfca4730744e1e": {
+    "source": "Decorative visual badge (such as a step number or icon), hidden from assistive technologies.",
+    "translation": "支援技術からは非表示になる、装飾用の視覚的バッジ（ステップ番号やアイコンなど）です。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
   },
   "741146855d77779e": {
     "source": "Hides the separator from assistive technology (<x0/>). Set to <x1/> when the separator is purely visual.",
@@ -4084,17 +4554,20 @@
       "src/routes/(en)/(docs)/components/field/index.mdx",
       "src/routes/(en)/(docs)/components/fieldset/index.mdx",
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
       "src/routes/(en)/(docs)/components/pagination/index.mdx",
       "src/routes/(en)/(docs)/components/password-input/index.mdx",
       "src/routes/(en)/(docs)/components/pin-input/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
       "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
-      "src/routes/(en)/(docs)/components/toggle/index.mdx"
+      "src/routes/(en)/(docs)/components/toggle/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
   },
   "7550c9d57c779986": {
@@ -4106,6 +4579,11 @@
     "source": "SubTrigger",
     "translation": "SubTrigger",
     "where": ["src/routes/(en)/(docs)/components/menu/index.mdx"]
+  },
+  "759993d690d2f86c": {
+    "source": "When closed, opens the listbox and highlights the selected option (or the first enabled option). When open, highlights the next enabled option.",
+    "translation": "閉じているときはリストボックスを開き、選択されているオプション（または最初の有効なオプション）をハイライトします。開いているときは次の有効なオプションをハイライトします。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
   },
   "75a01ec563513d11": {
     "source": "Marks the tags input as invalid. Inside a Field, the Field's <x0/> also applies.",
@@ -4188,6 +4666,7 @@
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/label/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
@@ -4198,8 +4677,10 @@
       "src/routes/(en)/(docs)/components/progress/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/separator/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
@@ -4207,8 +4688,14 @@
       "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx",
-      "src/routes/(en)/(docs)/components/tooltip/index.mdx"
+      "src/routes/(en)/(docs)/components/tooltip/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
+  },
+  "78666de2095fb3cd": {
+    "source": "Clickable row that focuses the item, selects it, and toggles branch expansion.",
+    "translation": "アイテムにフォーカスを当てて選択し、ブランチの展開を切り替えるクリック可能な行です。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "7873bdea9780dccb": {
     "source": "Interactive controls are native <x0/> or <x1/> elements and are navigated with <x2/> / <x3/> and activated with <x4/> (or <x5/> for buttons).",
@@ -4220,10 +4707,20 @@
     "translation": "通知",
     "where": ["src/routes/(en)/index.tsx"]
   },
+  "78824828b23b2398": {
+    "source": "When closed, opens the listbox and highlights the selected option (or the first enabled option). When open, selects the highlighted option and closes.",
+    "translation": "閉じているときはリストボックスを開き、選択されているオプション（または最初の有効なオプション）をハイライトします。開いているときはハイライトされているオプションを選択して閉じます。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "788d9a675f766375": {
     "source": "There is no WAI-ARIA APG pattern for progress bars. Progress renders a <x0/> with the <x2><x1/> role</x2>. Use <x3>Meter</x3> for a value that goes up and down within a range, such as disk usage.",
     "translation": "プログレスバー向けのWAI-ARIA APGパターンはありません。Progressは<x2><x1/>ロール</x2>を持つ<x0/>をレンダリングします。ディスク使用量のように範囲内で上下する値には<x3>Meter</x3>を使用してください。",
     "where": ["src/routes/(en)/(docs)/components/progress/index.mdx"]
+  },
+  "79329afe602fb6e2": {
+    "source": "Present on the last step or when <x0/> is <x1/>",
+    "translation": "最後のステップである場合、または<x0/>が<x1/>の場合に付与されます。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
   },
   "79460413cb06675a": {
     "source": "<x0>Screen reader announcements</x0>: Announces file additions, removals, and rejections via a polite live region.",
@@ -4239,6 +4736,11 @@
     "source": "A signal with the checked state (controlled).",
     "translation": "チェック状態を持つシグナルです（制御）。",
     "where": ["props: Checkbox.Root bind:checked", "props: Menu.CheckboxItem bind:checked"]
+  },
+  "7a6480d46ee97572": {
+    "source": "Whether the item cannot be selected. Arrow keys and typeahead skip it.",
+    "translation": "アイテムを選択不可にするかどうかを指定します。矢印キーとタイプアヘッドはこれをスキップします。",
+    "where": ["props: Listbox.Item disabled", "props: Select.Item disabled"]
   },
   "7af023c43013b9a5": {
     "source": "Docs",
@@ -4259,6 +4761,11 @@
     "source": "Pagination",
     "translation": "Pagination",
     "where": ["src/routes/(en)/(docs)/components/pagination/index.mdx"]
+  },
+  "7b517436a82872b2": {
+    "source": "Listbox follows the <x0>Listbox WAI-ARIA design pattern</x0> using <x1/> to manage focus on the root container.",
+    "translation": "Listboxは、ルートコンテナ上のフォーカスを管理するために<x1/>を使用し、<x0>Listbox WAI-ARIAデザインパターン</x0>に準拠しています。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
   },
   "7b70f90d6b956c59": {
     "source": "Cancels inline editing or clears tag highlight and returns focus to <x0/>.",
@@ -4293,7 +4800,12 @@
   "7bfbf339d5697e2e": {
     "source": "The value of the selected item initially (uncontrolled).",
     "translation": "初期状態で選択されているアイテムの値です（非制御）。",
-    "where": ["props: Combobox.Root defaultValue"]
+    "where": ["props: Combobox.Root defaultValue", "props: Select.Root defaultValue"]
+  },
+  "7c526feeeb88c032": {
+    "source": "Typeahead. Moves highlight to the matching enabled option starting with the typed characters.",
+    "translation": "タイプアヘッド。入力された文字で始まる、一致する有効なオプションにハイライトを移動します。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
   },
   "7c7eb9e7684fd81d": {
     "source": "Marks the switch as required. Inside a Field, the Field's <x0/> also applies.",
@@ -4345,6 +4857,7 @@
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/label/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
@@ -4355,8 +4868,10 @@
       "src/routes/(en)/(docs)/components/progress/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/separator/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
@@ -4364,7 +4879,8 @@
       "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx",
-      "src/routes/(en)/(docs)/components/tooltip/index.mdx"
+      "src/routes/(en)/(docs)/components/tooltip/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
   },
   "7d7e360586090927": {
@@ -4393,11 +4909,14 @@
       "src/routes/(en)/(docs)/components/progress/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
       "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx",
       "src/routes/(en)/(docs)/overview/controlled-uncontrolled/index.mdx"
     ]
   },
@@ -4446,6 +4965,11 @@
     "translation": "チェックボックスを無効（invalid）としてマークします。FieldまたはGroup内では、継承された<x0/>も適用されます。",
     "where": ["props: Checkbox.Root invalid"]
   },
+  "7e78b0855afd2a88": {
+    "source": "Each <x0/> outputs a default <x1/> such as <x2/> (when <x3/> is set) or <x4/> for <x5/>, and <x6/> or <x7/> for <x8/>.",
+    "translation": "各<x0/>は、<x5/>では<x2/>（<x3/>が設定されている場合）または<x4/>、<x8/>では<x6/>または<x7/>などのデフォルトの<x1/>を出力します。",
+    "where": ["src/routes/(en)/(docs)/components/pin-input/index.mdx"]
+  },
   "7e7eb23aaa4f7270": {
     "source": "Decorative",
     "translation": "装飾用",
@@ -4461,6 +4985,11 @@
       "src/routes/(en)/(docs)/components/popover/index.mdx",
       "src/routes/(en)/(docs)/components/toast/index.mdx"
     ]
+  },
+  "7ea0be1efc18d7ce": {
+    "source": "Select follows the <x0>Select-Only Combobox WAI-ARIA design pattern</x0>.",
+    "translation": "Selectは<x0>Select-Only Combobox WAI-ARIAデザインパターン</x0>に従っています。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
   },
   "7ea8b14bfa83a6d8": {
     "source": "<x0/> on the Root disables the input.",
@@ -4537,6 +5066,16 @@
     "translation": "範囲に対するパーセンテージとしての値（例：<x0/>）",
     "where": ["src/routes/(en)/(docs)/components/meter/index.mdx"]
   },
+  "810ffd0b53dd3271": {
+    "source": "<x0/> components, more on the way",
+    "translation": "<x0/>個のコンポーネント、今後も追加予定",
+    "where": ["src/routes/(en)/index.tsx"]
+  },
+  "8125eed1b9db311f": {
+    "source": "A group of options (<x0/>), named by its GroupLabel.",
+    "translation": "GroupLabelによって名前が付けられるオプションのグループ（<x0/>）です。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
   "812cc49ec5389b06": {
     "source": "The delay in ms before the tooltip closes when the pointer leaves, so that the pointer can move onto it.",
     "translation": "ポインターが離れた後、ポインターをツールチップ上に移動できるように閉じるまでの遅延時間（ミリ秒）です。",
@@ -4551,6 +5090,11 @@
     "source": "Double-click a tag or press <x0/> / <x1/> while a tag is highlighted to edit it inline.",
     "translation": "タグをダブルクリックするか、タグがハイライトされているときに<x0/>または<x1/>を押すと、インラインで編集できます。",
     "where": ["src/routes/(en)/(docs)/components/tags-input/index.mdx"]
+  },
+  "816fd422313a91b4": {
+    "source": "<x0/>, <x1/>, and <x2/> render native <x3/>, <x4/>, and <x5/> elements, and <x6/> adds a decorative marker when <x7/> is set. Other leve-ui form controls — such as Checkbox, Switch, Select, Combobox, Number Input, Password Input, Pin Input, Slider, Rating Group, Tags Input, Editable, and File Upload — join a Field the same way.",
+    "translation": "<x0/>、<x1/>、<x2/>はそれぞれネイティブの<x3/>、<x4/>、<x5/>要素をレンダリングし、<x7/>が設定されている場合は<x6/>が装飾用マーカーを追加します。Checkbox、Switch、Select、Combobox、Number Input、Password Input、Pin Input、Slider、Rating Group、Tags Input、Editable、File Uploadなどの他のleve-uiフォームコントロールも、同じ方法でFieldに参加します。",
+    "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
   },
   "81df965b497bfb53": {
     "source": "Minimum allowed value.",
@@ -4597,15 +5141,33 @@
     "translation": "スタートガイド",
     "where": ["src/routes/(en)/(docs)/overview/getting-started/index.mdx"]
   },
+  "832182f62af7bc58": {
+    "source": "Whether the listbox is disabled.",
+    "translation": "リストボックスが無効かどうかです。",
+    "where": ["props: Listbox.Root disabled"]
+  },
   "8338e91665cd9a8e": {
     "source": "Complies with the <x0>Alert WAI-ARIA design pattern</x0>.",
     "translation": "<x0>Alert WAI-ARIAデザインパターン</x0>に準拠しています。",
     "where": ["src/routes/(en)/(docs)/components/alert/index.mdx"]
   },
+  "834502609a511933": {
+    "source": "Branch items (<x0/>) output <x1/> (<x2/> or <x3/>). Leaf items omit <x4/>.",
+    "translation": "ブランチアイテム（<x0/>）は<x1/>（<x2/>または<x3/>）を出力します。リーフアイテムでは<x4/>が省略されます。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+  },
   "834544c875303652": {
     "source": "Minimum allowed file size in bytes.",
     "translation": "許可される最小ファイルサイズ（バイト単位）です。",
     "where": ["props: FileUpload.Root minFileSize"]
+  },
+  "83536dc4b04ba297": {
+    "source": "Printable characters",
+    "translation": "印字可能文字",
+    "where": [
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
+    ]
   },
   "83901bf3afa35c80": {
     "source": "Disables all rating items and prevents interaction.",
@@ -4701,6 +5263,7 @@
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/label/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
@@ -4711,8 +5274,10 @@
       "src/routes/(en)/(docs)/components/progress/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/separator/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
@@ -4720,8 +5285,14 @@
       "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx",
-      "src/routes/(en)/(docs)/components/tooltip/index.mdx"
+      "src/routes/(en)/(docs)/components/tooltip/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
+  },
+  "8573efcf7a75b1c3": {
+    "source": "Present when the item is disabled, the trigger is disabled, or <x0/> blocks an upcoming step",
+    "translation": "アイテムが無効な場合、トリガーが無効な場合、または<x0/>が後続のステップをブロックしている場合に付与されます。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
   },
   "857b1dc70f0daee2": {
     "source": "The textarea gets <x0/>, <x1/>, and <x2/> from the Field. It also works outside a Field as a plain <x3/>; pass <x4/> or <x5/> to configure those states directly. Pass <x6/> to automatically adjust its height to fit the content.",
@@ -4742,6 +5313,11 @@
     "source": "<x0/> or <x1/>",
     "translation": "<x0/>または<x1/>",
     "where": ["src/routes/(en)/(docs)/components/pagination/index.mdx"]
+  },
+  "859aba3b9df9f04a": {
+    "source": "Present when selected",
+    "translation": "選択されている場合に付与",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "85a2295a1298c22b": {
     "source": "Custom Trigger",
@@ -4785,7 +5361,8 @@
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/password-input/index.mdx",
       "src/routes/(en)/(docs)/components/progress/index.mdx",
-      "src/routes/(en)/(docs)/components/radio-group/index.mdx"
+      "src/routes/(en)/(docs)/components/radio-group/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx"
     ]
   },
   "870c48098e8a10c8": {
@@ -4802,6 +5379,11 @@
     "source": "Opens or closes the item of the focused trigger.",
     "translation": "フォーカスされているトリガーの項目を開閉します。",
     "where": ["src/routes/(en)/(docs)/components/accordion/index.mdx"]
+  },
+  "878589137e7b3043": {
+    "source": "<x0/> and <x1/> organize options into labeled groups. With <x2/>, arrow keys wrap between the first and last enabled options.",
+    "translation": "<x0/>と<x1/>は、オプションをラベル付きのグループに整理します。<x2/>を指定すると、矢印キーによる移動が最初と最後の有効なオプション間でループします。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
   },
   "87bbc4a24f440063": {
     "source": "The initial committed value when uncontrolled.",
@@ -4833,10 +5415,20 @@
     "translation": "タッチスクリーンでは、長押し（700ms、指が動くとキャンセル）でタッチ位置にメニューが開きます。ブラウザーがテキストを選択したり独自のコールアウトを表示したりしないよう、領域に<x0/>と<x1/>を追加してください。",
     "where": ["src/routes/(en)/(docs)/components/context-menu/index.mdx"]
   },
+  "88d8a1cb38937645": {
+    "source": "Displays a list of options for the user to pick from—triggered by a button.",
+    "translation": "ボタンをトリガーとして、ユーザーが選択できるオプションのリストを表示します。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "88f125e9a8a379fd": {
     "source": "<x1>Render <x0/> only while the field is invalid.</x1> The control references it only then.",
     "translation": "<x1><x0/>はフィールドが無効な間だけレンダリングしてください。</x1>コントロールは、その間だけエラーメッセージを参照します。",
     "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
+  },
+  "89428092ef614eb3": {
+    "source": "Complies with the <x0>Tree View WAI-ARIA design pattern</x0>.",
+    "translation": "<x0>Tree View WAI-ARIAデザインパターン</x0>に準拠しています。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "8946239d6e0a180d": {
     "source": "With <x0/>, arrow keys only move focus. Press <x1/> or <x2/> to select the focused tab.",
@@ -4873,6 +5465,11 @@
     "translation": "初期のチェック状態です（非制御）。",
     "where": ["props: Checkbox.Root defaultChecked"]
   },
+  "8a1bf19be2fd2dd4": {
+    "source": "Pass <x0/> on <x1/> to prevent jumping ahead to upcoming steps via <x2/>, while still allowing navigation back to completed steps.",
+    "translation": "<x1/>に<x0/>を渡すと、<x2/>を使って後続のステップへスキップできなくなりますが、完了済みのステップに戻ることは引き続き可能です。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
+  },
   "8a2f809d18aaaf13": {
     "source": "Whether the editable starts in edit mode when uncontrolled.",
     "translation": "非制御時にEditableを編集モードで開始するかどうかを指定します。",
@@ -4906,7 +5503,10 @@
   "8aa877fa3de4003a": {
     "source": "PrevTrigger",
     "translation": "PrevTrigger",
-    "where": ["src/routes/(en)/(docs)/components/pagination/index.mdx"]
+    "where": [
+      "src/routes/(en)/(docs)/components/pagination/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx"
+    ]
   },
   "8aee1170bc229478": {
     "source": "Marks all checkboxes in the group as invalid. Inside a Field, the Field's <x0/> also applies.",
@@ -4952,6 +5552,8 @@
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/popover/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tooltip/index.mdx"
     ]
@@ -5017,6 +5619,7 @@
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/label/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
@@ -5027,8 +5630,10 @@
       "src/routes/(en)/(docs)/components/progress/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/separator/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
@@ -5037,6 +5642,7 @@
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx",
       "src/routes/(en)/(docs)/components/tooltip/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx",
       "src/routes/(en)/(docs)/overview/styling/index.mdx"
     ]
   },
@@ -5054,6 +5660,11 @@
     "source": "Step",
     "translation": "ステップ",
     "where": ["src/routes/(en)/(docs)/components/slider/index.mdx"]
+  },
+  "8e7e324b58b5776a": {
+    "source": "0-based nesting depth of the enclosing item",
+    "translation": "囲んでいるアイテムの0始まりのネストの深さ",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "8e917d9915782f13": {
     "source": "Wraps the parts and holds the value, the text and the open state.",
@@ -5085,6 +5696,11 @@
     "translation": "<x0>Toolbar</x0>の内部では、トグルはツールバーのroving tabindexに参加します。矢印キーでトグルにフォーカスが移動し、ツールバー内の1つの項目のみがタブストップになります。",
     "where": ["src/routes/(en)/(docs)/components/toggle/index.mdx"]
   },
+  "8f7700acaab89938": {
+    "source": "Focus stays on <x0/>, so style the highlighted option with <x1/>, not <x2/>.",
+    "translation": "フォーカスは<x0/>に留まるため、ハイライトされたオプションのスタイル設定には<x2/>ではなく<x1/>を使用してください。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
   "8f968fb27d2ed5e1": {
     "source": "Alert has no keyboard interaction.",
     "translation": "Alertにはキーボード操作がありません。",
@@ -5100,6 +5716,11 @@
     "translation": "ドロワーが初期状態で開いているかどうかです（非制御）。クライアント側から表示されるため、ページのレジューム時にドロワーが開きます。",
     "where": ["props: Drawer.Root defaultOpen"]
   },
+  "901493d84843d47c": {
+    "source": "A list of options supporting single and multiple selection with keyboard navigation and typeahead.",
+    "translation": "キーボードナビゲーションとタイプアヘッドによる単一選択および複数選択に対応したオプションのリストです。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
   "9018af9d6f882f24": {
     "source": "How many items can be open at once.\n- <x0/>: at most one item\n- <x1/>: any number of items",
     "translation": "同時に開くことができるアイテムの数です。\n- <x0/>: 最大1つのアイテム\n- <x1/>: 任意の数のアイテム",
@@ -5109,11 +5730,6 @@
     "source": "<x0/> on the Root disables both the input and the trigger buttons.",
     "translation": "Rootに<x0/>を指定すると、入力とトリガーボタンの両方が無効になります。",
     "where": ["src/routes/(en)/(docs)/components/number-input/index.mdx"]
-  },
-  "90222916a980407b": {
-    "source": "<x0/> and <x1/> render native <x2/> and <x3/> elements. Checkbox and Switch join a Field the same way.",
-    "translation": "<x0/>と<x1/>は、ネイティブの<x2/>および<x3/>要素をレンダリングします。CheckboxやSwitchも同じ方法でFieldに組み込めます。",
-    "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
   },
   "904a85bfdadef80e": {
     "source": "ContextTrigger",
@@ -5135,6 +5751,11 @@
     "translation": "roving tabindexと矢印キーでフォーカスを管理します。<x0/>の場合、アイテムは<x1/>や矢印キーハンドラーなしでレンダリングされ、各アイテムが通常のタブストップになります。Toolbarなどの親がフォーカスを管理する場合に使用します。",
     "where": ["props: ToggleGroup.Root rovingFocus"]
   },
+  "91a29f4efe2b4528": {
+    "source": "Called when the active step changes.",
+    "translation": "アクティブなステップが変更されたときに呼び出されます。",
+    "where": ["props: Steps.Root onStepChange$"]
+  },
   "91a438c51feabb04": {
     "source": "Focus never moves into the tooltip.",
     "translation": "フォーカスがツールチップ内に移動することはありません。",
@@ -5149,6 +5770,11 @@
     "source": "Status",
     "translation": "ステータス",
     "where": ["src/routes/(en)/(docs)/overview/introduction/index.mdx"]
+  },
+  "9223d46486a4e85f": {
+    "source": "The values of the selected items initially (uncontrolled).",
+    "translation": "初期状態で選択されているアイテムの値です（非制御）。",
+    "where": ["props: Listbox.Root defaultValue"]
   },
   "9236d3ccc557a12c": {
     "source": "<x0/> sets <x1/> so users can inspect or manually select the text without modifying it; give it an <x2/> or associate a <x3/> when used.",
@@ -5208,6 +5834,7 @@
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/label/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
@@ -5218,8 +5845,10 @@
       "src/routes/(en)/(docs)/components/progress/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/separator/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
@@ -5228,6 +5857,7 @@
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx",
       "src/routes/(en)/(docs)/components/tooltip/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx",
       "src/routes/(en)/(docs)/overview/getting-started/index.mdx"
     ]
   },
@@ -5235,6 +5865,11 @@
     "source": "For a notice that is on the page from the start (for example a banner about the page itself), pass <x0/>: the Root renders no <x1/> and is read as normal content.",
     "translation": "最初からページ上にある通知（ページ自体に関するバナーなど）には、<x0/>を渡してください。Rootは<x1/>をレンダリングせず、通常のコンテンツとして読み上げられます。",
     "where": ["src/routes/(en)/(docs)/components/alert/index.mdx"]
+  },
+  "932658960146c9a6": {
+    "source": "A tree node (<x0/>). Set <x1/> when it contains a nested group.",
+    "translation": "ツリーノード（<x0/>）です。ネストされたグループを含む場合は<x1/>を設定します。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "933e1ca7c4b46c6f": {
     "source": "Present on the newest open toast",
@@ -5270,6 +5905,11 @@
     "source": "<x2>Set <x0/> when you render <x1/>.</x2> Without it, the control is not described by it.",
     "translation": "<x2><x1/>をレンダリングする場合は<x0/>を設定してください。</x2>設定しないと、コントロールから説明文が参照されません。",
     "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
+  },
+  "94d17e6b88864bbc": {
+    "source": "Moves focus between enabled step triggers and navigation buttons.",
+    "translation": "有効なステップトリガーとナビゲーションボタンの間でフォーカスを移動します。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
   },
   "94f675fe244496c1": {
     "source": "Whether to clamp out-of-range typed values to <x0/> on blur or Enter.",
@@ -5321,6 +5961,11 @@
     "translation": "エラー状態",
     "where": ["src/routes/(en)/(docs)/components/field/index.mdx"]
   },
+  "96d9f159f206aafb": {
+    "source": "Moves focus to the next or previous visible enabled item without wrapping.",
+    "translation": "ループせずに、次または前の表示されている有効なアイテムにフォーカスを移動します。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+  },
   "96ed09900e9f02c1": {
     "source": "<x0/> is a <x1/> with <x2/> (<x3/> or <x4/>). When disabled, it uses the native <x5/> attribute, so it is not focusable.",
     "translation": "<x0/>は<x2/>（<x3/>または<x4/>）を持つ<x1/>です。無効化されるとネイティブの<x5/>属性が使用されるため、フォーカスできなくなります。",
@@ -5346,6 +5991,16 @@
     "translation": "タグのテキストコンテンツを表示します。",
     "where": ["src/routes/(en)/(docs)/components/tags-input/index.mdx"]
   },
+  "97f709709b10925c": {
+    "source": "The heading of a group. Skipped by keyboard navigation.",
+    "translation": "グループの見出しです。キーボードナビゲーションではスキップされます。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
+  "980404dd2a2c1a8f": {
+    "source": "Listbox",
+    "translation": "Listbox",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
   "9820308282a243eb": {
     "source": "Use <x0/> and <x1/> to control both the committed value and edit mode from parent state.",
     "translation": "親の状態から確定値と編集モードの両方を制御するには、<x0/>と<x1/>を使用します。",
@@ -5360,6 +6015,14 @@
     "source": "Get Started",
     "translation": "はじめる",
     "where": ["src/routes/(en)/index.tsx"]
+  },
+  "984c6210b4a7aa69": {
+    "source": "An option (<x0/>).",
+    "translation": "オプション（<x0/>）です。",
+    "where": [
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx"
+    ]
   },
   "987f3c265722e84f": {
     "source": "<x0>Dialog</x0>",
@@ -5390,6 +6053,11 @@
     "translation": "最初または最後のトリガーへフォーカスを移動します。",
     "where": ["src/routes/(en)/(docs)/components/accordion/index.mdx"]
   },
+  "9905597b60028e3c": {
+    "source": "Selects the highlighted option (or toggles its selection when <x0/> is <x1/>).",
+    "translation": "ハイライトされたオプションを選択します（<x0/>が<x1/>の場合は選択を切り替えます）。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
   "994a62ad28172b01": {
     "source": "leve-ui supports Qwik 1.x. Support for Qwik v2 (<x0/>) is tracked separately in the <x1>Qwik v2 milestone</x1>.",
     "translation": "leve-uiはQwik 1.xに対応しています。Qwik v2（<x0/>）への対応は、<x1>Qwik v2マイルストーン</x1>で個別に管理されています。",
@@ -5399,6 +6067,11 @@
     "source": "<x0/> renders <x1/> along with <x2/>, <x3/>, <x4/>, <x5/>, and <x6/> when applicable.",
     "translation": "<x0/>は<x1/>をレンダリングし、該当する場合は<x2/>、<x3/>、<x4/>、<x5/>、および<x6/>も付与します。",
     "where": ["src/routes/(en)/(docs)/components/rating-group/index.mdx"]
+  },
+  "997ab9ab78febf4b": {
+    "source": "The width of the Trigger, for example to match the listbox width",
+    "translation": "Triggerの幅（たとえば、リストボックスの幅に合わせるため）",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
   },
   "99904db30de4a2a3": {
     "source": "Close navigation",
@@ -5424,6 +6097,7 @@
       "src/routes/(en)/(docs)/components/editable/index.mdx",
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
       "src/routes/(en)/(docs)/components/password-input/index.mdx",
@@ -5431,7 +6105,9 @@
       "src/routes/(en)/(docs)/components/popover/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
@@ -5439,7 +6115,8 @@
       "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx",
-      "src/routes/(en)/(docs)/components/tooltip/index.mdx"
+      "src/routes/(en)/(docs)/components/tooltip/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
   },
   "99af6606ff9d6cd5": {
@@ -5496,6 +6173,11 @@
     "source": "A text input with a list of suggestions to pick from, such as a searchable select.",
     "translation": "検索可能なセレクトのように、選択できる候補のリストを備えたテキスト入力です。",
     "where": ["src/routes/(en)/(docs)/components/combobox/index.mdx"]
+  },
+  "9b26d240abb6918e": {
+    "source": "Scroll Area",
+    "translation": "Scroll Area",
+    "where": ["src/routes/(en)/index.tsx"]
   },
   "9b64559762a52509": {
     "source": "Use <x0/> to control the value signal and <x1/> to react when a drag or keyboard change is committed.",
@@ -5600,11 +6282,6 @@
     "translation": "ユーザーが値を選択したときに呼び出されます。",
     "where": ["props: Menu.RadioGroup onValueChange$", "props: RadioGroup.Root onValueChange$"]
   },
-  "9e0d28f63092decd": {
-    "source": "<x0>Field</x0>, <x1>Fieldset</x1>, <x2>Checkbox</x2>, <x3>Switch</x3> and <x4>Radio Group</x4>: the API of each component.",
-    "translation": "<x0>Field</x0>、<x1>Fieldset</x1>、<x2>Checkbox</x2>、<x3>Switch</x3>、<x4>Radio Group</x4>：各コンポーネントのAPI。",
-    "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
-  },
   "9e1c76ed3570c315": {
     "source": "The browser adds the <x0/> attribute while the dialog is shown. Use <x1/> with <x2/> to animate the dialog and its <x3/> when they appear, as in the demos.",
     "translation": "ダイアログが表示されている間、ブラウザーは<x0/>属性を追加します。デモのように、ダイアログとその<x3/>の表示時アニメーションには<x1/>と<x2/>を組み合わせて使用します。",
@@ -5648,7 +6325,11 @@
   "9f87edea6209b336": {
     "source": "The <x0/>",
     "translation": "<x0/>の値",
-    "where": ["src/routes/(en)/(docs)/components/combobox/index.mdx"]
+    "where": [
+      "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx"
+    ]
   },
   "9f907ac565481a65": {
     "source": "With <x0/>, it renders <x1/> and no <x2/>. Use it when the separator does not divide meaningful sections.",
@@ -5673,6 +6354,7 @@
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
       "src/routes/(en)/(docs)/components/password-input/index.mdx",
@@ -5680,6 +6362,8 @@
       "src/routes/(en)/(docs)/components/popover/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
@@ -5687,13 +6371,19 @@
       "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx",
-      "src/routes/(en)/(docs)/components/tooltip/index.mdx"
+      "src/routes/(en)/(docs)/components/tooltip/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
   },
   "a00a15abfdc2656c": {
     "source": "The selected values are uncontrolled with <x0/>, or controlled with <x1/>. <x2/> is called when the user toggles an item. <x3/>, <x4/>, <x5/>, <x6/>, and <x7/> are shared with descendant <x8/> items.",
     "translation": "選択された値は<x0/>で非制御、または<x1/>で制御されます。ユーザーがアイテムを切り替えると<x2/>が呼び出されます。<x3/>、<x4/>、<x5/>、<x6/>、および<x7/>は、子孫の<x8/>アイテムと共有されます。",
     "where": ["src/routes/(en)/(docs)/components/checkbox/index.mdx"]
+  },
+  "a020937dc2c2374e": {
+    "source": "Decorative indicator (<x0/>) such as an expand chevron or checkmark.",
+    "translation": "展開用シェブロンやチェックマークなどの装飾インジケーター（<x0/>）です。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "a0435de3c3a7b678": {
     "source": "The value, clamped between <x0/> and <x1/>",
@@ -5784,10 +6474,18 @@
     "translation": "評価アイテムの総数です。",
     "where": ["props: RatingGroup.Root count"]
   },
+  "a2e8da2fcc8df4fd": {
+    "source": "Vertical only. Moves highlight to the next / previous enabled option. Wraps when <x0/> is <x1/>.",
+    "translation": "縦方向のみ。ハイライトを次／前の有効なオプションに移動します。<x0/>が<x1/>の場合はループします。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
   "a2ea9d6aad6d3de1": {
     "source": "The check mark of the selected option, hidden otherwise.",
     "translation": "選択されたオプションのチェックマークです。それ以外の場合は非表示になります。",
-    "where": ["src/routes/(en)/(docs)/components/combobox/index.mdx"]
+    "where": [
+      "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx"
+    ]
   },
   "a2f4181fd40bc408": {
     "source": "Open in Storybook",
@@ -5814,6 +6512,11 @@
     "translation": "<x0/>でタグ配列を制御し、外部から更新します。",
     "where": ["src/routes/(en)/(docs)/components/tags-input/index.mdx"]
   },
+  "a3ca4eb7695a06e1": {
+    "source": "Initial 0-based step index when uncontrolled.",
+    "translation": "非制御時の初期0始まりステップインデックスです。",
+    "where": ["props: Steps.Root defaultStep"]
+  },
   "a3e881a179ab3db2": {
     "source": "A native select control.",
     "translation": "ネイティブのselectコントロールです。",
@@ -5833,6 +6536,16 @@
     "source": "How the input text behaves when an option is selected or blurred.",
     "translation": "オプションが選択されたとき、またはフォーカスが外れたときの入力テキストの動作です。",
     "where": ["props: Combobox.Root selectionBehavior"]
+  },
+  "a42db50b48744652": {
+    "source": "Listbox, Select, Combobox, Menu",
+    "translation": "Listbox、Select、Combobox、Menu",
+    "where": ["src/routes/(en)/(docs)/overview/styling/index.mdx"]
+  },
+  "a436409f1f34dd62": {
+    "source": "Set <x0/> on <x1/> to allow selecting multiple options, toggling with <x2/> / <x3/> or clicks, extending ranges with <x4/> + arrows / <x5/> / <x6/> or <x7/> + click, and selecting all enabled options with <x8/> / <x9/>.",
+    "translation": "<x1/>に<x0/>を設定すると、複数のオプションを選択できるようになり、<x2/> / <x3/>またはクリックで選択を切り替え、<x4/> + 矢印キー / <x5/> / <x6/>または<x7/> + クリックで範囲を拡張し、<x8/> / <x9/>で有効なすべてのオプションを選択できます。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
   },
   "a446c2bee991a821": {
     "source": "<x0/> groups related controls under one label. It renders a native <x1/> and <x2/>, so the group is named by its Legend. <x3/> on <x4/> disables every form control inside it, both native and leve-ui controls, and both parts expose <x5/>.",
@@ -5868,6 +6581,11 @@
     "source": "Language",
     "translation": "言語",
     "where": ["src/components/header/header.tsx"]
+  },
+  "a522cd383f6fe6b5": {
+    "source": "A hierarchical list with expandable branches, selection, and keyboard navigation.",
+    "translation": "展開可能なブランチ、選択、キーボードナビゲーションを備えた階層リストです。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "a5660f5c99f8a532": {
     "source": "The <x0/> value",
@@ -5930,6 +6648,11 @@
     "translation": "ファイルアップロードコントロールを無効にします。FieldまたはFieldset内では、継承された<x0/>も適用されます。",
     "where": ["props: FileUpload.Root disabled"]
   },
+  "a64707d24ada5040": {
+    "source": "<x0/> and <x1/> organize options into labeled groups. With <x2/>, arrow keys wrap between the first and last options.",
+    "translation": "<x0/>と<x1/>でオプションをラベル付きのグループに整理します。<x2/>を使用すると、矢印キーで最初と最後のオプション間をループできます。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "a65675659fddaa9e": {
     "source": "Moves focus into or out of the rating group.",
     "translation": "Rating Groupの内外にフォーカスを移動します。",
@@ -5939,6 +6662,11 @@
     "source": "<x0>Popover</x0>",
     "translation": "<x0>Popover</x0>",
     "where": ["src/routes/(en)/(docs)/components/hover-card/index.mdx"]
+  },
+  "a67c89248cbaf753": {
+    "source": "The text used by typeahead when it differs from the item's text content.",
+    "translation": "アイテムのテキストコンテンツと異なる場合にタイプアヘッドで使用されるテキストです。",
+    "where": ["props: Listbox.Item textValue"]
   },
   "a6a32dbc5618ea39": {
     "source": "Link",
@@ -5996,6 +6724,11 @@
     "translation": "空で<x0/>が設定されている場合に付与",
     "where": ["src/routes/(en)/(docs)/components/editable/index.mdx"]
   },
+  "a79786d8fe546dba": {
+    "source": "Pass <x0/> and <x1/> (and <x2/> on toggle controls like Switch and Checkbox) to <x3/> like you would to an <x4/>. The library sets the current value or <x5/> state, <x6/>, and <x7/> from the component, and resets back to the initial value on native <x8/> reset.",
+    "translation": "<x4/>と同様に、<x0/>と<x1/>（SwitchやCheckboxなどのトグルコントロールでは<x2/>も）を<x3/>に渡します。ライブラリはコンポーネントから現在の値や<x5/>状態、<x6/>、<x7/>を設定し、ネイティブの<x8/>のリセット時に初期値へ戻します。",
+    "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
+  },
   "a79d1cdb00054057": {
     "source": "Whether existing tags can be edited inline via double-click or <x0/>/<x1/>.",
     "translation": "ダブルクリックまたは<x0/>/<x1/>で既存のタグをインライン編集できるかどうかです。",
@@ -6005,6 +6738,16 @@
     "source": "leve-ui — Headless UI for Qwik",
     "translation": "leve-ui — Qwik向けヘッドレスUI",
     "where": ["src/routes/(en)/index.tsx"]
+  },
+  "a7c7585214e0f1af": {
+    "source": "The side of the Trigger to place the listbox on. It flips when there is no room.",
+    "translation": "リストボックスを配置するTriggerの側です。スペースがない場合は反転します。",
+    "where": ["props: Select.Content side"]
+  },
+  "a867750a79831dc5": {
+    "source": "Content panel for a given <x0/>. Always rendered, with <x1/> applied when inactive.",
+    "translation": "指定された<x0/>に対応するコンテンツパネルです。常にレンダリングされ、非アクティブな場合は<x1/>が適用されます。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
   },
   "a89ba950bbe0154c": {
     "source": "<x0/> renders <x1/> and <x2/>.",
@@ -6021,6 +6764,7 @@
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/popover/index.mdx",
       "src/routes/(en)/(docs)/components/progress/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
       "src/routes/(en)/(docs)/components/toast/index.mdx",
       "src/routes/(en)/(docs)/components/tooltip/index.mdx"
@@ -6043,12 +6787,14 @@
       "src/routes/(en)/(docs)/components/field/index.mdx",
       "src/routes/(en)/(docs)/components/fieldset/index.mdx",
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
       "src/routes/(en)/(docs)/components/password-input/index.mdx",
       "src/routes/(en)/(docs)/components/pin-input/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
@@ -6056,6 +6802,7 @@
       "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx",
       "src/routes/(en)/(docs)/overview/styling/index.mdx"
     ]
   },
@@ -6104,6 +6851,11 @@
     "translation": "<x0>Disclosure (Show/Hide)のWAI-ARIAデザインパターン</x0>に準拠しています。",
     "where": ["src/routes/(en)/(docs)/components/collapsible/index.mdx"]
   },
+  "aba96ccca651d48c": {
+    "source": "A signal holding the current 0-based step index (controlled).",
+    "translation": "現在の0始まりステップインデックスを保持するシグナル（制御時）です。",
+    "where": ["props: Steps.Root bind:step"]
+  },
   "abb7eaf8f52094e6": {
     "source": "Called when the current page changes.",
     "translation": "現在のページが変更されたときに呼び出されます。",
@@ -6114,11 +6866,6 @@
     "translation": "GroupLabelによって名前が付けられた項目のグループです。",
     "where": ["src/routes/(en)/(docs)/components/menu/index.mdx"]
   },
-  "acec91dda7bc5ebf": {
-    "source": "Larger components: Date Input, Date Picker and Tour.",
-    "translation": "大規模なコンポーネント：Date Input、Date Picker、Tour。",
-    "where": ["src/routes/(en)/(docs)/overview/roadmap/index.mdx"]
-  },
   "acf4433a2a7a9f84": {
     "source": "Inspirations",
     "translation": "インスピレーション",
@@ -6128,6 +6875,11 @@
     "source": "A signal bound to the input value.",
     "translation": "入力値にバインドされたシグナルです。",
     "where": ["props: PasswordInput.Input bind:value"]
+  },
+  "ad277e9dff9e1083": {
+    "source": "Decorative connector line inside a step item, hidden from assistive technologies.",
+    "translation": "支援技術からは非表示になる、ステップアイテム内の装飾用の接続線です。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
   },
   "ad7518ad784dbd49": {
     "source": "A control that turns an option on or off.",
@@ -6143,6 +6895,11 @@
     "source": "Groups and Auto Highlight",
     "translation": "グループと自動ハイライト",
     "where": ["src/routes/(en)/(docs)/components/combobox/index.mdx"]
+  },
+  "ad8cecd9b895aa22": {
+    "source": "Selects the focused item (or toggles selection when <x0/> is <x1/>).",
+    "translation": "フォーカスされているアイテムを選択します（<x0/>が<x1/>の場合は選択を切り替えます）。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "ada7e332c5e5e8e4": {
     "source": "Disables the previous page trigger. Automatically disabled when on the first page.",
@@ -6169,10 +6926,25 @@
     "translation": "<x0/>が<x1/>でない限り、ドロワーを閉じます。",
     "where": ["src/routes/(en)/(docs)/components/drawer/index.mdx"]
   },
+  "aecbf4cb1f59b328": {
+    "source": "On a closed branch, expands it. On an open branch, moves focus to its first enabled child item.",
+    "translation": "閉じているブランチではブランチを展開します。開いているブランチでは最初の有効な子アイテムにフォーカスを移動します。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+  },
+  "af3a44c04b365309": {
+    "source": "Nesting depth of the items inside the group (<x0/> for the first nested group)",
+    "translation": "グループ内のアイテムのネストの深さ（最初のネストされたグループでは<x0/>）",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+  },
   "af43d6f860d7d094": {
     "source": "<x0/> places the popover next to another element than the Trigger. Here, the filters open below the whole search field, and <x1/> makes them as wide as the field.",
     "translation": "<x0/>は、Trigger以外の別の要素の横にポップオーバーを配置します。ここでは、検索フィールド全体の下にフィルターが開き、<x1/>によってフィールドと同じ幅になります。",
     "where": ["src/routes/(en)/(docs)/components/popover/index.mdx"]
+  },
+  "af4ae0c592261e92": {
+    "source": "Whether the select is disabled. Inside a Field or Fieldset, inherited <x0/> also applies.",
+    "translation": "Selectが無効かどうかです。FieldまたはFieldset内では、継承された<x0/>も適用されます。",
+    "where": ["props: Select.Root disabled"]
   },
   "af71d4f05a0d1ec5": {
     "source": "The side of the Trigger (or Anchor) to place the popover on. It flips when there is no room.",
@@ -6249,6 +7021,11 @@
     "translation": "<x0>装飾パーツは非表示。</x0><x1/>やフォームコントロールの<x2/>など、それ自体に意味を持たないパーツには<x3/>が設定されています。",
     "where": ["src/routes/(en)/(docs)/overview/accessibility/index.mdx"]
   },
+  "b1b132a0fb4593c8": {
+    "source": "The display and typeahead text for the item, when it differs from <x0/> or its text content.",
+    "translation": "<x0/>またはそのテキストコンテンツと異なる場合の、アイテムの表示およびタイプアヘッド用のテキストです。",
+    "where": ["props: Select.Item textValue"]
+  },
   "b1fd71c020de8674": {
     "source": "Editable uses native <x0/> or <x1/> and <x2/> elements so screen readers and keyboard navigation work out of the box.",
     "translation": "Editableはネイティブの<x0/>または<x1/>と<x2/>要素を使用するため、スクリーンリーダーやキーボード操作がそのまま機能します。",
@@ -6258,6 +7035,11 @@
     "source": "Moves thumb to its maximum allowed value",
     "translation": "サムを許容される最大値に移動します",
     "where": ["src/routes/(en)/(docs)/components/slider/index.mdx"]
+  },
+  "b24b3828ee27f2ca": {
+    "source": "<x0/> on native inputs/textareas, <x1/> where applicable, and <x2/>",
+    "translation": "ネイティブのinput/textarea上の<x0/>、該当する場合は<x1/>、および<x2/>",
+    "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
   },
   "b24f1c655cd033ee": {
     "source": "Name the group with <x0/>, or <x1/> / <x2/> on <x3/>.",
@@ -6280,10 +7062,20 @@
     "translation": "<x0/>でコントロールをラップすると、<x1/>や<x2/>を使わずに関連付けられます。",
     "where": ["src/routes/(en)/(docs)/components/label/index.mdx"]
   },
+  "b2b18eafb9597afc": {
+    "source": "Tree View follows the <x0>Tree View WAI-ARIA design pattern</x0>.",
+    "translation": "Tree Viewは、<x0>Tree View WAI-ARIAデザインパターン</x0>に準拠しています。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+  },
   "b2d82ebe7961cad3": {
     "source": "Marks the tags input as read-only. Inside a Field, the Field's <x0/> also applies.",
     "translation": "タグ入力を読み取り専用にします。Field内では、Fieldの<x0/>も適用されます。",
     "where": ["props: TagsInput.Root readOnly"]
+  },
+  "b2e82ee0413683ac": {
+    "source": "<x0/> renders a semantic <x1/> and each <x2/> renders an <x3/>.",
+    "translation": "<x0/>はセマンティックな<x1/>をレンダリングし、各<x2/>は<x3/>をレンダリングします。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
   },
   "b30a73a272d2563a": {
     "source": "The image. Hidden until it has loaded.",
@@ -6310,6 +7102,11 @@
     "translation": "Drawer",
     "where": ["src/routes/(en)/(docs)/components/drawer/index.mdx"]
   },
+  "b3cff52aacd527b3": {
+    "source": "Guides users through a multi-step workflow with linear and non-linear navigation.",
+    "translation": "リニアおよびノンリニアなナビゲーションで、ユーザーを複数ステップのワークフローに案内します。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
+  },
   "b3d1e2f6e1e99181": {
     "source": "Vertical only. Moves focus to the next / previous enabled tab, and selects it in automatic mode. Wraps around when <x0/> is <x1/>.",
     "translation": "垂直方向のみ。次の有効なタブまたは前の有効なタブにフォーカスを移動し、自動モードの場合は選択します。<x0/>が<x1/>の場合は端でループします。",
@@ -6323,7 +7120,7 @@
   "b429ac3f3f210c9f": {
     "source": "Whether the listbox is open initially (uncontrolled).",
     "translation": "リストボックスが初期状態で開いているかどうかです（非制御）。",
-    "where": ["props: Combobox.Root defaultOpen"]
+    "where": ["props: Combobox.Root defaultOpen", "props: Select.Root defaultOpen"]
   },
   "b45bba366774307e": {
     "source": "Increases value by <x0/>",
@@ -6355,6 +7152,11 @@
     "translation": "inputの初期テキストです（非制御）。<x0/>を使用する場合は、そのアイテムのテキストを渡してください。",
     "where": ["props: Combobox.Root defaultInputValue"]
   },
+  "b591f9a07a3f8ebb": {
+    "source": "Wraps the parts and manages the active step, total count, linear mode, and orientation.",
+    "translation": "パーツをラップし、アクティブなステップ、合計ステップ数、linearモード、および向きを管理します。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
+  },
   "b5a5455481ae405f": {
     "source": "Removes the highlighted tag.",
     "translation": "ハイライトされているタグを削除します。",
@@ -6364,6 +7166,11 @@
     "source": "What leve-ui handles for accessibility, and what is left to you.",
     "translation": "アクセシビリティに関してleve-uiが処理することと、開発者側で行う必要があること。",
     "where": ["src/routes/(en)/(docs)/overview/accessibility/index.mdx"]
+  },
+  "b5bf75260187c703": {
+    "source": "Groups and Loop",
+    "translation": "グループとループ",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
   },
   "b605350bc0020952": {
     "source": "Introduction",
@@ -6405,6 +7212,16 @@
     "translation": "Rootに<x0/>を指定すると、グループ内のすべての入力が無効になります。",
     "where": ["src/routes/(en)/(docs)/components/pin-input/index.mdx"]
   },
+  "b6545fe0d7d8846d": {
+    "source": "The Root also exposes <x0/>, <x1/>, <x2/> and <x3/> for styling.",
+    "translation": "Rootはスタイリング用に<x0/>、<x1/>、<x2/>、<x3/>も公開します。",
+    "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
+  },
+  "b6b5f5f9b42000f0": {
+    "source": "Set <x0/> to enable multi-selection with <x1/>, range selection, and <x2/> / <x3/>.",
+    "translation": "<x0/>を設定すると、<x1/>、範囲選択、および<x2/> / <x3/>による複数選択が有効になります。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
   "b763de6656d7e702": {
     "source": "The title.",
     "translation": "タイトルです。",
@@ -6414,6 +7231,11 @@
     "source": "Add <x0/> with <x1/> to submit the selected value with a native <x2/>.",
     "translation": "ネイティブの<x2/>で選択された値を送信するには、<x1/>を指定した<x0/>を追加してください。",
     "where": ["src/routes/(en)/(docs)/components/radio-group/index.mdx"]
+  },
+  "b7a9ed40345c6751": {
+    "source": "Multiple only. Moves highlight and extends range selection to the first / last enabled option.",
+    "translation": "複数選択のみ。ハイライトを移動し、最初／最後の有効なオプションまで範囲選択を拡張します。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
   },
   "b7ad35a59c7e4564": {
     "source": "Use <x0/> on <x1/> or <x2/> to render another element or component. A component passed to <x3/> must spread the props it receives onto a single element, including <x4/>, <x5/>, <x6/>, and <x7/> event handlers.",
@@ -6500,6 +7322,7 @@
       "src/routes/(en)/(docs)/components/pin-input/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx"
@@ -6520,6 +7343,11 @@
     "translation": "classやstyleは出力されません。data-stateおよびdata-leve-*属性を使ってパーツをスタイリングします。",
     "where": ["src/routes/(en)/index.tsx"]
   },
+  "ba42602c056e504e": {
+    "source": "Color Picker",
+    "translation": "Color Picker",
+    "where": ["src/routes/(en)/index.tsx"]
+  },
   "ba5caa4285a84d88": {
     "source": "Header",
     "translation": "Header",
@@ -6534,6 +7362,11 @@
     "source": "Type",
     "translation": "型",
     "where": ["src/components/props-table/props-table.tsx"]
+  },
+  "bab11ae12c81b249": {
+    "source": "Position and size of the active range and thumb as percentages",
+    "translation": "アクティブな範囲とサムの位置およびサイズ（パーセンテージ）",
+    "where": ["src/routes/(en)/(docs)/overview/styling/index.mdx"]
   },
   "bab647d0f8ee3ec9": {
     "source": "Shows or hides the content.",
@@ -6555,6 +7388,11 @@
     "translation": "ラッピング",
     "where": ["src/routes/(en)/(docs)/components/label/index.mdx"]
   },
+  "bb444f0a0ac69df7": {
+    "source": "The values of the items selected initially (uncontrolled).",
+    "translation": "初期状態で選択されているアイテムの値です（非制御）。",
+    "where": ["props: TreeView.Root defaultValue"]
+  },
   "bb54c5729ac80844": {
     "source": "A button that shows or hides a section of content.",
     "translation": "コンテンツのセクションを表示または非表示にするボタンです。",
@@ -6574,6 +7412,11 @@
     "source": "The path to the current page in the site hierarchy.",
     "translation": "サイト階層における現在のページへのパスです。",
     "where": ["src/routes/(en)/(docs)/components/breadcrumb/index.mdx"]
+  },
+  "bc1c67e64f75babc": {
+    "source": "The values of the branch items expanded initially (uncontrolled).",
+    "translation": "初期状態で展開されているブランチアイテムの値です（非制御）。",
+    "where": ["props: TreeView.Root defaultExpandedValue"]
   },
   "bdac42e1203e7822": {
     "source": "A signal with the edit mode state (controlled).",
@@ -6620,6 +7463,7 @@
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/separator/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx"
     ]
   },
@@ -6633,10 +7477,20 @@
     "translation": "オンまたはオフに切り替える項目です。",
     "where": ["src/routes/(en)/(docs)/components/menu/index.mdx"]
   },
+  "be414484afda206b": {
+    "source": "Sets <x0/> for this item when rendering a flat or virtualized structure.",
+    "translation": "フラットまたは仮想化された構造をレンダリングする際に、このアイテムの<x0/>を設定します。",
+    "where": ["props: TreeView.Item posinset", "props: TreeView.Item setsize"]
+  },
   "be47fb67edb21b16": {
     "source": "Every stateful component, such as Switch (<x0/>), Collapsible (<x1/>) or Tabs (<x2/>), supports both modes with the same three props:",
     "translation": "Switch（<x0/>）、Collapsible（<x1/>）、Tabs（<x2/>）などの状態を持つすべてのコンポーネントは、同じ3つのpropsで両方のモードをサポートしています。",
     "where": ["src/routes/(en)/(docs)/overview/controlled-uncontrolled/index.mdx"]
+  },
+  "be786fcc684e392c": {
+    "source": "Called when the listbox opens or closes.",
+    "translation": "リストボックスが開閉したときに呼び出されます。",
+    "where": ["props: Select.Root onOpenChange$"]
   },
   "beabd337248936f2": {
     "source": "Field.Root prop",
@@ -6671,6 +7525,7 @@
       "props: PinInput.HiddenInput form",
       "props: RadioGroup.HiddenInput form",
       "props: RatingGroup.HiddenInput form",
+      "props: Select.HiddenInput form",
       "props: Slider.HiddenInput form",
       "props: Switch.HiddenInput form",
       "props: TagsInput.HiddenInput form"
@@ -6685,6 +7540,11 @@
     "source": "VisibilityTrigger",
     "translation": "VisibilityTrigger",
     "where": ["src/routes/(en)/(docs)/components/password-input/index.mdx"]
+  },
+  "bf3c9b7952a813b1": {
+    "source": "Field and form controls",
+    "translation": "Fieldとフォームコントロール",
+    "where": ["src/routes/(en)/(docs)/overview/styling/index.mdx"]
   },
   "bf84cd7559db75ef": {
     "source": "Do not change the label with the state (for example, keep \"Mute\" instead of switching to \"Unmute\"). The state is conveyed by <x0/>.",
@@ -6701,10 +7561,20 @@
     "translation": "各<x0/>は<x1/>、<x2/>（ホバープレビューではなく確定値のみを反映）、および上書き可能なデフォルトの<x3/>（<x4/>、<x5/>、<x6/>など）をレンダリングします。",
     "where": ["src/routes/(en)/(docs)/components/rating-group/index.mdx"]
   },
-  "c0116f17a74641f7": {
-    "source": "The text value to copy to the clipboard.",
-    "translation": "クリップボードにコピーするテキスト値です。",
-    "where": ["props: Clipboard.Root value"]
+  "c0323ea228dc7712": {
+    "source": "Tour",
+    "translation": "Tour",
+    "where": ["src/routes/(en)/index.tsx"]
+  },
+  "c054335438b1c4a0": {
+    "source": "ItemTrigger",
+    "translation": "ItemTrigger",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+  },
+  "c0ac5d424e32dcc2": {
+    "source": "Available viewport space, e.g. for <x0/>",
+    "translation": "利用可能なビューポートの空間（例：<x0/>用）",
+    "where": ["src/routes/(en)/(docs)/overview/styling/index.mdx"]
   },
   "c0b46464a30b9482": {
     "source": "Add <x0/> with <x1/> to participate in native <x2/> submission, <x3/> validation, and reset.",
@@ -6724,7 +7594,11 @@
   "c14c2be597d26610": {
     "source": "Present on the highlighted option",
     "translation": "ハイライトされたオプションに付与",
-    "where": ["src/routes/(en)/(docs)/components/combobox/index.mdx"]
+    "where": [
+      "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx"
+    ]
   },
   "c190aa8dbddb39c4": {
     "source": "The indicator is always rendered. Show or hide its contents with CSS, for example <x0/>.",
@@ -6745,6 +7619,11 @@
     "source": "This page was translated by machine and may contain mistakes.",
     "translation": "このページは機械翻訳されたものであり、誤りが含まれている可能性があります。",
     "where": ["src/components/docs/machine-translation-notice.tsx"]
+  },
+  "c21132af054a8592": {
+    "source": "Present on the highlighted option or item",
+    "translation": "ハイライトされた選択肢または項目に付与",
+    "where": ["src/routes/(en)/(docs)/overview/styling/index.mdx"]
   },
   "c243dc27a800d494": {
     "source": "<x0/> sets <x1/> so decorative icons are not read by screen readers.",
@@ -6822,6 +7701,11 @@
       "src/routes/(en)/(docs)/components/hover-card/index.mdx"
     ]
   },
+  "c36db01f2e0d5304": {
+    "source": "A signal with the values of the expanded branch items (controlled).",
+    "translation": "展開されているブランチアイテムの値を保持するシグナルです（制御）。",
+    "where": ["props: TreeView.Root bind:expandedValue"]
+  },
   "c376aa524bc4683b": {
     "source": "Inside <x0/>, the first thumb automatically receives <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, and <x6/>.",
     "translation": "<x0/>内では、最初のサムが<x1/>、<x2/>、<x3/>、<x4/>、<x5/>、および<x6/>を自動的に受け取ります。",
@@ -6868,6 +7752,7 @@
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/label/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
@@ -6878,8 +7763,10 @@
       "src/routes/(en)/(docs)/components/progress/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/separator/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
@@ -6888,6 +7775,7 @@
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx",
       "src/routes/(en)/(docs)/components/tooltip/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx",
       "src/routes/(en)/(docs)/overview/getting-started/index.mdx"
     ]
   },
@@ -6994,7 +7882,10 @@
   "c6d32164411b3c1a": {
     "source": "The popup, a <x0/> element in the top layer.",
     "translation": "ポップアップです。トップレイヤーに配置される<x0/>要素です。",
-    "where": ["src/routes/(en)/(docs)/components/combobox/index.mdx"]
+    "where": [
+      "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx"
+    ]
   },
   "c6dbbcf45986a768": {
     "source": "Disables the trigger.",
@@ -7015,11 +7906,6 @@
     "source": "Components handle the parts that are hard to get right — roles and ARIA attributes, keyboard interaction, focus management, and controlled or uncontrolled state — and leave every pixel of the design to you.",
     "translation": "コンポーネントは、ロールやARIA属性、キーボード操作、フォーカス管理、制御・非制御状態といった実装が難しい部分を担い、デザインの細部はすべて開発者に委ねます。",
     "where": ["src/routes/(en)/(docs)/overview/introduction/index.mdx"]
-  },
-  "c7f3ab14cfd68b9a": {
-    "source": "Pass <x0/>, <x1/> and <x2/> to <x3/> like you would to an <x4/>. The library sets <x5/>, <x6/> and <x7/> from the state of the component.",
-    "translation": "<x4/>と同じように、<x0/>、<x1/>、<x2/>を<x3/>に渡します。<x5/>、<x6/>、<x7/>はコンポーネントの状態に応じてライブラリが設定します。",
-    "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
   },
   "c80ee4abf0d97afb": {
     "source": "Only one item is in the tab sequence (<x0/> when <x1/>, or item <x2/> when <x3/>), or none when <x4/>. <x5/> keeps items focusable.",
@@ -7046,13 +7932,19 @@
     "translation": "ビューポート内で利用可能な高さ（たとえば<x0/>用）",
     "where": [
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
-      "src/routes/(en)/(docs)/components/menu/index.mdx"
+      "src/routes/(en)/(docs)/components/menu/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx"
     ]
   },
   "c8f987f58401dca0": {
     "source": "<x0/> (default <x1/>) decides whether the Root is a live region. Use <x2/> for static notices.",
     "translation": "<x0/>（デフォルトは<x1/>）は、Rootをライブリージョンにするかどうかを決定します。静的な通知には<x2/>を使用してください。",
     "where": ["src/routes/(en)/(docs)/components/alert/index.mdx"]
+  },
+  "c915a0a7b5d2a4bf": {
+    "source": "0-based index of the step this content panel belongs to.",
+    "translation": "このコンテンツパネルが属するステップの0始まりのインデックスです。",
+    "where": ["props: Steps.Content index"]
   },
   "c915b7a1b8a18357": {
     "source": "A line between items.",
@@ -7064,10 +7956,10 @@
     "translation": "ボタンから開くアクションのリストです。",
     "where": ["src/routes/(en)/(docs)/components/menu/index.mdx"]
   },
-  "c92131c337ead5bd": {
-    "source": "Inputs, collections and date pickers are next on the roadmap.",
-    "translation": "入力、コレクション、日付ピッカーがロードマップの次の予定です。",
-    "where": ["src/routes/(en)/index.tsx"]
+  "c9683ff6eb902aff": {
+    "source": "<x0/> \\| <x1/> on branches, <x2/> \\| <x3/> on leaves",
+    "translation": "ブランチでは<x0/> \\| <x1/>、リーフでは<x2/> \\| <x3/>",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "c9eab29c97b914ff": {
     "source": "Show code",
@@ -7100,6 +7992,11 @@
     "translation": "Collapsibleを開くボタンや保存・復元する値など、ページの他の部分が状態を読み取ったり変更したりする場合は<x0>controlled</x0>を使用します。",
     "where": ["src/routes/(en)/(docs)/overview/controlled-uncontrolled/index.mdx"]
   },
+  "ca4067071fcf6185": {
+    "source": "Selection",
+    "translation": "選択",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
   "ca8e826d9c2ec401": {
     "source": "Avatar",
     "translation": "Avatar",
@@ -7125,7 +8022,10 @@
     "translation": "<x0/>の値（設定されている場合）",
     "where": [
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
-      "src/routes/(en)/(docs)/components/menu/index.mdx"
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
+      "src/routes/(en)/(docs)/components/menu/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
   },
   "cb627b3efdc80469": {
@@ -7202,6 +8102,11 @@
     "translation": "現在のスロットが入力されている場合はクリアし、そうでない場合は前の入力へフォーカスを移動してクリアします。",
     "where": ["src/routes/(en)/(docs)/components/pin-input/index.mdx"]
   },
+  "ccad33572b959760": {
+    "source": "The name of a group. Not selectable.",
+    "translation": "グループの名前です。選択できません。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "ccb8c6694987710a": {
     "source": "Whether the dialog is open initially (uncontrolled). The dialog opens when the page resumes, since <x0/> runs on the client.",
     "translation": "ダイアログが初期状態で開いているかどうかです（非制御）。<x0/>はクライアント側で実行されるため、ページのレジューム時にダイアログが開きます。",
@@ -7261,6 +8166,11 @@
     "source": "Numeric text field with increment/decrement triggers and locale-aware formatting.",
     "translation": "増減トリガーとロケールに対応したフォーマット機能を備えた数値テキストフィールドです。",
     "where": ["src/routes/(en)/(docs)/components/number-input/index.mdx"]
+  },
+  "ceb32b8bb6dd99f9": {
+    "source": "The text value to copy to the clipboard. Optional when <x0/> is provided.",
+    "translation": "クリップボードにコピーするテキスト値です。<x0/>が指定されている場合は省略可能です。",
+    "where": ["props: Clipboard.Root value"]
   },
   "cec6cf144ae0a66d": {
     "source": "Called when the hovered rating preview value changes, or <x0/> when pointer leaves.",
@@ -7455,6 +8365,7 @@
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/label/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
@@ -7465,8 +8376,10 @@
       "src/routes/(en)/(docs)/components/progress/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/separator/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
@@ -7475,6 +8388,7 @@
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx",
       "src/routes/(en)/(docs)/components/tooltip/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx",
       "src/routes/(en)/(docs)/overview/accessibility/index.mdx"
     ]
   },
@@ -7482,6 +8396,16 @@
     "source": "<x0/> renders no role: the area is your content, and its own semantics are kept.",
     "translation": "<x0/>はroleをレンダリングしません。領域は開発者自身のコンテンツであり、元のセマンティクスがそのまま維持されます。",
     "where": ["src/routes/(en)/(docs)/components/context-menu/index.mdx"]
+  },
+  "d35abfe0a9a41152": {
+    "source": "Text displayed when no item is selected.",
+    "translation": "項目が選択されていないときに表示されるテキストです。",
+    "where": ["props: Select.Value placeholder"]
+  },
+  "d37078fe6a1faa15": {
+    "source": "Copied to clipboard",
+    "translation": "クリップボードにコピーしました",
+    "where": ["src/components/docs/install.tsx", "src/routes/(en)/index.tsx"]
   },
   "d379f24b3ba39080": {
     "source": "Optional. An action such as Undo. It closes the toast after its <x0/>.",
@@ -7653,6 +8577,11 @@
     "source": "Displays the tag text and delete trigger when not editing.",
     "translation": "編集中でないときにタグテキストと削除トリガーを表示します。",
     "where": ["src/routes/(en)/(docs)/components/tags-input/index.mdx"]
+  },
+  "d85ed688e38a3778": {
+    "source": "The text label of the option, used for typeahead when <x0/> is not set.",
+    "translation": "オプションのテキストラベルです。<x0/>が設定されていない場合、タイプアヘッドに使用されます。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
   },
   "d86914143eec5e29": {
     "source": "The button that opens and closes the drawer. Use <x0/> to render another element or component.",
@@ -7834,6 +8763,11 @@
     "translation": "一度に1つずつ表示される、重ねられたコンテンツパネルです。",
     "where": ["src/routes/(en)/(docs)/components/tabs/index.mdx"]
   },
+  "ddf32138c89f41cd": {
+    "source": "Disabled items set <x0/> and <x1/>, and are skipped by navigation and typeahead.",
+    "translation": "無効化されたアイテムには<x0/>と<x1/>が設定され、ナビゲーションと先行入力でスキップされます。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+  },
   "de0b96d17f43292c": {
     "source": "There is no WAI-ARIA APG pattern for popovers. Popover is a non-modal dialog attached to a button: the page stays usable, and the popover closes when the user moves on.",
     "translation": "ポップオーバーにはWAI-ARIA APGパターンが存在しません。Popoverはボタンに紐付いた非モーダルダイアログであり、ページ自体は操作可能なまま維持され、ユーザーが他の操作へ移ると閉じます。",
@@ -7905,7 +8839,10 @@
   "e051888fb5c0edd7": {
     "source": "The active <x0/> receives <x1/>.",
     "translation": "アクティブな<x0/>には<x1/>が付与されます。",
-    "where": ["src/routes/(en)/(docs)/components/pagination/index.mdx"]
+    "where": [
+      "src/routes/(en)/(docs)/components/pagination/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx"
+    ]
   },
   "e08e5f4d68faf6c3": {
     "source": "Disabled items use the native <x0/> attribute, so they are not focusable.",
@@ -7953,6 +8890,7 @@
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/label/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
@@ -7963,8 +8901,10 @@
       "src/routes/(en)/(docs)/components/progress/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/separator/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
@@ -7972,7 +8912,8 @@
       "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx",
-      "src/routes/(en)/(docs)/components/tooltip/index.mdx"
+      "src/routes/(en)/(docs)/components/tooltip/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
   },
   "e1acdfc023b1003a": {
@@ -8035,6 +8976,11 @@
     "translation": "ドキュメントを検索",
     "where": ["src/components/header/docs-search.tsx"]
   },
+  "e2c5b27370299d60": {
+    "source": "Name the listbox with <x0/> or <x1/> on <x2/>.",
+    "translation": "<x2/>の<x0/>または<x1/>でリストボックスに名前を付けてください。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
   "e2f4aa9107590a30": {
     "source": "Zero-based thumb index",
     "translation": "0始まりのサムのインデックス",
@@ -8096,6 +9042,16 @@
     "source": "Called when the listbox opens or closes by a user interaction.",
     "translation": "ユーザー操作によってリストボックスが開閉したときに呼び出されます。",
     "where": ["props: Combobox.Root onOpenChange$"]
+  },
+  "e45e883969584cc2": {
+    "source": "Complies with the <x0>Select-Only Combobox WAI-ARIA design pattern</x0>.",
+    "translation": "<x0>Select-Only Combobox WAI-ARIAデザインパターン</x0>に準拠しています。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
+  "e4a16c7145c161d0": {
+    "source": "It is positioned absolutely, so give <x0/> <x1/>.",
+    "translation": "絶対配置されるため、<x0/>には<x1/>を指定してください。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
   },
   "e4ac15bbb292b096": {
     "source": "The padding between the arrow and the corners of the tooltip, in px.",
@@ -8162,6 +9118,7 @@
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/label/index.mdx",
+      "src/routes/(en)/(docs)/components/listbox/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
@@ -8172,8 +9129,10 @@
       "src/routes/(en)/(docs)/components/progress/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
       "src/routes/(en)/(docs)/components/rating-group/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/separator/index.mdx",
       "src/routes/(en)/(docs)/components/slider/index.mdx",
+      "src/routes/(en)/(docs)/components/steps/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tabs/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx",
@@ -8181,13 +9140,29 @@
       "src/routes/(en)/(docs)/components/toggle-group/index.mdx",
       "src/routes/(en)/(docs)/components/toggle/index.mdx",
       "src/routes/(en)/(docs)/components/toolbar/index.mdx",
-      "src/routes/(en)/(docs)/components/tooltip/index.mdx"
+      "src/routes/(en)/(docs)/components/tooltip/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
+  },
+  "e6950b45d25c2027": {
+    "source": "Linear",
+    "translation": "リニア",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
+  },
+  "e6bf5107d9a49197": {
+    "source": "Use <x0/> and <x1/> to read and update selection and branch expansion from outside.",
+    "translation": "外部から選択状態とブランチの展開状態を読み取り・更新するには、<x0/>と<x1/>を使用します。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "e6e527c9291465f0": {
     "source": "The page behind the dialog does not scroll while it is open.",
     "translation": "ダイアログが開いている間、背後のページはスクロールしません。",
     "where": ["src/routes/(en)/(docs)/components/dialog/index.mdx"]
+  },
+  "e721d8c25810aab6": {
+    "source": "Navigates to the previous step. Automatically disabled on the first step.",
+    "translation": "前のステップに移動します。最初のステップでは自動的に無効になります。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
   },
   "e72ce8bf5300c0c6": {
     "source": "Set <x0/> to render <x1/> on each input.",
@@ -8203,6 +9178,11 @@
     "source": "Where do I report a bug?",
     "translation": "バグはどこに報告すればよいですか？",
     "where": ["src/routes/(en)/(docs)/overview/faq/index.mdx"]
+  },
+  "e78e21a4e4cee3fc": {
+    "source": "<x0>Field</x0>, <x1>Fieldset</x1>, <x2>Checkbox</x2>, <x3>Switch</x3>, <x4>Radio Group</x4>, <x5>Select</x5>, <x6>Combobox</x6> and <x7>all components</x7>: the API of each component.",
+    "translation": "<x0>Field</x0>、<x1>Fieldset</x1>、<x2>Checkbox</x2>、<x3>Switch</x3>、<x4>Radio Group</x4>、<x5>Select</x5>、<x6>Combobox</x6>、および<x7>すべてのコンポーネント</x7>：各コンポーネントのAPI。",
+    "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
   },
   "e7b97a7802ae722a": {
     "source": "Label has no keyboard interaction.",
@@ -8232,7 +9212,7 @@
   "e8c5575581a20ad0": {
     "source": "A signal with the open state of the listbox (controlled).",
     "translation": "リストボックスの開閉状態を持つシグナルです（制御）。",
-    "where": ["props: Combobox.Root bind:open"]
+    "where": ["props: Combobox.Root bind:open", "props: Select.Root bind:open"]
   },
   "e8d913912618ce1d": {
     "source": "Name the switch with <x0/>, <x1/>, or <x2/> / <x3/> on <x4/>.",
@@ -8243,6 +9223,11 @@
     "source": "<x0/> renders <x1/>, so screen readers announce the error when it appears. Pass <x2/> to announce it without interrupting.",
     "translation": "<x0/>は<x1/>をレンダリングするため、エラーが表示されるとスクリーンリーダーが読み上げます。割り込まずに読み上げるには<x2/>を渡します。",
     "where": ["src/routes/(en)/(docs)/components/field/index.mdx"]
+  },
+  "e8e2c7055b7cbad4": {
+    "source": "Complies with the <x0>Listbox WAI-ARIA design pattern</x0>.",
+    "translation": "<x0>Listbox WAI-ARIAデザインパターン</x0>に準拠しています。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
   },
   "e9288e3102f53e89": {
     "source": "The input gets <x0/>, <x1/>, and <x2/> from the Field. It also works outside a Field as a plain <x3/>; pass <x4/> or <x5/> to configure those states directly.",
@@ -8322,7 +9307,7 @@
   "ea283f66efe6d2f9": {
     "source": "A signal with the value of the selected item (controlled). <x0/> when nothing is selected.",
     "translation": "選択されているアイテムの値を持つシグナルです（制御）。何も選択されていない場合は<x0/>になります。",
-    "where": ["props: Combobox.Root bind:value"]
+    "where": ["props: Combobox.Root bind:value", "props: Select.Root bind:value"]
   },
   "ea3265b3f4a1de75": {
     "source": "leve-ui provides accessible, unstyled UI components for Qwik that follow the WAI-ARIA Authoring Practices. Bring your own CSS — every part is yours to style.",
@@ -8409,6 +9394,11 @@
     "translation": "<x0/>と<x1/>は<x2/>によって支援技術から隠されます。非表示のinputはタブ順に含まれません。",
     "where": ["src/routes/(en)/(docs)/components/switch/index.mdx"]
   },
+  "ec82729614d05927": {
+    "source": "When <x0/>, prevents jumping ahead to upcoming steps via <x1/>.",
+    "translation": "<x0/>の場合、<x1/>を介した後続のステップへのスキップを防ぎます。",
+    "where": ["props: Steps.Root linear"]
+  },
   "ec82753d288022c3": {
     "source": "Pressing <x0/> or <x1/> on <x2/> enters edit mode (unless <x3/>, <x4/>, or <x5/>).",
     "translation": "<x2/>上で<x0/>または<x1/>を押すと編集モードに入ります（<x3/>、<x4/>、または<x5/>の場合を除く）。",
@@ -8438,6 +9428,7 @@
       "props: Menu.Content align",
       "props: Menu.SubContent align",
       "props: Popover.Content align",
+      "props: Select.Content align",
       "props: Tooltip.Content align"
     ]
   },
@@ -8474,6 +9465,11 @@
     "translation": "<x0>idはRootで上書きしてください。</x0>Fieldの内部では、コントロール自身の<x1/>は使用されません。代わりに<x4/>のように、<x3/>へ<x2/>を渡してください。",
     "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
   },
+  "eddd583170037ee0": {
+    "source": "The orientation of the listbox, which decides the arrow keys that move highlight.",
+    "translation": "ハイライトを移動する矢印キーを決定する、リストボックスの向きです。",
+    "where": ["props: Listbox.Root orientation"]
+  },
   "edf204ea8eb0326f": {
     "source": "Value of this tag item.",
     "translation": "このタグアイテムの値です。",
@@ -8493,6 +9489,16 @@
     "source": "The type of characters allowed in the PIN inputs.",
     "translation": "PIN入力で許可される文字の種類です。",
     "where": ["props: PinInput.Root type"]
+  },
+  "ee4ba951ef3fced6": {
+    "source": "Optional. Submits the selected value with a native <x0/>.",
+    "translation": "任意です。ネイティブの<x0/>で選択された値を送信します。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
+  "ee58c1cf29e3c01a": {
+    "source": "The value of the item. Must be unique within the select.",
+    "translation": "アイテムの値です。Select内で一意である必要があります。",
+    "where": ["props: Select.Item value"]
   },
   "ee5cdfb34774dafa": {
     "source": "There is no WAI-ARIA APG pattern for labels. Label renders a native <x0/>, which names the control it is associated with.",
@@ -8538,6 +9544,11 @@
     "source": "The switch itself, with <x0/>.",
     "translation": "<x0/>を持つスイッチ本体です。",
     "where": ["src/routes/(en)/(docs)/components/switch/index.mdx"]
+  },
+  "ef1c59696ef10b32": {
+    "source": "When closed, opens the listbox and highlights the selected option (or the last enabled option). When open, highlights the previous enabled option (or closes with <x0/>).",
+    "translation": "閉じているときはリストボックスを開き、選択されているオプション（または最後の有効なオプション）をハイライトします。開いているときは前の有効なオプションをハイライトします（<x0/>の場合は閉じます）。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
   },
   "ef493974cd0a8681": {
     "source": "The hidden input holds the selected value and follows the <x0/> and <x1/> states of the Root, so native form submission and <x2/> validation work (<x3>ADR 0026</x3>). It is positioned absolutely with an inline style, so give <x4/> <x5/>.",
@@ -8587,6 +9598,11 @@
     "translation": "領域内のフォーカスされた要素でメニューを開き、最初の項目にフォーカスを移します。",
     "where": ["src/routes/(en)/(docs)/components/context-menu/index.mdx"]
   },
+  "efcf45ca8445a4c5": {
+    "source": "Larger components: Date Input, Date Picker, Tour, Color Picker and Scroll Area.",
+    "translation": "より大規模なコンポーネント：Date Input、Date Picker、Tour、Color Picker、Scroll Area。",
+    "where": ["src/routes/(en)/(docs)/overview/roadmap/index.mdx"]
+  },
   "eff3c909df92c60c": {
     "source": "When <x0/> is <x1/>, moves focus to the next or previous trigger.",
     "translation": "<x0/>が<x1/>の場合、次または前のトリガーへフォーカスを移動します。",
@@ -8596,6 +9612,16 @@
     "source": "Style leve-ui parts with classes, data attributes and CSS variables.",
     "translation": "クラス、data属性、CSS変数を使ってleve-uiのパーツをスタイリングします。",
     "where": ["src/routes/(en)/(docs)/overview/styling/index.mdx"]
+  },
+  "f00e04f879641802": {
+    "source": "Pass <x0/> on <x1/> to lay out the steps vertically and propagate <x2/> to list, item, and separator parts.",
+    "translation": "<x1/>に<x0/>を渡すと、ステップが垂直に配置され、リスト、アイテム、セパレーターの各パーツに<x2/>が伝播されます。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
+  },
+  "f0408d72cade455c": {
+    "source": "Overrides the element IDs of the parts. Inside a Field, the Field's IDs are used for the label and trigger.",
+    "translation": "パーツの要素IDを上書きします。Field内では、ラベルとトリガーにFieldのIDが使用されます。",
+    "where": ["props: Select.Root ids"]
   },
   "f0666b735b7a5f7e": {
     "source": "<x0/> sets the initial state.",
@@ -8657,6 +9683,11 @@
     "translation": "<x0/>を持つグループです。確定された評価値とホバー中の評価値を保持します。",
     "where": ["src/routes/(en)/(docs)/components/rating-group/index.mdx"]
   },
+  "f18ee751b1fadf7d": {
+    "source": "Dynamic value",
+    "translation": "動的な値",
+    "where": ["src/routes/(en)/(docs)/components/clipboard/index.mdx"]
+  },
   "f1b10b6d166c8498": {
     "source": "The list of toasts.",
     "translation": "トーストのリストです。",
@@ -8676,6 +9707,11 @@
     "source": "Opens the native file picker.",
     "translation": "ネイティブのファイルピッカーを開きます。",
     "where": ["src/routes/(en)/(docs)/components/file-upload/index.mdx"]
+  },
+  "f28566d21fd98400": {
+    "source": "Called when the expanded branch items change.",
+    "translation": "展開されているブランチアイテムが変更されたときに呼び出されます。",
+    "where": ["props: TreeView.Root onExpandedValueChange$"]
   },
   "f294411f5a68512c": {
     "source": "Both expose the same API. The only difference is the import path:",
@@ -8714,6 +9750,11 @@
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx"
     ]
+  },
+  "f371694ddea9f311": {
+    "source": "Present when the enclosing item is selected",
+    "translation": "囲んでいるアイテムが選択されている場合に付与",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "f377027a58033ae3": {
     "source": "Optional. The element to place the popover next to, instead of the Trigger. Use <x0/> to render another element or component.",
@@ -8768,6 +9809,11 @@
       "src/routes/(en)/(docs)/overview/forms/index.mdx"
     ]
   },
+  "f4815aee37d748da": {
+    "source": "When <x0/> or <x1/> has an initial value, <x2/> resolves the matching option's text from the DOM on the client. Pass fallback text as children (for example, <x3/>) so the initial label renders during SSR before the client resolves it.",
+    "translation": "<x0/>または<x1/>に初期値がある場合、<x2/>はクライアント側のDOMから一致する選択肢のテキストを解決します。クライアントが解決する前のSSR中に初期ラベルがレンダリングされるよう、フォールバックテキストを子要素として渡してください（例：<x3/>）。",
+    "where": ["src/routes/(en)/(docs)/components/select/index.mdx"]
+  },
   "f4b13e93df077dc3": {
     "source": "Opening",
     "translation": "開き方",
@@ -8783,12 +9829,18 @@
     "translation": "ポップオーバーをビューポート内に収めるために反転・移動するかどうかです。",
     "where": ["props: Popover.Content avoidCollisions"]
   },
+  "f50932da87b24c48": {
+    "source": "Moves highlight to the first / last enabled option.",
+    "translation": "ハイライトを最初／最後の有効なオプションに移動します。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
   "f55110f1d57551a9": {
     "source": "The height of the Trigger",
     "translation": "Triggerの高さ",
     "where": [
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
+      "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/tooltip/index.mdx"
     ]
   },
@@ -8796,6 +9848,11 @@
     "source": "Pure helper function that computes the sequence of page numbers and ellipsis items to render:",
     "translation": "レンダリングするページ番号と省略記号アイテムのシーケンスを計算する純粋なヘルパー関数です。",
     "where": ["src/routes/(en)/(docs)/components/pagination/index.mdx"]
+  },
+  "f57c59f4f44cff8e": {
+    "source": "Dimensions of the anchor/trigger element",
+    "translation": "アンカー/トリガー要素の寸法",
+    "where": ["src/routes/(en)/(docs)/overview/styling/index.mdx"]
   },
   "f58015569462e50c": {
     "source": "Marks all checkboxes in the group as read-only. Inside a Field, the Field's <x0/> also applies.",
@@ -8852,6 +9909,16 @@
     "translation": "トーストとそのボタン間を移動します。",
     "where": ["src/routes/(en)/(docs)/components/toast/index.mdx"]
   },
+  "f65204eeec752a63": {
+    "source": "<x0/> renders <x1/> with <x2/> (or <x3/> when disabled), <x4/>, and <x5/> when <x6/> is enabled. Focus stays on the root element and <x7/> points to the highlighted option.",
+    "translation": "<x0/>は、<x2/>（無効な場合は<x3/>）、<x4/>、および<x6/>が有効な場合は<x5/>を伴う<x1/>をレンダリングします。フォーカスはルート要素に留まり、<x7/>がハイライトされたオプションを指します。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
+  "f6955d7cc65e4f91": {
+    "source": "Whether multiple items can be selected at once.",
+    "translation": "一度に複数の項目を選択できるかどうかです。",
+    "where": ["props: Listbox.Root multiple"]
+  },
   "f71793d5f562f0e4": {
     "source": "The library does not place the Region: use <x0/> or your own class to position it.",
     "translation": "ライブラリはRegionの配置を行いません。<x0/>または独自のクラスを使用して配置してください。",
@@ -8900,10 +9967,20 @@
     "translation": "Qwik v2",
     "where": ["src/routes/(en)/(docs)/overview/roadmap/index.mdx"]
   },
+  "f8e7f84eea9cf638": {
+    "source": "Present on the first step or when <x0/> is <x1/>",
+    "translation": "最初のステップである場合、または<x0/>が<x1/>の場合に付与されます。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
+  },
   "f92e31367ab8156d": {
     "source": "IDs of the parts can only be overridden with <x0/> on the Root; <x1/> on the parts is ignored inside a Field. Set <x2/> when you render a <x3/>, so that the control is described by it (<x4>ADR 0024</x4>).",
     "translation": "パーツのIDはRootの<x0/>でのみ上書きでき、Field内のパーツの<x1/>は無視されます。<x3/>をレンダリングする場合は<x2/>を設定し、コントロールがその説明を参照するようにしてください（<x4>ADR 0024</x4>）。",
     "where": ["src/routes/(en)/(docs)/components/field/index.mdx"]
+  },
+  "f947030f6ede8ca0": {
+    "source": "Multiple Selection",
+    "translation": "複数選択",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
   },
   "f95a1f276cce4d16": {
     "source": "The area that opens the menu.",
@@ -8986,6 +10063,11 @@
     "translation": "メッセージの見出しです。",
     "where": ["src/routes/(en)/(docs)/components/alert/index.mdx"]
   },
+  "fb3af4ffb589b30b": {
+    "source": "Multiple only. Moves highlight and extends range selection to the next / previous enabled option.",
+    "translation": "複数選択のみ。ハイライトを移動し、次／前の有効なオプションまで範囲選択を拡張します。",
+    "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
   "fb3c476c88dbf904": {
     "source": "Marks all PIN inputs as read-only. Inside a Field, the Field's <x0/> also applies.",
     "translation": "すべてのPIN入力を読み取り専用にします。Field内では、Fieldの<x0/>も適用されます。",
@@ -8995,6 +10077,11 @@
     "source": "Bind a <x0/> with <x1/> to read and control the current page from outside:",
     "translation": "<x1/>を使用して<x0/>をバインドし、外部から現在のページを読み取って制御します。",
     "where": ["src/routes/(en)/(docs)/components/pagination/index.mdx"]
+  },
+  "fb5cd4052094a64c": {
+    "source": "<x0/>, <x1/>, and <x2/> are native <x3/> elements using the native <x4/> attribute when inactive or blocked by <x5/> mode.",
+    "translation": "<x0/>、<x1/>、および<x2/>はネイティブの<x3/>要素であり、非アクティブ時や<x5/>モードでブロックされている場合はネイティブの<x4/>属性を使用します。",
+    "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
   },
   "fb67ffbde8002d46": {
     "source": "Pass <x0/> and <x1/> (such as currency or percentage) to format and parse numbers with <x2/>.",
@@ -9020,6 +10107,7 @@
       "props: Menu.Content collisionPadding",
       "props: Menu.SubContent collisionPadding",
       "props: Popover.Content collisionPadding",
+      "props: Select.Content collisionPadding",
       "props: Tooltip.Content collisionPadding"
     ]
   },
@@ -9042,6 +10130,11 @@
     "source": "Read-Only",
     "translation": "読み取り専用",
     "where": ["src/routes/(en)/(docs)/components/slider/index.mdx"]
+  },
+  "fd9d48f3148136a5": {
+    "source": "On an open branch, collapses it. On a closed branch or leaf, moves focus to its parent item.",
+    "translation": "開いているブランチではブランチを折りたたみます。閉じているブランチまたはリーフでは親アイテムにフォーカスを移動します。",
+    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
   },
   "fdccc5258cc272e1": {
     "source": "Tooling for AI agents",
@@ -9073,6 +10166,11 @@
     "translation": "<x0/>はトグルを初期状態で押された状態にします。",
     "where": ["src/routes/(en)/(docs)/components/toggle/index.mdx"]
   },
+  "ff08cb71b22b7390": {
+    "source": "Disables this step item and its trigger.",
+    "translation": "このステップアイテムとそのトリガーを無効にします。",
+    "where": ["props: Steps.Item disabled"]
+  },
   "ff3ed95a4863af32": {
     "source": "<x0/> when <x1/>, otherwise <x2/>",
     "translation": "<x1/>の場合は<x0/>、それ以外は<x2/>",
@@ -9101,6 +10199,11 @@
   "ffc7a0f7ef7b5a21": {
     "source": "Most stateful parts",
     "translation": "状態を持つほとんどのパーツ",
+    "where": ["src/routes/(en)/(docs)/overview/styling/index.mdx"]
+  },
+  "fff8508b045ddae8": {
+    "source": "Same floating <x0/> parts",
+    "translation": "同じフローティングの<x0/>パーツ",
     "where": ["src/routes/(en)/(docs)/overview/styling/index.mdx"]
   },
   "fffb09bd1664c709": {
