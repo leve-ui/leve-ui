@@ -52,6 +52,16 @@ jobs:
           pr-title: "chore(release): version packages"
           create-github-releases: true
 
+      # Checks with this workflow's OIDC token that every package can be published,
+      # and reports it as the "Trusted publishing" check on the release PR (adr/0042).
+      # Needs the GitHub App's "Checks: write" permission.
+      - name: Check trusted publishing for the release PR
+        if: steps.changesets.outputs.has-changesets == 'true' && steps.changesets.outputs.pr-number != ''
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_NUMBER: ${{ steps.changesets.outputs.pr-number }}
+        run: node .github/scripts/check-trusted-publishing.mjs --report-pr "$PR_NUMBER"
+
   # Update production docs and Storybook only when packages are actually published (adr/0039).
   deploy-docs:
     name: Deploy docs

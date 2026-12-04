@@ -99,6 +99,8 @@ npm の Trusted Publishing は、npm 上に存在するパッケージにしか�
 
 リリース PR では「Publish readiness」チェックが、npm に存在しない公開パッケージがないかを確認する。失敗している場合はユーザーに bootstrap を依頼する。
 
+bootstrap の後で Trusted Publisher が使えなくなることもある。リリース PR が更新されるたびに、Release ワークフローが全パッケージを OIDC で公開できるかを確かめ、リリース PR に「Trusted publishing」チェックとして結果を出す（`adr/0042`。必須チェックではない）。失敗している場合は、ユーザーに npmjs.com の **Settings → Trusted Publisher** で、挙がったパッケージの登録を直してもらい（GitHub Actions / `leve-ui` / `leve-ui` / `release.yml` / environment は空）、その後 `main` の最新の Release ワークフローをやり直す。公開の直前にも同じ確認をし、1 つでも公開できないパッケージがあれば何も公開せずに失敗する。
+
 npm に存在しない公開パッケージがある間は、Release ワークフローは公開をスキップして成功扱いで終わり、警告を表示する（`adr/0023`）。これは異常ではない。
 
 ## コミット時に自動で行われること（lefthook）
