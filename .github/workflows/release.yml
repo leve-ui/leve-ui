@@ -44,15 +44,13 @@ jobs:
         id: changesets
         uses: changesets/action@v2
         with:
+          github-token: ${{ steps.app-token.outputs.token }}
           version-script: pnpm exec changeset version
           # Skips publishing until every public package exists on npm (adr/0023)
           publish-script: node .github/scripts/release.mjs
           commit-message: "chore(release): version packages"
           pr-title: "chore(release): version packages"
           create-github-releases: true
-        env:
-          # Used by @changesets/changelog-github to link PRs and authors
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
 
   # Update production docs and Storybook only when packages are actually published (adr/0039).
   deploy-docs:
