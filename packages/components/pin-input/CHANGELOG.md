@@ -1,5 +1,15 @@
 # @leve-ui/pin-input
 
+## 0.1.1
+
+### Patch Changes
+
+- [#279](https://github.com/leve-ui/leve-ui/pull/279) [`a683aa6`](https://github.com/leve-ui/leve-ui/commit/a683aa60d2e2f3e765453cad4424e2e06aa5c415) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Add a README to the npm package and a one-line summary to the package description.
+
+- [#273](https://github.com/leve-ui/leve-ui/pull/273) [`8f0a733`](https://github.com/leve-ui/leve-ui/commit/8f0a73385afb281f8b414246c9a1dd8007c83ff8) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Use "Character" instead of "Digit" in the default `aria-label` of `PinInput.Input` when `type="alphanumeric"`.
+- Updated dependencies [[`a683aa6`](https://github.com/leve-ui/leve-ui/commit/a683aa60d2e2f3e765453cad4424e2e06aa5c415)]:
+  - @leve-ui/utils@0.3.1
+
 ## 0.1.0
 
 ### Minor Changes

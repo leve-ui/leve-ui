@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/toggle",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Headless, WAI-ARIA compliant Toggle component for Qwik: a two-state button that can be toggled on or off.",
   "homepage": "https://leve-ui.dev/components/toggle/",
   "bugs": {

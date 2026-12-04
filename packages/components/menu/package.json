@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/menu",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Headless, WAI-ARIA compliant Menu and Context Menu components for Qwik: a list of actions that opens from a button, or at the pointer as a context menu.",
   "homepage": "https://leve-ui.dev/components/menu/",
   "bugs": {
