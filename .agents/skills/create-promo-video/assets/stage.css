@@ -1,0 +1,667 @@
+/* Base dark-theme stage styles for leve-ui X promo videos (1280x720 CSS @ 1.5x DPR = 1920x1080) */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#storybook-root {
+  margin: 0;
+  padding: 0;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  background: #0d1026;
+  color: #ffffff;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Roboto", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.promo-stage {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 780px 520px at 14% 12%, rgba(146, 91, 237, 0.24), transparent 65%),
+    radial-gradient(ellipse 720px 520px at 88% 82%, rgba(0, 157, 253, 0.22), transparent 65%),
+    linear-gradient(160deg, #0b0e22 0%, #121735 55%, #0d1129 100%);
+}
+
+.promo-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(201, 221, 240, 0.11) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, black 40%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ==================== Intro / Outro Overlay Cards ==================== */
+.promo-splash {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 48px;
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.97);
+  pointer-events: none;
+  transition:
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.promo-splash[data-visible="true"] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.promo-release-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 18px;
+  border-radius: 9999px;
+  border: 1px solid rgba(172, 126, 244, 0.55);
+  background: linear-gradient(90deg, rgba(146, 91, 237, 0.24), rgba(0, 157, 253, 0.24));
+  color: #e9ddff;
+  font-family: "SF Mono", "Roboto Mono", ui-monospace, monospace;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 0 28px rgba(146, 91, 237, 0.28);
+}
+
+.promo-splash-logo {
+  height: 62px;
+  width: auto;
+  filter: drop-shadow(0 10px 34px rgba(0, 157, 253, 0.28));
+}
+
+.promo-splash-title {
+  margin: 0;
+  font-size: 46px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  background: linear-gradient(180deg, #ffffff 15%, #c9ddf0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.promo-splash-sub {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 450;
+  color: #a9c1df;
+  letter-spacing: -0.005em;
+}
+
+.promo-splash-pills {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.promo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(27, 32, 69, 0.8);
+  color: #eef5ff;
+  font-size: 15px;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+}
+
+.promo-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #009dfd;
+  box-shadow: 0 0 10px #009dfd;
+}
+
+.promo-pill-dot-purple {
+  background: #ac7ef4;
+  box-shadow: 0 0 10px #ac7ef4;
+}
+
+.promo-pill-dot-green {
+  background: #4ade80;
+  box-shadow: 0 0 10px #4ade80;
+}
+
+.promo-pill-dot-amber {
+  background: #f5c26b;
+  box-shadow: 0 0 10px #f5c26b;
+}
+
+.promo-install-cmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 14px 28px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 157, 253, 0.45);
+  background: rgba(16, 19, 42, 0.92);
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", ui-monospace, monospace;
+  font-size: 20px;
+  color: #ffffff;
+  box-shadow:
+    0 12px 36px rgba(0, 157, 253, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.promo-install-prompt {
+  color: #4cb8ff;
+  font-weight: 600;
+}
+
+.promo-outro-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 4px;
+  font-size: 16px;
+  color: #9bb4d4;
+  font-weight: 500;
+}
+
+.promo-outro-url {
+  color: #4cb8ff;
+  font-weight: 650;
+}
+
+/* ==================== Main Workspace Shell ==================== */
+.promo-shell {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  width: 1280px;
+  height: 720px;
+  padding: 24px 30px;
+  gap: 18px;
+  opacity: 0;
+  transform: translateY(10px) scale(0.99);
+  transition:
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.promo-shell[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Header */
+.promo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.promo-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.promo-brand-logo {
+  height: 27px;
+  width: auto;
+}
+
+.promo-brand-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.promo-version-tag {
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(172, 126, 244, 0.45);
+  background: rgba(146, 91, 237, 0.2);
+  color: #d8c2ff;
+  font-family: "SF Mono", "Roboto Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.promo-brand-tagline {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #9bb4d4;
+}
+
+.promo-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(16, 19, 42, 0.72);
+}
+
+.promo-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #7d92b4;
+  transition: all 240ms ease;
+}
+
+.promo-step-num {
+  font-family: "SF Mono", "Roboto Mono", ui-monospace, monospace;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.promo-step[data-active="true"] {
+  background: rgba(0, 157, 253, 0.2);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(0, 157, 253, 0.55);
+}
+
+.promo-step[data-active="true"] .promo-step-num {
+  color: #4cb8ff;
+  opacity: 1;
+}
+
+/* Main Split Grid (Left 530px code / Right 670px live component) */
+.promo-main {
+  display: grid;
+  grid-template-columns: 530px 1fr;
+  gap: 20px;
+  flex: 1;
+  min-height: 0;
+}
+
+.promo-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(16, 19, 42, 0.84);
+  box-shadow:
+    0 20px 50px rgba(3, 6, 20, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+}
+
+.promo-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(21, 25, 52, 0.65);
+  flex-shrink: 0;
+}
+
+.promo-window-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.promo-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+}
+
+.promo-dot-red {
+  background: #ff5f56;
+}
+.promo-dot-yellow {
+  background: #ffbd2e;
+}
+.promo-dot-green {
+  background: #27c93f;
+}
+
+.promo-filename {
+  margin-left: 10px;
+  font-family: "SF Mono", "Roboto Mono", ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: #c9ddf0;
+}
+
+.promo-panel-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #4cb8ff;
+  background: rgba(0, 157, 253, 0.14);
+  border: 1px solid rgba(0, 157, 253, 0.3);
+}
+
+.promo-panel-badge-purple {
+  color: #c4a5f7;
+  background: rgba(172, 126, 244, 0.14);
+  border-color: rgba(172, 126, 244, 0.32);
+}
+
+.promo-live-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #c9ddf0;
+}
+
+/* Continuous subtle pulse ensures CDP screencast captures smooth transitions */
+@keyframes promo-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.86);
+  }
+}
+
+.promo-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #4ade80;
+  box-shadow: 0 0 10px rgba(74, 222, 128, 0.8);
+  animation: promo-pulse 1.8s ease-in-out infinite;
+}
+
+/* Code Body (docs dark-theme syntax palette) */
+.promo-code-body {
+  flex: 1;
+  padding: 14px 0;
+  font-family: "SF Mono", "JetBrains Mono", "Roboto Mono", ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #e2ecf8;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.promo-code-line {
+  display: flex;
+  align-items: baseline;
+  padding: 1px 16px 1px 14px;
+  border-left: 3px solid transparent;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
+  white-space: pre;
+}
+
+.promo-code-line[data-highlight="true"] {
+  background: rgba(0, 157, 253, 0.16);
+  border-left-color: #009dfd;
+}
+
+.promo-line-no {
+  width: 24px;
+  margin-right: 12px;
+  text-align: right;
+  color: rgba(143, 163, 199, 0.45);
+  font-size: 12px;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.tok-kw {
+  color: #c4a5f7;
+}
+.tok-tag {
+  color: #4cb8ff;
+}
+.tok-attr {
+  color: #f5c26b;
+}
+.tok-str {
+  color: #7ee2a8;
+}
+.tok-punc {
+  color: #8fa3c7;
+}
+.tok-txt {
+  color: #eef5ff;
+}
+.tok-cmt {
+  color: #6e83a8;
+  font-style: italic;
+}
+
+/* Preview Body */
+.promo-preview-body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 28px 24px;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(27, 32, 69, 0.65) 0%,
+    rgba(16, 19, 42, 0.3) 75%
+  );
+}
+
+.promo-preview-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 9, 24, 0.56);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+  z-index: 5;
+}
+
+.promo-preview-dim[data-open="true"] {
+  opacity: 1;
+}
+
+.promo-scene-caption {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 9999px;
+  background: rgba(16, 19, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 13px;
+  font-weight: 550;
+  color: #c9ddf0;
+  white-space: nowrap;
+  z-index: 2;
+  transition: all 220ms ease;
+}
+
+.promo-scene-caption[data-emphasis="true"] {
+  border-color: rgba(74, 222, 128, 0.55);
+  color: #86efac;
+  background: rgba(20, 52, 42, 0.72);
+}
+
+/* ==================== Bottom Dock (Keycaps + Live ARIA) ==================== */
+.promo-dock {
+  display: grid;
+  grid-template-columns: 530px 1fr;
+  gap: 20px;
+  height: 82px;
+  flex-shrink: 0;
+}
+
+.promo-dock-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(16, 19, 42, 0.84);
+  backdrop-filter: blur(10px);
+}
+
+.promo-dock-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.promo-dock-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #7d92b4;
+  text-transform: uppercase;
+}
+
+.promo-dock-action {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  min-width: 132px;
+}
+
+.promo-keys {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.promo-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom-width: 3px;
+  background: #1b2045;
+  color: #9bb4d4;
+  font-family: "SF Mono", "Roboto Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 650;
+  transition:
+    transform 110ms ease,
+    background-color 110ms ease,
+    color 110ms ease,
+    border-color 110ms ease,
+    box-shadow 110ms ease;
+}
+
+.promo-key[data-pressed="true"] {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+  background: #009dfd;
+  border-color: #4cb8ff;
+  color: #ffffff;
+  box-shadow: 0 0 20px rgba(0, 157, 253, 0.65);
+}
+
+.promo-key-char {
+  min-width: 34px;
+  border-color: rgba(172, 126, 244, 0.55);
+  color: #e9d5ff;
+  background: rgba(146, 91, 237, 0.28);
+}
+
+.promo-aria-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 1;
+}
+
+.promo-aria-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(27, 32, 69, 0.85);
+  font-family: "SF Mono", "Roboto Mono", ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1;
+  transition: all 180ms ease;
+}
+
+.promo-aria-chip[data-accent="blue"] {
+  border-color: rgba(0, 157, 253, 0.55);
+  background: rgba(0, 157, 253, 0.16);
+}
+
+.promo-aria-chip[data-accent="green"] {
+  border-color: rgba(74, 222, 128, 0.55);
+  background: rgba(74, 222, 128, 0.15);
+}
+
+.promo-aria-chip[data-accent="purple"] {
+  border-color: rgba(172, 126, 244, 0.55);
+  background: rgba(172, 126, 244, 0.16);
+}
+
+.promo-aria-k {
+  color: #f5c26b;
+}
+.promo-aria-eq {
+  color: #7d92b4;
+}
+.promo-aria-v {
+  color: #7ee2a8;
+  font-weight: 600;
+}
+
+/* Extra-clear focus ring utility for video legibility */
+.promo-focusable:focus-visible {
+  outline: 2.5px solid #009dfd;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(0, 157, 253, 0.24);
+}

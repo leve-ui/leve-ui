@@ -62,6 +62,7 @@ pnpm changeset    # 変更記録
 | [`create-component`](.agents/skills/create-component/SKILL.md) | 新しいコンポーネントを追加する（雛形生成スクリプトあり） |
 | [`write-tests`](.agents/skills/write-tests/SKILL.md)           | ユニットテスト・ストーリー・E2E を書く                   |
 | [`write-adr`](.agents/skills/write-adr/SKILL.md)               | ADR を書く・覆す（採番スクリプトあり）                   |
+| [`create-promo-video`](.agents/skills/create-promo-video/SKILL.md) | X 広報・リリース告知用のデモ動画（MP4 / GIF）を作成する  |
 
 スキルを自動で読み込まないエージェントは、該当する作業の前に `SKILL.md` を読むこと。
 
