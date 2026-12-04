@@ -9,12 +9,24 @@
  *
  * The release PR is still protected by the "Publish readiness" check, so a
  * release cannot be merged while packages are missing.
+ *
+ * Before publishing, it also checks that every package can be published with
+ * trusted publishing, and fails without publishing anything if one cannot
+ * (adr/0042). Otherwise "changeset publish" would publish some packages and
+ * skip the ones that depend on the failing package, leaving a partial release.
  */
 import { spawnSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
-import { existsOnNpm, publicPackages } from './workspace.mjs';
+import {
+  existsOnNpm,
+  findUntrustedPackages,
+  publicPackages,
+  untrustedPackagesHelp,
+  versionOnNpm,
+} from './workspace.mjs';
 
-const missing = publicPackages().filter((p) => !existsOnNpm(p.name));
+const packages = publicPackages();
+const missing = packages.filter((p) => !existsOnNpm(p.name));
 
 if (missing.length > 0) {
   const names = missing.map((p) => p.name).join(' ');
@@ -35,6 +47,26 @@ if (missing.length > 0) {
     );
   }
   process.exit(0);
+}
+
+// Only the versions that "changeset publish" is about to publish.
+const unpublished = packages.filter((p) => !versionOnNpm(p.name, p.version));
+const untrusted = await findUntrustedPackages(unpublished.map((p) => p.name));
+
+if (untrusted.length > 0) {
+  const help = untrustedPackagesHelp(untrusted);
+  console.error(`✖ Nothing was published.\n\n${help}`);
+  if (process.env.GITHUB_ACTIONS) {
+    console.log(
+      `::error title=Trusted publishing::Nothing was published. Fix the trusted publisher of ${untrusted
+        .map((p) => p.name)
+        .join(' ')} on npm, then re-run this workflow.`,
+    );
+  }
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Nothing was published\n\n${help}\n`);
+  }
+  process.exit(1);
 }
 
 const result = spawnSync('pnpm', ['release'], { stdio: 'inherit' });

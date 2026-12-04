@@ -201,6 +201,8 @@ pnpm package:bootstrap @leve-ui/<name>    # add --dry-run to preview
 
 This publishes `0.0.0` as a placeholder, registers `release.yml` as the package's trusted publisher, and requires 2FA for publishing. The "Publish readiness" check on the release pull request fails until every public package exists on npm. Until then, the Release workflow skips publishing and shows a warning instead of failing ([ADR 0023](./adr/0023-skip-publishing-until-all-packages-are-bootstrapped.md)). See [ADR 0020](./adr/0020-bootstrap-new-packages-and-keep-individual-packages.md).
 
+A trusted publisher can also stop working after bootstrapping. Whenever the release pull request is updated, the Release workflow checks that it can publish every package and reports the result as the **"Trusted publishing"** check on the release pull request. If it fails, fix the listed packages under **Settings → Trusted Publisher** on npmjs.com (GitHub Actions, organization `leve-ui`, repository `leve-ui`, workflow `release.yml`, no environment), then re-run the latest Release workflow run on `main`. The same check runs right before publishing: if any package cannot be published, nothing is published ([ADR 0042](./adr/0042-verify-trusted-publishing-before-release-and-publish-all-or-nothing.md)).
+
 ### Docs Translations
 
 The Translate docs workflow (`.github/workflows/docs-translate.yml`) runs on every push to `main` that changes the docs, translates the missing segments with Gemini on Vertex AI, and opens or updates the `chore(docs): update translations` pull request ([ADR 0033](./adr/0033-translate-docs-through-a-segment-level-translation-memory-with-gemini.md)). Review the `source` / `translation` pairs and merge it like any other pull request.
