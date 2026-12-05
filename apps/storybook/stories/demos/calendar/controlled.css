@@ -1,0 +1,111 @@
+.calendar-controlled-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: inherit;
+}
+
+.calendar-controlled {
+  display: inline-block;
+  padding: 12px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+}
+
+.calendar-controlled-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.calendar-controlled-heading {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.calendar-controlled-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  cursor: pointer;
+}
+
+.calendar-controlled-nav:hover:not(:disabled) {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.calendar-controlled-nav:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.calendar-controlled-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.calendar-controlled-grid {
+  border-collapse: collapse;
+}
+
+.calendar-controlled-head-cell {
+  width: 36px;
+  height: 28px;
+  font-size: 12px;
+  font-weight: 500;
+  color: light-dark(#475569, #c9ddf0);
+  text-align: center;
+}
+
+.calendar-controlled-cell {
+  padding: 2px;
+  text-align: center;
+}
+
+.calendar-controlled-cell-trigger {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: light-dark(#0f172a, #ffffff);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.calendar-controlled-cell-trigger:hover {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.calendar-controlled-cell-trigger:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.calendar-controlled-cell-trigger[data-outside-month] {
+  color: light-dark(#475569, #c9ddf0);
+  opacity: 0.5;
+}
+
+.calendar-controlled-cell-trigger[data-selected] {
+  background: #009dfd;
+  color: #ffffff;
+}
+
+.calendar-controlled-status {
+  margin: 0;
+  font-size: 14px;
+  color: light-dark(#475569, #c9ddf0);
+}

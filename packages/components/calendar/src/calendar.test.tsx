@@ -1,0 +1,340 @@
+import { $, component$, useSignal } from '@builder.io/qwik';
+import { createDOM } from '@builder.io/qwik/testing';
+import { describe, expect, it } from 'vitest';
+import {
+  addMonths,
+  Calendar,
+  type DateRange,
+  formatCalendarHeading,
+  getCalendarWeekdays,
+  getCalendarWeeks,
+  useCalendar,
+} from './index';
+
+const MonthGrid = component$<{ offset?: number }>(({ offset = 0 }) => {
+  const calendar = useCalendar();
+  const month = addMonths(calendar.visibleMonth.value, offset);
+  const weekdays = getCalendarWeekdays({
+    locale: calendar.locale.value,
+    weekStartsOn: calendar.weekStartsOn.value,
+  });
+  const weeks = getCalendarWeeks(month, {
+    locale: calendar.locale.value,
+    weekStartsOn: calendar.weekStartsOn.value,
+    fixedWeeks: calendar.fixedWeeks.value,
+  });
+
+  return (
+    <div>
+      <Calendar.Heading offset={offset} />
+      <Calendar.Grid offset={offset}>
+        <Calendar.GridHead>
+          <Calendar.Row>
+            {weekdays.map((day) => (
+              <Calendar.HeadCell key={day.long} abbr={day.long}>
+                {day.short}
+              </Calendar.HeadCell>
+            ))}
+          </Calendar.Row>
+        </Calendar.GridHead>
+        <Calendar.GridBody>
+          {weeks.map((week, rowIndex) => (
+            <Calendar.Row key={`${month}-w-${rowIndex}`}>
+              {week.map((day) => (
+                <Calendar.Cell key={day.date} date={day.date} outsideMonth={day.outsideMonth}>
+                  <Calendar.CellTrigger>{day.day}</Calendar.CellTrigger>
+                </Calendar.Cell>
+              ))}
+            </Calendar.Row>
+          ))}
+        </Calendar.GridBody>
+      </Calendar.Grid>
+    </div>
+  );
+});
+
+const TestCalendar = component$<{
+  defaultValue?: string | null;
+  defaultFocusedDate?: string;
+  selectionMode?: 'single' | 'range';
+  defaultRangeValue?: DateRange;
+  min?: string;
+  max?: string;
+  locale?: string;
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  fixedWeeks?: boolean;
+  numberOfMonths?: number;
+  disabled?: boolean;
+  readOnly?: boolean;
+  unavailableDates?: string[];
+}>((props) => {
+  const unavailable = props.unavailableDates;
+  const isDateUnavailable$ = unavailable
+    ? $((date: string) => unavailable.includes(date))
+    : undefined;
+  const months = Array.from({ length: props.numberOfMonths ?? 1 }, (_, i) => i);
+
+  return (
+    <Calendar.Root
+      selectionMode={props.selectionMode}
+      defaultValue={props.defaultValue}
+      defaultRangeValue={props.defaultRangeValue}
+      defaultFocusedDate={props.defaultFocusedDate}
+      min={props.min}
+      max={props.max}
+      locale={props.locale}
+      weekStartsOn={props.weekStartsOn}
+      fixedWeeks={props.fixedWeeks}
+      numberOfMonths={props.numberOfMonths}
+      disabled={props.disabled}
+      readOnly={props.readOnly}
+      isDateUnavailable$={isDateUnavailable$}
+    >
+      <Calendar.Header>
+        <Calendar.PrevTrigger step="year" aria-label="Previous year">
+          «
+        </Calendar.PrevTrigger>
+        <Calendar.PrevTrigger aria-label="Previous month">‹</Calendar.PrevTrigger>
+        <Calendar.NextTrigger aria-label="Next month">›</Calendar.NextTrigger>
+        <Calendar.NextTrigger step="year" aria-label="Next year">
+          »
+        </Calendar.NextTrigger>
+      </Calendar.Header>
+      {months.map((offset) => (
+        <MonthGrid key={offset} offset={offset} />
+      ))}
+    </Calendar.Root>
+  );
+});
+
+describe('Calendar', () => {
+  it('renders all parts with data-leve-* attributes and APG roles/aria', async () => {
+    const { screen, render } = await createDOM();
+    await render(<TestCalendar defaultValue="2026-06-15" />);
+
+    expect(screen.querySelector('[data-leve-calendar]')).not.toBeNull();
+    expect(screen.querySelector('[data-leve-calendar-header]')).not.toBeNull();
+
+    const heading = screen.querySelector('[data-leve-calendar-heading]');
+    expect(heading?.getAttribute('role')).toBe('heading');
+    expect(heading?.getAttribute('aria-live')).toBe('polite');
+    expect(heading?.textContent).toBe('June 2026');
+
+    const grid = screen.querySelector('[data-leve-calendar-grid]');
+    expect(grid?.getAttribute('role')).toBe('grid');
+    expect(grid?.getAttribute('aria-labelledby')).toBe(heading?.getAttribute('id'));
+    expect(grid?.getAttribute('aria-multiselectable')).toBeNull();
+
+    expect(screen.querySelector('[data-leve-calendar-grid-head]')).not.toBeNull();
+    expect(screen.querySelector('[data-leve-calendar-grid-body]')).not.toBeNull();
+    expect(screen.querySelectorAll('[data-leve-calendar-head-cell]').length).toBe(7);
+
+    const selectedCell = screen.querySelector('[data-leve-calendar-cell][data-date="2026-06-15"]');
+    expect(selectedCell?.getAttribute('role')).toBe('gridcell');
+    expect(selectedCell?.getAttribute('aria-selected')).toBe('true');
+    expect(selectedCell?.getAttribute('data-state')).toBe('selected');
+    expect(selectedCell?.hasAttribute('data-selected')).toBe(true);
+
+    const selectedTrigger = screen.querySelector(
+      '[data-leve-calendar-cell-trigger][data-date="2026-06-15"]',
+    );
+    expect(selectedTrigger?.getAttribute('tabindex')).toBe('0');
+    expect(selectedTrigger?.getAttribute('aria-label')).toContain('June 15, 2026');
+  });
+
+  it('selects a date on click and supports controlled bind:value', async () => {
+    const Controlled = component$(() => {
+      const value = useSignal<string | null>('2026-06-10');
+      const changed = useSignal<string | null>(null);
+      return (
+        <div>
+          <span data-out="">{value.value ?? ''}</span>
+          <span data-changed="">{changed.value ?? ''}</span>
+          <Calendar.Root
+            bind:value={value}
+            onValueChange$={$((next: string | null) => {
+              changed.value = next;
+            })}
+          >
+            <MonthGrid />
+          </Calendar.Root>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<Controlled />);
+
+    expect(screen.querySelector('[data-out]')?.textContent).toBe('2026-06-10');
+    await userEvent('[data-leve-calendar-cell-trigger][data-date="2026-06-22"]', 'click');
+    expect(screen.querySelector('[data-out]')?.textContent).toBe('2026-06-22');
+    expect(screen.querySelector('[data-changed]')?.textContent).toBe('2026-06-22');
+    expect(
+      screen
+        .querySelector('[data-leve-calendar-cell][data-date="2026-06-22"]')
+        ?.getAttribute('aria-selected'),
+    ).toBe('true');
+  });
+
+  it('navigates months and years via PrevTrigger and NextTrigger and respects min/max', async () => {
+    const { screen, render, userEvent } = await createDOM();
+    await render(
+      <TestCalendar defaultFocusedDate="2026-06-15" min="2026-05-10" max="2026-07-20" />,
+    );
+
+    const prevMonth = screen.querySelector(
+      '[data-leve-calendar-prev-trigger][data-step="month"]',
+    ) as HTMLButtonElement;
+    const prevYear = screen.querySelector(
+      '[data-leve-calendar-prev-trigger][data-step="year"]',
+    ) as HTMLButtonElement;
+    const nextMonth = screen.querySelector(
+      '[data-leve-calendar-next-trigger][data-step="month"]',
+    ) as HTMLButtonElement;
+
+    expect(prevMonth.disabled).toBe(false);
+    expect(prevYear.disabled).toBe(true);
+    expect(nextMonth.disabled).toBe(false);
+
+    // Out-of-bounds date is marked disabled + aria-disabled
+    await userEvent('[data-leve-calendar-prev-trigger][data-step="month"]', 'click');
+    await userEvent(screen, 'noop');
+    expect(screen.querySelector('[data-leve-calendar-heading]')?.textContent).toBe('May 2026');
+    expect(prevMonth.disabled).toBe(true);
+
+    const beforeMin = screen.querySelector(
+      '[data-leve-calendar-cell-trigger][data-date="2026-05-09"]',
+    );
+    expect(beforeMin?.getAttribute('aria-disabled')).toBe('true');
+    expect(beforeMin?.hasAttribute('data-disabled')).toBe(true);
+    // Out-of-bounds cell is not natively disabled so keyboard navigation can still announce it
+    expect(beforeMin?.hasAttribute('disabled')).toBe(false);
+  });
+
+  it('marks isDateUnavailable$ dates with aria-disabled and blocks selection', async () => {
+    const { screen, render, userEvent } = await createDOM();
+    await render(
+      <TestCalendar defaultValue="2026-06-15" unavailableDates={['2026-06-16', '2026-06-17']} />,
+    );
+
+    const unavail = screen.querySelector(
+      '[data-leve-calendar-cell-trigger][data-date="2026-06-16"]',
+    );
+    expect(unavail?.getAttribute('aria-disabled')).toBe('true');
+    expect(unavail?.hasAttribute('data-unavailable')).toBe(true);
+    expect(unavail?.hasAttribute('disabled')).toBe(false);
+
+    await userEvent('[data-leve-calendar-cell-trigger][data-date="2026-06-16"]', 'click');
+    expect(
+      screen
+        .querySelector('[data-leve-calendar-cell][data-date="2026-06-15"]')
+        ?.getAttribute('aria-selected'),
+    ).toBe('true');
+    expect(
+      screen
+        .querySelector('[data-leve-calendar-cell][data-date="2026-06-16"]')
+        ?.getAttribute('aria-selected'),
+    ).toBeNull();
+  });
+
+  it('supports range selection, reverse order normalization, and unavailable gap protection', async () => {
+    const ControlledRange = component$(() => {
+      const range = useSignal<DateRange>({ start: null, end: null });
+      const isDateUnavailable$ = $((date: string) => date === '2026-06-18');
+      return (
+        <div>
+          <span data-start="">{range.value.start ?? ''}</span>
+          <span data-end="">{range.value.end ?? ''}</span>
+          <Calendar.Root
+            selectionMode="range"
+            bind:rangeValue={range}
+            defaultFocusedDate="2026-06-10"
+            isDateUnavailable$={isDateUnavailable$}
+          >
+            <MonthGrid />
+          </Calendar.Root>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<ControlledRange />);
+
+    const grid = screen.querySelector('[data-leve-calendar-grid]');
+    expect(grid?.getAttribute('aria-multiselectable')).toBe('true');
+
+    // Pick start then earlier end -> normalizes chronologically
+    await userEvent('[data-leve-calendar-cell-trigger][data-date="2026-06-15"]', 'click');
+    expect(screen.querySelector('[data-start]')?.textContent).toBe('2026-06-15');
+    expect(screen.querySelector('[data-end]')?.textContent).toBe('');
+
+    await userEvent('[data-leve-calendar-cell-trigger][data-date="2026-06-10"]', 'click');
+    expect(screen.querySelector('[data-start]')?.textContent).toBe('2026-06-10');
+    expect(screen.querySelector('[data-end]')?.textContent).toBe('2026-06-15');
+    expect(
+      screen
+        .querySelector('[data-leve-calendar-cell][data-date="2026-06-12"]')
+        ?.hasAttribute('data-in-range'),
+    ).toBe(true);
+    expect(
+      screen
+        .querySelector('[data-leve-calendar-cell][data-date="2026-06-10"]')
+        ?.hasAttribute('data-range-start'),
+    ).toBe(true);
+    expect(
+      screen
+        .querySelector('[data-leve-calendar-cell][data-date="2026-06-15"]')
+        ?.hasAttribute('data-range-end'),
+    ).toBe(true);
+
+    // Attempting to span an unavailable gap (2026-06-18) restarts start at the second clicked date
+    await userEvent('[data-leve-calendar-cell-trigger][data-date="2026-06-16"]', 'click');
+    await userEvent('[data-leve-calendar-cell-trigger][data-date="2026-06-20"]', 'click');
+    expect(screen.querySelector('[data-start]')?.textContent).toBe('2026-06-20');
+    expect(screen.querySelector('[data-end]')?.textContent).toBe('');
+  });
+
+  it('supports locale, weekStartsOn, fixedWeeks, and numberOfMonths', async () => {
+    const { screen, render } = await createDOM();
+    await render(
+      <TestCalendar
+        defaultFocusedDate="2026-06-15"
+        locale="ja-JP"
+        weekStartsOn={1}
+        fixedWeeks
+        numberOfMonths={2}
+      />,
+    );
+
+    const headings = Array.from(screen.querySelectorAll('[data-leve-calendar-heading]'));
+    expect(headings.length).toBe(2);
+    expect(headings[0].textContent).toBe(formatCalendarHeading('2026-06', 'ja-JP'));
+    expect(headings[1].textContent).toBe(formatCalendarHeading('2026-07', 'ja-JP'));
+
+    const grids = Array.from(screen.querySelectorAll('[data-leve-calendar-grid]'));
+    expect(grids.length).toBe(2);
+    expect(grids[0].getAttribute('aria-labelledby')).toBe(headings[0].getAttribute('id'));
+    expect(grids[1].getAttribute('aria-labelledby')).toBe(headings[1].getAttribute('id'));
+
+    // fixedWeeks renders 6 rows (42 day cells) per month
+    expect(grids[0].querySelectorAll('[data-leve-calendar-cell]').length).toBe(42);
+    expect(grids[1].querySelectorAll('[data-leve-calendar-cell]').length).toBe(42);
+
+    // First column is Monday when weekStartsOn=1
+    const firstHead = grids[0].querySelector('[data-leve-calendar-head-cell]');
+    expect(firstHead?.getAttribute('abbr')).toBe('月曜日');
+  });
+
+  it('exposes useCalendar() state and disables all buttons when disabled is true', async () => {
+    const { screen, render } = await createDOM();
+    await render(<TestCalendar defaultValue="2026-06-15" disabled />);
+
+    expect(screen.querySelector('[data-leve-calendar]')?.hasAttribute('data-disabled')).toBe(true);
+    const triggers = Array.from(
+      screen.querySelectorAll<HTMLButtonElement>('[data-leve-calendar-cell-trigger]'),
+    );
+    expect(triggers.length).toBeGreaterThan(0);
+    expect(triggers.every((t) => t.disabled)).toBe(true);
+    expect(triggers.every((t) => t.getAttribute('tabindex') === '-1')).toBe(true);
+  });
+});

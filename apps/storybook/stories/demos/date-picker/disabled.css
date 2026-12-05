@@ -1,0 +1,54 @@
+.date-picker-disabled {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 240px;
+  font-family: inherit;
+}
+
+.date-picker-disabled-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: light-dark(#0f172a, #ffffff);
+}
+
+.date-picker-disabled-control {
+  display: flex;
+  align-items: center;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+}
+
+.date-picker-disabled-control[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.date-picker-disabled-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: light-dark(#0f172a, #ffffff);
+  cursor: not-allowed;
+}
+
+.date-picker-disabled-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: light-dark(#475569, #c9ddf0);
+  cursor: not-allowed;
+}
+
+.date-picker-disabled-icon {
+  width: 16px;
+  height: 16px;
+}
