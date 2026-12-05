@@ -1,0 +1,238 @@
+---
+title: Date Picker
+description: A text input with a top-layer calendar dialog supporting single and range selection.
+---
+
+# Date Picker
+
+A text input with a top-layer calendar dialog supporting single and range selection.
+
+Date Picker follows the [Date Picker Dialog WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/).
+
+<Demo id="date-picker/default" />
+
+## Installation
+
+Install `@leve-ui/date-picker` together with `@leve-ui/calendar`, or use `@leve-ui/core` to get every component at once:
+
+<Install package="@leve-ui/date-picker" />
+
+## Anatomy
+
+```tsx
+import { Calendar } from '@leve-ui/calendar'; // or '@leve-ui/core'
+import { DatePicker } from '@leve-ui/date-picker'; // or '@leve-ui/core'
+
+<DatePicker.Root>
+  <DatePicker.Label />
+  <DatePicker.Control>
+    <DatePicker.Input />
+    <DatePicker.ClearTrigger />
+    <DatePicker.Trigger />
+  </DatePicker.Control>
+  <DatePicker.Content>
+    <DatePicker.Arrow />
+    <Calendar.Root>
+      {/* Calendar parts connect automatically */}
+    </Calendar.Root>
+  </DatePicker.Content>
+  <DatePicker.HiddenInput />
+</DatePicker.Root>
+```
+
+| Part | Element | Description |
+| --- | --- | --- |
+| `DatePicker.Root` | `<div>` | Wraps the parts and manages value, open state, locale formatting/parsing, and Calendar bridging. |
+| `DatePicker.Label` | `<label>` | Labels the primary input and provides the accessible name of the calendar dialog. |
+| `DatePicker.Control` | `<div>` | Groups inputs and triggers and acts as the Floating UI anchor for `DatePicker.Content`. |
+| `DatePicker.Input` | `<input>` | Editable text input that formats and parses locale dates and ISO `"YYYY-MM-DD"` strings. |
+| `DatePicker.Trigger` | `<button>` | Opens and closes the calendar dialog (`aria-haspopup="dialog"`). Supports `as`. |
+| `DatePicker.ClearTrigger` | `<button>` | Optional. Clears the selected date or range. Hidden automatically when empty. |
+| `DatePicker.Content` | `<div>` | Top-layer calendar dialog (`role="dialog"`, `popover="manual"`) positioned with Floating UI. |
+| `DatePicker.Arrow` | `<span>` | Optional decorative arrow positioned by Floating UI (`aria-hidden="true"`). |
+| `DatePicker.HiddenInput` | `<input>` | Optional. Submits ISO date values with native `<form>` submission and handles form reset. |
+
+## Composing with Calendar
+
+Place `<Calendar.Root>` inside `<DatePicker.Content>`. `DatePicker.Root` shares its selection mode, value, range value, focused date, bounds, unavailable check, locale, `weekStartsOn`, disabled/readOnly state, and close-on-select handler through a shared context so you do not have to pass those props twice.
+
+## Examples
+
+### Controlled
+
+Use `bind:value` with a signal to observe or update the canonical ISO `"YYYY-MM-DD"` date string.
+
+<Demo id="date-picker/controlled" collapsed />
+
+### Range Selection
+
+Set `selectionMode="range"` and render two `DatePicker.Input` parts with `index={0}` and `index={1}`.
+
+<Demo id="date-picker/range" collapsed />
+
+### Min and Max Bounds
+
+Pass `min` and `max` to restrict both typed dates and calendar navigation. Typing an out-of-bounds date reverts to the previous value on blur or Enter.
+
+<Demo id="date-picker/min-max" collapsed />
+
+### Unavailable Dates
+
+Pass `isDateUnavailable$` to block unavailable dates in both the calendar grid and typed input.
+
+<Demo id="date-picker/unavailable-dates" collapsed />
+
+### Locale
+
+Set `locale` (BCP 47 tag) and optional `weekStartsOn` to localize input formatting, parsing, and calendar labels.
+
+<Demo id="date-picker/locale" collapsed />
+
+### With Field
+
+Wrap `DatePicker.Root` inside [`Field.Root`](/components/field/) to wire labels, descriptions, error messages, and validation states automatically.
+
+<Demo id="date-picker/with-field" collapsed />
+
+### With Form
+
+Add `DatePicker.HiddenInput` to submit canonical ISO `"YYYY-MM-DD"` values (or `"start/end"` / individual `index={0}` and `index={1}` fields in range mode) and restore initial values on `<form>` reset.
+
+<Demo id="date-picker/with-form" collapsed />
+
+### Disabled
+
+Set `disabled` on `DatePicker.Root` (or an enclosing `Field` / `Fieldset`) to disable inputs and triggers.
+
+<Demo id="date-picker/disabled" collapsed />
+
+## API Reference
+
+### Root
+
+<PropsTable component="date-picker" part="Root" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-date-picker` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+| `data-selection-mode` | `"single"` \| `"range"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+| `data-invalid` | Present when invalid |
+
+### Label
+
+<PropsTable component="date-picker" part="Label" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-date-picker-label` | Always present |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+| `data-invalid` | Present when invalid |
+
+### Control
+
+<PropsTable component="date-picker" part="Control" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-date-picker-control` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+| `data-invalid` | Present when invalid |
+
+### Input
+
+<PropsTable component="date-picker" part="Input" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-date-picker-input` | Always present |
+| `data-index` | `"0"` \| `"1"` |
+| `data-state` | `"filled"` \| `"empty"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+| `data-invalid` | Present when invalid |
+
+### Trigger
+
+<PropsTable component="date-picker" part="Trigger" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-date-picker-trigger` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+| `data-disabled` | Present when disabled or read-only |
+
+When using `as` with a custom Qwik component, that component must spread all received props (`id`, `aria-*`, `data-*`, `onClick$`) onto a single DOM element.
+
+### ClearTrigger
+
+<PropsTable component="date-picker" part="ClearTrigger" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-date-picker-clear-trigger` | Always present |
+| `data-state` | `"filled"` \| `"empty"` |
+| `data-disabled` | Present when disabled or read-only |
+
+It renders the `hidden` attribute while empty. If you set `display` on it, keep it hidden with `[hidden] { display: none; }`.
+
+### Content
+
+<PropsTable component="date-picker" part="Content" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-date-picker-content` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+| `data-side` | Final side after flipping (`"top"`, `"right"`, `"bottom"`, `"left"`) |
+| `data-align` | `"start"` \| `"center"` \| `"end"` |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-date-picker-anchor-width` | Width of `DatePicker.Control` |
+| `--leve-date-picker-anchor-height` | Height of `DatePicker.Control` |
+| `--leve-date-picker-available-width` | Available width in the viewport |
+| `--leve-date-picker-available-height` | Available height in the viewport |
+
+### Arrow
+
+<PropsTable component="date-picker" part="Arrow" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-date-picker-arrow` | Always present |
+| `data-side` | Final side of `DatePicker.Content` |
+
+### HiddenInput
+
+<PropsTable component="date-picker" part="HiddenInput" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-date-picker-hidden-input` | Always present |
+
+Positioned absolutely so native `required` validation works; set `position: relative` on `DatePicker.Root`.
+
+## Accessibility
+
+Complies with the [Date Picker Dialog WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/).
+
+- `DatePicker.Trigger` outputs `aria-haspopup="dialog"`, `aria-expanded`, and `aria-controls` pointing to `DatePicker.Content`.
+- `DatePicker.Content` renders `role="dialog"`, `aria-modal="true"` (when `modal` is `true`), `popover="manual"`, and `aria-labelledby` pointing to `DatePicker.Label` (or `Field.Label`).
+- Opening the dialog moves initial focus directly to the calendar's active day cell (`[tabindex="0"]`), traps Tab / Shift+Tab focus inside the dialog when `modal` is `true`, and restores focus to `DatePicker.Trigger` when closed by Escape or date selection.
+- Inside a [`Field`](/components/field/), `DatePicker.Input` inherits the Field's id, label, description, error message, `invalid`, `disabled`, `readOnly`, and `required` state.
+
+### Keyboard Interactions
+
+| Key | Description |
+| --- | --- |
+| `Enter` (in Input) | Parses and commits the typed date (or reverts if invalid, out of bounds, or unavailable). |
+| `ArrowDown` / `Alt + ArrowDown` (in Input) | Opens the calendar dialog and focuses the active day cell. |
+| `Tab` / `Shift + Tab` (in Dialog) | Cycles focus among interactive controls inside the modal calendar dialog. |
+| `Escape` | Closes the calendar dialog and returns focus to `DatePicker.Trigger`. |
+| Arrow keys / `Home` / `End` / `PageUp` / `PageDown` (in Grid) | Navigates dates inside the calendar grid (see [Calendar](/components/calendar/)). |

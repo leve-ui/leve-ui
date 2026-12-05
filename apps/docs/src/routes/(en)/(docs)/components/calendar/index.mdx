@@ -1,0 +1,261 @@
+---
+title: Calendar
+description: A locale-aware date grid supporting single and range selection.
+---
+
+# Calendar
+
+A locale-aware date grid supporting single and range selection.
+
+Calendar follows the date grid keyboard and ARIA model from the [Date Picker Dialog WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/).
+
+<Demo id="calendar/default" />
+
+## Installation
+
+Install the individual package, or use `@leve-ui/core` to get every component at once:
+
+<Install package="@leve-ui/calendar" />
+
+## Anatomy
+
+```tsx
+import {
+  Calendar,
+  getCalendarWeekdays,
+  getCalendarWeeks,
+  useCalendar,
+} from '@leve-ui/calendar'; // or '@leve-ui/core'
+
+<Calendar.Root>
+  <Calendar.Header>
+    <Calendar.PrevTrigger />
+    <Calendar.Heading />
+    <Calendar.NextTrigger />
+  </Calendar.Header>
+  <Calendar.Grid>
+    <Calendar.GridHead>
+      <Calendar.Row>
+        <Calendar.HeadCell />
+      </Calendar.Row>
+    </Calendar.GridHead>
+    <Calendar.GridBody>
+      <Calendar.Row>
+        <Calendar.Cell date="2026-06-15">
+          <Calendar.CellTrigger>15</Calendar.CellTrigger>
+        </Calendar.Cell>
+      </Calendar.Row>
+    </Calendar.GridBody>
+  </Calendar.Grid>
+</Calendar.Root>
+```
+
+| Part | Element | Description |
+| --- | --- | --- |
+| `Calendar.Root` | `<div>` | Wraps the calendar and holds selection, focus, visible month, locale, and bounds state. |
+| `Calendar.Header` | `<div>` | Groups the month heading and previous/next navigation triggers. |
+| `Calendar.Heading` | `<div>` | Displays the localized month and year (`role="heading"`, `aria-live="polite"`). |
+| `Calendar.PrevTrigger` | `<button>` | Moves backward by one month (`step="month"`) or one year (`step="year"`). |
+| `Calendar.NextTrigger` | `<button>` | Moves forward by one month (`step="month"`) or one year (`step="year"`). |
+| `Calendar.Grid` | `<table>` | The date grid (`role="grid"`), handling keyboard navigation and roving focus. |
+| `Calendar.GridHead` | `<thead>` | Wraps the weekday header row. |
+| `Calendar.GridBody` | `<tbody>` | Wraps the week rows of day cells. |
+| `Calendar.Row` | `<tr>` | A row of weekday headers or seven calendar days. |
+| `Calendar.HeadCell` | `<th>` | A weekday column header (`scope="col"`). |
+| `Calendar.Cell` | `<td>` | A grid cell (`role="gridcell"`) for a single ISO `"YYYY-MM-DD"` date. |
+| `Calendar.CellTrigger` | `<button>` | The interactive day button with roving `tabIndex` and full accessible date label. |
+
+## Values and Helpers
+
+Dates are represented as ISO 8601 calendar date strings (`"YYYY-MM-DD"`) or `null` when unset. Range mode uses `{ start: string | null; end: string | null }`.
+
+Because Qwik serializes component boundaries, `Calendar` exposes `useCalendar()` (also available as `Calendar.useCalendar()`) along with pure helpers instead of render props:
+
+- `useCalendar()`: reads `visibleMonth`, `focusedDate`, `value`, `rangeValue`, `selectionMode`, `locale`, `weekStartsOn`, `fixedWeeks`, `numberOfMonths`, `disabled`, and `readOnly`.
+- `getCalendarWeekdays({ locale, weekStartsOn })`: returns 7 `{ short, long, narrow }` weekday labels.
+- `getCalendarWeeks(month, { locale, weekStartsOn, fixedWeeks })`: returns the `CalendarDay[][]` rows for a `"YYYY-MM"` month.
+- `addMonths(month, delta)`: adds or subtracts months from `"YYYY-MM"`.
+- `formatCalendarHeading(month, locale)`: formats `"YYYY-MM"` into a localized heading string.
+
+When rendered inside [`DatePicker.Content`](/components/date-picker/), `Calendar.Root` connects automatically to the enclosing `DatePicker.Root` without duplicating props.
+
+## Examples
+
+### Controlled
+
+Use `bind:value` with a signal to read and control the selected ISO date string.
+
+<Demo id="calendar/controlled" collapsed />
+
+### Range Selection
+
+Set `selectionMode="range"` and `bind:rangeValue` to pick a start and end date. Hovering or moving focus previews the range, and pressing Escape cancels an incomplete selection.
+
+<Demo id="calendar/range" collapsed />
+
+### Multi-Month
+
+Set `numberOfMonths={2}` and `fixedWeeks` to render multiple consecutive months with a stable height. Pass `offset={0}` and `offset={1}` to `Calendar.Heading` and `Calendar.Grid`.
+
+<Demo id="calendar/multi-month" collapsed />
+
+### Min and Max Bounds
+
+Pass `min` and `max` ISO strings to constrain navigation and mark out-of-bounds days with `aria-disabled="true"` and `data-disabled`.
+
+<Demo id="calendar/min-max" collapsed />
+
+### Unavailable Dates
+
+Pass `isDateUnavailable$` to block specific dates (such as holidays or fully booked days). Unavailable dates remain keyboard-focusable with `aria-disabled="true"` and `data-unavailable`.
+
+<Demo id="calendar/unavailable-dates" collapsed />
+
+### Locale and First Day of Week
+
+Set `locale` (BCP 47 tag) and optional `weekStartsOn` (`0` = Sunday through `6` = Saturday).
+
+<Demo id="calendar/locale" collapsed />
+
+### Disabled
+
+Set `disabled` on `Calendar.Root` to disable all navigation triggers and day cells.
+
+<Demo id="calendar/disabled" collapsed />
+
+## API Reference
+
+### Root
+
+<PropsTable component="calendar" part="Root" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-calendar` | Always present |
+| `data-selection-mode` | `"single"` \| `"range"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+
+### Header
+
+<PropsTable component="calendar" part="Header" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-calendar-header` | Always present |
+
+### Heading
+
+<PropsTable component="calendar" part="Heading" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-calendar-heading` | Always present |
+
+### PrevTrigger
+
+<PropsTable component="calendar" part="PrevTrigger" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-calendar-prev-trigger` | Always present |
+| `data-step` | `"month"` \| `"year"` |
+| `data-disabled` | Present when disabled or at `min` |
+
+### NextTrigger
+
+<PropsTable component="calendar" part="NextTrigger" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-calendar-next-trigger` | Always present |
+| `data-step` | `"month"` \| `"year"` |
+| `data-disabled` | Present when disabled or at `max` |
+
+### Grid
+
+<PropsTable component="calendar" part="Grid" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-calendar-grid` | Always present |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+
+### GridHead
+
+<PropsTable component="calendar" part="GridHead" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-calendar-grid-head` | Always present |
+
+### GridBody
+
+<PropsTable component="calendar" part="GridBody" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-calendar-grid-body` | Always present |
+
+### Row
+
+<PropsTable component="calendar" part="Row" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-calendar-row` | Always present |
+
+### HeadCell
+
+<PropsTable component="calendar" part="HeadCell" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-calendar-head-cell` | Always present |
+
+### Cell
+
+<PropsTable component="calendar" part="Cell" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-calendar-cell` | Always present |
+| `data-date` | The ISO date string (`"YYYY-MM-DD"`) |
+| `data-state` | `"selected"` \| `"unselected"` |
+| `data-selected` | Present when selected |
+| `data-today` | Present on today's local date (client-side only) |
+| `data-outside-month` | Present when outside the displayed month |
+| `data-disabled` | Present when disabled or outside `min`/`max` |
+| `data-unavailable` | Present when `isDateUnavailable$` returns `true` |
+| `data-in-range` | Present when inside the selected or previewed range |
+| `data-range-start` | Present on the start date of a range |
+| `data-range-end` | Present on the end date of a range |
+| `data-focused` | Present on the focused in-month date |
+
+### CellTrigger
+
+<PropsTable component="calendar" part="CellTrigger" />
+
+`Calendar.CellTrigger` outputs `data-leve-calendar-cell-trigger` along with the same `data-date`, `data-state`, and state data attributes as `Calendar.Cell`.
+
+## Accessibility
+
+Follows the date grid semantics and keyboard interactions of the [Date Picker Dialog WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/).
+
+- `Calendar.Grid` renders `<table role="grid">` labelled by `Calendar.Heading` (`aria-live="polite"`), and sets `aria-multiselectable="true"` in range mode.
+- `Calendar.Cell` renders `<td role="gridcell">` with `aria-selected="true"` on selected dates and `aria-disabled="true"` on disabled or unavailable dates.
+- `Calendar.CellTrigger` uses roving `tabIndex` so the entire grid is a single Tab stop, provides a localized full date `aria-label`, marks today with `aria-current="date"`, and keeps unavailable or out-of-bounds days focusable with `aria-disabled="true"` so screen readers can announce them.
+- "Today" is computed on the client only so SSR output stays deterministic across time zones.
+
+### Keyboard Interactions
+
+| Key | Description |
+| --- | --- |
+| `ArrowLeft` / `ArrowRight` | Moves focus to the previous / next day (reversed in RTL). |
+| `ArrowUp` / `ArrowDown` | Moves focus to the same day of the previous / next week. |
+| `Home` / `End` | Moves focus to the first / last day of the current week. |
+| `PageUp` / `PageDown` | Moves focus to the same day in the previous / next month. |
+| `Shift + PageUp` / `Shift + PageDown` | Moves focus to the same day in the previous / next year. |
+| `Enter` / `Space` | Selects the focused date. |
+| `Escape` | Cancels an in-progress range selection when only the start date has been picked. |
