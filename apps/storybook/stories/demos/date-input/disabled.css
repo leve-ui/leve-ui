@@ -1,0 +1,43 @@
+.date-input-disabled {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: inherit;
+}
+
+.date-input-disabled-label {
+  color: light-dark(#0f172a, #ffffff);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.date-input-disabled-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  padding: 6px 10px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#f1f5f9, #ffffff14);
+  font-variant-numeric: tabular-nums;
+}
+
+.date-input-disabled[data-disabled] .date-input-disabled-label,
+.date-input-disabled[data-disabled] .date-input-disabled-control {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.date-input-disabled-segment {
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: light-dark(#0f172a, #ffffff);
+  font-size: 14px;
+}
+
+.date-input-disabled-literal {
+  color: light-dark(#475569, #c9ddf0);
+  font-size: 14px;
+  user-select: none;
+}

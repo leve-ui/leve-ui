@@ -35,6 +35,7 @@
     "@leve-ui/collapsible": "workspace:*",
     "@leve-ui/combobox": "workspace:*",
     "@leve-ui/core": "workspace:*",
+    "@leve-ui/date-input": "workspace:*",
     "@leve-ui/dialog": "workspace:*",
     "@leve-ui/drawer": "workspace:*",
     "@leve-ui/editable": "workspace:*",

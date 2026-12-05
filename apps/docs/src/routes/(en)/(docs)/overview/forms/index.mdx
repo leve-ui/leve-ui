@@ -21,7 +21,7 @@ Label, describe and validate form controls with Field and Fieldset, and submit t
 
 <Demo id="field/invalid" />
 
-`Field.Input`, `Field.Textarea`, and `Field.Select` render native `<input>`, `<textarea>`, and `<select>` elements, and `Field.RequiredIndicator` adds a decorative marker when `required` is set. Other leve-ui form controls — such as Checkbox, Switch, Select, Combobox, Number Input, Password Input, Pin Input, Slider, Rating Group, Tags Input, Editable, and File Upload — join a Field the same way.
+`Field.Input`, `Field.Textarea`, and `Field.Select` render native `<input>`, `<textarea>`, and `<select>` elements, and `Field.RequiredIndicator` adds a decorative marker when `required` is set. Other leve-ui form controls — such as Checkbox, Switch, Select, Combobox, Number Input, Password Input, Pin Input, Date Input, Slider, Rating Group, Tags Input, Editable, and File Upload — join a Field the same way.
 
 ### What the Field sets on the control
 
@@ -87,7 +87,7 @@ For controls with several parts, the Field wires the interactive part (`Checkbox
 
 ## Native form submission
 
-Custom controls without a native input element — including Switch, Checkbox, Radio Group, Select, Combobox, Slider, Rating Group, Pin Input, Tags Input, and File Upload — are built from elements such as `<button>` or `role`-based widgets so that you can style their inner parts. These elements do not take part in native forms by themselves. Add the `HiddenInput` part so that the control submits values in `FormData`, participates in native `required` validation, and resets back to the initial value on native `<form>` reset:
+Custom controls without a native input element — including Switch, Checkbox, Radio Group, Select, Combobox, Slider, Rating Group, Pin Input, Date Input, Tags Input, and File Upload — are built from elements such as `<button>` or `role`-based widgets so that you can style their inner parts. These elements do not take part in native forms by themselves. Add the `HiddenInput` part so that the control submits values in `FormData`, participates in native `required` validation, and resets back to the initial value on native `<form>` reset:
 
 ```tsx
 <form preventdefault:submit onSubmit$={(_, form) => console.log(new FormData(form))}>
