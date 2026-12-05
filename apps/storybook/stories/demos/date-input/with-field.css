@@ -1,0 +1,64 @@
+.date-input-with-field-field {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: inherit;
+}
+
+.date-input-with-field {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.date-input-with-field-label {
+  color: light-dark(#0f172a, #ffffff);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: default;
+}
+
+.date-input-with-field-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  padding: 6px 10px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  font-variant-numeric: tabular-nums;
+}
+
+.date-input-with-field[data-invalid] .date-input-with-field-control {
+  border-color: light-dark(#dc2626, #f87171);
+}
+
+.date-input-with-field-segment {
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: light-dark(#0f172a, #ffffff);
+  font-size: 14px;
+  caret-color: transparent;
+}
+
+.date-input-with-field-segment[data-placeholder] {
+  color: light-dark(#475569, #c9ddf0);
+}
+
+.date-input-with-field-segment:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.date-input-with-field-literal {
+  color: light-dark(#475569, #c9ddf0);
+  font-size: 14px;
+  user-select: none;
+}
+
+.date-input-with-field-description {
+  margin: 0;
+  color: light-dark(#475569, #c9ddf0);
+  font-size: 13px;
+}

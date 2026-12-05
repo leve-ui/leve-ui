@@ -1,0 +1,82 @@
+.date-input-controlled-wrapper {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: inherit;
+}
+
+.date-input-controlled {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.date-input-controlled-label {
+  color: light-dark(#0f172a, #ffffff);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: default;
+}
+
+.date-input-controlled-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  padding: 6px 10px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  font-variant-numeric: tabular-nums;
+}
+
+.date-input-controlled-segment {
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: light-dark(#0f172a, #ffffff);
+  font-size: 14px;
+  caret-color: transparent;
+}
+
+.date-input-controlled-segment[data-placeholder] {
+  color: light-dark(#475569, #c9ddf0);
+}
+
+.date-input-controlled-segment:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.date-input-controlled-literal {
+  color: light-dark(#475569, #c9ddf0);
+  font-size: 14px;
+  user-select: none;
+}
+
+.date-input-controlled-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: light-dark(#475569, #c9ddf0);
+  font-size: 13px;
+}
+
+.date-input-controlled-button {
+  padding: 4px 10px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.date-input-controlled-button:hover {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.date-input-controlled-button:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
