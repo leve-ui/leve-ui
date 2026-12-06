@@ -60,8 +60,9 @@ type QueuedKeyboardEvent = KeyboardEvent & {
   __leveQueued?: boolean;
 };
 
-const syncKeyDown$ = sync$((event: KeyboardEvent, target: HTMLElement) => {
-  if (event.ctrlKey || event.metaKey || event.altKey) return;
+function normalizeSegmentKey(event: KeyboardEvent): string | null {
+  if (event.ctrlKey || event.metaKey || event.altKey) return null;
+
   const key = event.key;
   if (
     key === 'ArrowUp' ||
@@ -73,15 +74,119 @@ const syncKeyDown$ = sync$((event: KeyboardEvent, target: HTMLElement) => {
     key === 'PageUp' ||
     key === 'PageDown' ||
     key === 'Backspace' ||
-    key === 'Delete' ||
-    (key.length === 1 && key >= '0' && key <= '9')
+    key === 'Delete'
   ) {
+    return key;
+  }
+
+  if (key.length === 1) {
+    if (key >= '0' && key <= '9') return key;
+    const charCode = key.charCodeAt(0);
+    if (charCode >= 0xff10 && charCode <= 0xff19) {
+      return String.fromCharCode(charCode - 0xfee0);
+    }
+  }
+
+  if (key === 'Process' || key === 'Unidentified' || event.keyCode === 229) {
+    const code = event.code || '';
+    if (!event.shiftKey) {
+      if (code.length === 6 && code.startsWith('Digit') && code[5] >= '0' && code[5] <= '9') {
+        return code[5];
+      }
+      if (code.length === 7 && code.startsWith('Numpad') && code[6] >= '0' && code[6] <= '9') {
+        return code[6];
+      }
+    }
+    if (
+      code === 'ArrowUp' ||
+      code === 'ArrowDown' ||
+      code === 'ArrowLeft' ||
+      code === 'ArrowRight' ||
+      code === 'Home' ||
+      code === 'End' ||
+      code === 'PageUp' ||
+      code === 'PageDown' ||
+      code === 'Backspace' ||
+      code === 'Delete'
+    ) {
+      return code;
+    }
+  }
+
+  return null;
+}
+
+const syncKeyDown$ = sync$((event: KeyboardEvent, target: HTMLElement) => {
+  if (target.hasAttribute('data-disabled')) return;
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+  let normalized: string | null = null;
+  const key = event.key;
+  if (
+    key === 'ArrowUp' ||
+    key === 'ArrowDown' ||
+    key === 'ArrowLeft' ||
+    key === 'ArrowRight' ||
+    key === 'Home' ||
+    key === 'End' ||
+    key === 'PageUp' ||
+    key === 'PageDown' ||
+    key === 'Backspace' ||
+    key === 'Delete'
+  ) {
+    normalized = key;
+  } else if (key.length === 1) {
+    if (key >= '0' && key <= '9') {
+      normalized = key;
+    } else {
+      const charCode = key.charCodeAt(0);
+      if (charCode >= 0xff10 && charCode <= 0xff19) {
+        normalized = String.fromCharCode(charCode - 0xfee0);
+      }
+    }
+  }
+
+  if (
+    normalized === null &&
+    (key === 'Process' || key === 'Unidentified' || event.keyCode === 229)
+  ) {
+    const code = event.code || '';
+    if (!event.shiftKey) {
+      if (code.length === 6 && code.startsWith('Digit') && code[5] >= '0' && code[5] <= '9') {
+        normalized = code[5];
+      } else if (
+        code.length === 7 &&
+        code.startsWith('Numpad') &&
+        code[6] >= '0' &&
+        code[6] <= '9'
+      ) {
+        normalized = code[6];
+      }
+    }
+    if (
+      normalized === null &&
+      (code === 'ArrowUp' ||
+        code === 'ArrowDown' ||
+        code === 'ArrowLeft' ||
+        code === 'ArrowRight' ||
+        code === 'Home' ||
+        code === 'End' ||
+        code === 'PageUp' ||
+        code === 'PageDown' ||
+        code === 'Backspace' ||
+        code === 'Delete')
+    ) {
+      normalized = code;
+    }
+  }
+
+  if (normalized !== null) {
     event.preventDefault();
     const segEl = target as DateInputSegmentElement;
     if (!segEl.__leveKeyQueue) {
       segEl.__leveKeyQueue = [];
     }
-    segEl.__leveKeyQueue.push(key);
+    segEl.__leveKeyQueue.push(normalized);
     (event as QueuedKeyboardEvent).__leveQueued = true;
   }
 });
@@ -138,20 +243,27 @@ export const DateInputSegment = component$<DateInputSegmentProps>((props) => {
   });
 
   const handleKeyDown$ = $(async (event: KeyboardEvent, target: HTMLElement) => {
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
     const el = (target || (event.target as HTMLElement)) as DateInputSegmentElement;
 
     if (!el.__leveKeyQueue) {
       el.__leveKeyQueue = [];
     }
     if (!(event as QueuedKeyboardEvent).__leveQueued) {
-      el.__leveKeyQueue.push(event.key);
+      if (context.disabled.value) return;
+      const normalized = normalizeSegmentKey(event);
+      if (!normalized) return;
+      el.__leveKeyQueue.push(normalized);
     }
     if (el.__leveKeyDraining) return;
 
     el.__leveKeyDraining = true;
+    let pendingTransfer: { target: HTMLElement; keys: string[] } | null = null;
     try {
       while (el.__leveKeyQueue.length > 0) {
+        if (context.disabled.value) {
+          el.__leveKeyQueue.length = 0;
+          break;
+        }
         const key = el.__leveKeyQueue.shift();
         if (!key) continue;
 
@@ -161,11 +273,15 @@ export const DateInputSegment = component$<DateInputSegmentProps>((props) => {
             typeof getComputedStyle === 'function' && getComputedStyle(el).direction === 'rtl';
           const delta: 1 | -1 = key === 'ArrowLeft' ? (isRtl ? 1 : -1) : isRtl ? -1 : 1;
           const segments = getGroupSegments(el);
-          findAdjacentEnabledSegment(segments, el, delta)?.focus();
+          const nextSeg = findAdjacentEnabledSegment(segments, el, delta);
+          if (nextSeg && nextSeg !== el) {
+            pendingTransfer = { target: nextSeg, keys: el.__leveKeyQueue.splice(0) };
+            break;
+          }
           continue;
         }
 
-        if (context.disabled.value || context.readOnly.value) continue;
+        if (context.readOnly.value) continue;
 
         const currentVal = context.segments[type];
         const currentMaxDays = getDaysInMonth(context.segments.year, context.segments.month);
@@ -189,7 +305,11 @@ export const DateInputSegment = component$<DateInputSegmentProps>((props) => {
             typingBuffer.value = shouldAdvance ? '' : nextBuf;
             await context.setSegment$('year', num);
             if (shouldAdvance) {
-              findAdjacentEnabledSegment(segments, el, 1)?.focus();
+              const nextSeg = findAdjacentEnabledSegment(segments, el, 1);
+              if (nextSeg && nextSeg !== el) {
+                pendingTransfer = { target: nextSeg, keys: el.__leveKeyQueue.splice(0) };
+                break;
+              }
             }
             continue;
           }
@@ -208,7 +328,11 @@ export const DateInputSegment = component$<DateInputSegmentProps>((props) => {
             typingBuffer.value = shouldAdvance ? '' : digit;
             await context.setSegment$(type, num);
             if (shouldAdvance) {
-              findAdjacentEnabledSegment(segments, el, 1)?.focus();
+              const nextSeg = findAdjacentEnabledSegment(segments, el, 1);
+              if (nextSeg && nextSeg !== el) {
+                pendingTransfer = { target: nextSeg, keys: el.__leveKeyQueue.splice(0) };
+                break;
+              }
             }
             continue;
           }
@@ -222,7 +346,11 @@ export const DateInputSegment = component$<DateInputSegmentProps>((props) => {
           if (num >= 1 && num <= upperBound) {
             typingBuffer.value = '';
             await context.setSegment$(type, num);
-            findAdjacentEnabledSegment(segments, el, 1)?.focus();
+            const nextSeg = findAdjacentEnabledSegment(segments, el, 1);
+            if (nextSeg && nextSeg !== el) {
+              pendingTransfer = { target: nextSeg, keys: el.__leveKeyQueue.splice(0) };
+              break;
+            }
             continue;
           }
 
@@ -236,7 +364,11 @@ export const DateInputSegment = component$<DateInputSegmentProps>((props) => {
           typingBuffer.value = shouldAdvance ? '' : digit;
           await context.setSegment$(type, single);
           if (shouldAdvance) {
-            findAdjacentEnabledSegment(segments, el, 1)?.focus();
+            const nextSeg = findAdjacentEnabledSegment(segments, el, 1);
+            if (nextSeg && nextSeg !== el) {
+              pendingTransfer = { target: nextSeg, keys: el.__leveKeyQueue.splice(0) };
+              break;
+            }
           }
           continue;
         }
@@ -263,8 +395,13 @@ export const DateInputSegment = component$<DateInputSegmentProps>((props) => {
             continue;
           }
 
+          typingBuffer.value = '';
           const segments = getGroupSegments(el);
-          findAdjacentEnabledSegment(segments, el, -1)?.focus();
+          const nextSeg = findAdjacentEnabledSegment(segments, el, -1);
+          if (nextSeg && nextSeg !== el) {
+            pendingTransfer = { target: nextSeg, keys: el.__leveKeyQueue.splice(0) };
+            break;
+          }
           continue;
         }
 
@@ -344,6 +481,15 @@ export const DateInputSegment = component$<DateInputSegmentProps>((props) => {
       }
     } finally {
       el.__leveKeyDraining = false;
+    }
+
+    if (pendingTransfer) {
+      pendingTransfer.target.focus();
+      for (const nextKey of pendingTransfer.keys) {
+        pendingTransfer.target.dispatchEvent(
+          new KeyboardEvent('keydown', { key: nextKey, bubbles: true, cancelable: true }),
+        );
+      }
     }
   });
 

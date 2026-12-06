@@ -5,6 +5,7 @@ import {
   type QRL,
   type Signal,
   Slot,
+  sync$,
   useComputed$,
   useContextProvider,
   useId,
@@ -68,6 +69,48 @@ export type DateInputRootProps = PropsOf<'div'> & {
    */
   invalid?: boolean;
 };
+
+const syncMouseDown$ = sync$((event: MouseEvent, target: HTMLElement) => {
+  if (event.button !== 0 || target.hasAttribute('data-disabled')) return;
+  const rawTarget = event.target as Node | null;
+  if (!rawTarget) return;
+  const eventTarget = rawTarget.nodeType === 1 ? (rawTarget as Element) : rawTarget.parentElement;
+  if (!eventTarget) return;
+  if (
+    eventTarget.closest(
+      '[data-leve-date-input-segment], [data-leve-date-input-label], button, a, input, select, textarea, label, [tabindex]:not([tabindex="-1"])',
+    )
+  ) {
+    return;
+  }
+
+  const segments = Array.from(
+    target.querySelectorAll<HTMLElement>('[data-leve-date-input-segment]'),
+  ).filter(
+    (el) => el.closest('[data-leve-date-input]') === target && !el.hasAttribute('data-disabled'),
+  );
+  if (segments.length === 0) return;
+
+  let nearest = segments[0];
+  let minDistance = Number.POSITIVE_INFINITY;
+  for (const segment of segments) {
+    if (typeof segment.getBoundingClientRect !== 'function') continue;
+    const rect = segment.getBoundingClientRect();
+    const distance =
+      event.clientX < rect.left
+        ? rect.left - event.clientX
+        : event.clientX > rect.right
+          ? event.clientX - rect.right
+          : 0;
+    if (distance < minDistance) {
+      minDistance = distance;
+      nearest = segment;
+    }
+  }
+
+  event.preventDefault();
+  nearest.focus();
+});
 
 /**
  * Root container for the DateInput component.
@@ -248,6 +291,7 @@ export const DateInputRoot = component$<DateInputRootProps>((props) => {
       aria-disabled={disabledSignal.value ? 'true' : undefined}
       aria-readonly={readOnlySignal.value ? 'true' : undefined}
       aria-invalid={invalidSignal.value ? 'true' : undefined}
+      onMouseDown$={[syncMouseDown$, restProps.onMouseDown$]}
       data-leve-date-input=""
       data-state={stateSignal.value}
       data-disabled={dataAttr(disabledSignal.value)}

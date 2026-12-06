@@ -309,4 +309,141 @@ test.describe('DateInput', () => {
     await page.keyboard.press('ArrowRight');
     await expect(roDay).toBeFocused();
   });
+
+  test('clicking a segment focuses it, shows active focus styling, and accepts digits', async ({
+    page,
+  }) => {
+    await gotoStory(page, 'components-dateinput--default');
+
+    const month = page.getByRole('spinbutton', { name: 'Month' });
+    const day = page.getByRole('spinbutton', { name: 'Day' });
+
+    await month.click();
+    await expect(month).toBeFocused();
+    await expect(month).toHaveCSS('background-color', 'rgb(0, 157, 253)');
+
+    await page.keyboard.press('5');
+    await expect(month).toHaveText('05');
+    await expect(day).toBeFocused();
+    await expect(day).toHaveCSS('background-color', 'rgb(0, 157, 253)');
+  });
+
+  test('clicking Literal or control box padding focuses an enabled segment', async ({ page }) => {
+    await gotoStory(page, 'components-dateinput--default');
+
+    const month = page.getByRole('spinbutton', { name: 'Month' });
+    const day = page.getByRole('spinbutton', { name: 'Day' });
+    const year = page.getByRole('spinbutton', { name: 'Year' });
+
+    const firstLiteral = page.locator('[data-leve-date-input-literal]').first();
+    await firstLiteral.click();
+    await expect(page.locator('[data-leve-date-input-segment]:focus')).toHaveCount(1);
+
+    // Click right padding inside the control box -> focuses nearest segment (Year)
+    const control = page.locator('.date-input-default-control');
+    const box = await control.boundingBox();
+    if (!box) throw new Error('Control bounding box not found');
+    await page.mouse.click(box.x + box.width - 2, box.y + box.height / 2);
+    await expect(year).toBeFocused();
+    await page.keyboard.press('2');
+    await expect(year).toHaveText('0002');
+
+    // Click left padding inside the control box -> focuses nearest segment (Month)
+    await page.mouse.click(box.x + 2, box.y + box.height / 2);
+    await expect(month).toBeFocused();
+    await page.keyboard.press('5');
+    await expect(month).toHaveText('05');
+    await expect(day).toBeFocused();
+  });
+
+  test('rapid sequential typing and synchronous burst across auto-advance preserve segment values', async ({
+    page,
+  }) => {
+    await gotoStory(page, 'components-dateinput--default');
+
+    const group = page.getByRole('group', { name: 'Date' });
+    const month = page.getByRole('spinbutton', { name: 'Month' });
+    const day = page.getByRole('spinbutton', { name: 'Day' });
+    const year = page.getByRole('spinbutton', { name: 'Year' });
+
+    // Rapid sequential typing without delays across all segments
+    await month.click();
+    for (const key of ['5', '1', '8', '2', '0', '2', '6']) {
+      await page.keyboard.press(key);
+    }
+    await expect(month).toHaveText('05');
+    await expect(day).toHaveText('18');
+    await expect(year).toHaveText('2026');
+    await expect(group).toHaveAttribute('data-state', 'filled');
+
+    // Synchronous burst dispatch of '5', '1', '8' on Month forwards '1', '8' to Day
+    await gotoStory(page, 'components-dateinput--default');
+    const month2 = page.getByRole('spinbutton', { name: 'Month' });
+    const day2 = page.getByRole('spinbutton', { name: 'Day' });
+    const year2 = page.getByRole('spinbutton', { name: 'Year' });
+
+    await month2.click();
+    await month2.evaluate((el) => {
+      for (const key of ['5', '1', '8']) {
+        el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      }
+    });
+
+    await expect(month2).toHaveText('05');
+    await expect(day2).toHaveText('18');
+    await expect(year2).toBeFocused();
+  });
+
+  test('accepts full-width digits and Japanese IME Process key events', async ({ page }) => {
+    await gotoStory(page, 'components-dateinput--default');
+
+    const month = page.getByRole('spinbutton', { name: 'Month' });
+    const day = page.getByRole('spinbutton', { name: 'Day' });
+    const year = page.getByRole('spinbutton', { name: 'Year' });
+
+    await month.click();
+    await month.evaluate((el) => {
+      el.dispatchEvent(
+        new KeyboardEvent('keydown', { key: '５', bubbles: true, cancelable: true }),
+      );
+    });
+    await expect(month).toHaveText('05');
+    await expect(day).toBeFocused();
+
+    // IME Process + Digit1, then IME Process + Numpad8
+    await day.evaluate((el) => {
+      el.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Process',
+          code: 'Digit1',
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      el.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Process',
+          code: 'Numpad8',
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+    await expect(day).toHaveText('18');
+    await expect(year).toBeFocused();
+
+    // IME Process + Digit5 on Month after moving back
+    await month.click();
+    await month.evaluate((el) => {
+      el.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Process',
+          code: 'Digit4',
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+    await expect(month).toHaveText('04');
+  });
 });

@@ -28,6 +28,11 @@
   border-radius: 6px;
   background: light-dark(#ffffff, #1b2045);
   font-variant-numeric: tabular-nums;
+  cursor: text;
+}
+
+.date-input-with-field-control:focus-within {
+  border-color: #009dfd;
 }
 
 .date-input-with-field[data-invalid] .date-input-with-field-control {
@@ -40,6 +45,8 @@
   color: light-dark(#0f172a, #ffffff);
   font-size: 14px;
   caret-color: transparent;
+  user-select: none;
+  cursor: text;
 }
 
 .date-input-with-field-segment[data-placeholder] {
@@ -49,6 +56,15 @@
 .date-input-with-field-segment:focus-visible {
   outline: 2px solid #009dfd;
   outline-offset: 2px;
+}
+
+.date-input-with-field-segment:not([data-disabled]):focus {
+  background: #009dfd;
+  color: #ffffff;
+}
+
+.date-input-with-field-segment[data-placeholder]:not([data-disabled]):focus {
+  color: #ffffff;
 }
 
 .date-input-with-field-literal {

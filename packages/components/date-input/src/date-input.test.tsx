@@ -78,6 +78,21 @@ describe('date-utils', () => {
     expect(parsePastedDate('02/29/2025', 'en-US')).toBeNull();
     expect(parsePastedDate('2025-02-29', 'en-US')).toBeNull();
     expect(parsePastedDate('hello', 'en-US')).toBeNull();
+    expect(parsePastedDate('２０２６／０３／１５', 'ja-JP')).toEqual({
+      year: 2026,
+      month: 3,
+      day: 15,
+    });
+    expect(parsePastedDate('２０２６－０３－１５', 'en-US')).toEqual({
+      year: 2026,
+      month: 3,
+      day: 15,
+    });
+    expect(parsePastedDate('１５．０３．２０２６', 'de-DE')).toEqual({
+      year: 2026,
+      month: 3,
+      day: 15,
+    });
   });
 
   it('evaluates min/max range bounds accurately', () => {
@@ -552,5 +567,127 @@ describe('DateInput', () => {
     expect(screen.querySelector('[data-type="day"]')?.textContent).toBe('24');
     const hidden = screen.querySelector<HTMLInputElement>('[data-leve-date-input-hidden-input]');
     expect(hidden?.value).toBe('2026-11-24');
+  });
+
+  it('supports full-width digits and IME Process key fallbacks', async () => {
+    const { screen, render, userEvent } = await createDOM();
+    await render(
+      <DateInput.Root aria-label="Date">
+        <DateInput.Segment type="month" />
+        <DateInput.Literal>/</DateInput.Literal>
+        <DateInput.Segment type="day" />
+        <DateInput.Literal>/</DateInput.Literal>
+        <DateInput.Segment type="year" />
+      </DateInput.Root>,
+    );
+
+    const month = screen.querySelector('[data-type="month"]');
+    const day = screen.querySelector('[data-type="day"]');
+
+    // Full-width digits '５' -> month 05, '１' + '８' -> day 18
+    await userEvent('[data-type="month"]', 'keydown', { key: '５' });
+    expect(month?.textContent).toBe('05');
+
+    await userEvent('[data-type="day"]', 'keydown', { key: '１' });
+    await userEvent('[data-type="day"]', 'keydown', { key: '８' });
+    expect(day?.textContent).toBe('18');
+
+    // IME Process with shiftKey: true is ignored
+    await userEvent('[data-type="month"]', 'keydown', {
+      key: 'Process',
+      code: 'Digit3',
+      shiftKey: true,
+    });
+    expect(month?.textContent).toBe('05');
+
+    // IME Process with Digit/Numpad and ArrowUp
+    await userEvent('[data-type="month"]', 'keydown', {
+      key: 'Process',
+      code: 'Digit4',
+      shiftKey: false,
+    });
+    expect(month?.textContent).toBe('04');
+
+    await userEvent('[data-type="day"]', 'keydown', {
+      key: 'Process',
+      code: 'Numpad2',
+      shiftKey: false,
+    });
+    expect(day?.textContent).toBe('02');
+
+    await userEvent('[data-type="month"]', 'keydown', {
+      key: 'Process',
+      code: 'ArrowUp',
+      shiftKey: false,
+    });
+    expect(month?.textContent).toBe('05');
+  });
+
+  it('supports pasting full-width dates', async () => {
+    const { screen, render, userEvent } = await createDOM();
+    await render(
+      <DateInput.Root locale="ja-JP" aria-label="Date">
+        <DateInput.Segment type="year" />
+        <DateInput.Literal>/</DateInput.Literal>
+        <DateInput.Segment type="month" />
+        <DateInput.Literal>/</DateInput.Literal>
+        <DateInput.Segment type="day" />
+        <DateInput.HiddenInput name="date" />
+      </DateInput.Root>,
+    );
+
+    await userEvent('[data-type="year"]', 'paste', {
+      __levePastedText: '２０２６／０３／１５',
+      clipboardData: {
+        getData: () => '',
+      },
+    });
+
+    expect(screen.querySelector('[data-type="year"]')?.textContent).toBe('2026');
+    expect(screen.querySelector('[data-type="month"]')?.textContent).toBe('03');
+    expect(screen.querySelector('[data-type="day"]')?.textContent).toBe('15');
+    expect(
+      screen.querySelector<HTMLInputElement>('[data-leve-date-input-hidden-input]')?.value,
+    ).toBe('2026-03-15');
+  });
+
+  it('focuses an enabled segment on mousedown on Literal or wrapper without hijacking nested buttons', async () => {
+    const { screen, render, userEvent } = await createDOM();
+    await render(
+      <DateInput.Root aria-label="Date">
+        <div class="control-wrapper">
+          <DateInput.Segment type="month" />
+          <DateInput.Literal>/</DateInput.Literal>
+          <DateInput.Segment type="day" />
+          <DateInput.Literal>/</DateInput.Literal>
+          <DateInput.Segment type="year" />
+          <button type="button" id="clear-btn">
+            Clear
+          </button>
+        </div>
+      </DateInput.Root>,
+    );
+
+    const month = screen.querySelector<HTMLElement>('[data-type="month"]');
+    const literal = screen.querySelector<HTMLElement>('[data-leve-date-input-literal]');
+    const wrapper = screen.querySelector<HTMLElement>('.control-wrapper');
+    const clearBtn = screen.querySelector<HTMLElement>('#clear-btn');
+
+    expect(month).not.toBeNull();
+    expect(clearBtn).not.toBeNull();
+    if (!month || !clearBtn) return;
+
+    const focusSpy = vi.spyOn(month, 'focus');
+    const buttonFocusSpy = vi.spyOn(clearBtn, 'focus');
+
+    await userEvent(literal, 'mousedown', { button: 0, clientX: 0, target: literal });
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+
+    await userEvent(wrapper, 'mousedown', { button: 0, clientX: 0, target: wrapper });
+    expect(focusSpy).toHaveBeenCalledTimes(2);
+
+    await userEvent(clearBtn, 'mousedown', { button: 0, clientX: 0, target: clearBtn });
+    expect(focusSpy).toHaveBeenCalledTimes(2);
+    expect(buttonFocusSpy).not.toHaveBeenCalled();
   });
 });

@@ -222,7 +222,12 @@ export function parsePastedDate(
   text: string,
   locale = 'en-US',
 ): { year: number; month: number; day: number } | null {
-  const trimmed = text.trim();
+  const trimmed = text
+    .trim()
+    .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    .replace(/／/g, '/')
+    .replace(/－/g, '-')
+    .replace(/．/g, '.');
   if (!trimmed) return null;
 
   // 1. Try strict ISO 8601 date first (YYYY-MM-DD)
