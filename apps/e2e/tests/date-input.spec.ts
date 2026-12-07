@@ -298,11 +298,13 @@ test.describe('DateInput', () => {
     const disabledMonth = page.getByRole('spinbutton', { name: 'Month' });
     await expect(disabledMonth).toHaveAttribute('aria-disabled', 'true');
     await expect(disabledMonth).toHaveAttribute('tabindex', '-1');
+    await expect(disabledMonth).not.toHaveAttribute('contenteditable', 'true');
 
     await gotoStory(page, 'components-dateinput--read-only');
     const roMonth = page.getByRole('spinbutton', { name: 'Month' });
     const roDay = page.getByRole('spinbutton', { name: 'Day' });
     await expect(roMonth).toHaveAttribute('aria-readonly', 'true');
+    await expect(roMonth).not.toHaveAttribute('contenteditable', 'true');
     await roMonth.focus();
     await page.keyboard.press('ArrowUp');
     await expect(roMonth).toHaveText('03');
@@ -445,5 +447,105 @@ test.describe('DateInput', () => {
       );
     });
     await expect(month).toHaveText('04');
+  });
+
+  test('ignores letters and Enter without mutating contentEditable DOM and supports Android-style beforeinput/composition input', async ({
+    page,
+  }) => {
+    await gotoStory(page, 'components-dateinput--default');
+
+    const month = page.getByRole('spinbutton', { name: 'Month' });
+    const day = page.getByRole('spinbutton', { name: 'Day' });
+    const year = page.getByRole('spinbutton', { name: 'Year' });
+
+    await expect(month).toHaveAttribute('contenteditable', 'true');
+    await month.click();
+
+    // Non-digits, Space, and Enter do not mutate the segment DOM
+    await page.keyboard.press('a');
+    await page.keyboard.press(' ');
+    await page.keyboard.press('Enter');
+    await expect(month).toHaveText('mm');
+
+    // Android Gboard style: Unidentified keydown + beforeinput insertText
+    await month.evaluate((el) => {
+      el.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Unidentified',
+          code: '',
+          keyCode: 229,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      el.dispatchEvent(
+        new InputEvent('beforeinput', {
+          inputType: 'insertText',
+          data: '5',
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+    await expect(month).toHaveText('05');
+    await expect(day).toBeFocused();
+
+    // Android / IME non-cancelable composition input followed by regular digit '8'
+    await day.evaluate((el) => {
+      el.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Process',
+          code: '',
+          keyCode: 229,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      if (el.firstChild && el.firstChild.nodeType === 3) {
+        (el.firstChild as Text).data = 'dd1';
+      }
+      el.dispatchEvent(
+        new InputEvent('input', {
+          inputType: 'insertCompositionText',
+          data: '1',
+          bubbles: true,
+        }),
+      );
+      el.dispatchEvent(
+        new CompositionEvent('compositionend', {
+          data: '1',
+          bubbles: true,
+        }),
+      );
+    });
+    await expect(day).toHaveText('01');
+    await expect(day).toBeFocused();
+
+    await page.keyboard.press('8');
+    await expect(day).toHaveText('18');
+    await expect(year).toBeFocused();
+
+    // IME Process + Digit4 followed by insertCompositionText('４') must not double-queue '4'
+    await month.click();
+    await month.evaluate((el) => {
+      el.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Process',
+          code: 'Digit4',
+          keyCode: 229,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      el.dispatchEvent(
+        new InputEvent('input', {
+          inputType: 'insertCompositionText',
+          data: '４',
+          bubbles: true,
+        }),
+      );
+    });
+    await expect(month).toHaveText('04');
+    await expect(day).toHaveText('18');
   });
 });

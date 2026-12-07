@@ -54,11 +54,36 @@ function findAdjacentEnabledSegment(
 type DateInputSegmentElement = HTMLElement & {
   __leveKeyQueue?: string[];
   __leveKeyDraining?: boolean;
+  __levePendingImeDigit?: string | null;
+  __leveActiveComp?: string;
 };
 
 type QueuedKeyboardEvent = KeyboardEvent & {
   __leveQueued?: boolean;
 };
+
+type QueuedInputEvent = InputEvent & {
+  __leveQueued?: boolean;
+  __leveInputData?: string;
+  __leveInputType?: string;
+  __leveSnapshotText?: string;
+};
+
+function extractNormalizedDigits(text: string): string[] {
+  const digits: string[] = [];
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch >= '0' && ch <= '9') {
+      digits.push(ch);
+    } else {
+      const charCode = text.charCodeAt(i);
+      if (charCode >= 0xff10 && charCode <= 0xff19) {
+        digits.push(String.fromCharCode(charCode - 0xfee0));
+      }
+    }
+  }
+  return digits;
+}
 
 function normalizeSegmentKey(event: KeyboardEvent): string | null {
   if (event.ctrlKey || event.metaKey || event.altKey) return null;
@@ -116,12 +141,34 @@ function normalizeSegmentKey(event: KeyboardEvent): string | null {
   return null;
 }
 
+function restoreSegmentDomText(el: HTMLElement, expectedText: string): void {
+  if (el.textContent === expectedText && el.childNodes.length <= 1) {
+    return;
+  }
+  if (el.firstChild && el.firstChild.nodeType === 3) {
+    (el.firstChild as Text).data = expectedText;
+    while (el.childNodes.length > 1) {
+      const last = el.lastChild;
+      if (last) el.removeChild(last);
+    }
+  } else {
+    el.textContent = expectedText;
+  }
+}
+
 const syncKeyDown$ = sync$((event: KeyboardEvent, target: HTMLElement) => {
   if (target.hasAttribute('data-disabled')) return;
   if (event.ctrlKey || event.metaKey || event.altKey) return;
 
-  let normalized: string | null = null;
   const key = event.key;
+  if (key === 'Enter' && !target.hasAttribute('data-readonly')) {
+    // Prevent contentEditable from inserting a newline inside the segment
+    event.preventDefault();
+    return;
+  }
+
+  let normalized: string | null = null;
+  let fromImeFallback = false;
   if (
     key === 'ArrowUp' ||
     key === 'ArrowDown' ||
@@ -154,6 +201,7 @@ const syncKeyDown$ = sync$((event: KeyboardEvent, target: HTMLElement) => {
     if (!event.shiftKey) {
       if (code.length === 6 && code.startsWith('Digit') && code[5] >= '0' && code[5] <= '9') {
         normalized = code[5];
+        fromImeFallback = true;
       } else if (
         code.length === 7 &&
         code.startsWith('Numpad') &&
@@ -161,6 +209,7 @@ const syncKeyDown$ = sync$((event: KeyboardEvent, target: HTMLElement) => {
         code[6] <= '9'
       ) {
         normalized = code[6];
+        fromImeFallback = true;
       }
     }
     if (
@@ -187,7 +236,205 @@ const syncKeyDown$ = sync$((event: KeyboardEvent, target: HTMLElement) => {
       segEl.__leveKeyQueue = [];
     }
     segEl.__leveKeyQueue.push(normalized);
+    segEl.__levePendingImeDigit = fromImeFallback ? normalized : null;
     (event as QueuedKeyboardEvent).__leveQueued = true;
+  }
+});
+
+const syncKeyUp$ = sync$((_event: KeyboardEvent, target: HTMLElement) => {
+  (target as DateInputSegmentElement).__levePendingImeDigit = null;
+});
+
+const syncBeforeInput$ = sync$((event: InputEvent, target: HTMLElement) => {
+  if (target.hasAttribute('data-disabled') || target.hasAttribute('data-readonly')) {
+    event.preventDefault();
+    return;
+  }
+
+  const inputEvent = event as QueuedInputEvent;
+  const inputType = inputEvent.inputType || '';
+  if (inputType === 'insertCompositionText') {
+    // insertCompositionText is not cancelable in browsers; handled in input/compositionend
+    inputEvent.__leveQueued = true;
+    return;
+  }
+
+  event.preventDefault();
+  if (inputType === 'insertFromPaste') {
+    inputEvent.__leveQueued = true;
+    return;
+  }
+
+  const segEl = target as DateInputSegmentElement;
+  if (!segEl.__leveKeyQueue) {
+    segEl.__leveKeyQueue = [];
+  }
+
+  if (
+    inputType === 'deleteContentBackward' ||
+    inputType === 'deleteWordBackward' ||
+    inputType === 'deleteSoftLineBackward'
+  ) {
+    segEl.__levePendingImeDigit = null;
+    segEl.__leveKeyQueue.push('Backspace');
+    inputEvent.__leveQueued = true;
+    return;
+  }
+
+  if (
+    inputType === 'deleteContentForward' ||
+    inputType === 'deleteWordForward' ||
+    inputType === 'deleteSoftLineForward'
+  ) {
+    segEl.__levePendingImeDigit = null;
+    segEl.__leveKeyQueue.push('Delete');
+    inputEvent.__leveQueued = true;
+    return;
+  }
+
+  const raw = inputEvent.data || '';
+  const digits: string[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch >= '0' && ch <= '9') {
+      digits.push(ch);
+    } else {
+      const charCode = raw.charCodeAt(i);
+      if (charCode >= 0xff10 && charCode <= 0xff19) {
+        digits.push(String.fromCharCode(charCode - 0xfee0));
+      }
+    }
+  }
+
+  if (digits.length === 1 && segEl.__levePendingImeDigit === digits[0]) {
+    segEl.__levePendingImeDigit = null;
+    inputEvent.__leveQueued = true;
+    return;
+  }
+
+  if (digits.length > 0) {
+    segEl.__levePendingImeDigit = null;
+    for (const d of digits) {
+      segEl.__leveKeyQueue.push(d);
+    }
+    inputEvent.__leveQueued = true;
+  }
+});
+
+const syncInput$ = sync$((event: InputEvent, target: HTMLElement) => {
+  const inputEvent = event as QueuedInputEvent;
+  const inputType = inputEvent.inputType || '';
+  const data = inputEvent.data ?? '';
+  inputEvent.__leveInputData = data;
+  inputEvent.__leveInputType = inputType;
+  inputEvent.__leveSnapshotText = target.textContent ?? '';
+
+  if (target.hasAttribute('data-disabled') || target.hasAttribute('data-readonly')) {
+    return;
+  }
+
+  const segEl = target as DateInputSegmentElement;
+  if (!segEl.__leveKeyQueue) {
+    segEl.__leveKeyQueue = [];
+  }
+
+  if (
+    inputType === 'deleteContentBackward' ||
+    inputType === 'deleteWordBackward' ||
+    inputType === 'deleteSoftLineBackward'
+  ) {
+    segEl.__levePendingImeDigit = null;
+    segEl.__leveKeyQueue.push('Backspace');
+    inputEvent.__leveQueued = true;
+    return;
+  }
+
+  if (
+    inputType === 'deleteContentForward' ||
+    inputType === 'deleteWordForward' ||
+    inputType === 'deleteSoftLineForward'
+  ) {
+    segEl.__levePendingImeDigit = null;
+    segEl.__leveKeyQueue.push('Delete');
+    inputEvent.__leveQueued = true;
+    return;
+  }
+
+  let sourceText = data;
+  if (inputType === 'insertCompositionText') {
+    const prev = segEl.__leveActiveComp || '';
+    sourceText = data.startsWith(prev) ? data.slice(prev.length) : data;
+    segEl.__leveActiveComp = data;
+  }
+
+  const digits: string[] = [];
+  for (let i = 0; i < sourceText.length; i++) {
+    const ch = sourceText[i];
+    if (ch >= '0' && ch <= '9') {
+      digits.push(ch);
+    } else {
+      const charCode = sourceText.charCodeAt(i);
+      if (charCode >= 0xff10 && charCode <= 0xff19) {
+        digits.push(String.fromCharCode(charCode - 0xfee0));
+      }
+    }
+  }
+
+  if (digits.length === 1 && segEl.__levePendingImeDigit === digits[0]) {
+    segEl.__levePendingImeDigit = null;
+    inputEvent.__leveQueued = true;
+    return;
+  }
+
+  if (digits.length > 0) {
+    segEl.__levePendingImeDigit = null;
+    for (const d of digits) {
+      segEl.__leveKeyQueue.push(d);
+    }
+    inputEvent.__leveQueued = true;
+  }
+});
+
+const syncCompositionEnd$ = sync$((event: CompositionEvent, target: HTMLElement) => {
+  const segEl = target as DateInputSegmentElement;
+  const compData = event.data ?? '';
+  const prev = segEl.__leveActiveComp || '';
+  const deltaText = compData.startsWith(prev) ? compData.slice(prev.length) : '';
+  segEl.__leveActiveComp = '';
+
+  if (target.hasAttribute('data-disabled') || target.hasAttribute('data-readonly')) {
+    segEl.__levePendingImeDigit = null;
+    return;
+  }
+
+  const digits: string[] = [];
+  for (let i = 0; i < deltaText.length; i++) {
+    const ch = deltaText[i];
+    if (ch >= '0' && ch <= '9') {
+      digits.push(ch);
+    } else {
+      const charCode = deltaText.charCodeAt(i);
+      if (charCode >= 0xff10 && charCode <= 0xff19) {
+        digits.push(String.fromCharCode(charCode - 0xfee0));
+      }
+    }
+  }
+
+  if (digits.length === 1 && segEl.__levePendingImeDigit === digits[0]) {
+    segEl.__levePendingImeDigit = null;
+    (event as unknown as QueuedInputEvent).__leveQueued = true;
+    return;
+  }
+
+  if (digits.length > 0) {
+    segEl.__levePendingImeDigit = null;
+    if (!segEl.__leveKeyQueue) {
+      segEl.__leveKeyQueue = [];
+    }
+    for (const d of digits) {
+      segEl.__leveKeyQueue.push(d);
+    }
+    (event as unknown as QueuedInputEvent).__leveQueued = true;
   }
 });
 
@@ -204,8 +451,9 @@ const syncPaste$ = sync$((event: ClipboardEvent, target: HTMLElement) => {
  * Editable spinbutton segment (`year`, `month`, or `day`) inside `DateInput.Root`.
  *
  * Implements the WAI-ARIA Spinbutton pattern (`role="spinbutton"`, `aria-valuemin`,
- * `aria-valuemax`, `aria-valuenow`, `aria-valuetext`) with numeric digit entry,
- * auto-advance, arrow/Page/Home/End stepping, Backspace/Delete clearing, and paste support.
+ * `aria-valuemax`, `aria-valuenow`, `aria-valuetext`) with `contentEditable` for
+ * mobile virtual keyboards and IME composition, numeric digit entry, auto-advance,
+ * arrow/Page/Home/End stepping, Backspace/Delete clearing, and paste support.
  */
 export const DateInputSegment = component$<DateInputSegmentProps>((props) => {
   const { type, placeholder, ...restProps } = props;
@@ -215,6 +463,7 @@ export const DateInputSegment = component$<DateInputSegmentProps>((props) => {
   const segVal = context.segments[type];
   const isDisabled = context.disabled.value;
   const isReadOnly = context.readOnly.value;
+  const isEditable = !isDisabled && !isReadOnly;
   const isRequired = context.required.value;
   const isInvalid = context.invalid.value;
 
@@ -238,23 +487,8 @@ export const DateInputSegment = component$<DateInputSegmentProps>((props) => {
         ? formatMonthValueText(segVal, context.locale.value)
         : formatSegmentValue(type, segVal);
 
-  const handleBlur$ = $(() => {
-    typingBuffer.value = '';
-  });
-
-  const handleKeyDown$ = $(async (event: KeyboardEvent, target: HTMLElement) => {
-    const el = (target || (event.target as HTMLElement)) as DateInputSegmentElement;
-
-    if (!el.__leveKeyQueue) {
-      el.__leveKeyQueue = [];
-    }
-    if (!(event as QueuedKeyboardEvent).__leveQueued) {
-      if (context.disabled.value) return;
-      const normalized = normalizeSegmentKey(event);
-      if (!normalized) return;
-      el.__leveKeyQueue.push(normalized);
-    }
-    if (el.__leveKeyDraining) return;
+  const drainKeyQueue$ = $(async (el: DateInputSegmentElement) => {
+    if (!el.__leveKeyQueue || el.__leveKeyDraining) return;
 
     el.__leveKeyDraining = true;
     let pendingTransfer: { target: HTMLElement; keys: string[] } | null = null;
@@ -493,6 +727,156 @@ export const DateInputSegment = component$<DateInputSegmentProps>((props) => {
     }
   });
 
+  const handleFocus$ = $((_event: FocusEvent, target: HTMLElement) => {
+    if (context.disabled.value || context.readOnly.value) return;
+    if (target.ownerDocument.activeElement !== target) return;
+    if (typeof window === 'undefined' || typeof window.getSelection !== 'function') return;
+    const selection = window.getSelection();
+    if (!selection) return;
+    const range = target.ownerDocument.createRange();
+    range.selectNodeContents(target);
+    range.collapse(false);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  });
+
+  const handleBlur$ = $((_event: FocusEvent, target: HTMLElement) => {
+    typingBuffer.value = '';
+    const el = target as DateInputSegmentElement;
+    el.__levePendingImeDigit = null;
+    el.__leveActiveComp = '';
+  });
+
+  const handleKeyDown$ = $(async (event: KeyboardEvent, target: HTMLElement) => {
+    const el = (target || (event.target as HTMLElement)) as DateInputSegmentElement;
+    if (!el.__leveKeyQueue) {
+      el.__leveKeyQueue = [];
+    }
+    if (!(event as QueuedKeyboardEvent).__leveQueued) {
+      if (context.disabled.value) return;
+      const normalized = normalizeSegmentKey(event);
+      if (!normalized) return;
+      el.__leveKeyQueue.push(normalized);
+    }
+    await drainKeyQueue$(el);
+  });
+
+  const handleBeforeInput$ = $(async (event: InputEvent, target: HTMLElement) => {
+    const el = (target || (event.target as HTMLElement)) as DateInputSegmentElement;
+    const inputEvent = event as QueuedInputEvent;
+    if (!el.__leveKeyQueue) {
+      el.__leveKeyQueue = [];
+    }
+    if (!inputEvent.__leveQueued) {
+      if (context.disabled.value || context.readOnly.value) return;
+      const inputType = inputEvent.inputType || '';
+      if (inputType === 'insertCompositionText' || inputType === 'insertFromPaste') return;
+      if (
+        inputType === 'deleteContentBackward' ||
+        inputType === 'deleteWordBackward' ||
+        inputType === 'deleteSoftLineBackward'
+      ) {
+        el.__leveKeyQueue.push('Backspace');
+      } else if (
+        inputType === 'deleteContentForward' ||
+        inputType === 'deleteWordForward' ||
+        inputType === 'deleteSoftLineForward'
+      ) {
+        el.__leveKeyQueue.push('Delete');
+      } else {
+        const digits = extractNormalizedDigits(inputEvent.data ?? '');
+        for (const d of digits) {
+          el.__leveKeyQueue.push(d);
+        }
+      }
+    }
+    await drainKeyQueue$(el);
+  });
+
+  const handleInput$ = $(async (event: InputEvent, target: HTMLElement) => {
+    const el = (target || (event.target as HTMLElement)) as DateInputSegmentElement;
+    const inputEvent = event as QueuedInputEvent;
+
+    const currentSegVal = context.segments[type];
+    const expectedText =
+      currentSegVal === null
+        ? (placeholder ?? DEFAULT_PLACEHOLDERS[type])
+        : formatSegmentValue(type, currentSegVal);
+
+    const snapshotText = inputEvent.__leveSnapshotText ?? el.textContent ?? '';
+    restoreSegmentDomText(el, expectedText);
+
+    if (!el.__leveKeyQueue) {
+      el.__leveKeyQueue = [];
+    }
+
+    if (!inputEvent.__leveQueued) {
+      if (context.disabled.value || context.readOnly.value) return;
+      const inputType = inputEvent.__leveInputType ?? inputEvent.inputType ?? '';
+      const rawData = inputEvent.__leveInputData ?? inputEvent.data ?? '';
+
+      if (
+        inputType === 'deleteContentBackward' ||
+        inputType === 'deleteWordBackward' ||
+        inputType === 'deleteSoftLineBackward'
+      ) {
+        el.__leveKeyQueue.push('Backspace');
+      } else if (
+        inputType === 'deleteContentForward' ||
+        inputType === 'deleteWordForward' ||
+        inputType === 'deleteSoftLineForward'
+      ) {
+        el.__leveKeyQueue.push('Delete');
+      } else {
+        let digits = extractNormalizedDigits(rawData);
+        // Fallback for browsers that omit event.data on input
+        if (digits.length === 0 && snapshotText !== expectedText) {
+          if (snapshotText.length < expectedText.length) {
+            el.__leveKeyQueue.push('Backspace');
+          } else {
+            const addedText = snapshotText.startsWith(expectedText)
+              ? snapshotText.slice(expectedText.length)
+              : snapshotText.endsWith(expectedText)
+                ? snapshotText.slice(0, snapshotText.length - expectedText.length)
+                : snapshotText;
+            digits = extractNormalizedDigits(addedText);
+          }
+        }
+        for (const d of digits) {
+          el.__leveKeyQueue.push(d);
+        }
+      }
+    }
+
+    await drainKeyQueue$(el);
+
+    const updatedSegVal = context.segments[type];
+    const updatedExpectedText =
+      updatedSegVal === null
+        ? (placeholder ?? DEFAULT_PLACEHOLDERS[type])
+        : formatSegmentValue(type, updatedSegVal);
+    restoreSegmentDomText(el, updatedExpectedText);
+  });
+
+  const handleCompositionEnd$ = $(async (event: CompositionEvent, target: HTMLElement) => {
+    const el = (target || (event.target as HTMLElement)) as DateInputSegmentElement;
+    const currentSegVal = context.segments[type];
+    const expectedText =
+      currentSegVal === null
+        ? (placeholder ?? DEFAULT_PLACEHOLDERS[type])
+        : formatSegmentValue(type, currentSegVal);
+    restoreSegmentDomText(el, expectedText);
+
+    await drainKeyQueue$(el);
+
+    const updatedSegVal = context.segments[type];
+    const updatedExpectedText =
+      updatedSegVal === null
+        ? (placeholder ?? DEFAULT_PLACEHOLDERS[type])
+        : formatSegmentValue(type, updatedSegVal);
+    restoreSegmentDomText(el, updatedExpectedText);
+  });
+
   const handlePaste$ = $(async (event: ClipboardEvent) => {
     if (context.disabled.value || context.readOnly.value) return;
     typingBuffer.value = '';
@@ -508,7 +892,11 @@ export const DateInputSegment = component$<DateInputSegmentProps>((props) => {
       {...restProps}
       role="spinbutton"
       tabIndex={isDisabled ? -1 : (restProps.tabIndex ?? 0)}
+      contentEditable={isEditable ? 'true' : undefined}
       inputMode="numeric"
+      spellcheck={false}
+      autoCapitalize="off"
+      autoCorrect="off"
       aria-label={ariaLabel}
       aria-valuemin={minVal}
       aria-valuemax={maxVal}
@@ -518,8 +906,13 @@ export const DateInputSegment = component$<DateInputSegmentProps>((props) => {
       aria-readonly={isReadOnly ? 'true' : undefined}
       aria-required={isRequired ? 'true' : undefined}
       aria-invalid={isInvalid ? 'true' : undefined}
+      onFocus$={[handleFocus$, restProps.onFocus$]}
       onBlur$={[handleBlur$, restProps.onBlur$]}
       onKeyDown$={[syncKeyDown$, handleKeyDown$, restProps.onKeyDown$]}
+      onKeyUp$={[syncKeyUp$, restProps.onKeyUp$]}
+      onBeforeinput$={[syncBeforeInput$, handleBeforeInput$, restProps.onBeforeinput$]}
+      onInput$={[syncInput$, handleInput$, restProps.onInput$]}
+      onCompositionEnd$={[syncCompositionEnd$, handleCompositionEnd$, restProps.onCompositionEnd$]}
       onPaste$={[syncPaste$, handlePaste$, restProps.onPaste$]}
       data-leve-date-input-segment=""
       data-type={type}

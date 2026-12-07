@@ -132,6 +132,7 @@ describe('DateInput', () => {
     expect(segments).toHaveLength(3);
     expect(segments[0].getAttribute('role')).toBe('spinbutton');
     expect(segments[0].getAttribute('tabindex')).toBe('0');
+    expect(segments[0].getAttribute('contenteditable')).toBe('true');
     expect(segments[0].getAttribute('inputmode')).toBe('numeric');
     expect(segments[0].getAttribute('aria-label')).toBe('Month');
     expect(segments[0].getAttribute('aria-valuemin')).toBe('1');
@@ -449,6 +450,7 @@ describe('DateInput', () => {
     expect(root?.getAttribute('data-invalid')).toBe('');
 
     expect(month?.getAttribute('tabindex')).toBe('-1');
+    expect(month?.getAttribute('contenteditable')).toBeNull();
     expect(month?.getAttribute('aria-disabled')).toBe('true');
     expect(month?.getAttribute('aria-readonly')).toBe('true');
     expect(month?.getAttribute('aria-required')).toBe('true');
@@ -689,5 +691,72 @@ describe('DateInput', () => {
     await userEvent(clearBtn, 'mousedown', { button: 0, clientX: 0, target: clearBtn });
     expect(focusSpy).toHaveBeenCalledTimes(2);
     expect(buttonFocusSpy).not.toHaveBeenCalled();
+  });
+
+  it('omits contenteditable when readOnly', async () => {
+    const { screen, render } = await createDOM();
+    await render(
+      <DateInput.Root readOnly aria-label="Read-only date">
+        <DateInput.Segment type="month" />
+        <DateInput.Segment type="day" />
+        <DateInput.Segment type="year" />
+      </DateInput.Root>,
+    );
+
+    const month = screen.querySelector('[data-type="month"]');
+    expect(month?.getAttribute('tabindex')).toBe('0');
+    expect(month?.getAttribute('aria-readonly')).toBe('true');
+    expect(month?.getAttribute('contenteditable')).toBeNull();
+  });
+
+  it('handles beforeinput and input events for mobile keyboards and restores invalid DOM mutations', async () => {
+    const { screen, render, userEvent } = await createDOM();
+    await render(
+      <DateInput.Root aria-label="Date">
+        <DateInput.Segment type="month" />
+        <DateInput.Literal>/</DateInput.Literal>
+        <DateInput.Segment type="day" />
+        <DateInput.Literal>/</DateInput.Literal>
+        <DateInput.Segment type="year" />
+      </DateInput.Root>,
+    );
+
+    const month = screen.querySelector<HTMLElement>('[data-type="month"]');
+    const day = screen.querySelector<HTMLElement>('[data-type="day"]');
+    expect(month).not.toBeNull();
+    expect(day).not.toBeNull();
+    if (!month || !day) return;
+
+    // Android-style beforeinput insertText & deleteContentBackward
+    await userEvent(month, 'beforeinput', { inputType: 'insertText', data: '５' });
+    expect(month.textContent).toBe('05');
+
+    await userEvent(month, 'beforeinput', { inputType: 'deleteContentBackward', data: null });
+    expect(month.textContent).toBe('mm');
+
+    // Non-cancelable composition input mutates DOM first; input handler extracts digit and restores DOM cleanly
+    if (day.firstChild) {
+      (day.firstChild as Text).data = 'dd1';
+    }
+    await userEvent(day, 'input', {
+      inputType: 'insertCompositionText',
+      data: '1',
+    });
+    expect(day.textContent).toBe('01');
+
+    // Invalid letter mutation is reverted cleanly without breaking Qwik text updates
+    if (day.firstChild) {
+      (day.firstChild as Text).data = '01a';
+    }
+    await userEvent(day, 'input', {
+      inputType: 'insertCompositionText',
+      data: 'a',
+    });
+    expect(day.textContent).toBe('01');
+
+    // IME Process + Digit5 keydown followed by input('５') does not double-type '5'
+    await userEvent(month, 'keydown', { key: 'Process', code: 'Digit5', shiftKey: false });
+    await userEvent(month, 'input', { inputType: 'insertCompositionText', data: '５' });
+    expect(month.textContent).toBe('05');
   });
 });

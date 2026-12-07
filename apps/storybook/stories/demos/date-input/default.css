@@ -34,8 +34,12 @@
   color: light-dark(#0f172a, #ffffff);
   font-size: 14px;
   caret-color: transparent;
-  user-select: none;
   cursor: text;
+}
+
+.date-input-default-segment::selection {
+  background: transparent;
+  color: inherit;
 }
 
 .date-input-default-segment[data-placeholder] {
