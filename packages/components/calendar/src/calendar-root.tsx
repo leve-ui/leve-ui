@@ -149,9 +149,11 @@ export const CalendarRoot = component$<CalendarRootProps>(
     const readOnly = useComputed$(() => Boolean(propReadOnly) || Boolean(bridge?.readOnly.value));
 
     const validDefaultValue = parseIsoDate(defaultValue)?.toString() ?? null;
+    const validDefaultRangeStart = parseIsoDate(defaultRangeValue?.start)?.toString() ?? null;
+    const validDefaultRangeEnd = parseIsoDate(defaultRangeValue?.end)?.toString() ?? null;
     const validDefaultRange: DateRange = {
-      start: parseIsoDate(defaultRangeValue?.start)?.toString() ?? null,
-      end: parseIsoDate(defaultRangeValue?.end)?.toString() ?? null,
+      start: validDefaultRangeStart,
+      end: validDefaultRangeEnd,
     };
 
     const [ownValue, setOwnValue$] = useControllableState<string | null>({
@@ -376,6 +378,56 @@ export const CalendarRoot = component$<CalendarRootProps>(
       }
     });
 
+    const clear$ = $(async () => {
+      userInteracted.value = true;
+      if (disabled.value || readOnly.value) return;
+      hoveredDate.value = null;
+      if (bridge) {
+        await bridge.clear$();
+        return;
+      }
+      if (selectionMode.value === 'single') {
+        await setOwnValue$(null);
+      } else {
+        await setOwnRangeValue$({ start: null, end: null });
+      }
+    });
+
+    const reset$ = $(async () => {
+      userInteracted.value = true;
+      if (disabled.value || readOnly.value) return;
+      hoveredDate.value = null;
+      if (bridge) {
+        await bridge.reset$();
+        return;
+      }
+      if (selectionMode.value === 'single') {
+        await setOwnValue$(validDefaultValue);
+        const nextFocus = clampDate(
+          validDefaultValue ??
+            explicitInitialFocus ??
+            todaySignal.value ??
+            DEFAULT_SSR_REFERENCE_DATE,
+          min.value,
+          max.value,
+        );
+        await setOwnFocusedDate$(nextFocus);
+        visibleMonth.value = getMonthKey(nextFocus);
+      } else {
+        await setOwnRangeValue$({ start: validDefaultRangeStart, end: validDefaultRangeEnd });
+        const nextFocus = clampDate(
+          validDefaultRangeStart ??
+            explicitInitialFocus ??
+            todaySignal.value ??
+            DEFAULT_SSR_REFERENCE_DATE,
+          min.value,
+          max.value,
+        );
+        await setOwnFocusedDate$(nextFocus);
+        visibleMonth.value = getMonthKey(nextFocus);
+      }
+    });
+
     const base = useId();
     const ids: CalendarIds = {
       heading: propIds?.heading ?? `${base}-heading`,
@@ -402,6 +454,10 @@ export const CalendarRoot = component$<CalendarRootProps>(
       readOnly,
       focusRequestCounter,
       selectDate$,
+      setValue$,
+      setRangeValue$,
+      clear$,
+      reset$,
       focusDate$,
       navigate$,
       cancelRangeSelection$,

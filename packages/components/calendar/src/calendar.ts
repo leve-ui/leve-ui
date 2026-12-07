@@ -1,6 +1,7 @@
 export { CalendarCell as Cell } from './calendar-cell';
 export { CalendarCellTrigger as CellTrigger } from './calendar-cell-trigger';
 export { useCalendar } from './calendar-context';
+export { CalendarFooter as Footer } from './calendar-footer';
 export { CalendarGrid as Grid } from './calendar-grid';
 export { CalendarGridBody as GridBody } from './calendar-grid-body';
 export { CalendarGridHead as GridHead } from './calendar-grid-head';

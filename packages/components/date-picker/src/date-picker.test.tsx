@@ -11,7 +11,7 @@ import { Field } from '@leve-ui/field';
 import { Fieldset } from '@leve-ui/fieldset';
 import { describe, expect, it } from 'vitest';
 import { formatDisplayDate, parseDisplayDate } from './date-format';
-import { DatePicker, type DateRange } from './index';
+import { DatePicker, type DateRange, useDatePicker } from './index';
 
 const EmbeddedCalendarGrid = component$(() => {
   const calendar = useCalendar();
@@ -350,5 +350,75 @@ describe('DatePicker', () => {
 
     expect(hidden.value).toBe('2026-06-15');
     expect(input.value).toBe('06/15/2026');
+  });
+
+  it('supports custom DatePicker.Footer, DatePicker.Close, and useDatePicker() actions', async () => {
+    const CustomFooter = component$(() => {
+      const picker = useDatePicker();
+      return (
+        <DatePicker.Footer>
+          <span data-footer-status="">Selected: {picker.value.value ?? 'none'}</span>
+          <button
+            type="button"
+            data-footer-reset=""
+            onClick$={$(async () => {
+              await picker.reset$();
+            })}
+          >
+            Reset
+          </button>
+          <DatePicker.Close data-footer-apply="">Apply</DatePicker.Close>
+        </DatePicker.Footer>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(
+      <DatePicker.Root defaultValue="2026-06-15" closeOnSelect={false}>
+        <DatePicker.Label>Booking</DatePicker.Label>
+        <DatePicker.Control>
+          <DatePicker.Input />
+          <DatePicker.Trigger aria-label="Open calendar">📅</DatePicker.Trigger>
+        </DatePicker.Control>
+        <DatePicker.Content>
+          <Calendar.Root>
+            <EmbeddedCalendarGrid />
+          </Calendar.Root>
+          <CustomFooter />
+        </DatePicker.Content>
+      </DatePicker.Root>,
+    );
+
+    const footer = screen.querySelector('[data-leve-date-picker-footer]');
+    const closeBtn = screen.querySelector('[data-leve-date-picker-close]');
+    expect(footer?.getAttribute('data-state')).toBe('closed');
+    expect(closeBtn?.getAttribute('data-state')).toBe('closed');
+    expect(screen.querySelector('[data-footer-status]')?.textContent).toBe('Selected: 2026-06-15');
+
+    // Open dialog, pick June 22 -> stays open because closeOnSelect={false}
+    await userEvent('[data-leve-date-picker-trigger]', 'click');
+    expect(footer?.getAttribute('data-state')).toBe('open');
+    await userEvent('[data-leve-calendar-cell-trigger][data-date="2026-06-22"]', 'click');
+    expect(screen.querySelector('[data-footer-status]')?.textContent).toBe('Selected: 2026-06-22');
+    expect(
+      screen.querySelector('[data-leve-date-picker-trigger]')?.getAttribute('aria-expanded'),
+    ).toBe('true');
+
+    // Reset reverts to defaultValue (2026-06-15) while staying open
+    await userEvent('[data-footer-reset]', 'click');
+    expect(screen.querySelector('[data-footer-status]')?.textContent).toBe('Selected: 2026-06-15');
+    expect((screen.querySelector('[data-leve-date-picker-input]') as HTMLInputElement).value).toBe(
+      '06/15/2026',
+    );
+
+    // Pick June 24, then click Apply (DatePicker.Close) to confirm and close
+    await userEvent('[data-leve-calendar-cell-trigger][data-date="2026-06-24"]', 'click');
+    await userEvent('[data-footer-apply]', 'click');
+    expect(
+      screen.querySelector('[data-leve-date-picker-trigger]')?.getAttribute('aria-expanded'),
+    ).toBe('false');
+    expect((screen.querySelector('[data-leve-date-picker-input]') as HTMLInputElement).value).toBe(
+      '06/24/2026',
+    );
   });
 });

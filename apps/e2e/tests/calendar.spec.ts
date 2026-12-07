@@ -248,4 +248,37 @@ test.describe('Calendar', () => {
     await pressTab(page);
     await expect(after).toBeFocused();
   });
+
+  test('renders custom Calendar.Footer with text and Clear/Reset actions reachable by Tab', async ({
+    page,
+  }) => {
+    await gotoStory(page, 'components-calendar--with-footer', { focusGuards: true });
+
+    const grid = page.locator('[data-leve-calendar-grid]');
+    const footer = page.locator('[data-leve-calendar-footer]');
+    await expect(grid).toBeVisible({ timeout: 15_000 });
+    await expect(footer).toBeVisible();
+    await expect(footer.locator('.calendar-with-footer-note')).toHaveText('Selected: 2026-06-15');
+
+    // Select a different date -> footer note updates
+    await grid.locator('[data-leve-calendar-cell-trigger][data-date="2026-06-22"]').click();
+    await expect(footer.locator('.calendar-with-footer-note')).toHaveText('Selected: 2026-06-22');
+
+    // Tab moves from active day cell -> Clear -> Reset -> After
+    await pressTab(page);
+    const clearButton = footer.getByRole('button', { name: 'Clear' });
+    const resetButton = footer.getByRole('button', { name: 'Reset' });
+    await expect(clearButton).toBeFocused();
+    await clearButton.click();
+    await expect(footer.locator('.calendar-with-footer-note')).toHaveText('Selected: none');
+
+    await pressTab(page);
+    await expect(resetButton).toBeFocused();
+    await resetButton.click();
+    await expect(footer.locator('.calendar-with-footer-note')).toHaveText('Selected: 2026-06-15');
+    await expect(grid.locator('[data-leve-calendar-cell][data-date="2026-06-15"]')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
 });

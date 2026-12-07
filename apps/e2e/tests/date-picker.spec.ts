@@ -165,4 +165,57 @@ test.describe('DatePicker', () => {
     await submit.click();
     await expect(page.locator('.date-picker-with-form-result')).toHaveText('Submitted: 2026-06-15');
   });
+
+  test('supports custom DatePicker.Footer with Reset, Apply (DatePicker.Close), and text inside focus trap', async ({
+    page,
+  }) => {
+    await gotoStory(page, 'components-datepicker--with-footer');
+
+    const trigger = page.getByRole('button', { name: 'Open calendar' });
+    const input = page.locator('[data-leve-date-picker-input]');
+    const dialog = page.locator('[data-leve-date-picker-content]');
+    const footer = dialog.locator('[data-leve-date-picker-footer]');
+    await expect(trigger).toBeVisible({ timeout: 15_000 });
+
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    await expect(footer).toBeVisible();
+    await expect(footer.locator('.date-picker-with-footer-note')).toHaveText(
+      'Selected: 2026-06-15',
+    );
+
+    // Select June 22 with closeOnSelect={false} -> dialog remains open and footer text updates
+    await dialog.locator('[data-leve-calendar-cell-trigger][data-date="2026-06-22"]').click();
+    await expect(dialog).toBeVisible();
+    await expect(footer.locator('.date-picker-with-footer-note')).toHaveText(
+      'Selected: 2026-06-22',
+    );
+    await expect(input).toHaveValue('06/22/2026');
+
+    // Tab moves from focused day cell into Footer controls (Reset -> Apply) and wraps back to Prev
+    await dialog.locator('[data-leve-calendar-cell-trigger][data-date="2026-06-22"]').focus();
+    await pressTab(page);
+    const resetButton = footer.getByRole('button', { name: 'Reset' });
+    const applyButton = footer.getByRole('button', { name: 'Apply' });
+    await expect(resetButton).toBeFocused();
+    await pressTab(page);
+    await expect(applyButton).toBeFocused();
+    await pressTab(page);
+    await expect(dialog.getByRole('button', { name: 'Previous month' })).toBeFocused();
+
+    // Reset restores defaultValue while keeping the dialog open
+    await resetButton.click();
+    await expect(dialog).toBeVisible();
+    await expect(footer.locator('.date-picker-with-footer-note')).toHaveText(
+      'Selected: 2026-06-15',
+    );
+    await expect(input).toHaveValue('06/15/2026');
+
+    // Pick June 24 and confirm with Apply (DatePicker.Close) -> closes and restores focus to Trigger
+    await dialog.locator('[data-leve-calendar-cell-trigger][data-date="2026-06-24"]').click();
+    await applyButton.click();
+    await expect(dialog).toBeHidden();
+    await expect(input).toHaveValue('06/24/2026');
+    await expect(trigger).toBeFocused();
+  });
 });

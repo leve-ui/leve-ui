@@ -35,6 +35,9 @@ import { DatePicker } from '@leve-ui/date-picker'; // or '@leve-ui/core'
     <Calendar.Root>
       {/* Calendar parts connect automatically */}
     </Calendar.Root>
+    <DatePicker.Footer>
+      <DatePicker.Close />
+    </DatePicker.Footer>
   </DatePicker.Content>
   <DatePicker.HiddenInput />
 </DatePicker.Root>
@@ -49,6 +52,8 @@ import { DatePicker } from '@leve-ui/date-picker'; // or '@leve-ui/core'
 | `DatePicker.Trigger` | `<button>` | Opens and closes the calendar dialog (`aria-haspopup="dialog"`). Supports `as`. |
 | `DatePicker.ClearTrigger` | `<button>` | Optional. Clears the selected date or range. Hidden automatically when empty. |
 | `DatePicker.Content` | `<div>` | Top-layer calendar dialog (`role="dialog"`, `popover="manual"`) positioned with Floating UI. |
+| `DatePicker.Footer` | `<div>` | Optional custom footer inside `DatePicker.Content` below the calendar for text or action buttons. |
+| `DatePicker.Close` | `<button>` | Optional button that closes the calendar dialog and restores focus to `DatePicker.Trigger`. Supports `as`. |
 | `DatePicker.Arrow` | `<span>` | Optional decorative arrow positioned by Floating UI (`aria-hidden="true"`). |
 | `DatePicker.HiddenInput` | `<input>` | Optional. Submits ISO date values with native `<form>` submission and handles form reset. |
 
@@ -105,6 +110,12 @@ Add `DatePicker.HiddenInput` to submit canonical ISO `"YYYY-MM-DD"` values (or `
 Set `disabled` on `DatePicker.Root` (or an enclosing `Field` / `Fieldset`) to disable inputs and triggers.
 
 <Demo id="date-picker/disabled" collapsed />
+
+### Custom Footer
+
+Place `DatePicker.Footer` inside `DatePicker.Content` (or `Calendar.Footer` inside `Calendar.Root`) to insert custom text, reset buttons (`useDatePicker().reset$()` / `clear$()`), and confirm/close actions (`DatePicker.Close` with `closeOnSelect={false}`).
+
+<Demo id="date-picker/with-footer" collapsed />
 
 ## API Reference
 
@@ -207,6 +218,26 @@ It renders the `hidden` attribute while empty. If you set `display` on it, keep 
 | --- | --- |
 | `data-leve-date-picker-arrow` | Always present |
 | `data-side` | Final side of `DatePicker.Content` |
+
+### Footer
+
+<PropsTable component="date-picker" part="Footer" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-date-picker-footer` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+
+### Close
+
+<PropsTable component="date-picker" part="Close" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-date-picker-close` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
 
 ### HiddenInput
 

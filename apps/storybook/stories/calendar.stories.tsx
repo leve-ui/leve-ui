@@ -23,6 +23,9 @@ import rangeCss from './demos/calendar/range.css?raw';
 import UnavailableDatesDemo from './demos/calendar/unavailable-dates';
 import unavailableDatesSource from './demos/calendar/unavailable-dates?raw';
 import unavailableDatesCss from './demos/calendar/unavailable-dates.css?raw';
+import WithFooterDemo from './demos/calendar/with-footer';
+import withFooterSource from './demos/calendar/with-footer?raw';
+import withFooterCss from './demos/calendar/with-footer.css?raw';
 import { demoSource } from './source';
 
 const meta: Meta = {
@@ -82,5 +85,12 @@ export const Disabled: Story = {
   render: () => <DisabledDemo />,
   parameters: {
     docs: { source: { code: demoSource(disabledSource, disabledCss, 'disabled.css') } },
+  },
+};
+
+export const WithFooter: Story = {
+  render: () => <WithFooterDemo />,
+  parameters: {
+    docs: { source: { code: demoSource(withFooterSource, withFooterCss, 'with-footer.css') } },
   },
 };

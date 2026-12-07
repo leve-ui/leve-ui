@@ -47,6 +47,7 @@ import {
       </Calendar.Row>
     </Calendar.GridBody>
   </Calendar.Grid>
+  <Calendar.Footer />
 </Calendar.Root>
 ```
 
@@ -64,6 +65,7 @@ import {
 | `Calendar.HeadCell` | `<th>` | A weekday column header (`scope="col"`). |
 | `Calendar.Cell` | `<td>` | A grid cell (`role="gridcell"`) for a single ISO `"YYYY-MM-DD"` date. |
 | `Calendar.CellTrigger` | `<button>` | The interactive day button with roving `tabIndex` and full accessible date label. |
+| `Calendar.Footer` | `<div>` | Optional custom footer below the grid for helper text, status, or action buttons. |
 
 ## Values and Helpers
 
@@ -71,7 +73,7 @@ Dates are represented as ISO 8601 calendar date strings (`"YYYY-MM-DD"`) or `nul
 
 Because Qwik serializes component boundaries, `Calendar` exposes `useCalendar()` (also available as `Calendar.useCalendar()`) along with pure helpers instead of render props:
 
-- `useCalendar()`: reads `visibleMonth`, `focusedDate`, `value`, `rangeValue`, `selectionMode`, `locale`, `weekStartsOn`, `fixedWeeks`, `numberOfMonths`, `disabled`, and `readOnly`.
+- `useCalendar()`: reads `visibleMonth`, `focusedDate`, `value`, `rangeValue`, `selectionMode`, `locale`, `weekStartsOn`, `fixedWeeks`, `numberOfMonths`, `disabled`, and `readOnly`, and exposes `setValue$`, `setRangeValue$`, `clear$`, `reset$`, and `focusDate$` actions.
 - `getCalendarWeekdays({ locale, weekStartsOn })`: returns 7 `{ short, long, narrow }` weekday labels.
 - `getCalendarWeeks(month, { locale, weekStartsOn, fixedWeeks })`: returns the `CalendarDay[][]` rows for a `"YYYY-MM"` month.
 - `addMonths(month, delta)`: adds or subtracts months from `"YYYY-MM"`.
@@ -122,6 +124,12 @@ Set `locale` (BCP 47 tag) and optional `weekStartsOn` (`0` = Sunday through `6` 
 Set `disabled` on `Calendar.Root` to disable all navigation triggers and day cells.
 
 <Demo id="calendar/disabled" collapsed />
+
+### Custom Footer
+
+Place `Calendar.Footer` inside `Calendar.Root` to render arbitrary text, status readouts, or action buttons (such as `Clear` and `Reset` via `useCalendar()`).
+
+<Demo id="calendar/with-footer" collapsed />
 
 ## API Reference
 
@@ -238,6 +246,16 @@ Set `disabled` on `Calendar.Root` to disable all navigation triggers and day cel
 <PropsTable component="calendar" part="CellTrigger" />
 
 `Calendar.CellTrigger` outputs `data-leve-calendar-cell-trigger` along with the same `data-date`, `data-state`, and state data attributes as `Calendar.Cell`.
+
+### Footer
+
+<PropsTable component="calendar" part="Footer" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-calendar-footer` | Always present |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
 
 ## Accessibility
 

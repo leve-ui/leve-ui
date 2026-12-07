@@ -1,4 +1,10 @@
-import { createContextId, type QRL, type ReadonlySignal, type Signal } from '@builder.io/qwik';
+import {
+  createContextId,
+  type QRL,
+  type ReadonlySignal,
+  type Signal,
+  useContext,
+} from '@builder.io/qwik';
 import type { DateRange, DateSelectionMode } from '@leve-ui/utils';
 
 /** Custom element IDs for `DatePicker` parts. */
@@ -34,10 +40,77 @@ export interface DatePickerContext {
   required: ReadonlySignal<boolean>;
   invalid: ReadonlySignal<boolean>;
   setOpen$: QRL<(open: boolean) => Promise<void>>;
+  setValue$: QRL<(value: string | null) => Promise<void>>;
+  setRangeValue$: QRL<(range: DateRange) => Promise<void>>;
   commitInput$: QRL<(index: 0 | 1, rawText: string) => Promise<void>>;
   clear$: QRL<() => Promise<void>>;
   reset$: QRL<() => Promise<void>>;
 }
 
+/** Public state and actions returned by `useDatePicker()` / `DatePicker.useDatePicker()`. */
+export interface UseDatePickerReturn {
+  /** Active selection mode (`'single'` or `'range'`). */
+  selectionMode: ReadonlySignal<DateSelectionMode>;
+  /** Selected ISO date string in single mode, or `null`. */
+  value: ReadonlySignal<string | null>;
+  /** Selected ISO date range in range mode. */
+  rangeValue: ReadonlySignal<DateRange>;
+  /** Whether the calendar dialog is currently open. */
+  open: ReadonlySignal<boolean>;
+  /** Currently focused ISO date string (`"YYYY-MM-DD"`) inside the calendar. */
+  focusedDate: ReadonlySignal<string>;
+  /** Active BCP 47 locale tag. */
+  locale: ReadonlySignal<string>;
+  /** Minimum selectable ISO date string (`"YYYY-MM-DD"`), or `undefined`. */
+  min: ReadonlySignal<string | undefined>;
+  /** Maximum selectable ISO date string (`"YYYY-MM-DD"`), or `undefined`. */
+  max: ReadonlySignal<string | undefined>;
+  /** Whether the date picker is disabled. */
+  disabled: ReadonlySignal<boolean>;
+  /** Whether the date picker is read-only. */
+  readOnly: ReadonlySignal<boolean>;
+  /** Whether a value is required. */
+  required: ReadonlySignal<boolean>;
+  /** Whether the date picker is invalid. */
+  invalid: ReadonlySignal<boolean>;
+  /** Opens or closes the calendar dialog. */
+  setOpen$: QRL<(open: boolean) => Promise<void>>;
+  /** Programmatically updates the selected ISO date in single mode. */
+  setValue$: QRL<(value: string | null) => Promise<void>>;
+  /** Programmatically updates the selected date range in range mode. */
+  setRangeValue$: QRL<(range: DateRange) => Promise<void>>;
+  /** Clears the selected date (or range) and input text. */
+  clear$: QRL<() => Promise<void>>;
+  /** Resets the selection back to its initial `defaultValue` or `defaultRangeValue`. */
+  reset$: QRL<() => Promise<void>>;
+}
+
 /** Context ID for `DatePicker.Root`. */
 export const datePickerContextId = createContextId<DatePickerContext>('leve-ui.date-picker');
+
+/**
+ * Reads the enclosing `DatePicker.Root` state and actions so custom controls (such as buttons
+ * and status readouts inside `DatePicker.Footer`) can inspect or update the date picker.
+ */
+export const useDatePicker = (): UseDatePickerReturn => {
+  const context = useContext(datePickerContextId);
+  return {
+    selectionMode: context.selectionMode,
+    value: context.value,
+    rangeValue: context.rangeValue,
+    open: context.open,
+    focusedDate: context.focusedDate,
+    locale: context.locale,
+    min: context.min,
+    max: context.max,
+    disabled: context.disabled,
+    readOnly: context.readOnly,
+    required: context.required,
+    invalid: context.invalid,
+    setOpen$: context.setOpen$,
+    setValue$: context.setValue$,
+    setRangeValue$: context.setRangeValue$,
+    clear$: context.clear$,
+    reset$: context.reset$,
+  };
+};

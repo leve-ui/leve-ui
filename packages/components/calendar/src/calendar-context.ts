@@ -39,6 +39,10 @@ export interface CalendarContext {
   readOnly: ReadonlySignal<boolean>;
   focusRequestCounter: Signal<number>;
   selectDate$: QRL<(date: string) => Promise<void>>;
+  setValue$: QRL<(value: string | null) => Promise<void>>;
+  setRangeValue$: QRL<(range: DateRange) => Promise<void>>;
+  clear$: QRL<() => Promise<void>>;
+  reset$: QRL<() => Promise<void>>;
   focusDate$: QRL<(date: string, moveDomFocus?: boolean) => Promise<void>>;
   navigate$: QRL<(direction: -1 | 1, step: CalendarStep) => Promise<void>>;
   cancelRangeSelection$: QRL<() => Promise<void>>;
@@ -88,6 +92,16 @@ export interface UseCalendarReturn {
   disabled: ReadonlySignal<boolean>;
   /** Whether the calendar is read-only. */
   readOnly: ReadonlySignal<boolean>;
+  /** Programmatically updates the selected ISO date in single mode. */
+  setValue$: QRL<(value: string | null) => Promise<void>>;
+  /** Programmatically updates the selected date range in range mode. */
+  setRangeValue$: QRL<(range: DateRange) => Promise<void>>;
+  /** Clears the current selection (`null` in single mode, `{ start: null, end: null }` in range mode). */
+  clear$: QRL<() => Promise<void>>;
+  /** Resets the selection back to the initial `defaultValue` or `defaultRangeValue`. */
+  reset$: QRL<() => Promise<void>>;
+  /** Moves keyboard focus (and optionally DOM focus) to the given ISO date string. */
+  focusDate$: QRL<(date: string, moveDomFocus?: boolean) => Promise<void>>;
 }
 
 /** Returns the heading element ID for a month grid at `offset`. */
@@ -118,5 +132,10 @@ export const useCalendar = (): UseCalendarReturn => {
     numberOfMonths: context.numberOfMonths,
     disabled: context.disabled,
     readOnly: context.readOnly,
+    setValue$: context.setValue$,
+    setRangeValue$: context.setRangeValue$,
+    clear$: context.clear$,
+    reset$: context.reset$,
+    focusDate$: context.focusDate$,
   };
 };

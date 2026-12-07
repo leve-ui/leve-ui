@@ -8,6 +8,7 @@ export {
   type UseCalendarReturn,
   useCalendar,
 } from './calendar-context';
+export type { CalendarFooterProps } from './calendar-footer';
 export type { CalendarGridProps } from './calendar-grid';
 export type { CalendarGridBodyProps } from './calendar-grid-body';
 export type { CalendarGridHeadProps } from './calendar-grid-head';

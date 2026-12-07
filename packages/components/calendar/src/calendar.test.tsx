@@ -337,4 +337,71 @@ describe('Calendar', () => {
     expect(triggers.every((t) => t.disabled)).toBe(true);
     expect(triggers.every((t) => t.getAttribute('tabindex') === '-1')).toBe(true);
   });
+
+  it('renders custom Calendar.Footer content and supports clear$, reset$, and focusDate$', async () => {
+    const FooterActions = component$(() => {
+      const calendar = useCalendar();
+      return (
+        <Calendar.Footer data-testid="footer">
+          <span data-footer-text="">Selected: {calendar.value.value ?? 'none'}</span>
+          <button
+            type="button"
+            data-clear=""
+            onClick$={$(async () => {
+              await calendar.clear$();
+            })}
+          >
+            Clear
+          </button>
+          <button
+            type="button"
+            data-reset=""
+            onClick$={$(async () => {
+              await calendar.reset$();
+            })}
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            data-jump=""
+            onClick$={$(async () => {
+              await calendar.focusDate$('2026-07-04', false);
+            })}
+          >
+            Jump
+          </button>
+        </Calendar.Footer>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(
+      <Calendar.Root defaultValue="2026-06-15">
+        <MonthGrid />
+        <FooterActions />
+      </Calendar.Root>,
+    );
+
+    const footer = screen.querySelector('[data-leve-calendar-footer]');
+    expect(footer).not.toBeNull();
+    expect(screen.querySelector('[data-footer-text]')?.textContent).toBe('Selected: 2026-06-15');
+
+    // Change selection, then clear it
+    await userEvent('[data-leve-calendar-cell-trigger][data-date="2026-06-20"]', 'click');
+    expect(screen.querySelector('[data-footer-text]')?.textContent).toBe('Selected: 2026-06-20');
+
+    await userEvent('[data-clear]', 'click');
+    expect(screen.querySelector('[data-footer-text]')?.textContent).toBe('Selected: none');
+
+    // Navigate to another month via focusDate$, then reset back to defaultValue (2026-06-15)
+    await userEvent('[data-jump]', 'click');
+    await userEvent(screen, 'noop');
+    expect(screen.querySelector('[data-leve-calendar-heading]')?.textContent).toBe('July 2026');
+
+    await userEvent('[data-reset]', 'click');
+    await userEvent(screen, 'noop');
+    expect(screen.querySelector('[data-footer-text]')?.textContent).toBe('Selected: 2026-06-15');
+    expect(screen.querySelector('[data-leve-calendar-heading]')?.textContent).toBe('June 2026');
+  });
 });

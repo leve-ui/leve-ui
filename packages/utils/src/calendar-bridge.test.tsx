@@ -84,6 +84,14 @@ const TestBridgeProvider = component$<{ mode?: DateSelectionMode }>(({ mode = 's
     weekStartsOn,
     disabled,
     readOnly,
+    clear$: $(() => {
+      value.value = null;
+      rangeValue.value = { start: null, end: null };
+    }),
+    reset$: $(() => {
+      value.value = null;
+      rangeValue.value = { start: null, end: null };
+    }),
     onSelectionComplete$: $(() => {
       completedCount.value += 1;
     }),

@@ -347,10 +347,18 @@ export const DatePickerRoot = component$<DatePickerRootProps>(
       if (selectionMode.value === 'single') {
         await setValue$(defaultSingleValue);
         startInputText.value = formatDisplayDate(defaultSingleValue, locale.value);
+        const targetFocus = defaultSingleValue ?? explicitInitialFocus;
+        if (targetFocus) {
+          await setFocusedDate$(clampDate(targetFocus, min.value, max.value));
+        }
       } else {
         await setRangeValue$({ start: defaultRangeStart, end: defaultRangeEnd });
         startInputText.value = formatDisplayDate(defaultRangeStart, locale.value);
         endInputText.value = formatDisplayDate(defaultRangeEnd, locale.value);
+        const targetFocus = defaultRangeStart ?? explicitInitialFocus;
+        if (targetFocus) {
+          await setFocusedDate$(clampDate(targetFocus, min.value, max.value));
+        }
       }
       inputSyncCounter.value += 1;
     });
@@ -388,6 +396,8 @@ export const DatePickerRoot = component$<DatePickerRootProps>(
       required,
       invalid,
       setOpen$,
+      setValue$,
+      setRangeValue$,
       commitInput$,
       clear$,
       reset$,
@@ -408,6 +418,8 @@ export const DatePickerRoot = component$<DatePickerRootProps>(
       weekStartsOn,
       disabled,
       readOnly,
+      clear$,
+      reset$,
       onSelectionComplete$,
     });
 
