@@ -119,7 +119,17 @@ interface TypeaheadState {
   lastTime: number;
 }
 
-const typeaheadStates = new WeakMap<Element, TypeaheadState>();
+const TYPEAHEAD_KEY = Symbol.for('leve-ui.typeahead.v1');
+
+function getTypeaheadStates(): WeakMap<Element, TypeaheadState> {
+  const g = globalThis as Record<PropertyKey, unknown>;
+  let map = g[TYPEAHEAD_KEY] as WeakMap<Element, TypeaheadState> | undefined;
+  if (!map) {
+    map = new WeakMap<Element, TypeaheadState>();
+    g[TYPEAHEAD_KEY] = map;
+  }
+  return map;
+}
 
 /**
  * `keydown` イベントを受け取り、タイプアヘッド入力に従って一致する項目へフォーカスを移動します。
@@ -160,6 +170,7 @@ export const moveTypeaheadFocus = (
 
   const key = items[0].parentElement ?? items[0];
   const timeout = options?.timeout ?? 500;
+  const typeaheadStates = getTypeaheadStates();
   const state = typeaheadStates.get(key);
 
   let buffer = '';
@@ -216,5 +227,5 @@ export const moveTypeaheadFocus = (
 export const resetTypeahead = (items: readonly HTMLElement[]): void => {
   if (items.length === 0) return;
   const key = items[0].parentElement ?? items[0];
-  typeaheadStates.delete(key);
+  getTypeaheadStates().delete(key);
 };

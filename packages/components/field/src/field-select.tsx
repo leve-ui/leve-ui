@@ -1,5 +1,6 @@
 import { component$, type PropsOf, type Signal, Slot } from '@builder.io/qwik';
-import { dataAttr, useFieldControl } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useFieldControl } from '@leve-ui/utils/qwik';
 
 export type FieldSelectProps = PropsOf<'select'> & {
   /** A signal synced two-way with the select value. */

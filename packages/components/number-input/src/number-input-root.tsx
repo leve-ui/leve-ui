@@ -10,7 +10,8 @@ import {
   useSignal,
   useTask$,
 } from '@builder.io/qwik';
-import { dataAttr, useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils/qwik';
 import { clampNumber, formatNumber, parseNumber, stepNumber } from './number-format';
 import { type NumberInputIds, numberInputContextId } from './number-input-context';
 

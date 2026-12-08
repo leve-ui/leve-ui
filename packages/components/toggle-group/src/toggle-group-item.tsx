@@ -11,7 +11,8 @@ import {
   useSignal,
   useTask$,
 } from '@builder.io/qwik';
-import { dataAttr, moveRovingFocus, useToolbarItem } from '@leve-ui/utils';
+import { dataAttr, moveRovingFocus } from '@leve-ui/utils';
+import { useToolbarItem } from '@leve-ui/utils/qwik';
 import { toggleGroupContextId } from './toggle-group-context';
 
 export type ToggleGroupItemProps = Omit<PropsOf<'button'>, 'value'> & {

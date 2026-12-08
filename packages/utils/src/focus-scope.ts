@@ -116,9 +116,30 @@ interface TrapEntry {
   destroyed: boolean;
 }
 
-const trapStack: TrapEntry[] = [];
+interface FocusScopeStore {
+  trapStack: TrapEntry[];
+  onKeyDown: (event: KeyboardEvent) => void;
+  onFocusIn: (event: FocusEvent) => void;
+}
 
-function getTopmostTrap(): TrapEntry | null {
+const FOCUS_SCOPE_KEY = Symbol.for('leve-ui.focus-scope.v1');
+
+function getStore(): FocusScopeStore {
+  const g = globalThis as Record<PropertyKey, unknown>;
+  let store = g[FOCUS_SCOPE_KEY] as FocusScopeStore | undefined;
+  if (!store) {
+    const trapStack: TrapEntry[] = [];
+    store = {
+      trapStack,
+      onKeyDown: (event) => handleDocumentKeyDown(event, trapStack),
+      onFocusIn: (event) => handleDocumentFocusIn(event, trapStack),
+    };
+    g[FOCUS_SCOPE_KEY] = store;
+  }
+  return store;
+}
+
+function getTopmostTrap(trapStack: TrapEntry[]): TrapEntry | null {
   for (let i = trapStack.length - 1; i >= 0; i--) {
     if (!trapStack[i].destroyed) {
       return trapStack[i];
@@ -134,7 +155,7 @@ function resolveTarget(target: FocusTarget): HTMLElement | null | undefined {
   return target;
 }
 
-function handleDocumentKeyDown(event: KeyboardEvent) {
+function handleDocumentKeyDown(event: KeyboardEvent, trapStack: TrapEntry[]) {
   if (event.key !== 'Tab' || event.isComposing) {
     return;
   }
@@ -144,7 +165,7 @@ function handleDocumentKeyDown(event: KeyboardEvent) {
     return;
   }
 
-  const activeTrap = getTopmostTrap();
+  const activeTrap = getTopmostTrap(trapStack);
   if (!activeTrap) {
     return;
   }
@@ -197,8 +218,8 @@ function isHTMLElement(target: unknown): target is HTMLElement {
   );
 }
 
-function handleDocumentFocusIn(event: FocusEvent) {
-  const activeTrap = getTopmostTrap();
+function handleDocumentFocusIn(event: FocusEvent, trapStack: TrapEntry[]) {
+  const activeTrap = getTopmostTrap(trapStack);
   if (!activeTrap) {
     return;
   }
@@ -234,14 +255,14 @@ function handleDocumentFocusIn(event: FocusEvent) {
   container.focus();
 }
 
-function addGlobalTrapListeners() {
-  document.addEventListener('keydown', handleDocumentKeyDown, true);
-  document.addEventListener('focusin', handleDocumentFocusIn, true);
+function addGlobalTrapListeners(store: FocusScopeStore) {
+  document.addEventListener('keydown', store.onKeyDown, true);
+  document.addEventListener('focusin', store.onFocusIn, true);
 }
 
-function removeGlobalTrapListeners() {
-  document.removeEventListener('keydown', handleDocumentKeyDown, true);
-  document.removeEventListener('focusin', handleDocumentFocusIn, true);
+function removeGlobalTrapListeners(store: FocusScopeStore) {
+  document.removeEventListener('keydown', store.onKeyDown, true);
+  document.removeEventListener('focusin', store.onFocusIn, true);
 }
 
 /**
@@ -292,16 +313,17 @@ export const createFocusScope = (
   }
 
   const trap = options?.trap ?? false;
+  const store = trap ? getStore() : null;
   let entry: TrapEntry | null = null;
-  if (trap) {
+  if (store) {
     entry = {
       container,
       lastFocusedInside: null,
       destroyed: false,
     };
-    trapStack.push(entry);
-    if (trapStack.length === 1) {
-      addGlobalTrapListeners();
+    store.trapStack.push(entry);
+    if (store.trapStack.length === 1) {
+      addGlobalTrapListeners(store);
     }
   }
 
@@ -327,12 +349,12 @@ export const createFocusScope = (
         }
       }
 
-      if (entry) {
-        const index = trapStack.indexOf(entry);
+      if (entry && store) {
+        const index = store.trapStack.indexOf(entry);
         if (index !== -1) {
-          trapStack.splice(index, 1);
-          if (trapStack.length === 0) {
-            removeGlobalTrapListeners();
+          store.trapStack.splice(index, 1);
+          if (store.trapStack.length === 0) {
+            removeGlobalTrapListeners(store);
           }
         }
       }

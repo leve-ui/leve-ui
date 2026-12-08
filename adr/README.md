@@ -72,4 +72,5 @@ Component-specific specs (which APG pattern a component follows, its parts, and 
 | [0040](0040-serve-default-locale-at-root-without-url-prefix.md) | Serve default locale at root without URL prefix | Accepted |
 | [0041](0041-generate-package-readmes-and-list-components-only-on-the-docs-site.md) | Generate package READMEs and list components only on the docs site | Proposed |
 | [0042](0042-verify-trusted-publishing-before-release-and-publish-all-or-nothing.md) | Verify trusted publishing before release and publish all or nothing | Accepted |
+| [0043](0043-bundle-qwik-modules-into-published-packages-for-qwikvite.md) | Bundle Qwik modules into published packages for qwikVite | Accepted |
 | [0044](0044-publish-hotfixes-from-release-branches.md) | Publish hotfixes from ephemeral release branches | Accepted |

@@ -9,7 +9,8 @@ import {
   useContextProvider,
   useSignal,
 } from '@builder.io/qwik';
-import { dataAttr, useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils/qwik';
 import { type RatingGroupIds, ratingGroupContextId } from './rating-group-context';
 
 export type RatingGroupRootProps = PropsOf<'div'> & {

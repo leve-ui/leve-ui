@@ -10,7 +10,7 @@ import {
   useId,
   useStore,
 } from '@builder.io/qwik';
-import { useControllableState } from '@leve-ui/utils';
+import { useControllableState } from '@leve-ui/utils/qwik';
 import { type TriggerItem, tabsContextId } from './tabs-context';
 
 export type TabsRootProps = PropsOf<'div'> & {

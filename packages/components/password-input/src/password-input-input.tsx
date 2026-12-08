@@ -1,5 +1,6 @@
 import { component$, type PropsOf, type Signal, useContext } from '@builder.io/qwik';
-import { dataAttr, useFieldControl } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useFieldControl } from '@leve-ui/utils/qwik';
 import { passwordInputContextId } from './password-input-context';
 
 export type PasswordInputInputProps = PropsOf<'input'> & {

@@ -18,16 +18,22 @@
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
-  "main": "./lib/index.qwik.cjs",
-  "module": "./lib/index.qwik.mjs",
-  "qwik": "./lib/index.qwik.mjs",
+  "main": "./lib/index.cjs",
+  "module": "./lib/index.mjs",
+  "qwik": "./lib/qwik.qwik.mjs",
   "types": "./lib-types/index.d.ts",
   "exports": {
     ".": {
       "@leve-ui/source": "./src/index.ts",
       "types": "./lib-types/index.d.ts",
-      "import": "./lib/index.qwik.mjs",
-      "require": "./lib/index.qwik.cjs"
+      "import": "./lib/index.mjs",
+      "require": "./lib/index.cjs"
+    },
+    "./qwik": {
+      "@leve-ui/source": "./src/qwik.ts",
+      "types": "./lib-types/qwik.d.ts",
+      "import": "./lib/qwik.qwik.mjs",
+      "require": "./lib/qwik.qwik.cjs"
     }
   },
   "files": [

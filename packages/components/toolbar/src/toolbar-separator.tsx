@@ -1,5 +1,5 @@
 import { component$, type PropsOf, useComputed$, useContext } from '@builder.io/qwik';
-import { toolbarContextId } from '@leve-ui/utils';
+import { toolbarContextId } from '@leve-ui/utils/qwik';
 
 export type ToolbarSeparatorProps = PropsOf<'div'>;
 
