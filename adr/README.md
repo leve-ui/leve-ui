@@ -74,3 +74,4 @@ Component-specific specs (which APG pattern a component follows, its parts, and 
 | [0042](0042-verify-trusted-publishing-before-release-and-publish-all-or-nothing.md) | Verify trusted publishing before release and publish all or nothing | Accepted |
 | [0043](0043-bundle-qwik-modules-into-published-packages-for-qwikvite.md) | Bundle Qwik modules into published packages for qwikVite | Accepted |
 | [0044](0044-publish-hotfixes-from-release-branches.md) | Publish hotfixes from ephemeral release branches | Accepted |
+| [0045](0045-automate-hotfix-sync-and-branch-cleanup.md) | Automate hotfix back-sync PR and branch cleanup | Accepted |
