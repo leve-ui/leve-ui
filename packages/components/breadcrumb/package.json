@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/breadcrumb",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Headless, WAI-ARIA compliant Breadcrumb component for Qwik: shows the current page's location within a hierarchy.",
   "homepage": "https://leve-ui.dev/components/breadcrumb/",
   "bugs": {
