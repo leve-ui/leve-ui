@@ -6,7 +6,8 @@ import {
   useSignal,
   useVisibleTask$,
 } from '@builder.io/qwik';
-import { dataAttr, useFieldControl } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useFieldControl } from '@leve-ui/utils/qwik';
 
 export type FieldTextareaProps = PropsOf<'textarea'> & {
   /** A signal synced two-way with the textarea value. */

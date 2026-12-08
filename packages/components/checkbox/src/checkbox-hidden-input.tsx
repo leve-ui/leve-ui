@@ -6,7 +6,8 @@ import {
   useSignal,
   useVisibleTask$,
 } from '@builder.io/qwik';
-import { dataAttr, useFormReset } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useFormReset } from '@leve-ui/utils/qwik';
 import { checkboxContextId, getCheckboxDataState } from './checkbox-context';
 
 export type CheckboxHiddenInputProps = PropsOf<'input'> & {

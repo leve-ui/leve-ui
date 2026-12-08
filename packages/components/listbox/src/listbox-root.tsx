@@ -19,9 +19,8 @@ import {
   isItemDisabled,
   isTypeaheadKey,
   itemId,
-  useControllableState,
-  useInheritedDisabled,
 } from '@leve-ui/utils';
+import { useControllableState, useInheritedDisabled } from '@leve-ui/utils/qwik';
 import {
   commitSelection,
   computeRangeSelection,

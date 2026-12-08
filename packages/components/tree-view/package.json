@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/tree-view",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Headless, WAI-ARIA compliant TreeView component for Qwik: a hierarchical list with expandable branches, selection, and keyboard navigation.",
   "homepage": "https://leve-ui.dev/components/tree-view/",
   "bugs": {

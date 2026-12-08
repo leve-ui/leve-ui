@@ -10,7 +10,8 @@ import {
   useSignal,
   useTask$,
 } from '@builder.io/qwik';
-import { dataAttr, useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils/qwik';
 import { type SliderIds, sliderContextId } from './slider-context';
 import { cleanupActiveSliderDrag } from './slider-utils';
 

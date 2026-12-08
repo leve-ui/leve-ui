@@ -8,7 +8,7 @@ import {
   useContextProvider,
   useId,
 } from '@builder.io/qwik';
-import { useControllableState } from '@leve-ui/utils';
+import { useControllableState } from '@leve-ui/utils/qwik';
 import { type DrawerIds, type DrawerSide, drawerContextId } from './drawer-context';
 
 export type DrawerRootProps = PropsOf<'div'> & {

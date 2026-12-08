@@ -1,5 +1,6 @@
 import { component$, type PropsOf, Slot, useComputed$ } from '@builder.io/qwik';
-import { dataAttr, type FieldIds, useFieldProvider, useFieldsetContext } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { type FieldIds, useFieldProvider, useFieldsetContext } from '@leve-ui/utils/qwik';
 
 export type FieldRootProps = PropsOf<'div'> & {
   /** Overrides the element IDs of the parts. IDs can only be overridden here (adr/0024). */

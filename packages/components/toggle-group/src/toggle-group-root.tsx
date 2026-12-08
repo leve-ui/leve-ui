@@ -10,12 +10,8 @@ import {
   useSignal,
   useStore,
 } from '@builder.io/qwik';
-import {
-  dataAttr,
-  useControllableState,
-  useInheritedDisabled,
-  useToolbarContext,
-} from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useControllableState, useInheritedDisabled, useToolbarContext } from '@leve-ui/utils/qwik';
 import { type ToggleGroupItemRegistration, toggleGroupContextId } from './toggle-group-context';
 
 export type ToggleGroupRootProps = PropsOf<'div'> & {

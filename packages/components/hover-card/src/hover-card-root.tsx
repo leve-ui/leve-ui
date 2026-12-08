@@ -9,7 +9,7 @@ import {
   useId,
   useSignal,
 } from '@builder.io/qwik';
-import { useControllableState } from '@leve-ui/utils';
+import { useControllableState } from '@leve-ui/utils/qwik';
 import { type HoverCardIds, hoverCardContextId } from './hover-card-context';
 
 export type HoverCardRootProps = PropsOf<'span'> & {

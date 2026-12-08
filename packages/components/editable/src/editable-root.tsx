@@ -12,7 +12,8 @@ import {
   useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
-import { dataAttr, useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils/qwik';
 import {
   type EditableActivationMode,
   type EditableIds,

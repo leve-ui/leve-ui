@@ -1,5 +1,5 @@
 import { type Component, component$, type PropsOf, Slot, useComputed$ } from '@builder.io/qwik';
-import { useToolbarItem } from '@leve-ui/utils';
+import { useToolbarItem } from '@leve-ui/utils/qwik';
 
 export type ToolbarLinkProps = PropsOf<'a'> & {
   /**

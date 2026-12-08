@@ -20,9 +20,9 @@ pnpm --filter @leve-ui/e2e exec playwright install chromium webkit firefox   # f
 
 | Path | Package | Published | Description |
 | --- | --- | --- | --- |
-| `packages/core` | `@leve-ui/core` | Yes | All-in-one package; only re-exports `@leve-ui/*` |
+| `packages/core` | `@leve-ui/core` | Yes | All-in-one package; source re-exports bundled per component at build time ([ADR 0043](./adr/0043-bundle-qwik-modules-into-published-packages-for-qwikvite.md)) |
 | `packages/components/*` | `@leve-ui/<name>` | Yes | One package per component |
-| `packages/utils` | `@leve-ui/utils` | Yes | Internal utilities shared by components |
+| `packages/utils` | `@leve-ui/utils` | Yes | Internal utilities shared by components (pure DOM/JS at `.`; Qwik hooks at `./qwik`) |
 | `apps/docs` | `@leve-ui/docs` | No | Documentation site (Qwik City) |
 | `apps/storybook` | `@leve-ui/storybook` | No | Storybook |
 | `apps/e2e` | `@leve-ui/e2e` | No | Playwright tests, run against Storybook |
@@ -52,7 +52,7 @@ pnpm component:new <name> <part,...>   # scaffold a new component package
 2. **Claim the issue**: When starting work on an issue, add the `status: in progress` label (replacing `status: ready`) to let others know it is actively being worked on and prevent duplicate work.
 3. **Fork** the repository and create a branch named `<type>/<short-description>` (e.g. `feat/dialog`, `fix/avatar-ssr-state`).
 4. **Make your change** following the guidelines below.
-5. **Add a changeset** if you changed a published package (`packages/**`): run `pnpm changeset`, choose the packages and bump types, and write the summary in English. It goes into the changelog. **Until 1.0, never choose `major`** — see [Choosing a Bump Type](#choosing-a-bump-type).
+5. **Add a changeset** if you changed a published package (`packages/**`): run `pnpm changeset`, choose the packages and bump types, and write the summary in English. It goes into the changelog. If your changeset includes any component package (`@leve-ui/<name>`), also include `@leve-ui/core` (components are bundled into `@leve-ui/core` at build time and listed in its `devDependencies`; enforced in CI by `pnpm changeset:check`). **Until 1.0, never choose `major`** — see [Choosing a Bump Type](#choosing-a-bump-type).
 6. **Commit** with an English [Conventional Commits](https://www.conventionalcommits.org/) message (see below).
 7. **Open a pull request** against `main`. Fill in the template.
 8. **Address Gemini PR Review** (same-repository, non-draft PRs): automated reviews run on non-release, non-translation PRs from this repository. Wait for the review comment and address valid findings (or explain intentional choices aligned with ADRs or specs). Collaborators (`OWNER`, `MEMBER`, `COLLABORATOR`) can trigger a manual review on eligible PRs by commenting `/review`; fork PRs and excluded PRs do not receive automated reviews, so you do not need to wait on those.
@@ -119,8 +119,8 @@ When working on an issue, you must add the `status: in progress` label (replacin
 - One part component per DOM element, exported as a namespace: `Avatar.Root`, `Avatar.Image`, ...
 - Never output styles or class names. Every part renders `data-leve-<name>-<part>` (the root renders `data-leve-<name>`) and state attributes such as `data-state`.
 - Pass all received props through to the element, and merge event handlers instead of overriding them: `onClick$={[internal$, props.onClick$]}`.
-- Stateful components support both controlled (`bind:open`) and uncontrolled (`defaultOpen`) usage, plus `onOpenChange$` ([ADR 0011](./adr/0011-controlled-uncontrolled-props-naming.md)). Implement this with `useControllableState` from `@leve-ui/utils`.
-- Form controls read the field context with `useFieldControl(props)` from `@leve-ui/utils` and must also work outside a Field. Field ids are overridden only through the Root's `ids` prop, and the Root's `hasDescription` decides whether the description is referenced ([ADR 0024](./adr/0024-wire-field-ids-and-descriptions-from-the-field-root.md)).
+- Stateful components support both controlled (`bind:open`) and uncontrolled (`defaultOpen`) usage, plus `onOpenChange$` ([ADR 0011](./adr/0011-controlled-uncontrolled-props-naming.md)). Implement this with `useControllableState` from `@leve-ui/utils/qwik`.
+- Form controls read the field context with `useFieldControl(props)` from `@leve-ui/utils/qwik` and must also work outside a Field. Field ids are overridden only through the Root's `ids` prop, and the Root's `hasDescription` decides whether the description is referenced ([ADR 0024](./adr/0024-wire-field-ids-and-descriptions-from-the-field-root.md)).
 - See [ADR 0009](./adr/0009-headless-parts-and-data-attributes.md) and [ADR 0010](./adr/0010-no-child-state-on-parent-attributes.md).
 
 ### Tests
