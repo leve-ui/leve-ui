@@ -74,7 +74,7 @@ docs(adr): add 0018 and accept 0011
 
 npm への公開は GitHub Actions が行う（`.github/workflows/release.yml`、`adr/0019`）。**手元から `npm publish` / `pnpm publish` / `changeset publish` を実行してはならない**（新しいパッケージの初回公開を除く。下記参照）。
 
-1. 公開パッケージ（`packages/**`）を変更する PR には、`pnpm changeset` で作った changeset を含める。changeset の要約は **英語** で書く（CHANGELOG にそのまま載るため）。
+1. 公開パッケージ（`packages/**`）を変更する PR には、`pnpm changeset` で作った changeset を含める。changeset の要約は **英語** で書く（CHANGELOG にそのまま載るため）。**コンポーネントパッケージ（`@leve-ui/<name>`）を changeset に含める場合は、`@leve-ui/core` も必ず含める**（コンポーネントが `core` の `devDependencies` に置かれビルド時に内包されるため、CI の `pnpm changeset:check` で検証される）。
 2. PR が `main` にマージされると、Release ワークフローが `chore(release): version packages` という PR（リリース PR）を作成・更新する。リリース PR には、未リリースの changeset がすべて溜まっていく。
 3. リリース PR をマージすると、Release ワークフローが npm に公開し、git タグと GitHub Release を作る。**リリース PR をマージするかどうか（＝いつリリースするか）はユーザーが決める。** AI エージェントはリリース PR をマージしない。
 4. `changeset version` の結果（バージョン番号や CHANGELOG）を手で書き換えない。
@@ -124,5 +124,5 @@ npm に存在しない公開パッケージがある間は、Release ワーク�
 ## コミット前の確認
 
 - フックでは型チェックとテストは行われないため、コミットの前に `pnpm typecheck` と `pnpm test` を通す。
-- 公開パッケージ（`packages/**`）を変更した場合は、`pnpm changeset` で変更記録を作り、同じコミットに含める。
+- 公開パッケージ（`packages/**`）を変更した場合は、`pnpm changeset` で変更記録を作り、同じコミットに含める（コンポーネントを含めた場合は `@leve-ui/core` も忘れずに含め、`pnpm changeset:check` を通す）。
 - メッセージだけを事前に確かめたい場合は `echo "<message>" | pnpm exec commitlint` を使う。

@@ -13,8 +13,8 @@ import {
   getCollectionItems,
   getElementByIdInContainer,
   itemId,
-  useFieldControl,
 } from '@leve-ui/utils';
+import { useFieldControl } from '@leve-ui/utils/qwik';
 import { comboboxContextId, getItemText, ITEM_SELECTOR } from './combobox-context';
 
 export type ComboboxInputProps = Omit<PropsOf<'input'>, 'value' | 'type'> & {

@@ -1,5 +1,6 @@
 import { component$, type PropsOf, Slot, useContext } from '@builder.io/qwik';
-import { dataAttr, useFieldControl } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useFieldControl } from '@leve-ui/utils/qwik';
 import { switchContextId } from './switch-context';
 
 export type SwitchControlProps = PropsOf<'button'>;

@@ -341,7 +341,7 @@ test.describe('${Name}', () => {
 // ---------- 登録 ----------
 const levePkgPath = join(ROOT, 'packages/core/package.json');
 const levePkg = readJson(levePkgPath);
-levePkg.dependencies = sortObject({ ...levePkg.dependencies, [pkgName]: 'workspace:*' });
+levePkg.devDependencies = sortObject({ ...levePkg.devDependencies, [pkgName]: 'workspace:*' });
 writeJson(levePkgPath, levePkg);
 
 const leveIndexPath = join(ROOT, 'packages/core/src/index.ts');

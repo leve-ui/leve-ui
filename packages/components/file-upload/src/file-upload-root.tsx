@@ -10,13 +10,8 @@ import {
   useId,
   useSignal,
 } from '@builder.io/qwik';
-import {
-  announce,
-  dataAttr,
-  useControllableState,
-  useFieldContext,
-  useFieldControl,
-} from '@leve-ui/utils';
+import { announce, dataAttr } from '@leve-ui/utils';
+import { useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils/qwik';
 import {
   type FileRejection,
   type FileUploadFile,

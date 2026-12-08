@@ -1,5 +1,6 @@
 import { component$, type PropsOf, Slot, useComputed$, useContextProvider } from '@builder.io/qwik';
-import { dataAttr, fieldsetContextId, useFieldsetContext } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { fieldsetContextId, useFieldsetContext } from '@leve-ui/utils/qwik';
 
 export type FieldsetRootProps = PropsOf<'fieldset'>;
 

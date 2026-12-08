@@ -8,7 +8,8 @@ import {
   useComputed$,
   useContextProvider,
 } from '@builder.io/qwik';
-import { dataAttr, useControllableState } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useControllableState } from '@leve-ui/utils/qwik';
 import { accordionContextId } from './accordion-context';
 
 export type AccordionRootProps = PropsOf<'div'> & {

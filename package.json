@@ -36,6 +36,8 @@
     "adr:new": "node .agents/skills/write-adr/scripts/new-adr.mjs",
     "package:bootstrap": "node .github/scripts/bootstrap-package.mjs",
     "package:check-npm": "node .github/scripts/check-npm-packages.mjs",
+    "package:check-boundaries": "node .github/scripts/check-package-boundaries.mjs",
+    "changeset:check": "node .github/scripts/check-changesets.mjs",
     "readme:generate": "node .github/scripts/package-readmes.mjs",
     "readme:check": "node .github/scripts/package-readmes.mjs --check"
   },

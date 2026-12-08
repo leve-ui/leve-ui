@@ -1,5 +1,6 @@
 import { type Component, component$, type PropsOf, Slot, useComputed$ } from '@builder.io/qwik';
-import { dataAttr, useToolbarItem } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useToolbarItem } from '@leve-ui/utils/qwik';
 
 export type ToolbarButtonProps = PropsOf<'button'> & {
   /**

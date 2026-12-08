@@ -6,7 +6,7 @@ import {
   Slot,
   useContextProvider,
 } from '@builder.io/qwik';
-import { useControllableState } from '@leve-ui/utils';
+import { useControllableState } from '@leve-ui/utils/qwik';
 import { menuRadioGroupContextId } from './menu-context';
 
 export type MenuRadioGroupProps = PropsOf<'div'> & {

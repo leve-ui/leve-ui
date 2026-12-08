@@ -9,7 +9,7 @@ import {
   useId,
   useSignal,
 } from '@builder.io/qwik';
-import { useControllableState } from '@leve-ui/utils';
+import { useControllableState } from '@leve-ui/utils/qwik';
 import { type TooltipIds, tooltipContextId } from './tooltip-context';
 
 export type TooltipRootProps = PropsOf<'span'> & {

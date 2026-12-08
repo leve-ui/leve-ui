@@ -76,6 +76,8 @@ jobs:
       - run: pnpm exec biome ci .
       - name: Check that package READMEs match package.json
         run: pnpm readme:check
+      - name: Check that component changesets include @leve-ui/core
+        run: pnpm changeset:check
 
   typecheck:
     name: Typecheck
@@ -146,6 +148,8 @@ jobs:
           restore-keys: |
             turbo-${{ runner.os }}-${{ github.job }}-
       - run: pnpm build
+      - name: Check package output boundaries
+        run: pnpm package:check-boundaries
       # Restored caches keep growing; drop entries not rewritten for a week.
       - name: Prune old Turborepo cache entries
         run: find .turbo/cache -type f -mtime +7 -delete 2>/dev/null || true
