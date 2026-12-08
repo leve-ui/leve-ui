@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/toolbar",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Headless, WAI-ARIA compliant Toolbar component for Qwik: a row of controls, such as buttons and toggles, with one tab stop.",
   "homepage": "https://leve-ui.dev/components/toolbar/",
   "bugs": {

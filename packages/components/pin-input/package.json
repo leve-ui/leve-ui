@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/pin-input",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Headless, WAI-ARIA compliant PinInput component for Qwik: multi-digit verification code and PIN input group.",
   "homepage": "https://leve-ui.dev/components/pin-input/",
   "bugs": {
