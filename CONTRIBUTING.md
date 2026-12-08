@@ -185,9 +185,18 @@ Instructions for AI coding agents live in [`AGENTS.md`](./AGENTS.md), with detai
 1. Merging a pull request with changesets into `main` makes the Release workflow open or update the "chore(release): version packages" pull request. It collects every pending changeset.
 2. Merging that pull request publishes the packages to npm with trusted publishing (with provenance) and creates GitHub releases. **Merging it is the decision to release**, so merge it when a batch of changes is ready.
 
-All development happens on `main`; there are no release branches. Before 1.0, `major` changesets are not used. 1.0 is preceded by `1.0.0-beta.x` prereleases with Changesets prerelease mode, and a maintenance branch such as `v1` is created only when 2.0 development starts ([ADR 0022](./adr/0022-release-strategy-before-and-after-1-0.md)).
+Regular development happens on `main`; there are no long-lived release branches. For urgent fixes that cannot wait for or ship alongside unreleased changes on `main`, maintainers may publish from an ephemeral `release/*` branch ([ADR 0044](./adr/0044-publish-hotfixes-from-release-branches.md)). Before 1.0, `major` changesets are not used. 1.0 is preceded by `1.0.0-beta.x` prereleases with Changesets prerelease mode, and a maintenance branch such as `v1` is created only when 2.0 development starts ([ADR 0022](./adr/0022-release-strategy-before-and-after-1-0.md)).
 
 Never publish from a local machine, except for bootstrapping a new package.
+
+### Hotfix Releases
+
+When a fix must be published ahead of unreleased work on `main`, maintainers can release from an ephemeral `release/<name>` branch protected by the same CI and rulesets as `main` ([ADR 0044](./adr/0044-publish-hotfixes-from-release-branches.md)):
+
+1. Cut `release/<name>` (for example `release/hotfix-287`) from the latest published release commit/tag and push it.
+2. Open a fix PR (including a changeset) targeting `release/<name>` and squash-merge once CI passes.
+3. Review and squash-merge the generated `chore(release): version packages` PR on `release/<name>` to publish to npm, tag the release, and update production Docs and Storybook.
+4. Sync back to `main` from a new branch cut from `main` using `git merge --squash release/<name>`, merge that PR into `main`, and delete `release/<name>`. Never merge `main` into an active `release/*` branch.
 
 ### Bootstrapping a New Package
 
