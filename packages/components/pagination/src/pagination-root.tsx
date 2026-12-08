@@ -8,7 +8,8 @@ import {
   useComputed$,
   useContextProvider,
 } from '@builder.io/qwik';
-import { clamp, dataAttr, useControllableState } from '@leve-ui/utils';
+import { clamp, dataAttr } from '@leve-ui/utils';
+import { useControllableState } from '@leve-ui/utils/qwik';
 import { paginationContextId } from './pagination-context';
 
 export type PaginationRootProps = PropsOf<'nav'> & {

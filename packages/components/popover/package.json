@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/popover",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Headless, WAI-ARIA compliant Popover component for Qwik: a small panel that opens next to a button, such as settings or filters.",
   "homepage": "https://leve-ui.dev/components/popover/",
   "bugs": {

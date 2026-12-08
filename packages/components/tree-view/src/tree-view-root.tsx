@@ -11,7 +11,8 @@ import {
   useSignal,
   useStore,
 } from '@builder.io/qwik';
-import { dataAttr, isItemDisabled, useControllableState } from '@leve-ui/utils';
+import { dataAttr, isItemDisabled } from '@leve-ui/utils';
+import { useControllableState } from '@leve-ui/utils/qwik';
 import {
   focusTreeItem,
   GROUP_SELECTOR,

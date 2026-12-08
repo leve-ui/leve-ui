@@ -68,8 +68,8 @@ leve-ui/
 
 ## 配置のルール
 
-- コンポーネントの実装は `packages/components/<name>/` にだけ置く。`packages/core`（`@leve-ui/core`）には実装を書かず、再エクスポートだけを行う。
-- 2 つ以上のコンポーネントで使うロジック（ID 生成、フォーカス管理、キーボード操作、制御/非制御の状態管理など）は `packages/utils` に置く。コンポーネントパッケージ同士で直接依存させない（循環依存の防止）。
+- コンポーネントの実装は `packages/components/<name>/` にだけ置く。`packages/core`（`@leve-ui/core`）の `src/` には再エクスポートだけを行い、公開用のビルド（`lib/`・`lib-types/`）時に各コンポーネントをモジュール分割して内包する（`adr/0043`。個別コンポーネントは `devDependencies` に置く）。
+- 2 つ以上のコンポーネントで使うロジック（ID 生成、フォーカス管理、キーボード操作、制御/非制御の状態管理など）は `packages/utils` に置く。純粋な DOM/JS ユーティリティは `@leve-ui/utils` から、Qwik のフック・マクロ（`component$` / `$` / `useTask$` 等）に依存するユーティリティは内部サブパス `@leve-ui/utils/qwik` からインポートし、`@leve-ui/utils/qwik` は各 Qwik パッケージのビルド成果物に内包する（`adr/0043`）。コンポーネントパッケージ同士で直接依存させない（循環依存の防止）。
 - ストーリーは `apps/storybook/stories/`、E2E は `apps/e2e/tests/` に置く。パッケージ内には置かない。
 - ディレクトリ名・ファイル名は kebab-case。パッケージ名は `@leve-ui/<ディレクトリ名>` にする。
 - 上記にないトップレベルのディレクトリやワークスペースを新設する場合は、作業前にユーザーに確認する。

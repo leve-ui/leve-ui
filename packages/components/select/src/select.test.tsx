@@ -1,6 +1,6 @@
 import { component$, Slot, useComputed$, useContextProvider, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
-import { fieldsetContextId, useFieldProvider } from '@leve-ui/utils';
+import { fieldsetContextId, useFieldProvider } from '@leve-ui/utils/qwik';
 import { describe, expect, it } from 'vitest';
 import { Select } from './index';
 

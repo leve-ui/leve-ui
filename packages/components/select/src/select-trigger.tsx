@@ -18,9 +18,8 @@ import {
   isItemDisabled,
   isTypeaheadKey,
   itemId,
-  useFieldContext,
-  useFieldControl,
 } from '@leve-ui/utils';
+import { useFieldContext, useFieldControl } from '@leve-ui/utils/qwik';
 import {
   getItemText,
   getItemTypeaheadText,

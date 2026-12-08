@@ -1,5 +1,6 @@
 import { $, component$, type PropsOf, useContext, useSignal } from '@builder.io/qwik';
-import { dataAttr, useFormReset } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useFormReset } from '@leve-ui/utils/qwik';
 import { radioGroupContextId } from './radio-group-context';
 
 export type RadioGroupHiddenInputProps = PropsOf<'input'> & {

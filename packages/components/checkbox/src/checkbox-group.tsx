@@ -8,7 +8,8 @@ import {
   useComputed$,
   useContextProvider,
 } from '@builder.io/qwik';
-import { dataAttr, useControllableState, useFieldControl } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useControllableState, useFieldControl } from '@leve-ui/utils/qwik';
 import { checkboxGroupContextId } from './checkbox-context';
 
 export type CheckboxGroupProps = PropsOf<'div'> & {

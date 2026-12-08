@@ -10,7 +10,7 @@ import {
   useSignal,
   useTask$,
 } from '@builder.io/qwik';
-import { useControllableState } from '@leve-ui/utils';
+import { useControllableState } from '@leve-ui/utils/qwik';
 import { menuContextId, menuSubContextId } from './menu-context';
 
 export type MenuSubProps = PropsOf<'div'> & {

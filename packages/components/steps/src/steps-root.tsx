@@ -8,7 +8,8 @@ import {
   useComputed$,
   useContextProvider,
 } from '@builder.io/qwik';
-import { clamp, useControllableState } from '@leve-ui/utils';
+import { clamp } from '@leve-ui/utils';
+import { useControllableState } from '@leve-ui/utils/qwik';
 import { type StepsOrientation, stepsContextId } from './steps-context';
 
 export type StepsRootProps = PropsOf<'div'> & {

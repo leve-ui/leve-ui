@@ -6,7 +6,7 @@
 
 Headless, WAI-ARIA compliant UI components for Qwik. Bring your own styles.
 
-This package bundles every leve-ui component. It contains no code of its own: it re-exports the individual `@leve-ui/*` packages, so both expose exactly the same API.
+This package bundles every leve-ui component while preserving per-part tree-shaking. Implementations live in the individual `@leve-ui/*` packages, so both expose exactly the same API.
 
 [Documentation](https://leve-ui.dev) · [Components](https://leve-ui.dev/components/) · [Storybook](https://storybook.leve-ui.dev) · [GitHub](https://github.com/leve-ui/leve-ui)
 
