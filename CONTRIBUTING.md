@@ -196,7 +196,7 @@ When a fix must be published ahead of unreleased work on `main`, maintainers can
 1. Cut `release/<name>` (for example `release/hotfix-287`) from the latest published release commit/tag and push it.
 2. Open a fix PR (including a changeset) targeting `release/<name>` and squash-merge once CI passes.
 3. Review and squash-merge the generated `chore(release): version packages` PR on `release/<name>` to publish to npm, tag the release, and update production Docs and Storybook.
-4. Sync back to `main` from a new branch cut from `main` using `git merge --squash release/<name>`, merge that PR into `main`, and delete `release/<name>`. Never merge `main` into an active `release/*` branch.
+4. Never merge `main` into an active `release/*` branch. After publishing succeeds, `release.yml` automatically opens a `chore/sync-<name>` PR into `main` (or opens a fallback issue with manual commands on conflicts); merging that PR triggers automatic deletion of `release/<name>` ([ADR 0045](./adr/0045-automate-hotfix-sync-and-branch-cleanup.md)).
 
 ### Bootstrapping a New Package
 

@@ -20,6 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       published: ${{ steps.changesets.outputs.published }}
+      published-packages: ${{ steps.changesets.outputs.publishedPackages }}
     permissions:
       contents: read
       id-token: write # npm trusted publishing (OIDC)
@@ -84,3 +85,34 @@ jobs:
       deployments: write
     uses: ./.github/workflows/storybook-preview.yml
     secrets: inherit
+
+  # Open (or update) a back-sync PR into main after publishing from an ephemeral release/* branch (adr/0045).
+  sync-hotfix:
+    name: Sync hotfix into main
+    needs: release
+    if: needs.release.outputs.published == 'true' && startsWith(github.ref, 'refs/heads/release/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.LEVE_BOT_APP_ID }}
+          private-key: ${{ secrets.LEVE_BOT_PRIVATE_KEY }}
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      - name: Open hotfix back-sync PR into main
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PUBLISHED_PACKAGES: ${{ needs.release.outputs.published-packages }}
+        run: node .github/scripts/sync-hotfix.mjs

@@ -110,7 +110,7 @@ npm に存在しない公開パッケージがある間は、Release ワーク�
 1. **ベースブランチ作成**: メンテナーが最新の公開コミット（直前の `chore(release): version packages` コミット／タグ、または直前の Hotfix 公開コミット）から `release/<name>`（例: `release/hotfix-287`）を作成して push する。
 2. **修正 PR のマージ**: `release/<name>` から `fix/...` ブランチを切り、修正と changeset を含めて `release/<name>` 宛の PR を作成し、CI とレビューを通過後に squash merge する。
 3. **リリース PR のマージ・公開**: 自動生成された `changeset-release/release/<name>` PR をメンテナーが squash merge すると、`release.yml` が npm 公開・git タグ・GitHub Release 作成および本番 Docs / Storybook の更新を行う。
-4. **`main` へのバックポートと削除**: **`main` を `release/<name>` にマージしてはならない**（未リリース changeset の誤公開を防ぐため）。代わりに `main` から `chore/sync-hotfix-<name>` を切って `git merge --squash release/<name>` で 1 コミットにまとめて `main` 宛 PR を作成・マージし、完了後に `release/<name>` を削除する。
+4. **`main` への自動バックポートとブランチ削除**: **`main` を `release/<name>` にマージしてはならない**（未リリース changeset の誤公開を防ぐため）。公開成功後に `release.yml` の `sync-hotfix` ジョブが自動で `chore/sync-<name>` → `main` の同期 PR を作成するため、CI 通過後にメンテナーが squash merge すると `hotfix-cleanup.yml` が `release/<name>` を自動削除する（`adr/0045`）。コンフリクト等で自動同期できない場合は手順付き Issue が起票されるため、手動で `git merge --squash release/<name>` して `main` 宛 PR を作成する。
 
 ## コミット時に自動で行われること（lefthook）
 

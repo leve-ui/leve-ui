@@ -38,7 +38,7 @@ leve-ui/
 ├── .github/
 │   ├── assets/                    # README 用の画像（logo-dark.svg: 明るい背景用 / logo-light.svg: 暗い背景用）
 │   ├── actions/setup/             # CI 共通のセットアップ（pnpm / Node / install）
-│   ├── scripts/                   # リリース用スクリプト（package:bootstrap / package:check-npm / release.mjs）
+│   ├── scripts/                   # リリース用スクリプト（package:bootstrap / package:check-npm / release.mjs / sync-hotfix.mjs）
 │   ├── ISSUE_TEMPLATE/            # Issue テンプレート（英語）
 │   ├── pull_request_template.md   # PR テンプレート（英語）
 │   ├── CODEOWNERS
@@ -46,7 +46,8 @@ leve-ui/
 │       ├── ci.yml                 # PR と main への push で実行する CI
 │       ├── docs-deploy.yml        # docs サイトを静的ビルドして Cloudflare Pages にデプロイ（PR プレビュー / リリース時本番更新。adr/0034, adr/0039）
 │       ├── docs-translate.yml     # main の英語の docs を Gemini で翻訳し、i18n/*.json の PR を作る（adr/0033）
-│       ├── release.yml            # リリース PR の作成・npm への公開・本番 Docs/Storybook デプロイ（Changesets, adr/0019, adr/0039）
+│       ├── hotfix-cleanup.yml     # Hotfix の同期 PR が main にマージされたら release/* ブランチを削除する（adr/0045）
+│       ├── release.yml            # リリース PR の作成・npm への公開・本番 Docs/Storybook デプロイ・Hotfix 同期（Changesets, adr/0019, adr/0039, adr/0044, adr/0045）
 │       └── storybook-preview.yml  # Storybook を Cloudflare Pages にデプロイ（PR プレビュー / リリース時本番更新。adr/0027, adr/0039）
 ├── .agents/
 │   ├── rules/                     # AI 向けの制約（常に読み込まれる）
