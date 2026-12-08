@@ -78,7 +78,7 @@ npm への公開は GitHub Actions が行う（`.github/workflows/release.yml`�
 2. PR が `main` にマージされると、Release ワークフローが `chore(release): version packages` という PR（リリース PR）を作成・更新する。リリース PR には、未リリースの changeset がすべて溜まっていく。
 3. リリース PR をマージすると、Release ワークフローが npm に公開し、git タグと GitHub Release を作る。**リリース PR をマージするかどうか（＝いつリリースするか）はユーザーが決める。** AI エージェントはリリース PR をマージしない。
 4. `changeset version` の結果（バージョン番号や CHANGELOG）を手で書き換えない。
-5. 開発は `main` だけで行い、リリース用のブランチ（`beta`・`v1` など）は作らない（`adr/0022`）。
+5. 通常の開発は `main` だけで行い、定常的なリリース用ブランチ（`beta`・`v1` など）は作らない（`adr/0022`）。`main` の未リリース変更を巻き込まずに緊急修正を先行公開する場合に限り、一時的な `release/*` ブランチから Hotfix をリリースできる（`adr/0044`。下記参照）。
 
 ### changeset のバージョンの上げ方（1.0 まで）
 
@@ -102,6 +102,15 @@ npm の Trusted Publishing は、npm 上に存在するパッケージにしか�
 bootstrap の後で Trusted Publisher が使えなくなることもある。リリース PR が更新されるたびに、Release ワークフローが全パッケージを OIDC で公開できるかを確かめ、リリース PR に「Trusted publishing」チェックとして結果を出す（`adr/0042`。必須チェックではない）。失敗している場合は、ユーザーに npmjs.com の **Settings → Trusted Publisher** で、挙がったパッケージの登録を直してもらい（GitHub Actions / `leve-ui` / `leve-ui` / `release.yml` / environment は空）、その後 `main` の最新の Release ワークフローをやり直す。公開の直前にも同じ確認をし、1 つでも公開できないパッケージがあれば何も公開せずに失敗する。
 
 npm に存在しない公開パッケージがある間は、Release ワークフローは公開をスキップして成功扱いで終わり、警告を表示する（`adr/0023`）。これは異常ではない。
+
+### Hotfix リリース（`release/*`）
+
+`main` に未リリースの機能や未 bootstrap パッケージがあり、緊急の修正だけを前回の公開状態から先行公開したい場合は、一時的な `release/<name>` ブランチを使用する（`adr/0044`）。`release/*` ブランチにも `main` と同等のブランチ保護と CI が適用される。
+
+1. **ベースブランチ作成**: メンテナーが最新の公開コミット（直前の `chore(release): version packages` コミット／タグ、または直前の Hotfix 公開コミット）から `release/<name>`（例: `release/hotfix-287`）を作成して push する。
+2. **修正 PR のマージ**: `release/<name>` から `fix/...` ブランチを切り、修正と changeset を含めて `release/<name>` 宛の PR を作成し、CI とレビューを通過後に squash merge する。
+3. **リリース PR のマージ・公開**: 自動生成された `changeset-release/release/<name>` PR をメンテナーが squash merge すると、`release.yml` が npm 公開・git タグ・GitHub Release 作成および本番 Docs / Storybook の更新を行う。
+4. **`main` へのバックポートと削除**: **`main` を `release/<name>` にマージしてはならない**（未リリース changeset の誤公開を防ぐため）。代わりに `main` から `chore/sync-hotfix-<name>` を切って `git merge --squash release/<name>` で 1 コミットにまとめて `main` 宛 PR を作成・マージし、完了後に `release/<name>` を削除する。
 
 ## コミット時に自動で行われること（lefthook）
 

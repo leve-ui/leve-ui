@@ -50,7 +50,8 @@ jobs:
       pull-requests: write
       deployments: write
     env:
-      DEPLOY_BRANCH: ${{ github.head_ref || github.ref_name }}
+      # workflow_call from release.yml updates production (main) even when triggered from a release/* hotfix branch (adr/0044).
+      DEPLOY_BRANCH: ${{ github.event_name == 'workflow_call' && 'main' || github.head_ref || github.ref_name }}
       DEPLOY_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@v7
