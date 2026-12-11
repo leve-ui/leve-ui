@@ -11,7 +11,7 @@ import {
   startOfWeek,
   today,
 } from '@internationalized/date';
-import type { Weekday } from '@leve-ui/utils';
+import type { Weekday } from '@leve-ui/utils/qwik';
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_MONTH_RE = /^\d{4}-\d{2}$/;

@@ -4,6 +4,7 @@ import pkg from './package.json' with { type: 'json' };
 
 const QWIK_MODULES = new Set([
   'qwik',
+  'calendar-bridge',
   'controllable-state',
   'field',
   'fieldset',

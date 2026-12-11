@@ -5,7 +5,7 @@ import {
   type Signal,
   useContext,
 } from '@builder.io/qwik';
-import type { DateRange, DateSelectionMode } from '@leve-ui/utils';
+import type { DateRange, DateSelectionMode } from '@leve-ui/utils/qwik';
 
 /** Custom element IDs for `DatePicker` parts. */
 export interface DatePickerIds {

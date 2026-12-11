@@ -1,5 +1,5 @@
 import { $, component$, type PropsOf, type Signal, useContext, useSignal } from '@builder.io/qwik';
-import { useFormReset } from '@leve-ui/utils';
+import { useFormReset } from '@leve-ui/utils/qwik';
 import { datePickerContextId } from './date-picker-context';
 
 export type DatePickerHiddenInputProps = PropsOf<'input'> & {

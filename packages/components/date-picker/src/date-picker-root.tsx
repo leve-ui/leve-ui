@@ -12,16 +12,16 @@ import {
   useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
+import { dataAttr } from '@leve-ui/utils';
 import {
   type DateRange,
   type DateSelectionMode,
-  dataAttr,
   datePickerCalendarContextId,
   useControllableState,
   useFieldContext,
   useInheritedDisabled,
   type Weekday,
-} from '@leve-ui/utils';
+} from '@leve-ui/utils/qwik';
 import {
   clampDate,
   formatDisplayDate,

@@ -12,14 +12,14 @@ import {
   useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
+import { dataAttr } from '@leve-ui/utils';
 import {
   type DateRange,
   type DateSelectionMode,
-  dataAttr,
   useControllableState,
   useDatePickerCalendarContext,
   type Weekday,
-} from '@leve-ui/utils';
+} from '@leve-ui/utils/qwik';
 import { type CalendarIds, type CalendarStep, calendarContextId } from './calendar-context';
 import {
   addMonths,

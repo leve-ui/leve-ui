@@ -7,7 +7,8 @@ import {
   useSignal,
   useVisibleTask$,
 } from '@builder.io/qwik';
-import { dataAttr, useFieldControl } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useFieldControl } from '@leve-ui/utils/qwik';
 import { datePickerContextId } from './date-picker-context';
 
 export type DatePickerInputProps = Omit<PropsOf<'input'>, 'value' | 'type'> & {

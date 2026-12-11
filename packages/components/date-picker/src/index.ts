@@ -1,4 +1,4 @@
-export type { DateRange, DateSelectionMode, Weekday } from '@leve-ui/utils';
+export type { DateRange, DateSelectionMode, Weekday } from '@leve-ui/utils/qwik';
 export * as DatePicker from './date-picker';
 export type { DatePickerArrowProps } from './date-picker-arrow';
 export type { DatePickerClearTriggerProps } from './date-picker-clear-trigger';

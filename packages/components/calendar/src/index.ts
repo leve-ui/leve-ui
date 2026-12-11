@@ -1,4 +1,4 @@
-export type { DateRange, DateSelectionMode, Weekday } from '@leve-ui/utils';
+export type { DateRange, DateSelectionMode, Weekday } from '@leve-ui/utils/qwik';
 export * as Calendar from './calendar';
 export type { CalendarCellProps } from './calendar-cell';
 export type { CalendarCellTriggerProps } from './calendar-cell-trigger';

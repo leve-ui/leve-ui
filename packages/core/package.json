@@ -47,6 +47,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@internationalized/date": "^3.12.4",
     "@leve-ui/utils": "workspace:*"
   },
   "peerDependencies": {

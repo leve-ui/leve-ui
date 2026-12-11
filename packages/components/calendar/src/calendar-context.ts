@@ -5,7 +5,7 @@ import {
   type Signal,
   useContext,
 } from '@builder.io/qwik';
-import type { DateRange, DateSelectionMode, Weekday } from '@leve-ui/utils';
+import type { DateRange, DateSelectionMode, Weekday } from '@leve-ui/utils/qwik';
 
 /** Step unit for `Calendar.PrevTrigger` and `Calendar.NextTrigger`. */
 export type CalendarStep = 'month' | 'year';
