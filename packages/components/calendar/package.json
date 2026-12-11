@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/calendar",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Headless, WAI-ARIA compliant Calendar component for Qwik: locale-aware date grid supporting single and range selection.",
   "homepage": "https://leve-ui.dev/components/calendar/",
   "bugs": {

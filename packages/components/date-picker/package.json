@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/date-picker",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Headless, WAI-ARIA compliant DatePicker component for Qwik: text input with a top-layer calendar dialog supporting single and range selection.",
   "homepage": "https://leve-ui.dev/components/date-picker/",
   "bugs": {

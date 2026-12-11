@@ -1,5 +1,12 @@
 # @leve-ui/menu
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [[`e03fc18`](https://github.com/leve-ui/leve-ui/commit/e03fc1840047869e8f3ce089f71d7f45c596b7f4)]:
+  - @leve-ui/utils@0.5.0
+
 ## 0.1.3
 
 ### Patch Changes

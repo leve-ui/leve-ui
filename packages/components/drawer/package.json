@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/drawer",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Headless, WAI-ARIA compliant Drawer component for Qwik: a panel that slides in from an edge of the screen, such as a detail panel.",
   "homepage": "https://leve-ui.dev/components/drawer/",
   "bugs": {
