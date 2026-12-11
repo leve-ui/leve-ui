@@ -64,6 +64,11 @@
     "translation": "この個別のタグアイテムを無効にします。",
     "where": ["props: TagsInput.Item disabled"]
   },
+  "02e709e038162ea7": {
+    "source": "Initial focused ISO date string (<x0/>) (uncontrolled).",
+    "translation": "初期フォーカスされるISO日付文字列（<x0/>）です（非制御）。",
+    "where": ["props: Calendar.Root defaultFocusedDate"]
+  },
   "030ffb646ebf0805": {
     "source": "The item's <x0/>",
     "translation": "アイテムの<x0/>",
@@ -109,10 +114,20 @@
     "translation": "すべてのコンポーネント",
     "where": ["src/docs-nav.ts"]
   },
+  "0468ff6a541fd4f1": {
+    "source": "The <x0/> of the <x1/> element to associate this hidden input with.",
+    "translation": "この非表示のinputを関連付ける<x1/>要素の<x0/>です。",
+    "where": ["props: DatePicker.HiddenInput form"]
+  },
   "0496cbe9552159ef": {
     "source": "Copy-to-clipboard button with live region announcement and optional read-only input.",
     "translation": "ライブリージョンによる通知とオプションの読み取り専用入力欄を備えたクリップボードコピーボタンです。",
     "where": ["src/routes/(en)/(docs)/components/clipboard/index.mdx"]
+  },
+  "04a0daf33a69ffce": {
+    "source": "Optional decorative arrow positioned by Floating UI (<x0/>).",
+    "translation": "Floating UIによって配置される任意の装飾用矢印（<x0/>）です。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "04c5fc528c24c27e": {
     "source": "Whether the drawer is modal: it traps focus, blocks the page and closes on outside click, like a Dialog. By default the page stays usable while the drawer is open.",
@@ -143,6 +158,11 @@
       "src/routes/(en)/(docs)/components/slider/index.mdx"
     ]
   },
+  "0520d565c46c8a4a": {
+    "source": "Cycles focus among interactive controls inside the modal calendar dialog.",
+    "translation": "モーダルカレンダーダイアログ内のインタラクティブなコントロール間でフォーカスを循環させます。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "056f92258d503fd6": {
     "source": "Disables all PIN inputs. Inside a Field or Fieldset, the inherited <x0/> also applies.",
     "translation": "すべてのPIN入力を無効にします。FieldまたはFieldset内では、継承された<x0/>も適用されます。",
@@ -162,6 +182,7 @@
     "source": "Arrow",
     "translation": "Arrow",
     "where": [
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/popover/index.mdx",
@@ -187,6 +208,11 @@
     "source": "Selects the focused item's value.",
     "translation": "フォーカスされているアイテムの値を選択します。",
     "where": ["src/routes/(en)/(docs)/components/rating-group/index.mdx"]
+  },
+  "0605a43979062379": {
+    "source": "Set <x0/> (BCP 47 tag) and optional <x1/> (<x2/> = Sunday through <x3/> = Saturday).",
+    "translation": "<x0/>（BCP 47タグ）と、オプションの<x1/>（<x2/> = 日曜日〜<x3/> = 土曜日）を設定します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "062fb419299b2a8c": {
     "source": "Pass a router link component such as Qwik City's <x0/> to <x1/> for client-side navigation and prefetching while keeping <x2/>'s attributes:",
@@ -235,10 +261,20 @@
     "translation": "<x1/>、<x2/>、および<x3/>に<x0/>を渡すと、<x4/>要素がレンダリングされます。Qwik Cityの<x5/>などのルーターリンクコンポーネントを<x6/>に渡すこともできます。",
     "where": ["src/routes/(en)/(docs)/components/pagination/index.mdx"]
   },
+  "0761f88d50e684ca": {
+    "source": "Optional custom footer inside <x0/> below the calendar for text or action buttons.",
+    "translation": "テキストやアクションボタンを配置するための、<x0/>内のカレンダー下部に設ける任意のカスタムフッターです。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "076c28554779cd3d": {
     "source": "Whether a value is required in a form. Inside a Field, the Field's <x0/> also applies.",
     "translation": "フォームで値が必須かどうかを指定します。Field内では、Fieldの<x0/>も適用されます。",
     "where": ["props: Select.Root required"]
+  },
+  "077a6c540afd8200": {
+    "source": "Values and Helpers",
+    "translation": "値とヘルパー",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "0787c618840ddfa7": {
     "source": "<x0/> on <x1/> prevents opening and disables <x2/> and <x3/>.",
@@ -262,6 +298,11 @@
       "props: Select.Content alignOffset",
       "props: Tooltip.Content alignOffset"
     ]
+  },
+  "08727426320d7b3a": {
+    "source": "Because Qwik serializes component boundaries, <x0/> exposes <x1/> (also available as <x2/>) along with pure helpers instead of render props:",
+    "translation": "Qwikはコンポーネント境界をシリアライズするため、<x0/>はレンダーpropsの代わりに<x1/>（<x2/>としても利用可能）と純粋関数ヘルパーを公開しています：",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "087de11becaa1614": {
     "source": "Package manager",
@@ -317,6 +358,11 @@
     "source": "<x0/> opens the menu at the pointer on right click, <x1/> or long press, instead of from a button. See <x2>Context Menu</x2>.",
     "translation": "<x0/>はボタンからではなく、右クリック、<x1/>、または長押しでポインターの位置にメニューを開きます。<x2>Context Menu</x2>を参照してください。",
     "where": ["src/routes/(en)/(docs)/components/menu/index.mdx"]
+  },
+  "09e83c6823a4d3c6": {
+    "source": "Pass <x0/> to block unavailable dates in both the calendar grid and typed input.",
+    "translation": "<x0/>を渡して、カレンダーグリッドとテキスト入力の両方で選択不可の日付をブロックします。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "0a01010b5c9bcf72": {
     "source": "The initial list of files (uncontrolled).",
@@ -381,11 +427,13 @@
       "src/routes/(en)/(docs)/components/alert/index.mdx",
       "src/routes/(en)/(docs)/components/avatar/index.mdx",
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/clipboard/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
       "src/routes/(en)/(docs)/components/context-menu/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
@@ -536,6 +584,11 @@
     "translation": "右から左（RTL）のテキストでは、<x0/>と<x1/>が反転します。",
     "where": ["src/routes/(en)/(docs)/components/tabs/index.mdx"]
   },
+  "0d7d12ac624c66e6": {
+    "source": "Grid",
+    "translation": "Grid",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "0d93002148155a51": {
     "source": "<x0>Text alternatives.</x0> Pass <x1/> to images such as <x2/>, and mark your decorative icons with <x3/>.",
     "translation": "<x0>代替テキスト。</x0><x2/>などの画像には<x1/>を渡し、装飾アイコンには<x3/>を指定してください。",
@@ -559,6 +612,11 @@
       "src/routes/(en)/(docs)/overview/styling/index.mdx"
     ]
   },
+  "0e09911a05963fd5": {
+    "source": "\"Today\" is computed on the client only so SSR output stays deterministic across time zones.",
+    "translation": "「今日」はクライアント側でのみ計算されるため、SSRの出力はタイムゾーンを問わず一貫性が保たれます。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "0e10ff85f9eb213f": {
     "source": "The side of the SubTrigger to place the submenu on. It flips when there is no room.",
     "translation": "サブメニューを配置するSubTriggerの辺です。スペースがない場合は反転します。",
@@ -580,6 +638,7 @@
     "where": [
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
       "src/routes/(en)/(docs)/components/field/index.mdx",
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
@@ -606,6 +665,11 @@
     "source": "A short text that describes a button.",
     "translation": "ボタンを説明する短いテキストです。",
     "where": ["src/routes/(en)/(docs)/components/hover-card/index.mdx"]
+  },
+  "0ebdd3572ecd5ea2": {
+    "source": "Whether the date picker is disabled.",
+    "translation": "日付ピッカーを無効にするかどうかを指定します。",
+    "where": ["props: DatePicker.Root disabled"]
   },
   "0ed74804b9d64c16": {
     "source": "Present when <x0/> is <x1/>",
@@ -783,6 +847,11 @@
     "source": "Whether multiple files can be selected at once.",
     "translation": "一度に複数のファイルを選択できるかどうかを指定します。",
     "where": ["props: FileUpload.Root multiple"]
+  },
+  "13e312967fb32dfc": {
+    "source": "Distance from the anchor in px.",
+    "translation": "アンカーからの距離（px単位）です。",
+    "where": ["props: DatePicker.Content sideOffset"]
   },
   "13ed17678520ef9b": {
     "source": "<x0/> renders <x1/>, named by the label. Options render <x2/> with <x3/>; disabled options render <x4/> and are skipped by arrow keys and typeahead.",
@@ -1075,10 +1144,20 @@
     "translation": "リストボックスの内外にフォーカスを移動します。フォーカス時には、最初に選択されている有効なオプション、または最初の有効なオプションをハイライトします。",
     "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
   },
+  "198d672bd23152a2": {
+    "source": "Whether the calendar dialog is open initially (uncontrolled).",
+    "translation": "カレンダーダイアログを初期状態で開くかどうかを指定します（非制御）。",
+    "where": ["props: DatePicker.Root defaultOpen"]
+  },
   "19a915df24a59b21": {
     "source": "Horizontal only. Moves highlight to the next / previous enabled option (reversed in RTL). Wraps when <x0/> is <x1/>.",
     "translation": "横方向のみ。ハイライトを次／前の有効なオプションに移動します（RTLでは逆方向になります）。<x0/>が<x1/>の場合はループします。",
     "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
+  "1a064798a4ec8470": {
+    "source": "<x0/>: reads <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, and <x11/>, and exposes <x12/>, <x13/>, <x14/>, <x15/>, and <x16/> actions.",
+    "translation": "<x0/>：<x1/>、<x2/>、<x3/>、<x4/>、<x5/>、<x6/>、<x7/>、<x8/>、<x9/>、<x10/>、<x11/>を読み取り、<x12/>、<x13/>、<x14/>、<x15/>、<x16/>アクションを公開します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "1a0b54d48a732bad": {
     "source": "The button that opens and closes the content.",
@@ -1292,6 +1371,7 @@
     "source": "NextTrigger",
     "translation": "NextTrigger",
     "where": [
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/pagination/index.mdx",
       "src/routes/(en)/(docs)/components/steps/index.mdx"
     ]
@@ -1506,6 +1586,11 @@
     "translation": "<x1/>の<x0/>はそのアイテムを無効にします。Rootの<x2/>はすべてのアイテムを無効にします。",
     "where": ["src/routes/(en)/(docs)/components/accordion/index.mdx"]
   },
+  "2539ea1a6b476da8": {
+    "source": "<x0/> outputs <x1/> along with the same <x2/>, <x3/>, and state data attributes as <x4/>.",
+    "translation": "<x0/>は、<x1/>とともに<x4/>と同じ<x2/>、<x3/>、および状態のdata属性を出力します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "254be5788898e48d": {
     "source": "Use <x0/> to render <x1/> as a router link component such as Qwik City's <x2/> or another element. A component passed to <x3/> must spread the props it receives onto a single element, including <x4/>, <x5/>, <x6/>, and <x7/> event handlers.",
     "translation": "<x1/>をQwik Cityの<x2/>などのルーターリンクコンポーネントや別の要素としてレンダリングするには<x0/>を使用します。<x3/>に渡すコンポーネントは、受け取ったprops（<x4/>、<x5/>、<x6/>、および<x7/>イベントハンドラーを含む）を単一の要素にスプレッドする必要があります。",
@@ -1540,6 +1625,24 @@
     "source": "Overrides the element IDs of the parts. Inside a Field, the input ID comes from the Field.",
     "translation": "パーツの要素IDを上書きします。Field内では、入力IDはFieldから取得されます。",
     "where": ["props: TagsInput.Root ids"]
+  },
+  "26c1cb5d155e7be7": {
+    "source": "Width of <x0/>",
+    "translation": "<x0/>の幅",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
+  "26c87bb51e6978fe": {
+    "source": "Footer",
+    "translation": "Footer",
+    "where": [
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx"
+    ]
+  },
+  "26d72cf35b6193a7": {
+    "source": "Larger components. Implemented: Calendar and Date Picker. Planned: Date Input, Tour, Color Picker and Scroll Area.",
+    "translation": "より大規模なコンポーネントです。実装済み：Calendar、Date Picker。予定：Date Input、Tour、Color Picker、Scroll Area。",
+    "where": ["src/routes/(en)/(docs)/overview/roadmap/index.mdx"]
   },
   "27114905608eccab": {
     "source": "<x0/> sets <x1/>, <x2/>, <x3/>, <x4/>, and <x5/> (when the formatted text differs from the plain number string).",
@@ -1776,6 +1879,11 @@
     "translation": "<x0/>内では、<x1/>の<x2/>属性が最初の<x3/>（<x4/>）に連携されます。",
     "where": ["src/routes/(en)/(docs)/components/pin-input/index.mdx"]
   },
+  "2d84123b448b7b4b": {
+    "source": "Present on the focused in-month date",
+    "translation": "フォーカスされた当月内の日付に付与されます。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "2df566024163f88d": {
     "source": "Exiting edit mode via <x0/>, <x1/>, <x2/>, or <x3/> restores focus to <x4/> (or <x5/> without re-triggering focus activation).",
     "translation": "<x0/>、<x1/>、<x2/>、または<x3/>で編集モードを終了すると、<x4/>（またはフォーカスによるアクティブ化を再トリガーせずに<x5/>）にフォーカスが戻ります。",
@@ -1796,6 +1904,11 @@
     "translation": "Tabsは<x0>Tabs WAI-ARIAデザインパターン</x0>に準拠しており、自動アクティブ化または手動アクティブ化に対応しています。",
     "where": ["src/routes/(en)/(docs)/components/tabs/index.mdx"]
   },
+  "2e3664e3c3fbce7a": {
+    "source": "The side of <x0/> (or <x1/>) to place the calendar dialog on.",
+    "translation": "カレンダーダイアログを配置する<x0/>（または<x1/>）の側を指定します。",
+    "where": ["props: DatePicker.Content side"]
+  },
   "2e506ba673578f2e": {
     "source": "Keyboard users open the menu with <x0/> or the <x1/> key on a focusable element in the area. Make sure the area has one, and offer the same actions elsewhere when you can, since the context menu is hard to discover.",
     "translation": "キーボードユーザーは、領域内のフォーカス可能な要素で<x0/>または<x1/>キーを押してメニューを開きます。領域内にフォーカス可能な要素を必ず配置し、コンテキストメニューは発見しづらいため、可能な場合は同じアクションを別の場所にも用意してください。",
@@ -1808,6 +1921,11 @@
       "src/routes/(en)/(docs)/components/accordion/index.mdx",
       "src/routes/(en)/(docs)/components/fieldset/index.mdx"
     ]
+  },
+  "2e5d36e7236f6f16": {
+    "source": "Optional. Submits ISO date values with native <x0/> submission and handles form reset.",
+    "translation": "任意です。ネイティブの<x0/>送信でISO日付値を送信し、フォームのリセットを処理します。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "2eabd55d392dc5c2": {
     "source": "Present when on the last page, or when <x0/> is <x1/>",
@@ -1925,6 +2043,7 @@
     "where": [
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
       "src/routes/(en)/(docs)/components/switch/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx"
@@ -1939,6 +2058,11 @@
     "source": "Message announced to screen readers via the live region when copied.",
     "translation": "コピー時にライブリージョンを通じてスクリーンリーダーに通知されるメッセージです。",
     "where": ["props: Clipboard.Root copiedAnnouncement"]
+  },
+  "33370d6f9605d7c0": {
+    "source": "Closes the calendar dialog and returns focus to <x0/>.",
+    "translation": "カレンダーダイアログを閉じ、<x0/>にフォーカスを戻します。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "3385c6639dd5f9be": {
     "source": "Highlights the last tag when the input is empty, or removes the highlighted tag.",
@@ -2079,6 +2203,7 @@
     "where": [
       "src/routes/(en)/(docs)/components/clipboard/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
       "src/routes/(en)/(docs)/components/field/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
@@ -2203,6 +2328,11 @@
     "translation": "範囲に対するパーセンテージで表した値（例：<x0/>）",
     "where": ["src/routes/(en)/(docs)/overview/styling/index.mdx"]
   },
+  "3904ce314151cfc9": {
+    "source": "Use <x0/> with a signal to observe or update the canonical ISO <x1/> date string.",
+    "translation": "シグナルとともに<x0/>を使用して、正規のISO日付文字列<x1/>を監視または更新します。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "39070617d9e93022": {
     "source": "<x0/> renders <x1/>, so screen readers announce its content.",
     "translation": "<x0/>は<x1/>をレンダリングするため、スクリーンリーダーがそのコンテンツを読み上げます。",
@@ -2269,6 +2399,11 @@
     "source": "A short description that appears when a button is hovered or focused.",
     "translation": "ボタンにホバーまたはフォーカスしたときに表示される短い説明です。",
     "where": ["src/routes/(en)/(docs)/components/tooltip/index.mdx"]
+  },
+  "3b56e8da5bc6ca25": {
+    "source": "<x0/>, <x1/>, and <x2/> render native <x3/>, <x4/>, and <x5/> elements, and <x6/> adds a decorative marker when <x7/> is set. Other leve-ui form controls — such as Checkbox, Switch, Select, Combobox, Date Picker, Number Input, Password Input, Pin Input, Slider, Rating Group, Tags Input, Editable, and File Upload — join a Field the same way.",
+    "translation": "<x0/>、<x1/>、<x2/>はネイティブの<x3/>、<x4/>、<x5/>要素をレンダリングし、<x6/>は<x7/>が設定されているときに装飾用のマーカーを追加します。Checkbox、Switch、Select、Combobox、Date Picker、Number Input、Password Input、Pin Input、Slider、Rating Group、Tags Input、Editable、File Uploadといった他のleve-uiフォームコントロールも、同じ方法でFieldと連携します。",
+    "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
   },
   "3b88333e5a40b5d0": {
     "source": "A button that is pressed or not pressed.",
@@ -2380,6 +2515,11 @@
     "translation": "クリップボードコントロールにはWAI-ARIA APGパターンがありません。Clipboardはトリガーにネイティブの<x0/>を使用し、politeなライブリージョンを通じてコピー完了を通知します。",
     "where": ["src/routes/(en)/(docs)/components/clipboard/index.mdx"]
   },
+  "3e4ac7c81ac64cdf": {
+    "source": "Padding from the viewport edges when avoiding collisions, in px.",
+    "translation": "衝突を回避する際のビューポート端からのパディング（px単位）です。",
+    "where": ["props: DatePicker.Content collisionPadding"]
+  },
   "3e623b1b6eeb33bc": {
     "source": "All components in leve-ui. Each one is included in <x0/> and is also published as its own package, <x1/>.",
     "translation": "leve-uiのすべてのコンポーネントです。各コンポーネントは<x0/>に含まれており、独立したパッケージ<x1/>としても公開されています。",
@@ -2400,10 +2540,20 @@
     "translation": "トースト上で、そのトーストを閉じて次のトーストまたはRegionにフォーカスを移動します。",
     "where": ["src/routes/(en)/(docs)/components/toast/index.mdx"]
   },
+  "3ef0d7e433378168": {
+    "source": "<x0/> / <x1/> (in Dialog)",
+    "translation": "<x0/> / <x1/>（Dialog内）",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "3f0f0e24f72938bf": {
     "source": "On a checkbox or radio item, changes it without closing the menu.",
     "translation": "チェックボックスまたはラジオ項目上で、メニューを閉じずに状態を変更します。",
     "where": ["src/routes/(en)/(docs)/components/menu/index.mdx"]
+  },
+  "3f14460c3b83ad83": {
+    "source": "Date inputs, tours, color pickers and more are next on the roadmap.",
+    "translation": "Date Input、Tour、Color Pickerなどがロードマップの次の予定です。",
+    "where": ["src/routes/(en)/index.tsx"]
   },
   "3f198ee2593da9f1": {
     "source": "Set <x0/> on <x1/> with <x2/> on <x3/> to restrict tags to items selected from the suggestion list.",
@@ -2414,6 +2564,11 @@
     "source": "Wraps the parts and holds the checked state. Not interactive.",
     "translation": "パーツをラップし、チェック状態を保持します。インタラクティブではありません。",
     "where": ["src/routes/(en)/(docs)/components/checkbox/index.mdx"]
+  },
+  "3f54bad40ac8dcd6": {
+    "source": "Follows the date grid semantics and keyboard interactions of the <x0>Date Picker Dialog WAI-ARIA design pattern</x0>.",
+    "translation": "<x0>Date Picker DialogのWAI-ARIAデザインパターン</x0>の日付グリッドのセマンティクスおよびキーボード操作に準拠しています。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "3f9ff17c4e5d134c": {
     "source": "Marks the rating group as invalid.",
@@ -2449,6 +2604,14 @@
     "source": "Double Click",
     "translation": "ダブルクリック",
     "where": ["src/routes/(en)/(docs)/components/editable/index.mdx"]
+  },
+  "40ecd8c4bded6e39": {
+    "source": "Custom Footer",
+    "translation": "カスタムフッター",
+    "where": [
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx"
+    ]
   },
   "416f4256b08685df": {
     "source": "The unordered list of pagination controls. Wrap items, triggers, and ellipses in <x0/>.",
@@ -2518,6 +2681,11 @@
     "translation": "矢印とメニューの角の間のパディング（px）です。",
     "where": ["props: Menu.Content arrowPadding", "props: Menu.SubContent arrowPadding"]
   },
+  "4325a3d9f4fdc945": {
+    "source": "Controlled selected date range signal in range mode.",
+    "translation": "rangeモードにおける制御された選択済み日付範囲シグナルです。",
+    "where": ["props: Calendar.Root bind:rangeValue", "props: DatePicker.Root bind:rangeValue"]
+  },
   "43483fac661e06fb": {
     "source": "Whether to flip and shift the listbox to keep it in the viewport.",
     "translation": "ビューポート内に収まるようにリストボックスを反転・シフトするかどうかです。",
@@ -2586,10 +2754,12 @@
       "src/routes/(en)/(docs)/components/alert/index.mdx",
       "src/routes/(en)/(docs)/components/avatar/index.mdx",
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/clipboard/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
@@ -2673,7 +2843,9 @@
     "source": "Present when read-only",
     "translation": "読み取り専用の場合に付与",
     "where": [
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
       "src/routes/(en)/(docs)/components/field/index.mdx",
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
@@ -2746,6 +2918,11 @@
     "translation": "ページの見出し構造に合うように、<x1/>の<x0/>を選択してください。",
     "where": ["src/routes/(en)/(docs)/components/accordion/index.mdx"]
   },
+  "4799b81ab18fe3f8": {
+    "source": "Padding between the arrow and the corners of the dialog, in px.",
+    "translation": "矢印とダイアログの角との間のパディング（px単位）です。",
+    "where": ["props: DatePicker.Content arrowPadding"]
+  },
   "479e0eb3ba8cca46": {
     "source": "Whether a pointer down on the backdrop closes a modal drawer. A non-modal drawer never closes on outside interaction.",
     "translation": "バックドロップ上でポインターダウンしたときにモーダルドロワーを閉じるかどうかです。非モーダルドロワーは外部の操作で閉じることはありません。",
@@ -2768,6 +2945,7 @@
       "src/routes/(en)/(docs)/components/accordion/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
@@ -2819,6 +2997,11 @@
     "translation": "必須",
     "where": ["src/routes/(en)/(docs)/components/field/index.mdx"]
   },
+  "4866e5af3b6b4d55": {
+    "source": "A text input with a top-layer calendar dialog supporting single and range selection.",
+    "translation": "単一選択および範囲選択に対応した、トップレイヤーのカレンダーダイアログ付きテキスト入力コンポーネントです。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "488e75cc839a5d30": {
     "source": "State attributes",
     "translation": "状態属性",
@@ -2843,6 +3026,16 @@
     "source": "Dialog follows the <x0>Dialog (Modal) WAI-ARIA design pattern</x0>.",
     "translation": "Dialogは<x0>Dialog (Modal) WAI-ARIAデザインパターン</x0>に準拠しています。",
     "where": ["src/routes/(en)/(docs)/components/dialog/index.mdx"]
+  },
+  "48ca793b9414b067": {
+    "source": "Available height in the viewport",
+    "translation": "ビューポート内の利用可能な高さ",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
+  "48f5f0cf77fb1caa": {
+    "source": "Whether the calendar dialog traps Tab focus (<x0/>), per WAI-ARIA APG Date Picker Dialog.",
+    "translation": "WAI-ARIA APG Date Picker Dialogに従って、カレンダーダイアログがTabフォーカスをトラップするかどうか（<x0/>）を指定します。",
+    "where": ["props: DatePicker.Content modal"]
   },
   "49242bc571639c60": {
     "source": "The checked state is uncontrolled with <x0/>, or controlled with <x1/>. <x2/> is called when the user changes it. Toggling an <x3/> checkbox makes it checked. Inside a <x4/>, pass <x5/> to match against the group's selected values.",
@@ -2904,6 +3097,11 @@
     "translation": "アイテムまたはリストボックスが無効な場合に設定されます。",
     "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
   },
+  "4ac71c5bc2f93914": {
+    "source": "Input index for range selection (<x0/> = start or single date, <x1/> = end date).",
+    "translation": "範囲選択用の入力インデックスです（<x0/> = 開始日または単一の日付、<x1/> = 終了日）。",
+    "where": ["props: DatePicker.Input index"]
+  },
   "4ad0d89da0b24b82": {
     "source": "Selects the focused item. <x0/> does nothing.",
     "translation": "フォーカスされている項目を選択します。<x0/>は何も行いません。",
@@ -2959,6 +3157,11 @@
     "translation": "カードを表示するリンクです。別の要素やルーターリンクコンポーネントをレンダリングするには<x0/>を使用します。",
     "where": ["src/routes/(en)/(docs)/components/hover-card/index.mdx"]
   },
+  "4c6851339cbd1b12": {
+    "source": "Controlled focused ISO date string (<x0/>) signal.",
+    "translation": "制御されたフォーカス中ISO日付文字列（<x0/>）シグナルです。",
+    "where": ["props: Calendar.Root bind:focusedDate", "props: DatePicker.Root bind:focusedDate"]
+  },
   "4c88de75d71a25e6": {
     "source": "One toggle button, with <x0/>.",
     "translation": "<x0/>を持つ1つのトグルボタンです。",
@@ -3002,6 +3205,11 @@
     "translation": "ネイティブの<x1/>送信およびリセットに参加するには<x0/>を含めます。",
     "where": ["src/routes/(en)/(docs)/components/slider/index.mdx"]
   },
+  "4daa85d94de00f29": {
+    "source": "<x0/> (in Input)",
+    "translation": "<x0/>（Input内）",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "4db3a18fd79882c1": {
     "source": "Checks or unchecks the checkbox.",
     "translation": "チェックボックスをチェックまたはチェック解除します。",
@@ -3016,6 +3224,16 @@
     "source": "Group container (<x0/>) that manages the value array, completion state, and Field wiring.",
     "translation": "値の配列、完了状態、およびFieldの連携を管理するグループコンテナ（<x0/>）です。",
     "where": ["src/routes/(en)/(docs)/components/pin-input/index.mdx"]
+  },
+  "4deb788f74ea42f7": {
+    "source": "Top-layer calendar dialog (<x0/>, <x1/>) positioned with Floating UI.",
+    "translation": "Floating UIで配置されるトップレイヤーのカレンダーダイアログ（<x0/>、<x1/>）です。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
+  "4e30c0c111022157": {
+    "source": "The interactive day button with roving <x0/> and full accessible date label.",
+    "translation": "ロービング<x0/>と完全なアクセシブル日付ラベルを備えたインタラクティブな日付ボタンです。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "4e360d8eb3c7f6b9": {
     "source": "Date Input",
@@ -3035,11 +3253,13 @@
       "src/routes/(en)/(docs)/components/alert/index.mdx",
       "src/routes/(en)/(docs)/components/avatar/index.mdx",
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/clipboard/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
       "src/routes/(en)/(docs)/components/context-menu/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
@@ -3129,6 +3349,16 @@
     "translation": "GitHubリポジトリ",
     "where": ["src/components/footer/footer.tsx", "src/components/header/header.tsx"]
   },
+  "505e9e40f98a6de2": {
+    "source": "Present on the end date of a range",
+    "translation": "範囲の終了日に付与されます。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
+  "506a368f0e6d941b": {
+    "source": "Whether the date picker is read-only.",
+    "translation": "日付ピッカーを読み取り専用にするかどうかを指定します。",
+    "where": ["props: DatePicker.Root readOnly"]
+  },
   "50821cda3c61c70c": {
     "source": "Opens the native file picker when clicked or activated via keyboard.",
     "translation": "クリックまたはキーボードで操作するとネイティブのファイルピッカーを開きます。",
@@ -3149,11 +3379,6 @@
     "translation": "次のタグにハイライトを移動するか、テキスト入力欄に戻ります。",
     "where": ["src/routes/(en)/(docs)/components/tags-input/index.mdx"]
   },
-  "51561a07356e3aac": {
-    "source": "Date inputs, date pickers, tours and more are next on the roadmap.",
-    "translation": "日付入力、日付ピッカー、ツアーなどが次のロードマップに予定されています。",
-    "where": ["src/routes/(en)/index.tsx"]
-  },
   "517d60dc2876f159": {
     "source": "The label becomes the accessible name of the associated control. Set <x0/> to the control's <x1/>, or wrap the control in the label.",
     "translation": "ラベルは関連付けられたコントロールのアクセシブルな名前になります。<x0/>にコントロールの<x1/>を設定するか、ラベルでコントロールをラップしてください。",
@@ -3163,14 +3388,25 @@
     "source": "Present when disabled or read-only",
     "translation": "無効または読み取り専用の場合に付与",
     "where": [
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
       "src/routes/(en)/(docs)/components/file-upload/index.mdx"
     ]
+  },
+  "51ba6707c613695e": {
+    "source": "A locale-aware date grid supporting single and range selection.",
+    "translation": "単一選択と範囲選択に対応した、ロケール対応の日付グリッドです。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "51f61871a0d600e3": {
     "source": "It has the <x0/> attribute while there is nothing to clear. If you set <x1/> on it, hide it again with <x2/>.",
     "translation": "クリアするものがない間は<x0/>属性が付与されます。<x1/>を設定する場合は、<x2/>で再度非表示にしてください。",
     "where": ["src/routes/(en)/(docs)/components/combobox/index.mdx"]
+  },
+  "51fd3da2d49f41cf": {
+    "source": "BCP 47 locale tag used for formatting/parsing input text and calendar labels.",
+    "translation": "入力テキストのフォーマット・解析およびカレンダーラベルに使用するBCP 47ロケールタグです。",
+    "where": ["props: DatePicker.Root locale"]
   },
   "5247797dd5a291e4": {
     "source": "The listbox (<x0/>). Holds the selected values and active descendant highlight.",
@@ -3190,11 +3426,13 @@
       "src/routes/(en)/(docs)/components/alert/index.mdx",
       "src/routes/(en)/(docs)/components/avatar/index.mdx",
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/clipboard/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
       "src/routes/(en)/(docs)/components/context-menu/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
@@ -3234,6 +3472,11 @@
     "translation": "<x1/>を指定した<x0/>は<x2/>をレンダリングします。",
     "where": ["src/routes/(en)/(docs)/components/breadcrumb/index.mdx"]
   },
+  "5270c67ac7fa450f": {
+    "source": "Use <x0/> with a signal to read and control the selected ISO date string.",
+    "translation": "選択されたISO日付文字列を読み取り・制御するには、シグナルとともに<x0/>を使用します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "5287695247d87b52": {
     "source": "A human-readable text for the value (e.g. <x0/>), used for <x1/> and shown by ValueText. Defaults to the percentage (e.g. <x2/>).",
     "translation": "値を人間が読める形式で表したテキストです（例：<x0/>）。<x1/>に使用され、ValueTextによって表示されます。デフォルトはパーセンテージです（例：<x2/>）。",
@@ -3268,6 +3511,11 @@
     "source": "Wraps the parts and holds the open state. An inline element, so it fits in text.",
     "translation": "パーツをラップし、開閉状態を保持します。インライン要素であるため、テキスト内に自然に収まります。",
     "where": ["src/routes/(en)/(docs)/components/hover-card/index.mdx"]
+  },
+  "53f9557f3ece5c5b": {
+    "source": "GridHead",
+    "translation": "GridHead",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "5443069aff7a83d1": {
     "source": "The panel of a tab, with <x0/>. Always rendered, and hidden while its tab is not selected.",
@@ -3323,6 +3571,11 @@
     "source": "<x0/> is a <x1/> with <x2/> and <x3/> (<x4/> or <x5/>), and <x6/> when required. Inside a Field it also renders <x7/> and <x8/>. When disabled, it uses the native <x9/> attribute, so it is not focusable.",
     "translation": "<x0/>は<x2/>および<x3/>（<x4/>または<x5/>）を持つ<x1/>であり、必須の場合は<x6/>を持ちます。Field内では<x7/>と<x8/>もレンダリングします。無効時はネイティブの<x9/>属性を使用するため、フォーカスできません。",
     "where": ["src/routes/(en)/(docs)/components/switch/index.mdx"]
+  },
+  "55e9fb6c98d404d5": {
+    "source": "Pass <x0/> to block specific dates (such as holidays or fully booked days). Unavailable dates remain keyboard-focusable with <x1/> and <x2/>.",
+    "translation": "<x0/>を渡して特定の日付（祝日や満席の日など）をブロックします。選択不可の日付は<x1/>と<x2/>が付与された状態でキーボードフォーカス可能です。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "55f44f218a685d78": {
     "source": "Why leve-ui",
@@ -3525,6 +3778,11 @@
     "translation": "コンポーザブルなパーツ、<x0/>によるスタイリングフック、ポリモーフィックな<x1/> propsといったコンポーネントAPI設計は、<x2>Ark UI</x2>、<x3>Base UI</x3>、<x4>Radix UI</x4>から着想を得ており、QwikのresumabilityとネイティブなWebプラットフォーム機能のためにゼロから構築されています。",
     "where": ["src/routes/(en)/(docs)/overview/introduction/index.mdx"]
   },
+  "5aadcd076a92d20e": {
+    "source": "Install <x0/> together with <x1/>, or use <x2/> to get every component at once:",
+    "translation": "<x0/>を<x1/>と一緒にインストールするか、<x2/>を使用してすべてのコンポーネントをまとめて導入してください。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "5abbf5c43ecca234": {
     "source": "Hides the card. Focus stays on the link.",
     "translation": "カードを非表示にします。フォーカスはリンクに残ります。",
@@ -3539,11 +3797,6 @@
     "source": "The group has the <x0/> attribute while its parent branch is collapsed.",
     "translation": "親ブランチが折りたたまれている間、グループには<x0/>属性が付与されます。",
     "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
-  },
-  "5b04a839ecab6102": {
-    "source": "Custom controls without a native input element — including Switch, Checkbox, Radio Group, Select, Combobox, Slider, Rating Group, Pin Input, Tags Input, and File Upload — are built from elements such as <x0/> or <x1/>-based widgets so that you can style their inner parts. These elements do not take part in native forms by themselves. Add the <x2/> part so that the control submits values in <x3/>, participates in native <x4/> validation, and resets back to the initial value on native <x5/> reset:",
-    "translation": "Switch、Checkbox、Radio Group、Select、Combobox、Slider、Rating Group、Pin Input、Tags Input、File Uploadなど、ネイティブのinput要素を持たないカスタムコントロールは、内部パーツをスタイリングできるように<x0/>や<x1/>ベースのウィジェットなどの要素から構築されています。これらの要素は単体ではネイティブフォームに参加しません。コントロールが<x3/>で値を送信し、ネイティブの<x4/>バリデーションに参加し、ネイティブの<x5/>のリセット時に初期値へ戻るようにするには、<x2/>パーツを追加します：",
-    "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
   },
   "5bad7f6052a2bc44": {
     "source": "Overrides the element IDs of the parts. Inside a Field, <x0/> and <x1/> IDs are inherited from the Field.",
@@ -3609,6 +3862,11 @@
     "source": "Mode",
     "translation": "モード",
     "where": ["src/routes/(en)/(docs)/overview/controlled-uncontrolled/index.mdx"]
+  },
+  "5e2bf7f014d1f807": {
+    "source": "Called when the calendar dialog opens or closes.",
+    "translation": "カレンダーダイアログが開閉したときに呼び出されます。",
+    "where": ["props: DatePicker.Root onOpenChange$"]
   },
   "5e418325ab9cdf2a": {
     "source": "A signal with the input text value (controlled).",
@@ -3708,10 +3966,20 @@
     "translation": "任意。テキストと値をクリアします。クリアするものがない間は非表示になります。",
     "where": ["src/routes/(en)/(docs)/components/combobox/index.mdx"]
   },
+  "6088c183b4b9f7cd": {
+    "source": "Controlled open state signal of the calendar dialog.",
+    "translation": "カレンダーダイアログの開閉状態を制御するシグナルです。",
+    "where": ["props: DatePicker.Root bind:open"]
+  },
   "60b05a160b48026b": {
     "source": "Increments the value by <x0/>.",
     "translation": "値を<x0/>ずつ増加させます。",
     "where": ["src/routes/(en)/(docs)/components/number-input/index.mdx"]
+  },
+  "60b6587856939da6": {
+    "source": "Wraps the week rows of day cells.",
+    "translation": "日付セルの週行をラップします。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "60b890361fff8367": {
     "source": "Read the English page",
@@ -3757,6 +4025,16 @@
     "source": "Moves focus to the first / last item.",
     "translation": "フォーカスを最初／最後のアイテムに移動します。",
     "where": ["src/routes/(en)/(docs)/components/toolbar/index.mdx"]
+  },
+  "61728cf713581cef": {
+    "source": "ISO 8601 date string (<x0/>) represented by this cell.",
+    "translation": "このセルが表すISO 8601日付文字列（<x0/>）です。",
+    "where": ["props: Calendar.Cell date"]
+  },
+  "617dd554aef07d14": {
+    "source": "Present when <x0/> returns <x1/>",
+    "translation": "<x0/>が<x1/>を返す場合に付与されます。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "61829ec9429a3f6c": {
     "source": "Choosing a mode",
@@ -3809,6 +4087,7 @@
     "where": [
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
       "src/routes/(en)/(docs)/components/field/index.mdx",
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
@@ -3861,6 +4140,11 @@
     "translation": "デフォルト値",
     "where": ["src/routes/(en)/(docs)/components/radio-group/index.mdx"]
   },
+  "6487c0a38f0e0a34": {
+    "source": "Amount to move forward when clicked.",
+    "translation": "クリック時に進める量です。",
+    "where": ["props: Calendar.NextTrigger step"]
+  },
   "64910f5f370d6ed1": {
     "source": "There is no WAI-ARIA APG pattern for static separators. Separator renders a <x0/> with the <x2><x1/> role</x2>, because <x3/> cannot express a vertical orientation.",
     "translation": "静的な区切り線に対するWAI-ARIA APGパターンはありません。<x3/>は垂直方向を表現できないため、Separatorは<x2><x1/>ロール</x2>を持つ<x0/>をレンダリングします。",
@@ -3909,6 +4193,11 @@
     "source": "The dialog, opened with <x0/>.",
     "translation": "<x0/>で開かれるダイアログです。",
     "where": ["src/routes/(en)/(docs)/components/dialog/index.mdx"]
+  },
+  "65b16bb4946d7dc3": {
+    "source": "Always render 6 weeks (42 cells) per month grid so the calendar height does not shift.",
+    "translation": "カレンダーの高さが変化しないように、月グリッドごとに常に6週間（42セル）をレンダリングします。",
+    "where": ["props: Calendar.Root fixedWeeks"]
   },
   "65d34d91d199ee00": {
     "source": "Link Items",
@@ -4084,6 +4373,11 @@
     "translation": "<x0>状態に一致するコンテンツ。</x0>状態を表すためにラベルを変更しないでください（たとえばスイッチの「オン」/「オフ」など）。状態は<x1/>などの属性によって伝えられます。",
     "where": ["src/routes/(en)/(docs)/overview/accessibility/index.mdx"]
   },
+  "69ac3c91bd6d2fc1": {
+    "source": "Place <x0/> inside <x1/> (or <x2/> inside <x3/>) to insert custom text, reset buttons (<x4/> / <x5/>), and confirm/close actions (<x6/> with <x7/>).",
+    "translation": "<x1/>内に<x0/>（または<x3/>内に<x2/>）を配置して、カスタムテキスト、リセットボタン（<x4/>／<x5/>）、確定・閉じるアクション（<x7/>を指定した<x6/>）を挿入します。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "69b51517d04bcfed": {
     "source": "Dialog",
     "translation": "Dialog",
@@ -4144,6 +4438,16 @@
     "translation": "<x0/>はページをブロックします。フォーカスはドロワー内にとどまり、ページはスクロールせず、バックドロップをクリックすると閉じます。<x1/>は<x2/>を設定します。",
     "where": ["src/routes/(en)/(docs)/components/drawer/index.mdx"]
   },
+  "6b300ae90ca3091d": {
+    "source": "Parses and commits the typed date (or reverts if invalid, out of bounds, or unavailable).",
+    "translation": "入力された日付を解析して確定します（無効、範囲外、または選択不可の場合は元に戻ります）。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
+  "6b467c0efbe4b63f": {
+    "source": "Whether the calendar is read-only (navigable, but dates cannot be selected).",
+    "translation": "カレンダーを読み取り専用にするかどうかを指定します（移動は可能ですが、日付は選択できません）。",
+    "where": ["props: Calendar.Root readOnly"]
+  },
   "6b8323210d5cec95": {
     "source": "Do I need to install every package?",
     "translation": "すべてのパッケージをインストールする必要がありますか？",
@@ -4188,6 +4492,11 @@
     "source": "When the dialog opens, focus moves to its first focusable element (or to the Content if it has none), and Tab stays inside the dialog. When it closes, focus returns to the element that was focused before it opened, or to the Trigger.",
     "translation": "ダイアログが開くと、フォーカスは最初のフォーカス可能な要素（ない場合はContent）に移動し、Tabキーの移動はダイアログ内にとどまります。閉じると、フォーカスは開く前にフォーカスされていた要素、またはTriggerに戻ります。",
     "where": ["src/routes/(en)/(docs)/components/dialog/index.mdx"]
+  },
+  "6cf3a99f2a69990c": {
+    "source": "Opens and closes the calendar dialog (<x0/>). Supports <x1/>.",
+    "translation": "カレンダーダイアログを開閉します（<x0/>）。<x1/>に対応しています。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "6d05c7b0ed62455d": {
     "source": "Whether Escape closes the popover.",
@@ -4451,6 +4760,11 @@
     "translation": "パーセンテージだけでは値を説明できない場合（たとえば「200 GB中50 GB」）は、<x0/>を設定してください。",
     "where": ["src/routes/(en)/(docs)/components/meter/index.mdx"]
   },
+  "727c96b5b01c5bee": {
+    "source": "Overrides the generated IDs of the calendar heading and grid parts.",
+    "translation": "カレンダーの見出しパーツとグリッドパーツの生成されたIDを上書きします。",
+    "where": ["props: Calendar.Root ids"]
+  },
   "727cd3a64d792ad4": {
     "source": "Vertical",
     "translation": "垂直方向",
@@ -4508,6 +4822,11 @@
     "translation": "支援技術からは非表示になる、装飾用の視覚的バッジ（ステップ番号やアイコンなど）です。",
     "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
   },
+  "7401536f73d4e061": {
+    "source": "Whether this cell belongs to an adjacent month outside the displayed month.",
+    "translation": "このセルが表示されている月以外の隣接する月に属するかどうかを示します。",
+    "where": ["props: Calendar.Cell outsideMonth"]
+  },
   "741146855d77779e": {
     "source": "Hides the separator from assistive technology (<x0/>). Set to <x1/> when the separator is purely visual.",
     "translation": "支援技術からセパレーターを隠します（<x0/>）。セパレーターが純粋に視覚的なものである場合は<x1/>に設定します。",
@@ -4548,8 +4867,10 @@
     "translation": "無効化",
     "where": [
       "src/routes/(en)/(docs)/components/accordion/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
       "src/routes/(en)/(docs)/components/field/index.mdx",
       "src/routes/(en)/(docs)/components/fieldset/index.mdx",
@@ -4575,6 +4896,11 @@
     "translation": "Qwik 1.x（<x0/>）。Qwikはピア依存関係（peer dependency）であるため、leve-uiはプロジェクト内のバージョンを使用します。",
     "where": ["src/routes/(en)/(docs)/overview/getting-started/index.mdx"]
   },
+  "7579766795975398": {
+    "source": "When using <x0/> with a custom Qwik component, that component must spread all received props (<x1/>, <x2/>, <x3/>, <x4/>) onto a single DOM element.",
+    "translation": "カスタムQwikコンポーネントで<x0/>を使用する場合、そのコンポーネントは受け取ったすべてのprops（<x1/>、<x2/>、<x3/>、<x4/>）を単一のDOM要素にスプレッドする必要があります。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "75844c53e3989990": {
     "source": "SubTrigger",
     "translation": "SubTrigger",
@@ -4589,6 +4915,11 @@
     "source": "Marks the tags input as invalid. Inside a Field, the Field's <x0/> also applies.",
     "translation": "タグ入力を不正な状態にします。Field内では、Fieldの<x0/>も適用されます。",
     "where": ["props: TagsInput.Root invalid"]
+  },
+  "75fa386342e8b702": {
+    "source": "Cell",
+    "translation": "Cell",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "760df2e9940c5cb6": {
     "source": "Radio Group submits the value of the selected item:",
@@ -4645,6 +4976,11 @@
     "translation": "各<x0/>は<x1/>であり、<x2/>、<x3/>、およびContentを指す<x4/>を持ちます。テキストコンテンツがアクセシブルな名前になります。無効なタブにはネイティブの<x5/>属性が使用されるため、フォーカスできません。",
     "where": ["src/routes/(en)/(docs)/components/tabs/index.mdx"]
   },
+  "781e2bed4b0bcbf8": {
+    "source": "A grid cell (<x0/>) for a single ISO <x1/> date.",
+    "translation": "単一のISO <x1/>日付に対応するグリッドセル（<x0/>）です。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "782fdf577afecdca": {
     "source": "Always present",
     "translation": "常に存在",
@@ -4653,11 +4989,13 @@
       "src/routes/(en)/(docs)/components/alert/index.mdx",
       "src/routes/(en)/(docs)/components/avatar/index.mdx",
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/clipboard/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
       "src/routes/(en)/(docs)/components/context-menu/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
@@ -4732,10 +5070,20 @@
     "translation": "fieldsetに対するWAI-ARIA APGパターンはありません。Fieldsetはネイティブの<x0/>要素と<x1/>要素をレンダリングするため、グループは<x2/>を持ち、そのlegendによって名前が付けられます。",
     "where": ["src/routes/(en)/(docs)/components/fieldset/index.mdx"]
   },
+  "79c52755d90a2b90": {
+    "source": "Available width in the viewport",
+    "translation": "ビューポート内の利用可能な幅",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "7a1f166e96698e3d": {
     "source": "A signal with the checked state (controlled).",
     "translation": "チェック状態を持つシグナルです（制御）。",
     "where": ["props: Checkbox.Root bind:checked", "props: Menu.CheckboxItem bind:checked"]
+  },
+  "7a3b2d8aebfcd290": {
+    "source": "<x0/> renders <x1/> with <x2/> on selected dates and <x3/> on disabled or unavailable dates.",
+    "translation": "<x0/>は<x1/>をレンダリングし、選択された日付には<x2/>を、無効または選択不可の日付には<x3/>を設定します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "7a6480d46ee97572": {
     "source": "Whether the item cannot be selected. Arrow keys and typeahead skip it.",
@@ -4772,6 +5120,11 @@
     "translation": "インライン編集をキャンセルするかタグのハイライトを解除し、<x0/>にフォーカスを戻します。",
     "where": ["src/routes/(en)/(docs)/components/tags-input/index.mdx"]
   },
+  "7b790e417377dfd9": {
+    "source": "<x0/>: returns the <x1/> rows for a <x2/> month.",
+    "translation": "<x0/>：<x2/>月の<x1/>行を返します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "7ba6a41aeff7cdc6": {
     "source": "<x0>MIT</x0>. Every package includes a copy of the license.",
     "translation": "<x0>MIT</x0>です。すべてのパッケージにライセンスのコピーが含まれています。",
@@ -4802,10 +5155,20 @@
     "translation": "初期状態で選択されているアイテムの値です（非制御）。",
     "where": ["props: Combobox.Root defaultValue", "props: Select.Root defaultValue"]
   },
+  "7c4b30dc18ed19d1": {
+    "source": "<x0/>: returns 7 <x1/> weekday labels.",
+    "translation": "<x0/>：7つの<x1/>曜日ラベルを返します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "7c526feeeb88c032": {
     "source": "Typeahead. Moves highlight to the matching enabled option starting with the typed characters.",
     "translation": "タイプアヘッド。入力された文字で始まる、一致する有効なオプションにハイライトを移動します。",
     "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
+  },
+  "7c70bad8a502e1e9": {
+    "source": "BCP 47 locale tag used for headings, weekday order, and accessible date labels.",
+    "translation": "見出し、曜日の順序、アクセシブルな日付ラベルに使用されるBCP 47ロケールタグです。",
+    "where": ["props: Calendar.Root locale"]
   },
   "7c7eb9e7684fd81d": {
     "source": "Marks the switch as required. Inside a Field, the Field's <x0/> also applies.",
@@ -4844,11 +5207,13 @@
       "src/routes/(en)/(docs)/components/alert/index.mdx",
       "src/routes/(en)/(docs)/components/avatar/index.mdx",
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/clipboard/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
       "src/routes/(en)/(docs)/components/context-menu/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
@@ -4898,7 +5263,9 @@
     "translation": "状態制御",
     "where": [
       "src/routes/(en)/(docs)/components/accordion/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
       "src/routes/(en)/(docs)/components/meter/index.mdx",
@@ -4924,6 +5291,7 @@
     "source": "Close",
     "translation": "閉じる",
     "where": [
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/popover/index.mdx",
@@ -5011,6 +5379,11 @@
     "translation": "Rating Group",
     "where": ["src/routes/(en)/(docs)/components/rating-group/index.mdx"]
   },
+  "7f0334e8900e1aa3": {
+    "source": "Month offset from <x0/> for multi-month calendars.",
+    "translation": "複数月カレンダーにおける<x0/>からの月オフセットです。",
+    "where": ["props: Calendar.Grid offset", "props: Calendar.Heading offset"]
+  },
   "7f104be564aabd10": {
     "source": "leve-ui is a library of headless, WAI-ARIA compliant UI components for Qwik. Bring your own styles.",
     "translation": "leve-uiは、Qwik向けのヘッドレスでWAI-ARIAに準拠したUIコンポーネントライブラリです。スタイルは自由に定義できます。",
@@ -5025,6 +5398,11 @@
     "source": "Whether a pointer down outside the popover closes it.",
     "translation": "ポップオーバーの外側でポインターが押されたときに閉じるかどうかです。",
     "where": ["props: Popover.Content closeOnOutsideClick"]
+  },
+  "7f527206c1022ba1": {
+    "source": "Final side of <x0/>",
+    "translation": "<x0/>の最終的な配置方向",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "7fa735ccd446efaf": {
     "source": "Called when the input text value changes.",
@@ -5091,11 +5469,6 @@
     "translation": "タグをダブルクリックするか、タグがハイライトされているときに<x0/>または<x1/>を押すと、インラインで編集できます。",
     "where": ["src/routes/(en)/(docs)/components/tags-input/index.mdx"]
   },
-  "816fd422313a91b4": {
-    "source": "<x0/>, <x1/>, and <x2/> render native <x3/>, <x4/>, and <x5/> elements, and <x6/> adds a decorative marker when <x7/> is set. Other leve-ui form controls — such as Checkbox, Switch, Select, Combobox, Number Input, Password Input, Pin Input, Slider, Rating Group, Tags Input, Editable, and File Upload — join a Field the same way.",
-    "translation": "<x0/>、<x1/>、<x2/>はそれぞれネイティブの<x3/>、<x4/>、<x5/>要素をレンダリングし、<x7/>が設定されている場合は<x6/>が装飾用マーカーを追加します。Checkbox、Switch、Select、Combobox、Number Input、Password Input、Pin Input、Slider、Rating Group、Tags Input、Editable、File Uploadなどの他のleve-uiフォームコントロールも、同じ方法でFieldに参加します。",
-    "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
-  },
   "81df965b497bfb53": {
     "source": "Minimum allowed value.",
     "translation": "許容される最小値です。",
@@ -5121,10 +5494,23 @@
     "translation": "選択されたタブが変更されたときに呼び出されます。",
     "where": ["props: Tabs.Root onValueChange$"]
   },
+  "828e1239d50d026b": {
+    "source": "Multi-Month",
+    "translation": "複数月表示",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "829fd91e7c165ea6": {
     "source": "Duration in milliseconds before <x0/> resets to <x1/>.",
     "translation": "<x0/>が<x1/>にリセットされるまでの時間（ミリ秒）です。",
     "where": ["props: Clipboard.Root timeout"]
+  },
+  "82baaccf10ace4ca": {
+    "source": "Called when the selected date range changes in range mode.",
+    "translation": "rangeモードで選択された日付範囲が変更されたときに呼び出されます。",
+    "where": [
+      "props: Calendar.Root onRangeValueChange$",
+      "props: DatePicker.Root onRangeValueChange$"
+    ]
   },
   "82be37adbba7ff69": {
     "source": "ErrorMessage",
@@ -5169,21 +5555,37 @@
       "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
   },
+  "83693471cccd8897": {
+    "source": "Wraps the weekday header row.",
+    "translation": "曜日ヘッダー行をラップします。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "83901bf3afa35c80": {
     "source": "Disables all rating items and prevents interaction.",
     "translation": "すべての評価アイテムを無効化し、操作を禁止します。",
     "where": ["props: RatingGroup.Root disabled"]
+  },
+  "83bdcc0aade055af": {
+    "source": "Present on today's local date (client-side only)",
+    "translation": "ローカルの今日の日付に付与されます（クライアント側のみ）。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "83d1779c71ddbe04": {
     "source": "Called when the committed rating value changes.",
     "translation": "確定された評価値が変更されたときに呼び出されます。",
     "where": ["props: RatingGroup.Root onValueChange$"]
   },
+  "83eb7d6ca17f2ec6": {
+    "source": "Moves forward by one month (<x0/>) or one year (<x1/>).",
+    "translation": "1か月後（<x0/>）または1年後（<x1/>）に移動します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "843405bbe0b0fc81": {
     "source": "With Form",
     "translation": "フォームとの連携",
     "where": [
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
       "src/routes/(en)/(docs)/components/pin-input/index.mdx",
@@ -5197,6 +5599,11 @@
     "source": "See the roadmap",
     "translation": "ロードマップを見る",
     "where": ["src/routes/(en)/index.tsx"]
+  },
+  "84536569916493cb": {
+    "source": "Initial selected date range in range mode (uncontrolled).",
+    "translation": "rangeモードにおける初期選択の日付範囲です（非制御）。",
+    "where": ["props: Calendar.Root defaultRangeValue", "props: DatePicker.Root defaultRangeValue"]
   },
   "84653d8111d2df48": {
     "source": "Returns <x0/>.",
@@ -5237,6 +5644,11 @@
     "translation": "ドロワーが開くと、フォーカスはその中の最初のフォーカス可能な要素に移動します。閉じると、開く前にフォーカスされていた要素、またはTriggerにフォーカスが戻ります。ページ上の別の場所にフォーカスがある状態で非モーダルドロワーが閉じた場合、フォーカスは移動しません。",
     "where": ["src/routes/(en)/(docs)/components/drawer/index.mdx"]
   },
+  "8528875b5dbe3d32": {
+    "source": "HeadCell",
+    "translation": "HeadCell",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "855b56b0b1b0096c": {
     "source": "The label. Clicking it toggles the checkbox.",
     "translation": "ラベルです。クリックするとチェックボックスが切り替わります。",
@@ -5250,11 +5662,13 @@
       "src/routes/(en)/(docs)/components/alert/index.mdx",
       "src/routes/(en)/(docs)/components/avatar/index.mdx",
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/clipboard/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
       "src/routes/(en)/(docs)/components/context-menu/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
@@ -5317,7 +5731,10 @@
   "859aba3b9df9f04a": {
     "source": "Present when selected",
     "translation": "選択されている場合に付与",
-    "where": ["src/routes/(en)/(docs)/components/tree-view/index.mdx"]
+    "where": [
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
+      "src/routes/(en)/(docs)/components/tree-view/index.mdx"
+    ]
   },
   "85a2295a1298c22b": {
     "source": "Custom Trigger",
@@ -5326,6 +5743,16 @@
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/tooltip/index.mdx"
     ]
+  },
+  "85b9c483b67e16f5": {
+    "source": "Whether the date picker selects a single date or a start/end range.",
+    "translation": "日付ピッカーで単一の日付を選択するか、開始日・終了日の範囲を選択するかを指定します。",
+    "where": ["props: DatePicker.Root selectionMode"]
+  },
+  "85ddbc6fd108735f": {
+    "source": "Offset along the side in px.",
+    "translation": "配置側の辺に沿ったオフセット（px単位）です。",
+    "where": ["props: DatePicker.Content alignOffset"]
   },
   "861274bfe6d1b3a8": {
     "source": "Marks the checkbox as required. Inside a Field, the Field's <x0/> also applies.",
@@ -5470,6 +5897,11 @@
     "translation": "<x1/>に<x0/>を渡すと、<x2/>を使って後続のステップへスキップできなくなりますが、完了済みのステップに戻ることは引き続き可能です。",
     "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
   },
+  "8a1fe748f816ab6b": {
+    "source": "Present when inside the selected or previewed range",
+    "translation": "選択中またはプレビュー中の範囲内の場合に付与されます。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "8a2f809d18aaaf13": {
     "source": "Whether the editable starts in edit mode when uncontrolled.",
     "translation": "非制御時にEditableを編集モードで開始するかどうかを指定します。",
@@ -5504,6 +5936,7 @@
     "source": "PrevTrigger",
     "translation": "PrevTrigger",
     "where": [
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/pagination/index.mdx",
       "src/routes/(en)/(docs)/components/steps/index.mdx"
     ]
@@ -5533,6 +5966,11 @@
     "translation": "状態、範囲の境界、およびField連携を保持するルートコンテナです。",
     "where": ["src/routes/(en)/(docs)/components/slider/index.mdx"]
   },
+  "8b7a1011df9803a3": {
+    "source": "Optional custom footer below the grid for helper text, status, or action buttons.",
+    "translation": "補助テキスト、ステータス、またはアクションボタンを配置するための、グリッド下部のオプションのカスタムフッターです。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "8b7aa62ada73be25": {
     "source": "<x0/> outputs <x1/> pointing to <x2/> and <x3/> (<x4/> or <x5/>).",
     "translation": "<x0/>は、<x2/>を参照する<x1/>と<x3/>（<x4/>または<x5/>）を出力します。",
@@ -5546,6 +5984,7 @@
       "src/routes/(en)/(docs)/components/clipboard/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
@@ -5606,11 +6045,13 @@
       "src/routes/(en)/(docs)/components/alert/index.mdx",
       "src/routes/(en)/(docs)/components/avatar/index.mdx",
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/clipboard/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
       "src/routes/(en)/(docs)/components/context-menu/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
@@ -5671,6 +6112,11 @@
     "translation": "パーツをラップし、値、テキスト、および開閉状態を保持します。",
     "where": ["src/routes/(en)/(docs)/components/combobox/index.mdx"]
   },
+  "8e992104cf991ad9": {
+    "source": "Whether the calendar selects a single date or a start/end range.",
+    "translation": "カレンダーで単一の日付を選択するか、開始/終了の範囲を選択するかを指定します。",
+    "where": ["props: Calendar.Root selectionMode"]
+  },
   "8eab8a120bf627b2": {
     "source": "The initial rating value (uncontrolled).",
     "translation": "初期の評価値です（非制御）。",
@@ -5690,6 +6136,11 @@
     "source": "The Content is placed at the pointer with <x0/> and <x1/>, and flips or shifts to stay in the viewport. Its <x2/>, <x3/> and offset props work as with a Trigger. See <x4>Menu</x4> for the other parts.",
     "translation": "Contentは<x0/>および<x1/>でポインターの位置に配置され、ビューポート内に収まるように反転または移動します。<x2/>、<x3/>、offsetの各propsはTriggerの場合と同様に機能します。その他のパーツについては<x4>Menu</x4>を参照してください。",
     "where": ["src/routes/(en)/(docs)/components/context-menu/index.mdx"]
+  },
+  "8f48deac1512931d": {
+    "source": "Displays the localized month and year (<x0/>, <x1/>).",
+    "translation": "ローカライズされた年月を表示します（<x0/>、<x1/>）。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "8f4b383a4315b015": {
     "source": "Inside a <x0>Toolbar</x0>, the toggle joins the toolbar's roving tabindex: arrow keys move focus to it, and only one item of the toolbar is a tab stop.",
@@ -5821,6 +6272,7 @@
       "src/routes/(en)/(docs)/components/alert/index.mdx",
       "src/routes/(en)/(docs)/components/avatar/index.mdx",
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/clipboard/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
@@ -5861,6 +6313,11 @@
       "src/routes/(en)/(docs)/overview/getting-started/index.mdx"
     ]
   },
+  "92d07afc2d7c7af0": {
+    "source": "A weekday column header (<x0/>).",
+    "translation": "曜日の列ヘッダー（<x0/>）です。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "93072eb4dd96e591": {
     "source": "For a notice that is on the page from the start (for example a banner about the page itself), pass <x0/>: the Root renders no <x1/> and is read as normal content.",
     "translation": "最初からページ上にある通知（ページ自体に関するバナーなど）には、<x0/>を渡してください。Rootは<x1/>をレンダリングせず、通常のコンテンツとして読み上げられます。",
@@ -5896,6 +6353,11 @@
     "translation": "そのエリアでメニューを開かないようにするかどうかです。代わりにブラウザー独自のコンテキストメニューが表示されます。",
     "where": ["props: Menu.ContextTrigger disabled"]
   },
+  "9431082c9c2ec22e": {
+    "source": "Whether a date is required in a form.",
+    "translation": "フォームで日付の入力を必須にするかどうかを指定します。",
+    "where": ["props: DatePicker.Root required"]
+  },
   "94684f206f72b6cc": {
     "source": "<x0/> is hidden from assistive technology and tab order with <x1/> and <x2/>.",
     "translation": "<x0/>は、<x1/>および<x2/>によって支援技術とタブ順序から非表示になります。",
@@ -5920,6 +6382,11 @@
     "source": "The distance from the Control in px.",
     "translation": "Controlからの距離（px）です。",
     "where": ["props: Combobox.Content sideOffset"]
+  },
+  "95110d74c4c00912": {
+    "source": "Row",
+    "translation": "Row",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "9542b0d4ac580441": {
     "source": "Every control also works without a Field. Outside a Field, it uses its own <x0/> (or a generated one) and its own <x1/> and <x2/> props.",
@@ -5951,10 +6418,20 @@
     "translation": "ItemName",
     "where": ["src/routes/(en)/(docs)/components/file-upload/index.mdx"]
   },
+  "9665f319dcc7e002": {
+    "source": "Returns <x0/> when the given ISO date string cannot be selected.",
+    "translation": "指定されたISO日付文字列を選択できない場合に<x0/>を返します。",
+    "where": ["props: DatePicker.Root isDateUnavailable$"]
+  },
   "96708327eb033dbb": {
     "source": "Every part accepts the attributes of the element it renders, such as <x0/>, <x1/>, <x2/>, <x3/> and event handlers. The library adds the attributes the pattern requires (for example <x4/> and <x5/>) and data attributes for styling (for example <x6/>).",
     "translation": "すべてのパーツは、レンダリングする要素の属性（<x0/>、<x1/>、<x2/>、<x3/>、イベントハンドラーなど）を受け取ります。ライブラリはパターンに必要な属性（例：<x4/>や<x5/>）およびスタイリング用のdata属性（例：<x6/>）を追加します。",
     "where": ["src/routes/(en)/(docs)/overview/introduction/index.mdx"]
+  },
+  "968ff17d3dca4dab": {
+    "source": "<x0/>: formats <x1/> into a localized heading string.",
+    "translation": "<x0/>：<x1/>をローカライズされた見出し文字列にフォーマットします。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "96c34a0719eb565c": {
     "source": "Invalid",
@@ -6088,10 +6565,12 @@
     "translation": "キー",
     "where": [
       "src/routes/(en)/(docs)/components/accordion/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
       "src/routes/(en)/(docs)/components/context-menu/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
@@ -6189,10 +6668,20 @@
     "translation": "<x0>ネイティブ要素を優先。</x0>ボタンは<x1/>、リンクは<x2/>、フィールドのグループは<x3/>を使用します。<x4/>は、たとえば<x6/>の<x5/>のように、適切なネイティブ要素がない場合にのみ追加されます。",
     "where": ["src/routes/(en)/(docs)/overview/accessibility/index.mdx"]
   },
+  "9b8d45c0f30b6a81": {
+    "source": "It renders the <x0/> attribute while empty. If you set <x1/> on it, keep it hidden with <x2/>.",
+    "translation": "空の間は<x0/>属性をレンダリングします。<x1/>を設定する場合は、<x2/>で非表示のままにしてください。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "9bb516b35ec18649": {
     "source": "Present when disabled, read-only, or at <x0/>",
     "translation": "無効、読み取り専用、または<x0/>に達している場合に付与",
     "where": ["src/routes/(en)/(docs)/components/number-input/index.mdx"]
+  },
+  "9bbbdf819935444c": {
+    "source": "Amount to move backward when clicked.",
+    "translation": "クリック時に戻す量です。",
+    "where": ["props: Calendar.PrevTrigger step"]
   },
   "9bc07dfd722bb455": {
     "source": "Number Input",
@@ -6267,6 +6756,11 @@
     "translation": "ツールバーの向きで、フォーカスを移動する矢印キーが決まります。",
     "where": ["props: Toolbar.Root orientation"]
   },
+  "9d705621ff79cc76": {
+    "source": "Whether the entire calendar is disabled.",
+    "translation": "カレンダー全体を無効にするかどうかを指定します。",
+    "where": ["props: Calendar.Root disabled"]
+  },
   "9d8eec7c9bdf2378": {
     "source": "Disables the switch. Inside a Field, the Field's <x0/> also applies.",
     "translation": "スイッチを無効にします。Field内では、Fieldの<x0/>も適用されます。",
@@ -6286,6 +6780,16 @@
     "source": "The browser adds the <x0/> attribute while the dialog is shown. Use <x1/> with <x2/> to animate the dialog and its <x3/> when they appear, as in the demos.",
     "translation": "ダイアログが表示されている間、ブラウザーは<x0/>属性を追加します。デモのように、ダイアログとその<x3/>の表示時アニメーションには<x1/>と<x2/>を組み合わせて使用します。",
     "where": ["src/routes/(en)/(docs)/components/dialog/index.mdx"]
+  },
+  "9e857328838c1743": {
+    "source": "Present on the start date of a range",
+    "translation": "範囲の開始日に付与されます。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
+  "9e9421c3d90dd1d7": {
+    "source": "Locale and First Day of Week",
+    "translation": "ロケールと週の開始曜日",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "9ed169e958e5f20e": {
     "source": "Radio Group follows the <x0>Radio Group WAI-ARIA design pattern</x0> (the roving tabindex version).",
@@ -6336,6 +6840,16 @@
     "translation": "<x0/>を指定すると、<x1/>がレンダリングされ、<x2/>はレンダリングされません。区切り線が意味のあるセクションを分割しない場合に使用してください。",
     "where": ["src/routes/(en)/(docs)/components/separator/index.mdx"]
   },
+  "9f90f079ce33d5df": {
+    "source": "Present when disabled or outside <x0/>/<x1/>",
+    "translation": "無効時、または<x0/>／<x1/>の範囲外の場合に付与されます。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
+  "9fc647837bbc0441": {
+    "source": "The date grid (<x0/>), handling keyboard navigation and roving focus.",
+    "translation": "キーボードナビゲーションとロービングフォーカスを処理する日付グリッド（<x0/>）です。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "9fdff96aa2e64d65": {
     "source": "Complies with the <x0>Switch WAI-ARIA design pattern</x0>.",
     "translation": "<x0>Switch WAI-ARIAデザインパターン</x0>に準拠しています。",
@@ -6346,10 +6860,12 @@
     "translation": "キーボード操作",
     "where": [
       "src/routes/(en)/(docs)/components/accordion/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
       "src/routes/(en)/(docs)/components/context-menu/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
@@ -6464,6 +6980,11 @@
     "translation": "任意の1文字",
     "where": ["src/routes/(en)/(docs)/components/menu/index.mdx"]
   },
+  "a262b1ea7b0c680b": {
+    "source": "Place <x0/> inside <x1/> to render arbitrary text, status readouts, or action buttons (such as <x2/> and <x3/> via <x4/>).",
+    "translation": "<x1/>内に<x0/>を配置すると、任意のテキスト、ステータス表示、またはアクションボタン（<x4/>経由の<x2/>や<x3/>など）をレンダリングできます。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "a2b4ff6dd5debfd0": {
     "source": "A signal with the values of the pressed items (controlled).",
     "translation": "押されている項目の値を保持するシグナル（制御）です。",
@@ -6473,6 +6994,11 @@
     "source": "The total number of rating items.",
     "translation": "評価アイテムの総数です。",
     "where": ["props: RatingGroup.Root count"]
+  },
+  "a2bbbda91a8c10e0": {
+    "source": "Positioned absolutely so native <x0/> validation works; set <x1/> on <x2/>.",
+    "translation": "ネイティブの<x0/>バリデーションが機能するよう絶対位置で配置されます。<x2/>に<x1/>を設定してください。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "a2e8da2fcc8df4fd": {
     "source": "Vertical only. Moves highlight to the next / previous enabled option. Wraps when <x0/> is <x1/>.",
@@ -6501,6 +7027,11 @@
     "source": "<x0/> and <x1/> are excluded from the tab order (<x2/>) and prevent <x3/> default so clicking them keeps focus on the input. They default <x4/> to <x5/> and <x6/>.",
     "translation": "<x0/>と<x1/>はタブオーダーから除外されており（<x2/>）、クリックしても入力にフォーカスが留まるように<x3/>のデフォルト動作を防ぎます。<x4/>のデフォルト値はそれぞれ<x5/>と<x6/>です。",
     "where": ["src/routes/(en)/(docs)/components/number-input/index.mdx"]
+  },
+  "a361174a77c257e6": {
+    "source": "Labels the primary input and provides the accessible name of the calendar dialog.",
+    "translation": "メインの入力欄をラベル付けし、カレンダーダイアログのアクセシブルな名前を提供します。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "a38846caaa7225bf": {
     "source": "Radio Group",
@@ -6668,6 +7199,11 @@
     "translation": "アイテムのテキストコンテンツと異なる場合にタイプアヘッドで使用されるテキストです。",
     "where": ["props: Listbox.Item textValue"]
   },
+  "a69ea45eb5a520a8": {
+    "source": "Set <x0/> on <x1/> (or an enclosing <x2/> / <x3/>) to disable inputs and triggers.",
+    "translation": "<x1/>（または外側の<x2/>／<x3/>）に<x0/>を設定して、入力とトリガーを無効化します。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "a6a32dbc5618ea39": {
     "source": "Link",
     "translation": "Link",
@@ -6719,6 +7255,11 @@
     "translation": "<x0/>：オプションが選択されたときに入力欄をクリアし、フォーカスが外れた際は入力されたテキストをそのままにします（タグ入力と組み合わせる場合に便利です）。",
     "where": ["src/routes/(en)/(docs)/components/combobox/index.mdx"]
   },
+  "a723394471012a4f": {
+    "source": "Final side after flipping (<x0/>, <x1/>, <x2/>, <x3/>)",
+    "translation": "反転後の最終的な配置方向（<x0/>、<x1/>、<x2/>、<x3/>）",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "a74a5e52f37030b3": {
     "source": "Present when empty and <x0/> is set",
     "translation": "空で<x0/>が設定されている場合に付与",
@@ -6749,6 +7290,11 @@
     "translation": "指定された<x0/>に対応するコンテンツパネルです。常にレンダリングされ、非アクティブな場合は<x1/>が適用されます。",
     "where": ["src/routes/(en)/(docs)/components/steps/index.mdx"]
   },
+  "a86f708f0a578d97": {
+    "source": "Arrow keys / <x0/> / <x1/> / <x2/> / <x3/> (in Grid)",
+    "translation": "矢印キー / <x0/> / <x1/> / <x2/> / <x3/>（Grid内）",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "a89ba950bbe0154c": {
     "source": "<x0/> renders <x1/> and <x2/>.",
     "translation": "<x0/>は<x1/>と<x2/>をレンダリングします。",
@@ -6759,6 +7305,7 @@
     "translation": "CSS変数",
     "where": [
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/hover-card/index.mdx",
       "src/routes/(en)/(docs)/components/menu/index.mdx",
       "src/routes/(en)/(docs)/components/meter/index.mdx",
@@ -6779,10 +7326,12 @@
     "source": "Present when disabled",
     "translation": "disabled時に付与",
     "where": [
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
       "src/routes/(en)/(docs)/components/context-menu/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
       "src/routes/(en)/(docs)/components/field/index.mdx",
       "src/routes/(en)/(docs)/components/fieldset/index.mdx",
@@ -6806,10 +7355,20 @@
       "src/routes/(en)/(docs)/overview/styling/index.mdx"
     ]
   },
+  "a9745947d25ce3a9": {
+    "source": "Set <x0/> on <x1/> to disable all navigation triggers and day cells.",
+    "translation": "<x1/>に<x0/>を設定すると、すべてのナビゲーショントリガーと日付セルが無効になります。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "a99a4f6e3a48468b": {
     "source": "The initial selected values (uncontrolled).",
     "translation": "初期状態で選択される値（非制御）。",
     "where": ["props: Checkbox.Group defaultValue"]
+  },
+  "a9ff2a21e9a06ac4": {
+    "source": "Moves focus to the same day in the previous / next month.",
+    "translation": "フォーカスを前月／翌月の同じ日に移動します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "aa733bce500f6e0c": {
     "source": "Wraps the parts and holds the IDs and the <x0/> / <x1/> / <x2/> / <x3/> states.",
@@ -6830,6 +7389,11 @@
     "source": "A signal synced two-way with the textarea value.",
     "translation": "textareaの値と双方向に同期されるシグナルです。",
     "where": ["props: Field.Textarea bind:value"]
+  },
+  "ab02e51da7b8e8a6": {
+    "source": "Wraps the parts and manages value, open state, locale formatting/parsing, and Calendar bridging.",
+    "translation": "各パーツをラップし、値、開閉状態、ロケールに応じたフォーマット／パース、およびCalendarとの連携を管理します。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "ab17a866920b6f56": {
     "source": "CSS variables",
@@ -6855,6 +7419,11 @@
     "source": "A signal holding the current 0-based step index (controlled).",
     "translation": "現在の0始まりステップインデックスを保持するシグナル（制御時）です。",
     "where": ["props: Steps.Root bind:step"]
+  },
+  "abb6bf0dcbf329b0": {
+    "source": "Set <x0/> (BCP 47 tag) and optional <x1/> to localize input formatting, parsing, and calendar labels.",
+    "translation": "<x0/>（BCP 47タグ）と任意の<x1/>を設定して、入力フォーマット、解析、カレンダーラベルをローカライズします。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "abb7eaf8f52094e6": {
     "source": "Called when the current page changes.",
@@ -7001,6 +7570,11 @@
     "translation": "同時に押すことができる項目の数です。\n- <x0/>: 0個または1個の項目\n- <x1/>: 任意の数の項目",
     "where": ["props: ToggleGroup.Root type"]
   },
+  "b1609ce72e025bd7": {
+    "source": "Groups the month heading and previous/next navigation triggers.",
+    "translation": "月の見出しと前／次のナビゲーショントリガーをグループ化します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "b1823e5d9ab74bb4": {
     "source": "Whether a pointer down outside the dialog (on its backdrop) closes it.",
     "translation": "ダイアログの外側（バックドロップ上）でポインターダウンしたときに閉じるかどうかです。",
@@ -7087,6 +7661,11 @@
     "translation": "親要素がフォーカスを管理する場合は<x0/>を設定してください。すると項目は<x1/>や矢印キーハンドラーなしでレンダリングされ、各項目が通常のタブストップになります。<x2>Toolbar</x2>の内部ではこれを設定する必要はありません。項目は自動的にツールバーに参加し、ツールバーがすべての項目間でフォーカスを移動します。",
     "where": ["src/routes/(en)/(docs)/components/toggle-group/index.mdx"]
   },
+  "b3215d5427570c92": {
+    "source": "Present when disabled or at <x0/>",
+    "translation": "無効時、または<x0/>に達している場合に付与されます。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "b33476b32f5f0382": {
     "source": "Called when the loading status of the image changes.",
     "translation": "画像の読み込みステータスが変更されたときに呼び出されます。",
@@ -7097,10 +7676,20 @@
     "translation": "<x0/>はトグルを無効にします。",
     "where": ["src/routes/(en)/(docs)/components/toggle/index.mdx"]
   },
+  "b34f17f02ecf0307": {
+    "source": "Heading",
+    "translation": "Heading",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "b36548cadb5783fc": {
     "source": "Drawer",
     "translation": "Drawer",
     "where": ["src/routes/(en)/(docs)/components/drawer/index.mdx"]
+  },
+  "b37252665d114b39": {
+    "source": "Optional button that closes the calendar dialog and restores focus to <x0/>. Supports <x1/>.",
+    "translation": "カレンダーダイアログを閉じ、<x0/>にフォーカスを戻す任意のボタンです。<x1/>に対応しています。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "b3cff52aacd527b3": {
     "source": "Guides users through a multi-step workflow with linear and non-linear navigation.",
@@ -7172,6 +7761,14 @@
     "translation": "グループとループ",
     "where": ["src/routes/(en)/(docs)/components/listbox/index.mdx"]
   },
+  "b5e447ddca708107": {
+    "source": "Range Selection",
+    "translation": "範囲選択",
+    "where": [
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx"
+    ]
+  },
   "b605350bc0020952": {
     "source": "Introduction",
     "translation": "イントロダクション",
@@ -7186,6 +7783,11 @@
     "source": "The Content gets inline <x0/>, <x1/> and <x2/> while it is open. Set <x3/> only on <x4/>, since on the Content itself it would override the browser's <x5/> of the closed popover.",
     "translation": "Contentには、開いている間インラインで<x0/>、<x1/>、および<x2/>が付与されます。Content自体に設定すると閉じているポップオーバーのブラウザーによる<x5/>を上書きしてしまうため、<x3/>は<x4/>にのみ設定してください。",
     "where": ["src/routes/(en)/(docs)/components/menu/index.mdx"]
+  },
+  "b622bbeb26d74ab3": {
+    "source": "Calendar follows the date grid keyboard and ARIA model from the <x0>Date Picker Dialog WAI-ARIA design pattern</x0>.",
+    "translation": "Calendarは<x0>Date Picker DialogのWAI-ARIAデザインパターン</x0>における日付グリッドのキーボードおよびARIAモデルに準拠しています。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "b6287f52aa8dc1e9": {
     "source": "The Content gets inline <x0/>, <x1/> and <x2/> while it is open. Set <x3/> (for example <x4/>) only on <x5/>: on the Content itself, it would override the browser's <x6/> of the closed popover.",
@@ -7297,6 +7899,11 @@
     "translation": "Uncontrolled：初期値",
     "where": ["src/routes/(en)/(docs)/overview/controlled-uncontrolled/index.mdx"]
   },
+  "b91d2e21b884175e": {
+    "source": "The ISO date string (<x0/>)",
+    "translation": "ISO日付文字列（<x0/>）",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "b92c5b5b58ddfd4b": {
     "source": "Hide code",
     "translation": "コードを非表示",
@@ -7318,6 +7925,7 @@
     "where": [
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/pin-input/index.mdx",
       "src/routes/(en)/(docs)/components/radio-group/index.mdx",
@@ -7351,7 +7959,10 @@
   "ba5caa4285a84d88": {
     "source": "Header",
     "translation": "Header",
-    "where": ["src/routes/(en)/(docs)/components/accordion/index.mdx"]
+    "where": [
+      "src/routes/(en)/(docs)/components/accordion/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx"
+    ]
   },
   "ba5db04c17e613ba": {
     "source": "Marks the input as required. Inside a Field, the Field's <x0/> also applies.",
@@ -7372,6 +7983,16 @@
     "source": "Shows or hides the content.",
     "translation": "コンテンツを表示または非表示にします。",
     "where": ["src/routes/(en)/(docs)/components/accordion/index.mdx"]
+  },
+  "bac5b3dd9319f6cf": {
+    "source": "Whether clicking outside closes the calendar dialog.",
+    "translation": "外側をクリックしたときにカレンダーダイアログを閉じるかどうかを指定します。",
+    "where": ["props: DatePicker.Content closeOnOutsideClick"]
+  },
+  "bacf64571c39a962": {
+    "source": "Whether to flip and shift the dialog to stay within the viewport.",
+    "translation": "ビューポート内に収まるようにダイアログを反転およびシフトするかどうかを指定します。",
+    "where": ["props: DatePicker.Content avoidCollisions"]
   },
   "bb07c00f106e0d78": {
     "source": "ItemInput",
@@ -7398,6 +8019,16 @@
     "translation": "コンテンツのセクションを表示または非表示にするボタンです。",
     "where": ["src/routes/(en)/(docs)/components/collapsible/index.mdx"]
   },
+  "bb55f54fd8e38444": {
+    "source": "Whether the date picker is in an invalid state.",
+    "translation": "日付ピッカーが不正な状態かどうかを指定します。",
+    "where": ["props: DatePicker.Root invalid"]
+  },
+  "bb8b33ba4868e81b": {
+    "source": "Minimum selectable ISO date string (<x0/>), inclusive.",
+    "translation": "選択可能な最小のISO日付文字列（<x0/>）です（この値を含む）。",
+    "where": ["props: Calendar.Root min", "props: DatePicker.Root min"]
+  },
   "bb9a52057944ea1a": {
     "source": "No props of its own.",
     "translation": "独自のpropsはありません。",
@@ -7413,10 +8044,38 @@
     "translation": "サイト階層における現在のページへのパスです。",
     "where": ["src/routes/(en)/(docs)/components/breadcrumb/index.mdx"]
   },
+  "bbd4d11a1f4c2a10": {
+    "source": "Number of consecutive months displayed side by side.",
+    "translation": "並べて表示する連続した月の数です。",
+    "where": ["props: Calendar.Root numberOfMonths"]
+  },
   "bc1c67e64f75babc": {
     "source": "The values of the branch items expanded initially (uncontrolled).",
     "translation": "初期状態で展開されているブランチアイテムの値です（非制御）。",
     "where": ["props: TreeView.Root defaultExpandedValue"]
+  },
+  "bc6c883a6b4e3f07": {
+    "source": "Called when the selected date changes in single mode.",
+    "translation": "singleモードで選択された日付が変更されたときに呼び出されます。",
+    "where": ["props: Calendar.Root onValueChange$", "props: DatePicker.Root onValueChange$"]
+  },
+  "bcafdf5c83b79d0e": {
+    "source": "Called when the focused date changes.",
+    "translation": "フォーカスされた日付が変更されたときに呼び出されます。",
+    "where": [
+      "props: Calendar.Root onFocusedDateChange$",
+      "props: DatePicker.Root onFocusedDateChange$"
+    ]
+  },
+  "bd13b55067b919fb": {
+    "source": "<x0/> uses roving <x1/> so the entire grid is a single Tab stop, provides a localized full date <x2/>, marks today with <x3/>, and keeps unavailable or out-of-bounds days focusable with <x4/> so screen readers can announce them.",
+    "translation": "<x0/>はroving <x1/>を使用してグリッド全体を1つのTabストップにし、ローカライズされた完全な日付の<x2/>を提供して、今日の日付を<x3/>でマークします。また、スクリーンリーダーで読み上げられるよう、選択不可または範囲外の日付にも<x4/>を設定してフォーカス可能な状態を維持します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
+  "bd764947adefdb55": {
+    "source": "Dates are represented as ISO 8601 calendar date strings (<x0/>) or <x1/> when unset. Range mode uses <x2/>.",
+    "translation": "日付はISO 8601カレンダー日付文字列（<x0/>）、または未設定の場合は<x1/>で表されます。範囲選択モードでは<x2/>を使用します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "bdac42e1203e7822": {
     "source": "A signal with the edit mode state (controlled).",
@@ -7427,6 +8086,11 @@
     "source": "Called when the menu opens or closes by a user interaction.",
     "translation": "ユーザー操作によってメニューが開閉されたときに呼び出されます。",
     "where": ["props: Menu.Root onOpenChange$"]
+  },
+  "bdcf88cdfb699786": {
+    "source": "Composing with Calendar",
+    "translation": "Calendarとの組み合わせ",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "bdf30df2341bd777": {
     "source": "The card has no role and is not referenced from the link, and focus never moves into it. Do not put information or actions only in the card: keyboard and screen reader users reach them on the linked page.",
@@ -7739,11 +8403,13 @@
       "src/routes/(en)/(docs)/components/alert/index.mdx",
       "src/routes/(en)/(docs)/components/avatar/index.mdx",
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/clipboard/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
       "src/routes/(en)/(docs)/components/context-menu/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
@@ -7799,20 +8465,45 @@
     "translation": "<x0/>は<x1/>をレンダリングし、<x2/>が<x3/>でそれを参照します。ツールチップは説明であるため、アイコンのみのTriggerには別途<x4/>が必要です。",
     "where": ["src/routes/(en)/(docs)/components/tooltip/index.mdx"]
   },
+  "c484ec42bdc1e2f8": {
+    "source": "Overrides the generated IDs of the date picker parts. Inside a Field, the Field's ids apply.",
+    "translation": "日付ピッカーの各パーツで生成されるIDを上書きします。Field内ではFieldのidsが適用されます。",
+    "where": ["props: DatePicker.Root ids"]
+  },
   "c49b7db5f2c02459": {
     "source": "<x0/> renders <x1/> with an <x2/> perpendicular to the toolbar.",
     "translation": "<x0/>は、ツールバーに垂直な<x2/>を持つ<x1/>をレンダリングします。",
     "where": ["src/routes/(en)/(docs)/components/toolbar/index.mdx"]
+  },
+  "c4a2c3cf2893f51e": {
+    "source": "When rendered inside <x1><x0/></x1>, <x2/> connects automatically to the enclosing <x3/> without duplicating props.",
+    "translation": "<x1><x0/></x1>の内部でレンダリングされた場合、<x2/>はpropsを重複させることなく、囲んでいる<x3/>に自動的に接続されます。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "c4c8e0946547a8ee": {
     "source": "<x0/> lets any number of items be pressed at once.",
     "translation": "<x0/>を指定すると、任意の数の項目を同時に押された状態にできます。",
     "where": ["src/routes/(en)/(docs)/components/toggle-group/index.mdx"]
   },
+  "c552eb2c41b2e6a3": {
+    "source": "Selects the focused date.",
+    "translation": "フォーカスされている日付を選択します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
+  "c557f04cde98d851": {
+    "source": "Returns <x0/> when the given ISO date string cannot be selected (still keyboard-focusable).",
+    "translation": "指定されたISO日付文字列が選択できない場合に<x0/>を返します（キーボードフォーカスは引き続き可能です）。",
+    "where": ["props: Calendar.Root isDateUnavailable$"]
+  },
   "c562348e0a38fd04": {
     "source": "A decorative required marker (<x0/>). Rendered only while the Root is <x1/>.",
     "translation": "装飾用の必須マーカー（<x0/>）です。Rootが<x1/>の場合にのみレンダリングされます。",
     "where": ["src/routes/(en)/(docs)/components/field/index.mdx"]
+  },
+  "c57bfc1717851dec": {
+    "source": "Wraps the calendar and holds selection, focus, visible month, locale, and bounds state.",
+    "translation": "カレンダーをラップし、選択、フォーカス、表示月、ロケール、および範囲境界の状態を保持します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "c59172677bef3885": {
     "source": "The focused item is the highlighted one: arrow keys, typeahead and the pointer move focus, so style it with <x0/>.",
@@ -7907,6 +8598,16 @@
     "translation": "コンポーネントは、ロールやARIA属性、キーボード操作、フォーカス管理、制御・非制御状態といった実装が難しい部分を担い、デザインの細部はすべて開発者に委ねます。",
     "where": ["src/routes/(en)/(docs)/overview/introduction/index.mdx"]
   },
+  "c7c747030952b483": {
+    "source": "Cancels an in-progress range selection when only the start date has been picked.",
+    "translation": "開始日のみが選択されている状態で、進行中の範囲選択をキャンセルします。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
+  "c7d0fd2b8bb6367b": {
+    "source": "<x0/> renders <x1/>, <x2/> (when <x3/> is <x4/>), <x5/>, and <x6/> pointing to <x7/> (or <x8/>).",
+    "translation": "<x0/>は<x1/>、<x2/>（<x3/>が<x4/>の場合）、<x5/>、および<x7/>（または<x8/>）を指す<x6/>をレンダリングします。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "c80ee4abf0d97afb": {
     "source": "Only one item is in the tab sequence (<x0/> when <x1/>, or item <x2/> when <x3/>), or none when <x4/>. <x5/> keeps items focusable.",
     "translation": "Tab順序に含まれるのは1つのアイテムのみ（<x1/>の場合は<x0/>、<x3/>の場合はアイテム<x2/>）、<x4/>の場合は0個になります。<x5/>の場合はアイテムがフォーカス可能に保たれます。",
@@ -7966,6 +8667,11 @@
     "translation": "コードを表示",
     "where": ["src/components/demo/demo-code.tsx"]
   },
+  "c9f42d3f913538fb": {
+    "source": "<x0/>: adds or subtracts months from <x1/>.",
+    "translation": "<x0/>：<x1/>に対して月を加算または減算します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "c9fe2625c5efa90e": {
     "source": "<x0>Components</x0>: browse all components.",
     "translation": "<x0>コンポーネント</x0>：すべてのコンポーネントを参照します。",
@@ -7992,6 +8698,11 @@
     "translation": "Collapsibleを開くボタンや保存・復元する値など、ページの他の部分が状態を読み取ったり変更したりする場合は<x0>controlled</x0>を使用します。",
     "where": ["src/routes/(en)/(docs)/overview/controlled-uncontrolled/index.mdx"]
   },
+  "ca3dc612f47e3913": {
+    "source": "Locale",
+    "translation": "ロケール",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "ca4067071fcf6185": {
     "source": "Selection",
     "translation": "選択",
@@ -8007,6 +8718,16 @@
     "translation": "バリデーションとフォーム対応を備えた、ファイル選択およびドロップ用コントロールです。",
     "where": ["src/routes/(en)/(docs)/components/file-upload/index.mdx"]
   },
+  "cac271359735c31b": {
+    "source": "Date Picker follows the <x0>Date Picker Dialog WAI-ARIA design pattern</x0>.",
+    "translation": "Date Pickerは<x0>Date Picker DialogのWAI-ARIAデザインパターン</x0>に準拠しています。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
+  "cb20a9bf9c2316ca": {
+    "source": "<x0/> outputs <x1/>, <x2/>, and <x3/> pointing to <x4/>.",
+    "translation": "<x0/>は<x1/>、<x2/>、および<x4/>を指す<x3/>を出力します。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "cb2aeb3a83022f7c": {
     "source": "Whether typing highlights the first item, so Enter selects it.",
     "translation": "入力時に最初のアイテムをハイライトし、Enterで選択できるようにするかどうかです。",
@@ -8016,6 +8737,11 @@
     "source": "Parses, clamps (if <x0/> is true), commits, and formats the input value.",
     "translation": "入力値をパースし、（<x0/>がtrueの場合は）クランプして、確定およびフォーマットします。",
     "where": ["src/routes/(en)/(docs)/components/number-input/index.mdx"]
+  },
+  "cb4c537262813d47": {
+    "source": "Moves focus to the same day of the previous / next week.",
+    "translation": "フォーカスを前週／翌週の同じ曜日に移動します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "cb53ae090d4e06cc": {
     "source": "The <x0/>, when set",
@@ -8027,6 +8753,11 @@
       "src/routes/(en)/(docs)/components/select/index.mdx",
       "src/routes/(en)/(docs)/components/tree-view/index.mdx"
     ]
+  },
+  "cb5a2ddffa702ef7": {
+    "source": "Editable text input that formats and parses locale dates and ISO <x0/> strings.",
+    "translation": "ロケール形式の日付およびISO <x0/>文字列をフォーマットおよびパースする編集可能なテキスト入力です。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "cb627b3efdc80469": {
     "source": "Individual packages keep the components you don't use out of your dependencies. This is handy when you combine leve-ui with another component library.",
@@ -8048,6 +8779,11 @@
     "translation": "<x0/>と<x1/>は<x4/>付きの<x2/> / <x3/>をレンダリングします。<x5/>は<x6/>をレンダリングします。<x7/>で名前を付けるか、ラベル付きの<x8/>内に配置してください。<x10/>が状態を伝えるため、<x9/>は支援技術からは隠されます。",
     "where": ["src/routes/(en)/(docs)/components/menu/index.mdx"]
   },
+  "cb9b08ff28be2b0d": {
+    "source": "Maximum selectable ISO date string (<x0/>), inclusive.",
+    "translation": "選択可能な最大のISO日付文字列（<x0/>）です（この値を含む）。",
+    "where": ["props: Calendar.Root max", "props: DatePicker.Root max"]
+  },
   "cbc196c9312d767d": {
     "source": "One pair of a header and its content, identified by <x0/>.",
     "translation": "<x0/>によって識別される、ヘッダーとコンテンツの1つのペアです。",
@@ -8062,6 +8798,11 @@
     "source": "Then style the parts. The state is exposed as <x0/>:",
     "translation": "次に、パーツをスタイリングします。状態は<x0/>として公開されます：",
     "where": ["src/routes/(en)/(docs)/overview/getting-started/index.mdx"]
+  },
+  "cbfe786ddcd30bac": {
+    "source": "Optional. Clears the selected date or range. Hidden automatically when empty.",
+    "translation": "任意。選択された日付または範囲をクリアします。空の場合は自動的に非表示になります。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "cc37501766981893": {
     "source": "<x0/> is hidden from assistive technologies with <x1/>.",
@@ -8112,6 +8853,11 @@
     "translation": "ダイアログが初期状態で開いているかどうかです（非制御）。<x0/>はクライアント側で実行されるため、ページのレジューム時にダイアログが開きます。",
     "where": ["props: Dialog.Root defaultOpen"]
   },
+  "ccbe7c28a8ac23b4": {
+    "source": "Present when outside the displayed month",
+    "translation": "表示中の月以外の日付に付与されます。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "cd4eaa271d97af76": {
     "source": "A decorative separator between items, such as <x0/> or an icon. Hidden from assistive technologies.",
     "translation": "項目間の<x0/>やアイコンなどの装飾的な区切りです。支援技術からは非表示になります。",
@@ -8122,6 +8868,7 @@
     "translation": "ClearTrigger",
     "where": [
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/tags-input/index.mdx"
     ]
   },
@@ -8323,6 +9070,11 @@
     "translation": "マルチサムスライダーでは、<x0/>と<x1/>は隣接するサムの境界と<x2/>を動的に反映します。",
     "where": ["src/routes/(en)/(docs)/components/slider/index.mdx"]
   },
+  "d1e27f15fa59a6cc": {
+    "source": "GridBody",
+    "translation": "GridBody",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "d1ef71d9d0767104": {
     "source": "How a tab is selected.\n- <x0/>: selected when it receives focus\n- <x1/>: focus moves only; Enter or Space selects",
     "translation": "タブの選択方法です。\n- <x0/>: フォーカスを受け取ったときに選択されます\n- <x1/>: フォーカスのみ移動し、EnterまたはSpaceで選択されます",
@@ -8343,6 +9095,11 @@
     "translation": "すべてのスロットが埋まったときに、結合されたPIN文字列を引数として呼び出されます。",
     "where": ["props: PinInput.Root onComplete$"]
   },
+  "d28e4fd64daf9ade": {
+    "source": "Whether completing a date or range selection automatically closes the calendar dialog.",
+    "translation": "日付または範囲の選択を完了したときにカレンダーダイアログを自動的に閉じるかどうかを指定します。",
+    "where": ["props: DatePicker.Root closeOnSelect"]
+  },
   "d3368cbffe23c98d": {
     "source": "Accessibility",
     "translation": "アクセシビリティ",
@@ -8352,11 +9109,13 @@
       "src/routes/(en)/(docs)/components/alert/index.mdx",
       "src/routes/(en)/(docs)/components/avatar/index.mdx",
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/clipboard/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
       "src/routes/(en)/(docs)/components/context-menu/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
@@ -8442,6 +9201,11 @@
     "translation": "複数行",
     "where": ["src/routes/(en)/(docs)/components/editable/index.mdx"]
   },
+  "d403b4b995ebe691": {
+    "source": "Opening the dialog moves initial focus directly to the calendar's active day cell (<x0/>), traps Tab / Shift+Tab focus inside the dialog when <x1/> is <x2/>, and restores focus to <x3/> when closed by Escape or date selection.",
+    "translation": "ダイアログを開くと初期フォーカスがカレンダーのアクティブな日付セル（<x0/>）に直接移動し、<x1/>が<x2/>の場合はダイアログ内でTab / Shift+Tabのフォーカスをトラップし、Escapeまたは日付選択によって閉じられると<x3/>にフォーカスが戻ります。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "d4150462f74b7021": {
     "source": "<x0/> renders <x1/>, <x2/>, <x3/> and <x4/>. Focus stays in the input, and <x5/> points to the highlighted option.",
     "translation": "<x0/>は<x1/>、<x2/>、<x3/>、および<x4/>をレンダリングします。フォーカスは入力欄に留まり、<x5/>がハイライトされたオプションを指します。",
@@ -8470,6 +9234,11 @@
     "translation": "数値を持つシグナル（制御）です。",
     "where": ["props: NumberInput.Root bind:value"]
   },
+  "d4e4582b0483a75e": {
+    "source": "In range mode, submit only the start date (<x0/>) or end date (<x1/>). When omitted in range mode, submits <x2/> (or the start date if incomplete).",
+    "translation": "rangeモードで、開始日（<x0/>）または終了日（<x1/>）のみを送信します。rangeモードで省略された場合は、<x2/>（未完了の場合は開始日）を送信します。",
+    "where": ["props: DatePicker.HiddenInput index"]
+  },
   "d51f73a415155f8e": {
     "source": "One rating unit (such as a star), with <x0/>.",
     "translation": "<x0/>を持つ1つの評価単位（星など）です。",
@@ -8495,6 +9264,16 @@
     "translation": "水平方向のみ。次／前の有効な項目にフォーカスを移動します。<x0/>が<x1/>の場合は折り返します。",
     "where": ["src/routes/(en)/(docs)/components/toggle-group/index.mdx"]
   },
+  "d5bbe0f3648c293f": {
+    "source": "Groups inputs and triggers and acts as the Floating UI anchor for <x0/>.",
+    "translation": "入力欄とトリガーをグループ化し、<x0/>のFloating UIアンカーとして機能します。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
+  "d5d0a30b517e3bea": {
+    "source": "Calendar",
+    "translation": "Calendar",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "d5db1eba726dd542": {
     "source": "Indeterminate",
     "translation": "不確定",
@@ -8502,6 +9281,11 @@
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/progress/index.mdx"
     ]
+  },
+  "d5db84d2c815b557": {
+    "source": "Set <x0/> and render two <x1/> parts with <x2/> and <x3/>.",
+    "translation": "<x0/>を設定し、<x2/>と<x3/>を指定した2つの<x1/>パーツをレンダリングします。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "d5eb0b35225af17b": {
     "source": "The final side after flipping: <x0/> \\| <x1/> \\| <x2/> \\| <x3/>",
@@ -8527,6 +9311,11 @@
     "source": "The label of the input, also the name of the listbox.",
     "translation": "入力のラベルであり、リストボックスの名前でもあります。",
     "where": ["src/routes/(en)/(docs)/components/combobox/index.mdx"]
+  },
+  "d6613fbebe9f00d8": {
+    "source": "Complies with the <x0>Date Picker Dialog WAI-ARIA design pattern</x0>.",
+    "translation": "<x0>Date Picker Dialog WAI-ARIAデザインパターン</x0>に準拠しています。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "d6e8c303bd7e5709": {
     "source": "An input where the user selects a value or range from within a given range.",
@@ -8558,6 +9347,11 @@
     "translation": "<x0/>は<x1/>および<x2/>をレンダリングするため、読み上げられず、リスト項目としてもカウントされません。",
     "where": ["src/routes/(en)/(docs)/components/breadcrumb/index.mdx"]
   },
+  "d7beff95fe9e3dd8": {
+    "source": "Moves backward by one month (<x0/>) or one year (<x1/>).",
+    "translation": "1か月前（<x0/>）または1年前（<x1/>）に移動します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "d7bf9ba9778f47a7": {
     "source": "Displays the file name (renders <x0/> automatically).",
     "translation": "ファイル名を表示します（<x0/>を自動的にレンダリングします）。",
@@ -8567,6 +9361,11 @@
     "source": "Whether to select all text in the input when entering edit mode.",
     "translation": "編集モードに入るときに入力内のすべてのテキストを選択するかどうかを指定します。",
     "where": ["props: Editable.Root selectOnFocus"]
+  },
+  "d81a4163e8f515b5": {
+    "source": "Controlled selected ISO date string (<x0/>) signal in single mode.",
+    "translation": "singleモードにおける制御された選択済みISO日付文字列（<x0/>）シグナルです。",
+    "where": ["props: Calendar.Root bind:value", "props: DatePicker.Root bind:value"]
   },
   "d8222d32399e064b": {
     "source": "Copy install command",
@@ -8611,6 +9410,11 @@
     "translation": "コントロールとアイテム",
     "where": ["src/routes/(en)/(docs)/overview/styling/index.mdx"]
   },
+  "d93c9191789618cb": {
+    "source": "Place <x0/> inside <x1/>. <x2/> shares its selection mode, value, range value, focused date, bounds, unavailable check, locale, <x3/>, disabled/readOnly state, and close-on-select handler through a shared context so you do not have to pass those props twice.",
+    "translation": "<x1/>内に<x0/>を配置します。<x2/>は選択モード、値、範囲値、フォーカスされた日付、境界、選択不可チェック、ロケール、<x3/>、disabled/readOnly状態、選択時に閉じるハンドラーを共有コンテキスト経由で共有するため、これらのpropsを二重に渡す必要はありません。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "d96a9b2b41276a3d": {
     "source": "Shows the value text (by default, the percentage).",
     "translation": "値のテキストを表示します（デフォルトではパーセンテージ）。",
@@ -8623,6 +9427,11 @@
     "source": "Its text content is its accessible name. For an icon-only toggle, pass <x0/> and hide the icon with <x1/>.",
     "translation": "テキストコンテンツがアクセシブルネームになります。アイコンのみのトグルの場合は、<x0/>を渡し、アイコンを<x1/>で非表示にします。",
     "where": ["src/routes/(en)/(docs)/components/toggle/index.mdx"]
+  },
+  "d9a64f1cff507836": {
+    "source": "Custom controls without a native input element — including Switch, Checkbox, Radio Group, Select, Combobox, Date Picker, Slider, Rating Group, Pin Input, Tags Input, and File Upload — are built from elements such as <x0/> or <x1/>-based widgets so that you can style their inner parts. These elements do not take part in native forms by themselves. Add the <x2/> part so that the control submits values in <x3/>, participates in native <x4/> validation, and resets back to the initial value on native <x5/> reset:",
+    "translation": "Switch、Checkbox、Radio Group、Select、Combobox、Date Picker、Slider、Rating Group、Pin Input、Tags Input、File Uploadなど、ネイティブのinput要素を持たないカスタムコントロールは、内部パーツをスタイリングできるよう<x0/>や<x1/>ベースのウィジェットなどの要素から構築されています。これらの要素は単体ではネイティブフォームに参加しません。<x2/>パーツを追加することで、コントロールが<x3/>で値を送信し、ネイティブの<x4/>バリデーションに参加し、ネイティブの<x5/>リセット時に初期値へ戻るようになります：",
+    "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
   },
   "d9e0b6d5e147e35c": {
     "source": "The text used by typeahead, when the item's text content is not suitable.",
@@ -8773,6 +9582,11 @@
     "translation": "ポップオーバーにはWAI-ARIA APGパターンが存在しません。Popoverはボタンに紐付いた非モーダルダイアログであり、ページ自体は操作可能なまま維持され、ユーザーが他の操作へ移ると閉じます。",
     "where": ["src/routes/(en)/(docs)/components/popover/index.mdx"]
   },
+  "de4abfda4c05c251": {
+    "source": "Moves focus to the same day in the previous / next year.",
+    "translation": "フォーカスを前年／翌年の同じ日に移動します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "de7a7ca706ec284b": {
     "source": "With <x0/>, any number of items can be open at once.",
     "translation": "<x0/>を指定すると、任意の数のアイテムを同時に開くことができます。",
@@ -8818,6 +9632,14 @@
     "translation": "<x0/>のソース",
     "where": ["src/components/demo/demo-code.tsx"]
   },
+  "dfc600397f1f0108": {
+    "source": "Unavailable Dates",
+    "translation": "選択不可の日付",
+    "where": [
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx"
+    ]
+  },
   "dfdfea129c39445f": {
     "source": "The current value. Exposes the percentage as a CSS variable.",
     "translation": "現在の値です。パーセンテージをCSS変数として公開します。",
@@ -8843,6 +9665,11 @@
       "src/routes/(en)/(docs)/components/pagination/index.mdx",
       "src/routes/(en)/(docs)/components/steps/index.mdx"
     ]
+  },
+  "e06f7315cae63129": {
+    "source": "Set <x0/> and <x1/> to pick a start and end date. Hovering or moving focus previews the range, and pressing Escape cancels an incomplete selection.",
+    "translation": "<x0/>と<x1/>を設定して開始日と終了日を選択します。ホバーやフォーカスの移動で範囲がプレビューされ、Escapeを押すと未完了の選択がキャンセルされます。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "e08e5f4d68faf6c3": {
     "source": "Disabled items use the native <x0/> attribute, so they are not focusable.",
@@ -8877,11 +9704,13 @@
       "src/routes/(en)/(docs)/components/alert/index.mdx",
       "src/routes/(en)/(docs)/components/avatar/index.mdx",
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/clipboard/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
       "src/routes/(en)/(docs)/components/context-menu/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
@@ -8951,6 +9780,11 @@
     "translation": "たとえば「すべて選択」チェックボックスのように、チェック状態は<x0/>にすることもできます。このデモでは、<x1/>と<x2/>で状態を制御しています。",
     "where": ["src/routes/(en)/(docs)/components/checkbox/index.mdx"]
   },
+  "e23d9ab9be92b939": {
+    "source": "Add <x0/> to submit canonical ISO <x1/> values (or <x2/> / individual <x3/> and <x4/> fields in range mode) and restore initial values on <x5/> reset.",
+    "translation": "<x0/>を追加すると、正規のISO<x1/>値（範囲モードでは<x2/>、または個別の<x3/>および<x4/>フィールド）を送信し、<x5/>リセット時に初期値を復元できます。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "e25ace5539c6824c": {
     "source": "leve-ui is a library of accessible, unstyled UI components for Qwik that follow the WAI-ARIA Authoring Practices. Bring your own styles.",
     "translation": "leve-uiは、WAI-ARIA Authoring Practicesに準拠したアクセシブルでスタイル未適用のQwik向けUIコンポーネントライブラリです。スタイルは自由に用意できます。",
@@ -8991,6 +9825,11 @@
     "translation": "<x0/>を指定すると、入力にフォーカス可能なまま、編集とステップ操作が無効になります。",
     "where": ["src/routes/(en)/(docs)/components/number-input/index.mdx"]
   },
+  "e3113b72ad6a744f": {
+    "source": "Override the first day of the week (<x0/> = Sunday through <x1/> = Saturday).",
+    "translation": "週の最初の曜日を上書きします（<x0/> = 日曜日から<x1/> = 土曜日まで）。",
+    "where": ["props: Calendar.Root weekStartsOn", "props: DatePicker.Root weekStartsOn"]
+  },
   "e32b8be3596a9053": {
     "source": "<x0/> on the Root disables every item.",
     "translation": "Rootの<x0/>はすべてのアイテムを無効化します。",
@@ -9021,6 +9860,7 @@
     "translation": "Fieldとの連携",
     "where": [
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
       "src/routes/(en)/(docs)/components/file-upload/index.mdx",
       "src/routes/(en)/(docs)/components/number-input/index.mdx",
@@ -9088,6 +9928,11 @@
     "translation": "変数",
     "where": ["src/routes/(en)/(docs)/overview/styling/index.mdx"]
   },
+  "e58ac1dc2b6912a7": {
+    "source": "Navigates dates inside the calendar grid (see <x0>Calendar</x0>).",
+    "translation": "カレンダーグリッド内の日付を移動します（<x0>Calendar</x0>を参照）。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "e5e984a6a274e8ce": {
     "source": "Called when the draft value is committed.",
     "translation": "下書きの値が確定されたときに呼び出されます。",
@@ -9098,6 +9943,19 @@
     "translation": "ユーザーがチェック状態を変更したときに呼び出されます。",
     "where": ["props: Checkbox.Root onCheckedChange$"]
   },
+  "e66975edd036d8a5": {
+    "source": "Whether pressing Escape closes the calendar dialog.",
+    "translation": "Escapeキーを押したときにカレンダーダイアログを閉じるかどうかを指定します。",
+    "where": ["props: DatePicker.Content closeOnEscape"]
+  },
+  "e67b32a4a9e527e0": {
+    "source": "Min and Max Bounds",
+    "translation": "最小値と最大値の境界",
+    "where": [
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx"
+    ]
+  },
   "e68ee04dff59551b": {
     "source": "Examples",
     "translation": "使用例",
@@ -9106,10 +9964,12 @@
       "src/routes/(en)/(docs)/components/alert/index.mdx",
       "src/routes/(en)/(docs)/components/avatar/index.mdx",
       "src/routes/(en)/(docs)/components/breadcrumb/index.mdx",
+      "src/routes/(en)/(docs)/components/calendar/index.mdx",
       "src/routes/(en)/(docs)/components/checkbox/index.mdx",
       "src/routes/(en)/(docs)/components/clipboard/index.mdx",
       "src/routes/(en)/(docs)/components/collapsible/index.mdx",
       "src/routes/(en)/(docs)/components/combobox/index.mdx",
+      "src/routes/(en)/(docs)/components/date-picker/index.mdx",
       "src/routes/(en)/(docs)/components/dialog/index.mdx",
       "src/routes/(en)/(docs)/components/drawer/index.mdx",
       "src/routes/(en)/(docs)/components/editable/index.mdx",
@@ -9184,6 +10044,11 @@
     "translation": "<x0>Field</x0>、<x1>Fieldset</x1>、<x2>Checkbox</x2>、<x3>Switch</x3>、<x4>Radio Group</x4>、<x5>Select</x5>、<x6>Combobox</x6>、および<x7>すべてのコンポーネント</x7>：各コンポーネントのAPI。",
     "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
   },
+  "e7b02887b4769989": {
+    "source": "Pass <x0/> and <x1/> to restrict both typed dates and calendar navigation. Typing an out-of-bounds date reverts to the previous value on blur or Enter.",
+    "translation": "<x0/>と<x1/>を渡して、入力された日付とカレンダーのナビゲーションの両方を制限します。範囲外の日付を入力すると、blurまたはEnter時に以前の値に戻ります。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "e7b97a7802ae722a": {
     "source": "Label has no keyboard interaction.",
     "translation": "Labelにはキーボード操作はありません。",
@@ -9242,7 +10107,7 @@
   "e96b7c96c4c225f2": {
     "source": "Date Picker",
     "translation": "Date Picker",
-    "where": ["src/routes/(en)/index.tsx"]
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "e96ca4c0ea062a6c": {
     "source": "Classes and other attributes",
@@ -9253,6 +10118,11 @@
     "source": "What leve-ui handles",
     "translation": "leve-uiが処理すること",
     "where": ["src/routes/(en)/(docs)/overview/accessibility/index.mdx"]
+  },
+  "e970bb953e2d5f72": {
+    "source": "<x0/> / <x1/> (in Input)",
+    "translation": "<x0/> / <x1/>（Input内）",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "e978b00de465a271": {
     "source": "Search results",
@@ -9324,6 +10194,11 @@
     "translation": "1つのタブストップを持つ、ボタンやトグルなどのコントロールの行です。",
     "where": ["src/routes/(en)/(docs)/components/toolbar/index.mdx"]
   },
+  "ea66047aab094745": {
+    "source": "Initial focused ISO date string (<x0/>) inside the calendar (uncontrolled).",
+    "translation": "カレンダー内で最初にフォーカスされるISO日付文字列（<x0/>）です（非制御）。",
+    "where": ["props: DatePicker.Root defaultFocusedDate"]
+  },
   "ea6d5fadcc3337a8": {
     "source": "Menu follows the <x0>Menu Button WAI-ARIA design pattern</x0>.",
     "translation": "Menuは<x0>Menu Button WAI-ARIAデザインパターン</x0>に準拠しています。",
@@ -9374,10 +10249,20 @@
     "translation": "パーツをラップし、開閉状態を保持します。インライン要素であるため、ボタンの並びやテキスト内に自然に収まります。",
     "where": ["src/routes/(en)/(docs)/components/tooltip/index.mdx"]
   },
+  "ebd3262fa7681156": {
+    "source": "Height of <x0/>",
+    "translation": "<x0/>の高さ",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
   "ec31dbdddf863ec1": {
     "source": "Visually hidden native file input synchronized with accepted files.",
     "translation": "受け付けたファイルと同期する、視覚的に非表示のネイティブファイル入力です。",
     "where": ["src/routes/(en)/(docs)/components/file-upload/index.mdx"]
+  },
+  "ec40a9c03eeb6800": {
+    "source": "<x0/> renders <x1/> labelled by <x2/> (<x3/>), and sets <x4/> in range mode.",
+    "translation": "<x0/>は<x2/>（<x3/>）でラベル付けされた<x1/>をレンダリングし、範囲選択モードでは<x4/>を設定します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "ec57cc24e0df90e1": {
     "source": "How far a toast must be swiped to close it, in px.",
@@ -9419,11 +10304,17 @@
     "translation": "このコンボボックスはフィルタリングを行いません。テキストに一致する項目をレンダリングしてください。<x0/>はテキストとその変更理由（<x1/>）を通知します。ユーザーが入力したときは<x2/>、それ以外のときは<x3/>、<x4/>、または<x5/>になります。<x6/>のときだけフィルタリングすることで、選択後に再び開いたときにリストボックスにすべての項目が表示されます。サーバーへのリクエストを含め、任意の方法でフィルタリングできます。",
     "where": ["src/routes/(en)/(docs)/components/combobox/index.mdx"]
   },
+  "ed02c38912df7707": {
+    "source": "A row of weekday headers or seven calendar days.",
+    "translation": "曜日ヘッダーまたは7日間のカレンダー日付の行です。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "ed03580b69c2c0ab": {
     "source": "The alignment along that side.",
     "translation": "その側に沿った配置です。",
     "where": [
       "props: Combobox.Content align",
+      "props: DatePicker.Content align",
       "props: HoverCard.Content align",
       "props: Menu.Content align",
       "props: Menu.SubContent align",
@@ -9444,6 +10335,16 @@
       "src/routes/(en)/(docs)/components/meter/index.mdx",
       "src/routes/(en)/(docs)/components/progress/index.mdx"
     ]
+  },
+  "ed1d3feda74f0e50": {
+    "source": "Inside a <x1><x0/></x1>, <x2/> inherits the Field's id, label, description, error message, <x3/>, <x4/>, <x5/>, and <x6/> state.",
+    "translation": "<x1><x0/></x1>の内部では、<x2/>はFieldのid、ラベル、説明、エラーメッセージ、<x3/>、<x4/>、<x5/>、および<x6/>の状態を継承します。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
+  },
+  "ed209ee90479c59b": {
+    "source": "Opens the calendar dialog and focuses the active day cell.",
+    "translation": "カレンダーダイアログを開き、アクティブな日付セルにフォーカスを移動します。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "ed73b1e24a02c8d9": {
     "source": "A signal with the pressed state (controlled).",
@@ -9570,6 +10471,8 @@
     "translation": "<x0/>の代わりにレンダリングする要素またはコンポーネントです。コンポーネントは受け取ったpropsを1つの要素にスプレッドする必要があります。",
     "where": [
       "props: Breadcrumb.Link as",
+      "props: DatePicker.Close as",
+      "props: DatePicker.Trigger as",
       "props: Dialog.Close as",
       "props: Dialog.Trigger as",
       "props: Drawer.Close as",
@@ -9597,11 +10500,6 @@
     "source": "On a focused element in the area, opens the menu and focuses the first item.",
     "translation": "領域内のフォーカスされた要素でメニューを開き、最初の項目にフォーカスを移します。",
     "where": ["src/routes/(en)/(docs)/components/context-menu/index.mdx"]
-  },
-  "efcf45ca8445a4c5": {
-    "source": "Larger components: Date Input, Date Picker, Tour, Color Picker and Scroll Area.",
-    "translation": "より大規模なコンポーネント：Date Input、Date Picker、Tour、Color Picker、Scroll Area。",
-    "where": ["src/routes/(en)/(docs)/overview/roadmap/index.mdx"]
   },
   "eff3c909df92c60c": {
     "source": "When <x0/> is <x1/>, moves focus to the next or previous trigger.",
@@ -9702,6 +10600,11 @@
     "source": "All components in leve-ui.",
     "translation": "leve-uiのすべてのコンポーネントです。",
     "where": ["src/routes/(en)/(docs)/components/index.mdx"]
+  },
+  "f1fc3d2fe2a5faec": {
+    "source": "Wrap <x0/> inside <x2><x1/></x2> to wire labels, descriptions, error messages, and validation states automatically.",
+    "translation": "<x2><x1/></x2>で<x0/>をラップすると、ラベル、説明、エラーメッセージ、バリデーション状態が自動的に連携されます。",
+    "where": ["src/routes/(en)/(docs)/components/date-picker/index.mdx"]
   },
   "f2853be87fe4fb4b": {
     "source": "Opens the native file picker.",
@@ -9809,6 +10712,11 @@
       "src/routes/(en)/(docs)/overview/forms/index.mdx"
     ]
   },
+  "f47af43cb220bcec": {
+    "source": "Set <x0/> and <x1/> to render multiple consecutive months with a stable height. Pass <x2/> and <x3/> to <x4/> and <x5/>.",
+    "translation": "<x0/>と<x1/>を設定すると、安定した高さで連続した複数月をレンダリングできます。<x4/>と<x5/>には<x2/>および<x3/>を渡してください。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "f4815aee37d748da": {
     "source": "When <x0/> or <x1/> has an initial value, <x2/> resolves the matching option's text from the DOM on the client. Pass fallback text as children (for example, <x3/>) so the initial label renders during SSR before the client resolves it.",
     "translation": "<x0/>または<x1/>に初期値がある場合、<x2/>はクライアント側のDOMから一致する選択肢のテキストを解決します。クライアントが解決する前のSSR中に初期ラベルがレンダリングされるよう、フォールバックテキストを子要素として渡してください（例：<x3/>）。",
@@ -9848,6 +10756,11 @@
     "source": "Pure helper function that computes the sequence of page numbers and ellipsis items to render:",
     "translation": "レンダリングするページ番号と省略記号アイテムのシーケンスを計算する純粋なヘルパー関数です。",
     "where": ["src/routes/(en)/(docs)/components/pagination/index.mdx"]
+  },
+  "f56f9c11a16c34b4": {
+    "source": "Pass <x0/> and <x1/> ISO strings to constrain navigation and mark out-of-bounds days with <x2/> and <x3/>.",
+    "translation": "<x0/>と<x1/>のISO文字列を渡してナビゲーションを制限し、範囲外の日付に<x2/>と<x3/>を付与します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "f57c59f4f44cff8e": {
     "source": "Dimensions of the anchor/trigger element",
@@ -9947,6 +10860,11 @@
     "translation": "入力された文字で始まる次の項目にフォーカスを移動します。",
     "where": ["src/routes/(en)/(docs)/components/menu/index.mdx"]
   },
+  "f8610f4f1d583442": {
+    "source": "CellTrigger",
+    "translation": "CellTrigger",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
   "f8631aad4adaf6a1": {
     "source": "Uses native HTML <x0/> and <x1/> elements.",
     "translation": "ネイティブHTMLの<x0/>要素と<x1/>要素を使用します。",
@@ -10022,6 +10940,16 @@
     "translation": "ネイティブフォームの送信",
     "where": ["src/routes/(en)/(docs)/overview/forms/index.mdx"]
   },
+  "fa6a94b605521d22": {
+    "source": "Moves focus to the previous / next day (reversed in RTL).",
+    "translation": "フォーカスを前日／翌日に移動します（RTLでは逆方向）。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
+  },
+  "fa7044f6c147e95d": {
+    "source": "Initial selected ISO date string (<x0/>) in single mode (uncontrolled).",
+    "translation": "singleモードにおける初期選択のISO日付文字列（<x0/>）です（非制御）。",
+    "where": ["props: Calendar.Root defaultValue", "props: DatePicker.Root defaultValue"]
+  },
   "fa9dc8fefab8235f": {
     "source": "The content has the <x0/> attribute while the item is closed. It stays in the DOM so that the trigger's <x1/> keeps pointing to it.",
     "translation": "アイテムが閉じている間、コンテンツには<x0/>属性が付与されます。トリガーの<x1/>が引き続き参照できるように、DOM内には残ります。",
@@ -10087,6 +11015,11 @@
     "source": "Pass <x0/> and <x1/> (such as currency or percentage) to format and parse numbers with <x2/>.",
     "translation": "<x0/>と<x1/>（通貨やパーセンテージなど）を渡して、<x2/>で数値をフォーマットおよびパースします。",
     "where": ["src/routes/(en)/(docs)/components/number-input/index.mdx"]
+  },
+  "fb8b0fb447b43c3c": {
+    "source": "Moves focus to the first / last day of the current week.",
+    "translation": "フォーカスを現在の週の最初／最後の日に移動します。",
+    "where": ["src/routes/(en)/(docs)/components/calendar/index.mdx"]
   },
   "fc1100d90c65e187": {
     "source": "Type in the input, which opens the listbox.",
