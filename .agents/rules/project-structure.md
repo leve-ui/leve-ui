@@ -59,7 +59,7 @@ leve-ui/
 ├── README.md                      # ライブラリ利用者向け（英語）
 ├── CLAUDE.md -> AGENTS.md
 ├── biome.json
-├── .node-version                  # Node.js のバージョン（CI もこれを使う）
+├── mise.toml                      # Node.js / pnpm のバージョン（CI も Node.js バージョンを参照）
 ├── LICENSE                        # MIT（各公開パッケージにもコピーを置く）
 ├── commitlint.config.ts
 ├── lefthook.yml                   # git フック（commitlint / Biome）

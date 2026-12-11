@@ -42,7 +42,7 @@ jobs:
           echo "Changed files:"
           echo "$changed"
 
-          if echo "$changed" | grep -qE '^(packages/|apps/storybook/|apps/e2e/|tooling/|\.github/workflows/ci\.yml|\.github/actions/setup/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|\.node-version$)'; then
+          if echo "$changed" | grep -qE '^(packages/|apps/storybook/|apps/e2e/|tooling/|\.github/workflows/ci\.yml|\.github/actions/setup/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|mise\.toml$)'; then
             echo "e2e=true" >> "$GITHUB_OUTPUT"
           else
             echo "e2e=false" >> "$GITHUB_OUTPUT"
