@@ -1,3 +1,11 @@
+export {
+  type DatePickerCalendarContext,
+  type DateRange,
+  type DateSelectionMode,
+  datePickerCalendarContextId,
+  useDatePickerCalendarContext,
+  type Weekday,
+} from './calendar-bridge';
 export { type UseControllableStateOptions, useControllableState } from './controllable-state';
 export {
   type FieldContext,

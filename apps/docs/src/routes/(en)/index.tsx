@@ -32,13 +32,7 @@ const componentItems =
     .find((section) => section.items.some((i) => i.href === '/components/accordion/'))
     ?.items.filter((item) => item.href !== '/components/') ?? [];
 
-const plannedItems = [
-  msg('Date Input'),
-  msg('Date Picker'),
-  msg('Tour'),
-  msg('Color Picker'),
-  msg('Scroll Area'),
-];
+const plannedItems = [msg('Date Input'), msg('Tour'), msg('Color Picker'), msg('Scroll Area')];
 
 const variantCardStyles = css({
   bg: 'bg-canvas',
@@ -667,7 +661,7 @@ export default component$(() => {
               )}
             </h2>
             <p class={css({ fontSize: '17px', color: 'fg-muted' })}>
-              {t(locale, 'Date inputs, date pickers, tours and more are next on the roadmap.')}
+              {t(locale, 'Date inputs, tours, color pickers and more are next on the roadmap.')}
             </p>
           </div>
 

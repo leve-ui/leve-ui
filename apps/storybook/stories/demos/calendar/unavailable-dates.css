@@ -1,0 +1,107 @@
+.calendar-unavailable-dates {
+  display: inline-block;
+  padding: 12px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  font-family: inherit;
+}
+
+.calendar-unavailable-dates-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.calendar-unavailable-dates-heading {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.calendar-unavailable-dates-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  cursor: pointer;
+}
+
+.calendar-unavailable-dates-nav:hover:not(:disabled) {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.calendar-unavailable-dates-nav:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.calendar-unavailable-dates-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.calendar-unavailable-dates-grid {
+  border-collapse: collapse;
+}
+
+.calendar-unavailable-dates-head-cell {
+  width: 36px;
+  height: 28px;
+  font-size: 12px;
+  font-weight: 500;
+  color: light-dark(#475569, #c9ddf0);
+  text-align: center;
+}
+
+.calendar-unavailable-dates-cell {
+  padding: 2px;
+  text-align: center;
+}
+
+.calendar-unavailable-dates-cell-trigger {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: light-dark(#0f172a, #ffffff);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.calendar-unavailable-dates-cell-trigger:hover:not([aria-disabled="true"]) {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.calendar-unavailable-dates-cell-trigger:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.calendar-unavailable-dates-cell-trigger[data-outside-month] {
+  color: light-dark(#475569, #c9ddf0);
+  opacity: 0.4;
+}
+
+/* Unavailable dates stay focusable via arrow keys but cannot be selected */
+.calendar-unavailable-dates-cell-trigger[data-unavailable] {
+  color: light-dark(#dc2626, #f87171);
+  text-decoration: line-through;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.calendar-unavailable-dates-cell-trigger[data-selected] {
+  background: #009dfd;
+  color: #ffffff;
+}

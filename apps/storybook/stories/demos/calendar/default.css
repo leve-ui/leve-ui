@@ -1,0 +1,112 @@
+.calendar-default {
+  display: inline-block;
+  padding: 12px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  font-family: inherit;
+}
+
+.calendar-default-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.calendar-default-heading {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.calendar-default-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  cursor: pointer;
+}
+
+.calendar-default-nav:hover:not(:disabled) {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.calendar-default-nav:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.calendar-default-nav[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.calendar-default-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.calendar-default-grid {
+  border-collapse: collapse;
+}
+
+.calendar-default-head-cell {
+  width: 36px;
+  height: 28px;
+  font-size: 12px;
+  font-weight: 500;
+  color: light-dark(#475569, #c9ddf0);
+  text-align: center;
+}
+
+.calendar-default-cell {
+  padding: 2px;
+  text-align: center;
+}
+
+.calendar-default-cell-trigger {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: light-dark(#0f172a, #ffffff);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.calendar-default-cell-trigger:hover:not([aria-disabled="true"]) {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.calendar-default-cell-trigger:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.calendar-default-cell-trigger[data-outside-month] {
+  color: light-dark(#475569, #c9ddf0);
+  opacity: 0.5;
+}
+
+.calendar-default-cell-trigger[data-today] {
+  border: 1px solid #009dfd;
+}
+
+.calendar-default-cell-trigger[data-selected] {
+  background: #009dfd;
+  color: #ffffff;
+}
+
+.calendar-default-cell-trigger[data-selected]:hover {
+  background: #006ce9;
+}

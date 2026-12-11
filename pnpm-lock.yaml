@@ -71,6 +71,9 @@ importers:
       '@leve-ui/breadcrumb':
         specifier: workspace:*
         version: link:../../packages/components/breadcrumb
+      '@leve-ui/calendar':
+        specifier: workspace:*
+        version: link:../../packages/components/calendar
       '@leve-ui/checkbox':
         specifier: workspace:*
         version: link:../../packages/components/checkbox
@@ -86,6 +89,9 @@ importers:
       '@leve-ui/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@leve-ui/date-picker':
+        specifier: workspace:*
+        version: link:../../packages/components/date-picker
       '@leve-ui/dialog':
         specifier: workspace:*
         version: link:../../packages/components/dialog
@@ -284,6 +290,9 @@ importers:
       '@leve-ui/breadcrumb':
         specifier: workspace:*
         version: link:../../packages/components/breadcrumb
+      '@leve-ui/calendar':
+        specifier: workspace:*
+        version: link:../../packages/components/calendar
       '@leve-ui/checkbox':
         specifier: workspace:*
         version: link:../../packages/components/checkbox
@@ -296,6 +305,9 @@ importers:
       '@leve-ui/combobox':
         specifier: workspace:*
         version: link:../../packages/components/combobox
+      '@leve-ui/date-picker':
+        specifier: workspace:*
+        version: link:../../packages/components/date-picker
       '@leve-ui/dialog':
         specifier: workspace:*
         version: link:../../packages/components/dialog
@@ -523,6 +535,34 @@ importers:
         specifier: ^5.1.0
         version: 5.1.0(@types/node@24.19.2)(vite@7.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/components/calendar:
+    dependencies:
+      '@internationalized/date':
+        specifier: ^3.12.4
+        version: 3.12.4
+      '@leve-ui/utils':
+        specifier: workspace:*
+        version: link:../../utils
+    devDependencies:
+      '@builder.io/qwik':
+        specifier: 1.20.4
+        version: 1.20.4(vite@7.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@leve-ui/tsconfig':
+        specifier: workspace:*
+        version: link:../../../tooling/tsconfig
+      '@leve-ui/vite-config':
+        specifier: workspace:*
+        version: link:../../../tooling/vite-config
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vite:
+        specifier: ^7.3.8
+        version: 7.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
+      vitest:
+        specifier: ^5.1.0
+        version: 5.1.0(@types/node@24.19.2)(vite@7.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
+
   packages/components/checkbox:
     dependencies:
       '@leve-ui/utils':
@@ -610,6 +650,43 @@ importers:
       '@builder.io/qwik':
         specifier: 1.20.4
         version: 1.20.4(vite@7.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@leve-ui/tsconfig':
+        specifier: workspace:*
+        version: link:../../../tooling/tsconfig
+      '@leve-ui/vite-config':
+        specifier: workspace:*
+        version: link:../../../tooling/vite-config
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vite:
+        specifier: ^7.3.8
+        version: 7.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
+      vitest:
+        specifier: ^5.1.0
+        version: 5.1.0(@types/node@24.19.2)(vite@7.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/components/date-picker:
+    dependencies:
+      '@internationalized/date':
+        specifier: ^3.12.4
+        version: 3.12.4
+      '@leve-ui/utils':
+        specifier: workspace:*
+        version: link:../../utils
+    devDependencies:
+      '@builder.io/qwik':
+        specifier: 1.20.4
+        version: 1.20.4(vite@7.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@leve-ui/calendar':
+        specifier: workspace:*
+        version: link:../calendar
+      '@leve-ui/field':
+        specifier: workspace:*
+        version: link:../field
+      '@leve-ui/fieldset':
+        specifier: workspace:*
+        version: link:../fieldset
       '@leve-ui/tsconfig':
         specifier: workspace:*
         version: link:../../../tooling/tsconfig
@@ -1488,6 +1565,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@internationalized/date':
+        specifier: ^3.12.4
+        version: 3.12.4
       '@leve-ui/utils':
         specifier: workspace:*
         version: link:../utils
@@ -1507,6 +1587,9 @@ importers:
       '@leve-ui/breadcrumb':
         specifier: workspace:*
         version: link:../components/breadcrumb
+      '@leve-ui/calendar':
+        specifier: workspace:*
+        version: link:../components/calendar
       '@leve-ui/checkbox':
         specifier: workspace:*
         version: link:../components/checkbox
@@ -1519,6 +1602,9 @@ importers:
       '@leve-ui/combobox':
         specifier: workspace:*
         version: link:../components/combobox
+      '@leve-ui/date-picker':
+        specifier: workspace:*
+        version: link:../components/date-picker
       '@leve-ui/dialog':
         specifier: workspace:*
         version: link:../components/dialog
@@ -2457,6 +2543,9 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@internationalized/date@3.12.4':
+    resolution: {integrity: sha512-M1dEn4c1U1HsSlaVR8upZtSqvXrTkHDfv18H01uCSJyjVLDxnBR38v/fMxecmlwXKR4i9HeZcmgQAPE6A+aGJQ==}
+
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
 
@@ -3273,6 +3362,9 @@ packages:
         optional: true
       '@types/react-dom':
         optional: true
+
+  '@swc/helpers@0.5.24':
+    resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -5532,6 +5624,10 @@ snapshots:
   '@img/sharp-win32-x64@0.35.5':
     optional: true
 
+  '@internationalized/date@3.12.4':
+    dependencies:
+      '@swc/helpers': 0.5.24
+
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
@@ -6192,6 +6288,8 @@ snapshots:
       storybook: 10.6.6(@types/react@19.3.0)(react@19.3.1)
     optionalDependencies:
       '@types/react': 19.3.0
+
+  '@swc/helpers@0.5.24': {}
 
   '@testing-library/dom@10.4.2':
     dependencies:

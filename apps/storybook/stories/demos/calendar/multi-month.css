@@ -1,0 +1,130 @@
+.calendar-multi-month {
+  display: inline-block;
+  padding: 12px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  font-family: inherit;
+}
+
+.calendar-multi-month-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.calendar-multi-month-headings {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  flex: 1;
+  gap: 16px;
+  text-align: center;
+}
+
+.calendar-multi-month-heading {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.calendar-multi-month-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  cursor: pointer;
+}
+
+.calendar-multi-month-nav:hover:not(:disabled) {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.calendar-multi-month-nav:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.calendar-multi-month-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.calendar-multi-month-grids {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.calendar-multi-month-grid {
+  border-collapse: collapse;
+}
+
+.calendar-multi-month-head-cell {
+  width: 34px;
+  height: 28px;
+  font-size: 12px;
+  font-weight: 500;
+  color: light-dark(#475569, #c9ddf0);
+  text-align: center;
+}
+
+.calendar-multi-month-cell {
+  padding: 2px 0;
+  text-align: center;
+}
+
+.calendar-multi-month-cell-trigger {
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: light-dark(#0f172a, #ffffff);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.calendar-multi-month-cell-trigger:hover {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.calendar-multi-month-cell-trigger:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.calendar-multi-month-cell-trigger[data-outside-month] {
+  color: light-dark(#475569, #c9ddf0);
+  opacity: 0.4;
+}
+
+.calendar-multi-month-cell-trigger[data-in-range] {
+  border-radius: 0;
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.calendar-multi-month-cell-trigger[data-range-start] {
+  border-radius: 6px 0 0 6px;
+  background: #009dfd;
+  color: #ffffff;
+}
+
+.calendar-multi-month-cell-trigger[data-range-end] {
+  border-radius: 0 6px 6px 0;
+  background: #009dfd;
+  color: #ffffff;
+}
+
+.calendar-multi-month-cell-trigger[data-range-start][data-range-end] {
+  border-radius: 6px;
+}
