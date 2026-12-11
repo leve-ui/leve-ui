@@ -4,7 +4,7 @@ Thank you for your interest in contributing! This guide explains how to set up t
 
 ## Prerequisites
 
-- Node.js — the version in [`.node-version`](./.node-version)
+- Node.js — the version in [`mise.toml`](./mise.toml)
 - pnpm — the version in `packageManager` in [`package.json`](./package.json) (`corepack enable` installs it for you)
 
 ## Setup
