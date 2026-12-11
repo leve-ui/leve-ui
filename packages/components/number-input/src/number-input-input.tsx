@@ -1,5 +1,6 @@
 import { $, component$, type PropsOf, sync$, useContext, useSignal } from '@builder.io/qwik';
-import { dataAttr, useFieldControl, useFormReset } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useFieldControl, useFormReset } from '@leve-ui/utils/qwik';
 import { numberInputContextId } from './number-input-context';
 
 export type NumberInputInputProps = PropsOf<'input'>;

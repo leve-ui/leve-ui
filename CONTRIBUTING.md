@@ -4,7 +4,7 @@ Thank you for your interest in contributing! This guide explains how to set up t
 
 ## Prerequisites
 
-- Node.js — the version in [`.node-version`](./.node-version)
+- Node.js — the version in [`mise.toml`](./mise.toml)
 - pnpm — the version in `packageManager` in [`package.json`](./package.json) (`corepack enable` installs it for you)
 
 ## Setup
@@ -20,9 +20,9 @@ pnpm --filter @leve-ui/e2e exec playwright install chromium webkit firefox   # f
 
 | Path | Package | Published | Description |
 | --- | --- | --- | --- |
-| `packages/core` | `@leve-ui/core` | Yes | All-in-one package; only re-exports `@leve-ui/*` |
+| `packages/core` | `@leve-ui/core` | Yes | All-in-one package; source re-exports bundled per component at build time ([ADR 0043](./adr/0043-bundle-qwik-modules-into-published-packages-for-qwikvite.md)) |
 | `packages/components/*` | `@leve-ui/<name>` | Yes | One package per component |
-| `packages/utils` | `@leve-ui/utils` | Yes | Internal utilities shared by components |
+| `packages/utils` | `@leve-ui/utils` | Yes | Internal utilities shared by components (pure DOM/JS at `.`; Qwik hooks at `./qwik`) |
 | `apps/docs` | `@leve-ui/docs` | No | Documentation site (Qwik City) |
 | `apps/storybook` | `@leve-ui/storybook` | No | Storybook |
 | `apps/e2e` | `@leve-ui/e2e` | No | Playwright tests, run against Storybook |
@@ -52,7 +52,7 @@ pnpm component:new <name> <part,...>   # scaffold a new component package
 2. **Claim the issue**: When starting work on an issue, add the `status: in progress` label (replacing `status: ready`) to let others know it is actively being worked on and prevent duplicate work.
 3. **Fork** the repository and create a branch named `<type>/<short-description>` (e.g. `feat/dialog`, `fix/avatar-ssr-state`).
 4. **Make your change** following the guidelines below.
-5. **Add a changeset** if you changed a published package (`packages/**`): run `pnpm changeset`, choose the packages and bump types, and write the summary in English. It goes into the changelog. **Until 1.0, never choose `major`** — see [Choosing a Bump Type](#choosing-a-bump-type).
+5. **Add a changeset** if you changed a published package (`packages/**`): run `pnpm changeset`, choose the packages and bump types, and write the summary in English. It goes into the changelog. If your changeset includes any component package (`@leve-ui/<name>`), also include `@leve-ui/core` (components are bundled into `@leve-ui/core` at build time and listed in its `devDependencies`; enforced in CI by `pnpm changeset:check`). **Until 1.0, never choose `major`** — see [Choosing a Bump Type](#choosing-a-bump-type).
 6. **Commit** with an English [Conventional Commits](https://www.conventionalcommits.org/) message (see below).
 7. **Open a pull request** against `main`. Fill in the template.
 8. **Address Gemini PR Review** (same-repository, non-draft PRs): automated reviews run on non-release, non-translation PRs from this repository. Wait for the review comment and address valid findings (or explain intentional choices aligned with ADRs or specs). Collaborators (`OWNER`, `MEMBER`, `COLLABORATOR`) can trigger a manual review on eligible PRs by commenting `/review`; fork PRs and excluded PRs do not receive automated reviews, so you do not need to wait on those.
@@ -119,8 +119,8 @@ When working on an issue, you must add the `status: in progress` label (replacin
 - One part component per DOM element, exported as a namespace: `Avatar.Root`, `Avatar.Image`, ...
 - Never output styles or class names. Every part renders `data-leve-<name>-<part>` (the root renders `data-leve-<name>`) and state attributes such as `data-state`.
 - Pass all received props through to the element, and merge event handlers instead of overriding them: `onClick$={[internal$, props.onClick$]}`.
-- Stateful components support both controlled (`bind:open`) and uncontrolled (`defaultOpen`) usage, plus `onOpenChange$` ([ADR 0011](./adr/0011-controlled-uncontrolled-props-naming.md)). Implement this with `useControllableState` from `@leve-ui/utils`.
-- Form controls read the field context with `useFieldControl(props)` from `@leve-ui/utils` and must also work outside a Field. Field ids are overridden only through the Root's `ids` prop, and the Root's `hasDescription` decides whether the description is referenced ([ADR 0024](./adr/0024-wire-field-ids-and-descriptions-from-the-field-root.md)).
+- Stateful components support both controlled (`bind:open`) and uncontrolled (`defaultOpen`) usage, plus `onOpenChange$` ([ADR 0011](./adr/0011-controlled-uncontrolled-props-naming.md)). Implement this with `useControllableState` from `@leve-ui/utils/qwik`.
+- Form controls read the field context with `useFieldControl(props)` from `@leve-ui/utils/qwik` and must also work outside a Field. Field ids are overridden only through the Root's `ids` prop, and the Root's `hasDescription` decides whether the description is referenced ([ADR 0024](./adr/0024-wire-field-ids-and-descriptions-from-the-field-root.md)).
 - See [ADR 0009](./adr/0009-headless-parts-and-data-attributes.md) and [ADR 0010](./adr/0010-no-child-state-on-parent-attributes.md).
 
 ### Tests
@@ -185,9 +185,18 @@ Instructions for AI coding agents live in [`AGENTS.md`](./AGENTS.md), with detai
 1. Merging a pull request with changesets into `main` makes the Release workflow open or update the "chore(release): version packages" pull request. It collects every pending changeset.
 2. Merging that pull request publishes the packages to npm with trusted publishing (with provenance) and creates GitHub releases. **Merging it is the decision to release**, so merge it when a batch of changes is ready.
 
-All development happens on `main`; there are no release branches. Before 1.0, `major` changesets are not used. 1.0 is preceded by `1.0.0-beta.x` prereleases with Changesets prerelease mode, and a maintenance branch such as `v1` is created only when 2.0 development starts ([ADR 0022](./adr/0022-release-strategy-before-and-after-1-0.md)).
+Regular development happens on `main`; there are no long-lived release branches. For urgent fixes that cannot wait for or ship alongside unreleased changes on `main`, maintainers may publish from an ephemeral `release/*` branch ([ADR 0044](./adr/0044-publish-hotfixes-from-release-branches.md)). Before 1.0, `major` changesets are not used. 1.0 is preceded by `1.0.0-beta.x` prereleases with Changesets prerelease mode, and a maintenance branch such as `v1` is created only when 2.0 development starts ([ADR 0022](./adr/0022-release-strategy-before-and-after-1-0.md)).
 
 Never publish from a local machine, except for bootstrapping a new package.
+
+### Hotfix Releases
+
+When a fix must be published ahead of unreleased work on `main`, maintainers can release from an ephemeral `release/<name>` branch protected by the same CI and rulesets as `main` ([ADR 0044](./adr/0044-publish-hotfixes-from-release-branches.md)):
+
+1. Cut `release/<name>` (for example `release/hotfix-287`) from the latest published release commit/tag and push it.
+2. Open a fix PR (including a changeset) targeting `release/<name>` and squash-merge once CI passes.
+3. Review and squash-merge the generated `chore(release): version packages` PR on `release/<name>` to publish to npm, tag the release, and update production Docs and Storybook.
+4. Never merge `main` into an active `release/*` branch. After publishing succeeds, `release.yml` automatically opens a `chore/sync-<name>` PR into `main` (or opens a fallback issue with manual commands on conflicts); merging that PR triggers automatic deletion of `release/<name>` ([ADR 0045](./adr/0045-automate-hotfix-sync-and-branch-cleanup.md)).
 
 ### Bootstrapping a New Package
 

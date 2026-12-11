@@ -5,9 +5,27 @@ interface SavedStyle {
   priority: string;
 }
 
-let lockCount = 0;
-let savedOverflow: SavedStyle | null = null;
-let savedPaddingRight: SavedStyle | null = null;
+interface ScrollLockStore {
+  lockCount: number;
+  savedOverflow: SavedStyle | null;
+  savedPaddingRight: SavedStyle | null;
+}
+
+const SCROLL_LOCK_KEY = Symbol.for('leve-ui.scroll-lock.v1');
+
+function getStore(): ScrollLockStore {
+  const g = globalThis as Record<PropertyKey, unknown>;
+  let store = g[SCROLL_LOCK_KEY] as ScrollLockStore | undefined;
+  if (!store) {
+    store = {
+      lockCount: 0,
+      savedOverflow: null,
+      savedPaddingRight: null,
+    };
+    g[SCROLL_LOCK_KEY] = store;
+  }
+  return store;
+}
 
 /**
  * ページのスクロールをロックし、ロックを解除する関数を返します。
@@ -32,13 +50,15 @@ export const lockScroll = (): (() => void) => {
     return () => {};
   }
 
-  if (lockCount === 0) {
+  const store = getStore();
+
+  if (store.lockCount === 0) {
     // 既存のインラインスタイル（priority を含む）を正確に復元できるよう退避する
-    savedOverflow = {
+    store.savedOverflow = {
       value: html.style.getPropertyValue('overflow'),
       priority: html.style.getPropertyPriority?.('overflow') ?? '',
     };
-    savedPaddingRight = {
+    store.savedPaddingRight = {
       value: html.style.getPropertyValue('padding-right'),
       priority: html.style.getPropertyPriority?.('padding-right') ?? '',
     };
@@ -74,7 +94,7 @@ export const lockScroll = (): (() => void) => {
     html.setAttribute('data-leve-scroll-locked', '');
   }
 
-  lockCount++;
+  store.lockCount++;
   let unlocked = false;
 
   return () => {
@@ -82,31 +102,35 @@ export const lockScroll = (): (() => void) => {
       return;
     }
     unlocked = true;
-    lockCount--;
+    store.lockCount--;
 
-    if (lockCount === 0) {
+    if (store.lockCount === 0) {
       const currentHtml = document.documentElement;
       if (currentHtml) {
-        if (savedOverflow) {
-          if (savedOverflow.value) {
-            currentHtml.style.setProperty('overflow', savedOverflow.value, savedOverflow.priority);
+        if (store.savedOverflow) {
+          if (store.savedOverflow.value) {
+            currentHtml.style.setProperty(
+              'overflow',
+              store.savedOverflow.value,
+              store.savedOverflow.priority,
+            );
           } else {
             currentHtml.style.removeProperty('overflow');
           }
-          savedOverflow = null;
+          store.savedOverflow = null;
         }
 
-        if (savedPaddingRight) {
-          if (savedPaddingRight.value) {
+        if (store.savedPaddingRight) {
+          if (store.savedPaddingRight.value) {
             currentHtml.style.setProperty(
               'padding-right',
-              savedPaddingRight.value,
-              savedPaddingRight.priority,
+              store.savedPaddingRight.value,
+              store.savedPaddingRight.priority,
             );
           } else {
             currentHtml.style.removeProperty('padding-right');
           }
-          savedPaddingRight = null;
+          store.savedPaddingRight = null;
         }
 
         currentHtml.removeAttribute('data-leve-scroll-locked');
@@ -118,4 +142,4 @@ export const lockScroll = (): (() => void) => {
 /**
  * 現在アクティブなスクロールロックの数を返します（テストおよびデバッグ用）。
  */
-export const getScrollLockCount = (): number => lockCount;
+export const getScrollLockCount = (): number => (isBrowser ? getStore().lockCount : 0);

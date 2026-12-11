@@ -17,10 +17,8 @@ import {
   getCollectionItems,
   getElementByIdInContainer,
   isItemDisabled,
-  useControllableState,
-  useFieldContext,
-  useInheritedDisabled,
 } from '@leve-ui/utils';
+import { useControllableState, useFieldContext, useInheritedDisabled } from '@leve-ui/utils/qwik';
 import {
   ITEM_SELECTOR,
   resolveSelectedText,

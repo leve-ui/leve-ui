@@ -1,5 +1,6 @@
 import { $, component$, type PropsOf, type Signal, useContext, useSignal } from '@builder.io/qwik';
-import { dataAttr, useFormReset } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useFormReset } from '@leve-ui/utils/qwik';
 import { pinInputContextId } from './pin-input-context';
 
 export type PinInputHiddenInputProps = PropsOf<'input'> & {

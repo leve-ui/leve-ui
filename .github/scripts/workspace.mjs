@@ -129,6 +129,6 @@ export function untrustedPackagesHelp(untrusted, repository = process.env.GITHUB
     '| Workflow filename | `release.yml` |',
     '| Environment name | (empty) |',
     '',
-    'Then re-run the latest Release workflow run on `main`.',
+    'Then re-run the latest Release workflow run on the release branch (`main` or `release/*`).',
   ].join('\n');
 }

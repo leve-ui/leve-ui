@@ -8,12 +8,8 @@ import {
   useComputed$,
   useSignal,
 } from '@builder.io/qwik';
-import {
-  dataAttr,
-  useControllableState,
-  useInheritedDisabled,
-  useToolbarItem,
-} from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useControllableState, useInheritedDisabled, useToolbarItem } from '@leve-ui/utils/qwik';
 
 export type ToggleRootProps = PropsOf<'button'> & {
   /**

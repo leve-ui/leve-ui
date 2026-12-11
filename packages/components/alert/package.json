@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/alert",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Headless, WAI-ARIA compliant Alert component for Qwik: displays an important inline message without moving focus.",
   "homepage": "https://leve-ui.dev/components/alert/",
   "bugs": {

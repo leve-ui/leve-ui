@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/core",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Headless, WAI-ARIA compliant UI components for Qwik. Bring your own styles.",
   "keywords": [
     "qwik",
@@ -43,10 +43,17 @@
   "scripts": {
     "build": "pnpm build:lib && pnpm build:types",
     "build:lib": "vite build --mode lib",
-    "build:types": "tsc -p tsconfig.build.json",
+    "build:types": "node ./scripts/build-types.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@leve-ui/utils": "workspace:*"
+  },
+  "peerDependencies": {
+    "@builder.io/qwik": "^1.20.4"
+  },
+  "devDependencies": {
+    "@builder.io/qwik": "1.20.4",
     "@leve-ui/accordion": "workspace:*",
     "@leve-ui/alert": "workspace:*",
     "@leve-ui/avatar": "workspace:*",
@@ -88,13 +95,7 @@
     "@leve-ui/toggle-group": "workspace:*",
     "@leve-ui/toolbar": "workspace:*",
     "@leve-ui/tooltip": "workspace:*",
-    "@leve-ui/tree-view": "workspace:*"
-  },
-  "peerDependencies": {
-    "@builder.io/qwik": "^1.20.4"
-  },
-  "devDependencies": {
-    "@builder.io/qwik": "1.20.4",
+    "@leve-ui/tree-view": "workspace:*",
     "@leve-ui/tsconfig": "workspace:*",
     "@leve-ui/vite-config": "workspace:*",
     "typescript": "~5.9.3",

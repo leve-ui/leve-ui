@@ -22,7 +22,10 @@ import { useLocale } from '../../i18n/use-locale';
 
 const GITHUB_URL = 'https://github.com/leve-ui/leve-ui';
 const CORE_VERSION = corePkg.version;
-const COMPONENT_COUNT = Object.keys(corePkg.dependencies).length;
+const COMPONENT_COUNT = Object.keys(corePkg.devDependencies).filter(
+  (name) =>
+    name.startsWith('@leve-ui/') && name !== '@leve-ui/tsconfig' && name !== '@leve-ui/vite-config',
+).length;
 
 const componentItems =
   docsNav

@@ -9,7 +9,7 @@ import {
   useId,
   useSignal,
 } from '@builder.io/qwik';
-import { useControllableState } from '@leve-ui/utils';
+import { useControllableState } from '@leve-ui/utils/qwik';
 import { type MenuIds, type MenuPoint, menuContextId } from './menu-context';
 
 export type MenuRootProps = PropsOf<'div'> & {
