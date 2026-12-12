@@ -1,0 +1,67 @@
+.date-input-default {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: inherit;
+}
+
+.date-input-default-label {
+  color: light-dark(#0f172a, #ffffff);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: default;
+}
+
+.date-input-default-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  font-variant-numeric: tabular-nums;
+  cursor: text;
+}
+
+.date-input-default-control:focus-within {
+  border-color: #009dfd;
+}
+
+.date-input-default-segment {
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: light-dark(#0f172a, #ffffff);
+  font-size: 14px;
+  caret-color: transparent;
+  cursor: text;
+}
+
+.date-input-default-segment::selection {
+  background: transparent;
+  color: inherit;
+}
+
+.date-input-default-segment[data-placeholder] {
+  color: light-dark(#475569, #c9ddf0);
+}
+
+.date-input-default-segment:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.date-input-default-segment:not([data-disabled]):focus {
+  background: #009dfd;
+  color: #ffffff;
+}
+
+.date-input-default-segment[data-placeholder]:not([data-disabled]):focus {
+  color: #ffffff;
+}
+
+.date-input-default-literal {
+  color: light-dark(#475569, #c9ddf0);
+  font-size: 14px;
+  user-select: none;
+}

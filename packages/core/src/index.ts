@@ -11,6 +11,7 @@ export * from '@leve-ui/checkbox';
 export * from '@leve-ui/clipboard';
 export * from '@leve-ui/collapsible';
 export * from '@leve-ui/combobox';
+export * from '@leve-ui/date-input';
 export * from '@leve-ui/date-picker';
 export * from '@leve-ui/dialog';
 export * from '@leve-ui/drawer';
