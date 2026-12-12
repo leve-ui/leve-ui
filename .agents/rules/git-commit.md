@@ -74,11 +74,11 @@ docs(adr): add 0018 and accept 0011
 
 npm への公開は GitHub Actions が行う（`.github/workflows/release.yml`、`adr/0019`）。**手元から `npm publish` / `pnpm publish` / `changeset publish` を実行してはならない**（新しいパッケージの初回公開を除く。下記参照）。
 
-1. 公開パッケージ（`packages/**`）を変更する PR には、`pnpm changeset` で作った changeset を含める。changeset の要約は **英語** で書く（CHANGELOG にそのまま載るため）。
+1. 公開パッケージ（`packages/**`）を変更する PR には、`pnpm changeset` で作った changeset を含める。changeset の要約は **英語** で書く（CHANGELOG にそのまま載るため）。**コンポーネントパッケージ（`@leve-ui/<name>`）を changeset に含める場合は、`@leve-ui/core` も必ず含める**（コンポーネントが `core` の `devDependencies` に置かれビルド時に内包されるため、CI の `pnpm changeset:check` で検証される）。
 2. PR が `main` にマージされると、Release ワークフローが `chore(release): version packages` という PR（リリース PR）を作成・更新する。リリース PR には、未リリースの changeset がすべて溜まっていく。
 3. リリース PR をマージすると、Release ワークフローが npm に公開し、git タグと GitHub Release を作る。**リリース PR をマージするかどうか（＝いつリリースするか）はユーザーが決める。** AI エージェントはリリース PR をマージしない。
 4. `changeset version` の結果（バージョン番号や CHANGELOG）を手で書き換えない。
-5. 開発は `main` だけで行い、リリース用のブランチ（`beta`・`v1` など）は作らない（`adr/0022`）。
+5. 通常の開発は `main` だけで行い、定常的なリリース用ブランチ（`beta`・`v1` など）は作らない（`adr/0022`）。`main` の未リリース変更を巻き込まずに緊急修正を先行公開する場合に限り、一時的な `release/*` ブランチから Hotfix をリリースできる（`adr/0044`。下記参照）。
 
 ### changeset のバージョンの上げ方（1.0 まで）
 
@@ -103,6 +103,15 @@ bootstrap の後で Trusted Publisher が使えなくなることもある。リ
 
 npm に存在しない公開パッケージがある間は、Release ワークフローは公開をスキップして成功扱いで終わり、警告を表示する（`adr/0023`）。これは異常ではない。
 
+### Hotfix リリース（`release/*`）
+
+`main` に未リリースの機能や未 bootstrap パッケージがあり、緊急の修正だけを前回の公開状態から先行公開したい場合は、一時的な `release/<name>` ブランチを使用する（`adr/0044`）。`release/*` ブランチにも `main` と同等のブランチ保護と CI が適用される。
+
+1. **ベースブランチ作成**: メンテナーが最新の公開コミット（直前の `chore(release): version packages` コミット／タグ、または直前の Hotfix 公開コミット）から `release/<name>`（例: `release/hotfix-287`）を作成して push する。
+2. **修正 PR のマージ**: `release/<name>` から `fix/...` ブランチを切り、修正と changeset を含めて `release/<name>` 宛の PR を作成し、CI とレビューを通過後に squash merge する。
+3. **リリース PR のマージ・公開**: 自動生成された `changeset-release/release/<name>` PR をメンテナーが squash merge すると、`release.yml` が npm 公開・git タグ・GitHub Release 作成および本番 Docs / Storybook の更新を行う。
+4. **`main` への自動バックポートとブランチ削除**: **`main` を `release/<name>` にマージしてはならない**（未リリース changeset の誤公開を防ぐため）。公開成功後に `release.yml` の `sync-hotfix` ジョブが自動で `chore/sync-<name>` → `main` の同期 PR を作成するため、CI 通過後にメンテナーが squash merge すると `hotfix-cleanup.yml` が `release/<name>` を自動削除する（`adr/0045`）。コンフリクト等で自動同期できない場合は手順付き Issue が起票されるため、手動で `git merge --squash release/<name>` して `main` 宛 PR を作成する。
+
 ## コミット時に自動で行われること（lefthook）
 
 `pnpm install` 時に git フックが設置され、コミットのたびに以下が実行される（設定は `lefthook.yml`、`adr/0015`）。
@@ -115,5 +124,5 @@ npm に存在しない公開パッケージがある間は、Release ワーク�
 ## コミット前の確認
 
 - フックでは型チェックとテストは行われないため、コミットの前に `pnpm typecheck` と `pnpm test` を通す。
-- 公開パッケージ（`packages/**`）を変更した場合は、`pnpm changeset` で変更記録を作り、同じコミットに含める。
+- 公開パッケージ（`packages/**`）を変更した場合は、`pnpm changeset` で変更記録を作り、同じコミットに含める（コンポーネントを含めた場合は `@leve-ui/core` も忘れずに含め、`pnpm changeset:check` を通す）。
 - メッセージだけを事前に確かめたい場合は `echo "<message>" | pnpm exec commitlint` を使う。

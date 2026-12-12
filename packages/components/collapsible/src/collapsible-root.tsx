@@ -9,7 +9,8 @@ import {
   useContextProvider,
   useId,
 } from '@builder.io/qwik';
-import { dataAttr, useControllableState } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useControllableState } from '@leve-ui/utils/qwik';
 import { type CollapsibleIds, collapsibleContextId } from './collapsible-context';
 
 export type CollapsibleRootProps = PropsOf<'div'> & {

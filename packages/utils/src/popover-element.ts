@@ -17,6 +17,11 @@ export interface PopoverElementOptions {
   /** 開いたときにフォーカスを中へ移すかどうか（Popover は移す、Tooltip は移さない） */
   moveFocus: boolean;
   /**
+   * Whether to trap Tab / Shift+Tab focus inside the popover while open.
+   * @default false
+   */
+  trapFocus?: boolean;
+  /**
    * `moveFocus` のとき、最初にフォーカスする要素。省略時は最初のフォーカス可能な要素（なければ要素自身）。
    * 例: Menu は最初（または最後）の項目を返す。
    */
@@ -72,7 +77,7 @@ export function openPopoverElement(
   function onPositioned() {
     if (focusScope || closed || !options.moveFocus) return;
     focusScope = createFocusScope(element, {
-      trap: false,
+      trap: Boolean(options.trapFocus),
       initialFocus: options.initialFocus,
       restoreFocus: restoreTarget,
     });
@@ -99,8 +104,8 @@ export function openPopoverElement(
       else options.onOutsidePointerDown?.(event.originalEvent.target);
     },
     onFocusOutside(event) {
-      // Only a popover that took focus closes when focus leaves it
-      if (!options.moveFocus) event.preventDefault();
+      // Only a non-trapped popover that took focus closes when focus leaves it
+      if (!options.moveFocus || options.trapFocus) event.preventDefault();
     },
     branches() {
       return [options.trigger];
@@ -122,7 +127,7 @@ export function openPopoverElement(
     }, 0);
   }
   function onFocusOut(event: FocusEvent) {
-    if (!options.moveFocus || event.relatedTarget) return;
+    if (!options.moveFocus || options.trapFocus || event.relatedTarget) return;
     setTimeout(() => {
       // Already closed: the menu may have been opened again in the meantime (e.g. a context menu)
       if (triggerPressed || closed) return;

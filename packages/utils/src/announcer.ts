@@ -35,33 +35,51 @@ const INITIAL_DELAY = 100;
 const VISUALLY_HIDDEN_STYLE =
   'position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;';
 
-let container: HTMLElement | null = null;
-let politeRegion: HTMLElement | null = null;
-let assertiveRegion: HTMLElement | null = null;
-
 interface PendingTimer {
   id: ReturnType<typeof setTimeout>;
   politeness: AnnouncePoliteness;
 }
 
-const pendingTimers = new Set<PendingTimer>();
+interface AnnouncerStore {
+  container: HTMLElement | null;
+  politeRegion: HTMLElement | null;
+  assertiveRegion: HTMLElement | null;
+  pendingTimers: Set<PendingTimer>;
+}
+
+const ANNOUNCER_KEY = Symbol.for('leve-ui.announcer.v1');
+
+function getStore(): AnnouncerStore {
+  const g = globalThis as Record<PropertyKey, unknown>;
+  let store = g[ANNOUNCER_KEY] as AnnouncerStore | undefined;
+  if (!store) {
+    store = {
+      container: null,
+      politeRegion: null,
+      assertiveRegion: null,
+      pendingTimers: new Set<PendingTimer>(),
+    };
+    g[ANNOUNCER_KEY] = store;
+  }
+  return store;
+}
 
 /**
  * ライブリージョンのコンテナおよび polite / assertive リージョンを取得または作成します。
  *
  * @returns 今回の呼び出しでコンテナが新規作成された場合は `true`、既存のものを再利用した場合は `false`
  */
-function ensureContainer(): boolean {
-  if (container && document.body.contains(container)) {
+function ensureContainer(store: AnnouncerStore): boolean {
+  if (store.container && document.body.contains(store.container)) {
     return false;
   }
 
   // 外部要因などでコンテナが DOM から削除されていた場合は、残っているタイマーをリセット
-  if (container && !document.body.contains(container)) {
+  if (store.container && !document.body.contains(store.container)) {
     clearAnnouncer();
-    container = null;
-    politeRegion = null;
-    assertiveRegion = null;
+    store.container = null;
+    store.politeRegion = null;
+    store.assertiveRegion = null;
   }
 
   // DOM 内に既存のコンテナが存在するか確認
@@ -74,25 +92,25 @@ function ensureContainer(): boolean {
       '[data-leve-announcer-region="assertive"]',
     );
     if (existingPolite && existingAssertive) {
-      container = existing;
-      politeRegion = existingPolite;
-      assertiveRegion = existingAssertive;
+      store.container = existing;
+      store.politeRegion = existingPolite;
+      store.assertiveRegion = existingAssertive;
       return false;
     }
   }
 
-  container = document.createElement('div');
+  const container = document.createElement('div');
   container.setAttribute('data-leve-announcer', '');
   container.setAttribute('style', VISUALLY_HIDDEN_STYLE);
 
-  politeRegion = document.createElement('div');
+  const politeRegion = document.createElement('div');
   politeRegion.setAttribute('data-leve-announcer-region', 'polite');
   politeRegion.setAttribute('aria-live', 'polite');
   politeRegion.setAttribute('aria-relevant', 'additions');
   politeRegion.setAttribute('aria-atomic', 'false');
   politeRegion.setAttribute('role', 'log');
 
-  assertiveRegion = document.createElement('div');
+  const assertiveRegion = document.createElement('div');
   assertiveRegion.setAttribute('data-leve-announcer-region', 'assertive');
   assertiveRegion.setAttribute('aria-live', 'assertive');
   assertiveRegion.setAttribute('aria-relevant', 'additions');
@@ -103,6 +121,10 @@ function ensureContainer(): boolean {
   container.appendChild(assertiveRegion);
   document.body.appendChild(container);
 
+  store.container = container;
+  store.politeRegion = politeRegion;
+  store.assertiveRegion = assertiveRegion;
+
   return true;
 }
 
@@ -110,6 +132,7 @@ function ensureContainer(): boolean {
  * リージョンにメッセージノードを追加し、指定時間経過後に削除するタイマーをセットします。
  */
 function appendMessage(
+  store: AnnouncerStore,
   region: HTMLElement,
   message: string,
   politeness: AnnouncePoliteness,
@@ -122,7 +145,7 @@ function appendMessage(
   let removeTimer: PendingTimer | null = null;
   const timerId = setTimeout(() => {
     if (removeTimer) {
-      pendingTimers.delete(removeTimer);
+      store.pendingTimers.delete(removeTimer);
     }
     if (node.parentNode === region) {
       region.removeChild(node);
@@ -130,7 +153,7 @@ function appendMessage(
   }, timeout);
 
   removeTimer = { id: timerId, politeness };
-  pendingTimers.add(removeTimer);
+  store.pendingTimers.add(removeTimer);
 }
 
 /**
@@ -151,8 +174,9 @@ export const announce = (message: string, options?: AnnounceOptions): void => {
   const politeness = options?.politeness ?? 'polite';
   const timeout = options?.timeout ?? DEFAULT_TIMEOUT;
 
-  const justCreated = ensureContainer();
-  const region = politeness === 'assertive' ? assertiveRegion : politeRegion;
+  const store = getStore();
+  const justCreated = ensureContainer(store);
+  const region = politeness === 'assertive' ? store.assertiveRegion : store.politeRegion;
   if (!region) {
     return;
   }
@@ -161,15 +185,15 @@ export const announce = (message: string, options?: AnnounceOptions): void => {
     let appendTimer: PendingTimer | null = null;
     const timerId = setTimeout(() => {
       if (appendTimer) {
-        pendingTimers.delete(appendTimer);
+        store.pendingTimers.delete(appendTimer);
       }
-      appendMessage(region, message, politeness, timeout);
+      appendMessage(store, region, message, politeness, timeout);
     }, INITIAL_DELAY);
 
     appendTimer = { id: timerId, politeness };
-    pendingTimers.add(appendTimer);
+    store.pendingTimers.add(appendTimer);
   } else {
-    appendMessage(region, message, politeness, timeout);
+    appendMessage(store, region, message, politeness, timeout);
   }
 };
 
@@ -183,22 +207,23 @@ export const clearAnnouncer = (politeness?: AnnouncePoliteness): void => {
     return;
   }
 
-  for (const entry of Array.from(pendingTimers)) {
+  const store = getStore();
+  for (const entry of Array.from(store.pendingTimers)) {
     if (!politeness || entry.politeness === politeness) {
       clearTimeout(entry.id);
-      pendingTimers.delete(entry);
+      store.pendingTimers.delete(entry);
     }
   }
 
   if (!politeness || politeness === 'polite') {
-    if (politeRegion) {
-      politeRegion.textContent = '';
+    if (store.politeRegion) {
+      store.politeRegion.textContent = '';
     }
   }
 
   if (!politeness || politeness === 'assertive') {
-    if (assertiveRegion) {
-      assertiveRegion.textContent = '';
+    if (store.assertiveRegion) {
+      store.assertiveRegion.textContent = '';
     }
   }
 };
@@ -214,14 +239,15 @@ export const destroyAnnouncer = (): void => {
 
   clearAnnouncer();
 
-  if (container) {
-    if (typeof container.remove === 'function') {
-      container.remove();
+  const store = getStore();
+  if (store.container) {
+    if (typeof store.container.remove === 'function') {
+      store.container.remove();
     } else {
-      container.parentNode?.removeChild(container);
+      store.container.parentNode?.removeChild(store.container);
     }
-    container = null;
+    store.container = null;
   }
-  politeRegion = null;
-  assertiveRegion = null;
+  store.politeRegion = null;
+  store.assertiveRegion = null;
 };

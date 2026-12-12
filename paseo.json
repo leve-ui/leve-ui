@@ -1,6 +1,6 @@
 {
   "worktree": {
-    "setup": "pnpm i"
+    "setup": "mise exec -- pnpm i"
   },
   "scripts": {
     "storybook": {

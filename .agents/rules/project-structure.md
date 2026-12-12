@@ -38,7 +38,7 @@ leve-ui/
 ├── .github/
 │   ├── assets/                    # README 用の画像（logo-dark.svg: 明るい背景用 / logo-light.svg: 暗い背景用）
 │   ├── actions/setup/             # CI 共通のセットアップ（pnpm / Node / install）
-│   ├── scripts/                   # リリース用スクリプト（package:bootstrap / package:check-npm / release.mjs）
+│   ├── scripts/                   # リリース用スクリプト（package:bootstrap / package:check-npm / release.mjs / sync-hotfix.mjs）
 │   ├── ISSUE_TEMPLATE/            # Issue テンプレート（英語）
 │   ├── pull_request_template.md   # PR テンプレート（英語）
 │   ├── CODEOWNERS
@@ -46,7 +46,8 @@ leve-ui/
 │       ├── ci.yml                 # PR と main への push で実行する CI
 │       ├── docs-deploy.yml        # docs サイトを静的ビルドして Cloudflare Pages にデプロイ（PR プレビュー / リリース時本番更新。adr/0034, adr/0039）
 │       ├── docs-translate.yml     # main の英語の docs を Gemini で翻訳し、i18n/*.json の PR を作る（adr/0033）
-│       ├── release.yml            # リリース PR の作成・npm への公開・本番 Docs/Storybook デプロイ（Changesets, adr/0019, adr/0039）
+│       ├── hotfix-cleanup.yml     # Hotfix の同期 PR が main にマージされたら release/* ブランチを削除する（adr/0045）
+│       ├── release.yml            # リリース PR の作成・npm への公開・本番 Docs/Storybook デプロイ・Hotfix 同期（Changesets, adr/0019, adr/0039, adr/0044, adr/0045）
 │       └── storybook-preview.yml  # Storybook を Cloudflare Pages にデプロイ（PR プレビュー / リリース時本番更新。adr/0027, adr/0039）
 ├── .agents/
 │   ├── rules/                     # AI 向けの制約（常に読み込まれる）
@@ -58,7 +59,7 @@ leve-ui/
 ├── README.md                      # ライブラリ利用者向け（英語）
 ├── CLAUDE.md -> AGENTS.md
 ├── biome.json
-├── .node-version                  # Node.js のバージョン（CI もこれを使う）
+├── mise.toml                      # Node.js / pnpm のバージョン（CI も Node.js バージョンを参照）
 ├── LICENSE                        # MIT（各公開パッケージにもコピーを置く）
 ├── commitlint.config.ts
 ├── lefthook.yml                   # git フック（commitlint / Biome）
@@ -68,8 +69,8 @@ leve-ui/
 
 ## 配置のルール
 
-- コンポーネントの実装は `packages/components/<name>/` にだけ置く。`packages/core`（`@leve-ui/core`）には実装を書かず、再エクスポートだけを行う。
-- 2 つ以上のコンポーネントで使うロジック（ID 生成、フォーカス管理、キーボード操作、制御/非制御の状態管理など）は `packages/utils` に置く。コンポーネントパッケージ同士で直接依存させない（循環依存の防止）。
+- コンポーネントの実装は `packages/components/<name>/` にだけ置く。`packages/core`（`@leve-ui/core`）の `src/` には再エクスポートだけを行い、公開用のビルド（`lib/`・`lib-types/`）時に各コンポーネントをモジュール分割して内包する（`adr/0043`。個別コンポーネントは `devDependencies` に置く）。
+- 2 つ以上のコンポーネントで使うロジック（ID 生成、フォーカス管理、キーボード操作、制御/非制御の状態管理など）は `packages/utils` に置く。純粋な DOM/JS ユーティリティは `@leve-ui/utils` から、Qwik のフック・マクロ（`component$` / `$` / `useTask$` 等）に依存するユーティリティは内部サブパス `@leve-ui/utils/qwik` からインポートし、`@leve-ui/utils/qwik` は各 Qwik パッケージのビルド成果物に内包する（`adr/0043`）。コンポーネントパッケージ同士で直接依存させない（循環依存の防止）。
 - ストーリーは `apps/storybook/stories/`、E2E は `apps/e2e/tests/` に置く。パッケージ内には置かない。
 - ディレクトリ名・ファイル名は kebab-case。パッケージ名は `@leve-ui/<ディレクトリ名>` にする。
 - 上記にないトップレベルのディレクトリやワークスペースを新設する場合は、作業前にユーザーに確認する。

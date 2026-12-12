@@ -62,7 +62,30 @@ interface LayerEntry {
   destroyed: boolean;
 }
 
-const stack: LayerEntry[] = [];
+interface DismissableLayerStore {
+  stack: LayerEntry[];
+  onKeyDown: (event: KeyboardEvent) => void;
+  onPointerDown: (event: PointerEvent) => void;
+  onFocusIn: (event: FocusEvent) => void;
+}
+
+const DISMISSABLE_LAYER_KEY = Symbol.for('leve-ui.dismissable-layer.v1');
+
+function getStore(): DismissableLayerStore {
+  const g = globalThis as Record<PropertyKey, unknown>;
+  let store = g[DISMISSABLE_LAYER_KEY] as DismissableLayerStore | undefined;
+  if (!store) {
+    const stack: LayerEntry[] = [];
+    store = {
+      stack,
+      onKeyDown: (event) => handleDocumentKeyDown(event, stack),
+      onPointerDown: (event) => handleDocumentPointerDown(event, stack),
+      onFocusIn: (event) => handleDocumentFocusIn(event, stack),
+    };
+    g[DISMISSABLE_LAYER_KEY] = store;
+  }
+  return store;
+}
 
 function isNode(target: unknown): target is Node {
   if (typeof Node !== 'undefined') {
@@ -116,7 +139,7 @@ function createLayerEvent<E extends Event>(
   };
 }
 
-function handleDocumentKeyDown(event: KeyboardEvent) {
+function handleDocumentKeyDown(event: KeyboardEvent, stack: LayerEntry[]) {
   if (event.key !== 'Escape' || event.isComposing) {
     return;
   }
@@ -131,7 +154,7 @@ function handleDocumentKeyDown(event: KeyboardEvent) {
   }
 }
 
-function handleDocumentPointerDown(event: PointerEvent) {
+function handleDocumentPointerDown(event: PointerEvent, stack: LayerEntry[]) {
   const topLayer = stack[stack.length - 1];
   if (!topLayer || topLayer.destroyed) {
     return;
@@ -146,7 +169,7 @@ function handleDocumentPointerDown(event: PointerEvent) {
   }
 }
 
-function handleDocumentFocusIn(event: FocusEvent) {
+function handleDocumentFocusIn(event: FocusEvent, stack: LayerEntry[]) {
   const topLayer = stack[stack.length - 1];
   if (!topLayer || topLayer.destroyed) {
     return;
@@ -161,16 +184,16 @@ function handleDocumentFocusIn(event: FocusEvent) {
   }
 }
 
-function addGlobalListeners() {
-  document.addEventListener('keydown', handleDocumentKeyDown, true);
-  document.addEventListener('pointerdown', handleDocumentPointerDown, true);
-  document.addEventListener('focusin', handleDocumentFocusIn, true);
+function addGlobalListeners(store: DismissableLayerStore) {
+  document.addEventListener('keydown', store.onKeyDown, true);
+  document.addEventListener('pointerdown', store.onPointerDown, true);
+  document.addEventListener('focusin', store.onFocusIn, true);
 }
 
-function removeGlobalListeners() {
-  document.removeEventListener('keydown', handleDocumentKeyDown, true);
-  document.removeEventListener('pointerdown', handleDocumentPointerDown, true);
-  document.removeEventListener('focusin', handleDocumentFocusIn, true);
+function removeGlobalListeners(store: DismissableLayerStore) {
+  document.removeEventListener('keydown', store.onKeyDown, true);
+  document.removeEventListener('pointerdown', store.onPointerDown, true);
+  document.removeEventListener('focusin', store.onFocusIn, true);
 }
 
 /**
@@ -206,6 +229,9 @@ export const createDismissableLayer = (
     };
   }
 
+  const store = getStore();
+  const { stack } = store;
+
   const entry: LayerEntry = {
     element,
     options,
@@ -214,7 +240,7 @@ export const createDismissableLayer = (
 
   stack.push(entry);
   if (stack.length === 1) {
-    addGlobalListeners();
+    addGlobalListeners(store);
   }
 
   return {
@@ -228,7 +254,7 @@ export const createDismissableLayer = (
       if (index !== -1) {
         stack.splice(index, 1);
         if (stack.length === 0) {
-          removeGlobalListeners();
+          removeGlobalListeners(store);
         }
       }
     },

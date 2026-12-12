@@ -10,8 +10,10 @@
  * The release PR is still protected by the "Publish readiness" check, so a
  * release cannot be merged while packages are missing.
  *
- * Before publishing, it also checks that every package can be published with
- * trusted publishing, and fails without publishing anything if one cannot
+ * Before publishing, it skips cleanly when all workspace versions are already
+ * on npm (e.g. when creating a hotfix branch or syncing changes back to main;
+ * adr/0044), then checks that every unpublished package can be published with
+ * trusted publishing, failing without publishing anything if one cannot
  * (adr/0042). Otherwise "changeset publish" would publish some packages and
  * skip the ones that depend on the failing package, leaving a partial release.
  */
@@ -51,6 +53,10 @@ if (missing.length > 0) {
 
 // Only the versions that "changeset publish" is about to publish.
 const unpublished = packages.filter((p) => !versionOnNpm(p.name, p.version));
+if (unpublished.length === 0) {
+  console.log('Skipped publishing: all package versions are already on npm.');
+  process.exit(0);
+}
 const untrusted = await findUntrustedPackages(unpublished.map((p) => p.name));
 
 if (untrusted.length > 0) {

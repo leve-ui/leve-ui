@@ -15,10 +15,8 @@ import {
   getAdjacentItem,
   getCollectionItems,
   getElementByIdInContainer,
-  useControllableState,
-  useFieldContext,
-  useInheritedDisabled,
 } from '@leve-ui/utils';
+import { useControllableState, useFieldContext, useInheritedDisabled } from '@leve-ui/utils/qwik';
 import {
   type ComboboxHighlight,
   type ComboboxIds,

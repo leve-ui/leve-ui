@@ -1,0 +1,82 @@
+name: Cleanup hotfix branch
+
+# Deletes an ephemeral release/* branch once its back-sync PR merges into main (adr/0045).
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions: {}
+
+env:
+  LEFTHOOK: 0
+
+jobs:
+  cleanup:
+    name: Delete merged release branch
+    if: >-
+      github.repository == 'leve-ui/leve-ui' &&
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.body != null &&
+      contains(github.event.pull_request.body, '<!-- hotfix-source-branch: release/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.LEVE_BOT_APP_ID }}
+          private-key: ${{ secrets.LEVE_BOT_PRIVATE_KEY }}
+
+      - name: Delete release branch
+        uses: actions/github-script@v8
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          script: |
+            const body = process.env.PR_BODY || '';
+            const match = body.match(/<!--\s*hotfix-source-branch:\s*(release\/[A-Za-z0-9._/-]+)\s*-->/);
+            if (!match) {
+              core.info('No valid hotfix-source-branch marker found; skipping cleanup.');
+              return;
+            }
+
+            const branch = match[1];
+            const name = branch.slice('release/'.length);
+            if (
+              !name ||
+              branch.startsWith('/') ||
+              branch.endsWith('/') ||
+              branch.includes('//') ||
+              branch.includes('..') ||
+              branch.endsWith('.lock') ||
+              name.split('/').some((part) => !part || part.startsWith('.'))
+            ) {
+              core.setFailed(`Unsafe hotfix branch name in marker: ${branch}`);
+              return;
+            }
+
+            try {
+              await github.rest.git.deleteRef({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: `heads/${branch}`,
+              });
+              core.info(`Deleted release branch: ${branch}`);
+              await core.summary
+                .addRaw(`Deleted ephemeral hotfix branch \`${branch}\`.\n`)
+                .write();
+            } catch (error) {
+              if (error?.status === 404 || error?.status === 422) {
+                core.info(`Branch ${branch} is already deleted.`);
+                await core.summary
+                  .addRaw(`Ephemeral hotfix branch \`${branch}\` was already deleted.\n`)
+                  .write();
+                return;
+              }
+              throw error;
+            }

@@ -8,7 +8,7 @@ import {
   useId,
   useSignal,
 } from '@builder.io/qwik';
-import { useControllableState } from '@leve-ui/utils';
+import { useControllableState } from '@leve-ui/utils/qwik';
 import { type PopoverIds, popoverContextId } from './popover-context';
 
 export type PopoverRootProps = PropsOf<'div'> & {

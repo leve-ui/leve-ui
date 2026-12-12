@@ -13,7 +13,8 @@ import {
   useStore,
   useTask$,
 } from '@builder.io/qwik';
-import { dataAttr, useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils/qwik';
 import { type DateInputIds, type DateInputState, dateInputContextId } from './date-input-context';
 import {
   type DateInputSegmentsState,

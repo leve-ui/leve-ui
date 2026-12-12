@@ -9,7 +9,8 @@ import {
   useSignal,
   useStore,
 } from '@builder.io/qwik';
-import { moveRovingFocus, type ToolbarItemRegistration, toolbarContextId } from '@leve-ui/utils';
+import { moveRovingFocus } from '@leve-ui/utils';
+import { type ToolbarItemRegistration, toolbarContextId } from '@leve-ui/utils/qwik';
 
 export type ToolbarRootProps = PropsOf<'div'> & {
   /**

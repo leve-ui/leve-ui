@@ -1,5 +1,6 @@
 import { component$, type PropsOf, Slot } from '@builder.io/qwik';
-import { dataAttr, useFieldContext } from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useFieldContext } from '@leve-ui/utils/qwik';
 
 export type FieldLabelProps = PropsOf<'label'>;
 

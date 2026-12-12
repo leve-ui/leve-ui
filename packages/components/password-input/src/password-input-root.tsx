@@ -9,12 +9,8 @@ import {
   useContextProvider,
   useId,
 } from '@builder.io/qwik';
-import {
-  dataAttr,
-  useControllableState,
-  useFieldContext,
-  useInheritedDisabled,
-} from '@leve-ui/utils';
+import { dataAttr } from '@leve-ui/utils';
+import { useControllableState, useFieldContext, useInheritedDisabled } from '@leve-ui/utils/qwik';
 import { type PasswordInputIds, passwordInputContextId } from './password-input-context';
 
 export type PasswordInputRootProps = PropsOf<'div'> & {

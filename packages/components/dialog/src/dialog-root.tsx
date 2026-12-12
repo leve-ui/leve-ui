@@ -7,7 +7,7 @@ import {
   useContextProvider,
   useId,
 } from '@builder.io/qwik';
-import { useControllableState } from '@leve-ui/utils';
+import { useControllableState } from '@leve-ui/utils/qwik';
 import { type DialogIds, dialogContextId } from './dialog-context';
 
 export type DialogRootProps = PropsOf<'div'> & {

@@ -22,14 +22,17 @@ import { useLocale } from '../../i18n/use-locale';
 
 const GITHUB_URL = 'https://github.com/leve-ui/leve-ui';
 const CORE_VERSION = corePkg.version;
-const COMPONENT_COUNT = Object.keys(corePkg.dependencies).length;
+const COMPONENT_COUNT = Object.keys(corePkg.devDependencies).filter(
+  (name) =>
+    name.startsWith('@leve-ui/') && name !== '@leve-ui/tsconfig' && name !== '@leve-ui/vite-config',
+).length;
 
 const componentItems =
   docsNav
     .find((section) => section.items.some((i) => i.href === '/components/accordion/'))
     ?.items.filter((item) => item.href !== '/components/') ?? [];
 
-const plannedItems = [msg('Date Picker'), msg('Tour'), msg('Color Picker'), msg('Scroll Area')];
+const plannedItems = [msg('Tour'), msg('Color Picker'), msg('Scroll Area')];
 
 const variantCardStyles = css({
   bg: 'bg-canvas',
@@ -658,7 +661,7 @@ export default component$(() => {
               )}
             </h2>
             <p class={css({ fontSize: '17px', color: 'fg-muted' })}>
-              {t(locale, 'Date pickers, tours, color pickers and more are next on the roadmap.')}
+              {t(locale, 'Tours, color pickers, scroll areas and more are next on the roadmap.')}
             </p>
           </div>
 
