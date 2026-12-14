@@ -1,7 +1,9 @@
 .color-picker-controlled {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
   gap: 10px;
+  width: 360px;
+  max-width: 100%;
   font-family: inherit;
 }
 
@@ -169,5 +171,6 @@
 .color-picker-controlled-status {
   margin: 0;
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
   color: light-dark(#475569, #c9ddf0);
 }

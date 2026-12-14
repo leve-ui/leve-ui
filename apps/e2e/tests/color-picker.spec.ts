@@ -122,6 +122,7 @@ test.describe('ColorPicker', () => {
     await expect(trigger).toBeVisible({ timeout: 15_000 });
     await trigger.click();
     await expect(area).toBeVisible();
+    await expect(areaThumb).toBeFocused();
 
     const box = await area.boundingBox();
     if (!box) throw new Error('Expected bounding box for ColorPicker.Area');
