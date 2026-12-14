@@ -63,6 +63,7 @@
     "@leve-ui/checkbox": "workspace:*",
     "@leve-ui/clipboard": "workspace:*",
     "@leve-ui/collapsible": "workspace:*",
+    "@leve-ui/color-picker": "workspace:*",
     "@leve-ui/combobox": "workspace:*",
     "@leve-ui/date-input": "workspace:*",
     "@leve-ui/date-picker": "workspace:*",

@@ -46,6 +46,7 @@ export const docsNav: NavSection[] = [
       { title: 'Checkbox', href: '/components/checkbox/' },
       { title: 'Clipboard', href: '/components/clipboard/' },
       { title: 'Collapsible', href: '/components/collapsible/' },
+      { title: 'Color Picker', href: '/components/color-picker/' },
       { title: 'Combobox', href: '/components/combobox/' },
       { title: 'Context Menu', href: '/components/context-menu/' },
       { title: 'Date Input', href: '/components/date-input/' },

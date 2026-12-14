@@ -1,0 +1,459 @@
+---
+title: Color Picker
+description: A headless color picker supporting hex, RGB, HSL, and HSB formats, alpha channel, 2D color area, channel sliders, swatches, and EyeDropper.
+---
+
+# Color Picker
+
+A headless color picker supporting hex, RGB, HSL, and HSB formats, alpha channel, 2D color area, channel sliders, swatches, and EyeDropper.
+
+Color Picker combines the [WAI-ARIA Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) pattern for the popover container with the [WAI-ARIA Slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) pattern for the 2D color area and 1D channel sliders.
+
+<Demo id="color-picker/default" />
+
+## Installation
+
+<Install package="@leve-ui/color-picker" />
+
+## Anatomy
+
+```tsx
+import { ColorPicker } from '@leve-ui/color-picker'; // or '@leve-ui/core'
+
+<ColorPicker.Root>
+  <ColorPicker.Label />
+  <ColorPicker.Control>
+    <ColorPicker.ChannelInput />
+    <ColorPicker.Trigger>
+      <ColorPicker.TransparencyGrid />
+      <ColorPicker.Swatch />
+    </ColorPicker.Trigger>
+  </ColorPicker.Control>
+  <ColorPicker.Content>
+    <ColorPicker.Arrow />
+    <ColorPicker.Area>
+      <ColorPicker.AreaBackground />
+      <ColorPicker.AreaThumb />
+    </ColorPicker.Area>
+    <ColorPicker.EyeDropperTrigger />
+    <ColorPicker.ChannelSlider channel="hue">
+      <ColorPicker.ChannelSliderTrack>
+        <ColorPicker.ChannelSliderThumb />
+      </ColorPicker.ChannelSliderTrack>
+    </ColorPicker.ChannelSlider>
+    <ColorPicker.ChannelSlider channel="alpha">
+      <ColorPicker.ChannelSliderTrack>
+        <ColorPicker.TransparencyGrid />
+        <ColorPicker.ChannelSliderThumb />
+      </ColorPicker.ChannelSliderTrack>
+    </ColorPicker.ChannelSlider>
+    <ColorPicker.FormatTrigger />
+    <ColorPicker.View format="hex">
+      <ColorPicker.ChannelInput channel="hex" />
+      <ColorPicker.ChannelInput channel="alpha" />
+    </ColorPicker.View>
+    <ColorPicker.SwatchGroup>
+      <ColorPicker.SwatchTrigger value="#009dfd">
+        <ColorPicker.TransparencyGrid />
+        <ColorPicker.Swatch />
+      </ColorPicker.SwatchTrigger>
+    </ColorPicker.SwatchGroup>
+    <ColorPicker.ValueText />
+  </ColorPicker.Content>
+  <ColorPicker.HiddenInput />
+</ColorPicker.Root>
+```
+
+| Part | Element | Description |
+| --- | --- | --- |
+| `ColorPicker.Root` | `<div>` | Manages lossless color state, active format, popover open state, and CSS variables. |
+| `ColorPicker.Label` | `<label>` | Labels the primary `ChannelInput` inside `Control` and the popover dialog. |
+| `ColorPicker.Control` | `<div>` | Groups the primary input and trigger and acts as the Floating UI anchor for `Content`. |
+| `ColorPicker.Trigger` | `<button>` | Opens and closes `ColorPicker.Content` (`aria-haspopup="dialog"`). Supports `as`. |
+| `ColorPicker.Content` | `<div>` | Top-layer popover dialog (`role="dialog"`, `popover="manual"`) positioned with Floating UI. |
+| `ColorPicker.Arrow` | `<span>` | Optional decorative arrow positioned by Floating UI (`aria-hidden="true"`). |
+| `ColorPicker.Area` | `<div>` | Interactive 2D color area surface that updates two color channels simultaneously. |
+| `ColorPicker.AreaBackground` | `<div>` | Decorative gradient layer inside `Area` (`aria-hidden="true"`). |
+| `ColorPicker.AreaThumb` | `<div>` | 2D draggable and keyboard-accessible slider thumb (`role="slider"`, `aria-roledescription="2D slider"`). |
+| `ColorPicker.ChannelSlider` | `<div>` | Container for a 1D single-channel slider (`hue`, `saturation`, `brightness`, `lightness`, `red`, `green`, `blue`, `alpha`). |
+| `ColorPicker.ChannelSliderTrack` | `<div>` | Interactive gradient track for `ChannelSlider`. |
+| `ColorPicker.ChannelSliderThumb` | `<div>` | 1D draggable and keyboard-accessible slider thumb (`role="slider"`). |
+| `ColorPicker.ChannelInput` | `<input>` | Text input for editing full color strings (`value`), 6-digit hex (`hex`), or numeric channels. |
+| `ColorPicker.View` | `<div>` | Conditionally visible container that shows channel inputs matching its `format`. |
+| `ColorPicker.FormatTrigger` | `<button>` | Cycles the active color format (`hex` → `rgb` → `hsl` → `hsb`). |
+| `ColorPicker.SwatchGroup` | `<div>` | Grouping container (`role="group"`) for preset swatch buttons. |
+| `ColorPicker.SwatchTrigger` | `<button>` | Preset swatch button (`aria-pressed`) that applies its `value`. |
+| `ColorPicker.Swatch` | `<div>` | Decorative color preview (`aria-hidden="true"` by default) exposing `--leve-color-picker-swatch-color`. |
+| `ColorPicker.TransparencyGrid` | `<div>` | Decorative checkerboard background (`aria-hidden="true"`) exposing `--leve-color-picker-grid-size`. |
+| `ColorPicker.EyeDropperTrigger` | `<button>` | Opens the browser EyeDropper API and hides automatically when unsupported. |
+| `ColorPicker.ValueText` | `<span>` | Displays the formatted color string in the active format. |
+| `ColorPicker.HiddenInput` | `<input>` | Optional visually hidden input for native `<form>` submission and reset. |
+
+## Examples
+
+### Controlled
+
+Use `bind:value`, `bind:format`, and `onValueCommit$` to synchronize and commit color updates.
+
+<Demo id="color-picker/controlled" collapsed />
+
+### Formats and Views
+
+Control the active format via `bind:format` (or `useColorPicker()`) using any selector—such as [`Select`](/components/select/)—or use the built-in `ColorPicker.FormatTrigger` to cycle formats. Pair it with `ColorPicker.View` and per-channel `ColorPicker.ChannelInput` parts to inspect and edit `hex`, `rgb`, `hsl`, and `hsb` channels.
+
+<Demo id="color-picker/formats" collapsed />
+
+### Inline
+
+Omit `ColorPicker.Trigger` and `ColorPicker.Content` to render an always-visible inline color picker.
+
+<Demo id="color-picker/inline" collapsed />
+
+### HSL Area
+
+Pass `xChannel="saturation"` and `yChannel="lightness"` to `ColorPicker.Area` to pick colors in HSL space.
+
+<Demo id="color-picker/hsl-area" collapsed />
+
+### Translucent Swatches
+
+Layer `ColorPicker.TransparencyGrid` behind `ColorPicker.Swatch` to preview semi-transparent preset colors, and set `closeOnSelect` to close the popover when a swatch is chosen.
+
+<Demo id="color-picker/swatches" collapsed />
+
+### With Field
+
+Wrap `ColorPicker.Root` inside [`Field.Root`](/components/field/) to wire labels, descriptions, error messages, and validation states automatically.
+
+<Demo id="color-picker/with-field" collapsed />
+
+### With Form
+
+Add `ColorPicker.HiddenInput` to submit the active formatted color string with native `<form>` submission and restore the initial color on reset.
+
+<Demo id="color-picker/with-form" collapsed />
+
+### Disabled and Read-Only
+
+Set `disabled` or `readOnly` on `ColorPicker.Root` (or an enclosing `Field` / `Fieldset`) to prevent changes.
+
+<Demo id="color-picker/disabled" collapsed />
+
+## API Reference
+
+### Root
+
+<PropsTable component="color-picker" part="Root" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+| `data-format` | `"hex"` \| `"rgb"` \| `"hsl"` \| `"hsb"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+| `data-invalid` | Present when invalid |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-color-picker-value` | Current color as `rgb(...)` or `rgba(...)` |
+| `--leve-color-picker-hue` | Current hue angle (e.g. `203deg`) |
+
+### Label
+
+<PropsTable component="color-picker" part="Label" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-label` | Always present |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+| `data-invalid` | Present when invalid |
+
+### Control
+
+<PropsTable component="color-picker" part="Control" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-control` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+| `data-invalid` | Present when invalid |
+
+### Trigger
+
+<PropsTable component="color-picker" part="Trigger" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-trigger` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+| `data-disabled` | Present when disabled or read-only |
+
+When using `as` with a custom Qwik component, that component must spread all received props (`id`, `aria-*`, `data-*`, `onClick$`) onto a single DOM element.
+
+### Content
+
+<PropsTable component="color-picker" part="Content" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-content` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+| `data-side` | Final side after flipping (`"top"`, `"right"`, `"bottom"`, `"left"`) |
+| `data-align` | `"start"` \| `"center"` \| `"end"` |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-color-picker-anchor-width` | Width of `ColorPicker.Control` |
+| `--leve-color-picker-anchor-height` | Height of `ColorPicker.Control` |
+| `--leve-color-picker-available-width` | Available width in the viewport |
+| `--leve-color-picker-available-height` | Available height in the viewport |
+
+Because `ColorPicker.Content` uses `popover="manual"`, if you set `display` (such as `display: flex`) on it, scope it to `[data-state="open"]` (or keep `[data-state="closed"] { display: none; }`) so it stays hidden while closed.
+
+### Arrow
+
+<PropsTable component="color-picker" part="Arrow" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-arrow` | Always present |
+| `data-side` | Final side of `ColorPicker.Content` |
+
+### Area
+
+<PropsTable component="color-picker" part="Area" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-area` | Always present |
+| `data-state` | `"dragging"` \| `"idle"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+| `data-invalid` | Present when invalid |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-color-picker-area-x` | Horizontal thumb position percentage (e.g. `100%`) |
+| `--leve-color-picker-area-y` | Vertical top-down thumb offset percentage (`0%` at top max, `100%` at bottom min) |
+
+### AreaBackground
+
+<PropsTable component="color-picker" part="AreaBackground" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-area-background` | Always present |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-color-picker-area-background` | Multi-layer CSS gradient for the 2D color area |
+
+### AreaThumb
+
+<PropsTable component="color-picker" part="AreaThumb" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-area-thumb` | Always present |
+| `data-state` | `"dragging"` \| `"idle"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+| `data-invalid` | Present when invalid |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-color-picker-area-x` | Horizontal thumb position percentage |
+| `--leve-color-picker-area-y` | Vertical top-down thumb offset percentage |
+| `--leve-color-picker-value` | Current color as `rgb(...)` or `rgba(...)` |
+
+### ChannelSlider
+
+<PropsTable component="color-picker" part="ChannelSlider" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-channel-slider` | Always present |
+| `data-channel` | Active channel name |
+| `data-orientation` | `"horizontal"` \| `"vertical"` |
+| `data-state` | `"dragging"` \| `"idle"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+
+### ChannelSliderTrack
+
+<PropsTable component="color-picker" part="ChannelSliderTrack" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-channel-slider-track` | Always present |
+| `data-channel` | Active channel name |
+| `data-orientation` | `"horizontal"` \| `"vertical"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-color-picker-channel-background` | CSS gradient for the channel slider track |
+
+### ChannelSliderThumb
+
+<PropsTable component="color-picker" part="ChannelSliderThumb" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-channel-slider-thumb` | Always present |
+| `data-channel` | Active channel name |
+| `data-orientation` | `"horizontal"` \| `"vertical"` |
+| `data-state` | `"dragging"` \| `"idle"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-color-picker-channel-percent` | Thumb position percentage along the track |
+| `--leve-color-picker-channel-color` | CSS preview color for the channel thumb |
+
+### ChannelInput
+
+<PropsTable component="color-picker" part="ChannelInput" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-channel-input` | Always present |
+| `data-channel` | `"value"`, `"hex"`, or channel name |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+| `data-invalid` | Present when invalid |
+
+### View
+
+<PropsTable component="color-picker" part="View" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-view` | Always present |
+| `data-format` | `"hex"` \| `"rgb"` \| `"hsl"` \| `"hsb"` |
+| `data-state` | `"active"` \| `"inactive"` |
+
+It renders the `hidden` attribute when inactive. If you set `display` on it, keep it hidden with `[hidden] { display: none; }`.
+
+### FormatTrigger
+
+<PropsTable component="color-picker" part="FormatTrigger" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-format-trigger` | Always present |
+| `data-format` | Active format (`"hex"` \| `"rgb"` \| `"hsl"` \| `"hsb"`) |
+| `data-disabled` | Present when disabled or read-only |
+
+### SwatchGroup
+
+<PropsTable component="color-picker" part="SwatchGroup" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-swatch-group` | Always present |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+
+### SwatchTrigger
+
+<PropsTable component="color-picker" part="SwatchTrigger" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-swatch-trigger` | Always present |
+| `data-state` | `"checked"` \| `"unchecked"` |
+| `data-value` | Target color string |
+| `data-disabled` | Present when disabled or read-only |
+
+### Swatch
+
+<PropsTable component="color-picker" part="Swatch" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-swatch` | Always present |
+| `data-value` | Resolved CSS color (`rgb(...)` or `rgba(...)`) |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-color-picker-swatch-color` | Resolved CSS color for the swatch surface |
+
+### TransparencyGrid
+
+<PropsTable component="color-picker" part="TransparencyGrid" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-transparency-grid` | Always present |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-color-picker-grid-size` | Checkerboard cell size (default `12px`) |
+
+### EyeDropperTrigger
+
+<PropsTable component="color-picker" part="EyeDropperTrigger" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-eye-dropper-trigger` | Always present |
+| `data-state` | `"picking"` \| `"idle"` |
+| `data-disabled` | Present when disabled, read-only, or unsupported |
+| `data-unsupported` | Present when `window.EyeDropper` is unavailable |
+
+It renders the `hidden` attribute when unsupported. If you set `display` on it, keep it hidden with `[hidden] { display: none; }`.
+
+### ValueText
+
+<PropsTable component="color-picker" part="ValueText" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-value-text` | Always present |
+| `data-format` | Active format (`"hex"` \| `"rgb"` \| `"hsl"` \| `"hsb"`) |
+| `data-disabled` | Present when disabled |
+
+### HiddenInput
+
+<PropsTable component="color-picker" part="HiddenInput" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-color-picker-hidden-input` | Always present |
+
+Positioned absolutely so native `required` validation works; set `position: relative` on `ColorPicker.Root`.
+
+## Accessibility
+
+Combines the [WAI-ARIA Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) and [WAI-ARIA Slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) patterns.
+
+- `ColorPicker.Trigger` outputs `aria-haspopup="dialog"`, `aria-expanded`, and `aria-controls` pointing to `ColorPicker.Content`.
+- `ColorPicker.Content` renders `role="dialog"`, `popover="manual"`, optional `aria-modal="true"` when `modal` is `true`, and `aria-labelledby` pointing to `ColorPicker.Label` (or `Field.Label`).
+- `ColorPicker.AreaThumb` outputs `role="slider"`, `aria-roledescription="2D slider"`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, and `aria-valuetext` describing both X and Y channels.
+- `ColorPicker.ChannelSliderThumb` outputs `role="slider"`, `aria-orientation`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, and `aria-valuetext`.
+- `ColorPicker.SwatchGroup` renders `role="group"`, and `ColorPicker.SwatchTrigger` outputs `aria-pressed` (`"true"` / `"false"`).
+- Inside a [`Field`](/components/field/), the primary `ColorPicker.ChannelInput` inside `Control` inherits the Field's `id`, `aria-describedby`, `aria-invalid`, `disabled`, `readOnly`, and `required` state.
+
+### Keyboard Interactions
+
+| Key | Description |
+| --- | --- |
+| `ArrowLeft` / `ArrowRight` (on `AreaThumb`) | Adjusts the X channel by `step` (or `largeStep` with `Shift`, reversed in RTL). |
+| `ArrowUp` / `ArrowDown` (on `AreaThumb`) | Adjusts the Y channel by `step` (or `largeStep` with `Shift`). |
+| `PageUp` / `PageDown` (on `AreaThumb`) | Adjusts the Y channel by `largeStep`. |
+| `Home` / `End` (on `AreaThumb`) | Moves the X channel to its minimum or maximum value. |
+| `ArrowLeft` / `ArrowRight` / `ArrowUp` / `ArrowDown` (on `ChannelSliderThumb`) | Adjusts the channel value by `step` (or `largeStep` with `Shift`). |
+| `PageUp` / `PageDown` (on `ChannelSliderThumb`) | Adjusts the channel value by `largeStep`. |
+| `Home` / `End` (on `ChannelSliderThumb`) | Moves the channel to its minimum or maximum value. |
+| `Enter` (in `ChannelInput`) | Parses and commits the typed color or channel value (reverts on invalid input). |
+| `ArrowUp` / `ArrowDown` / `PageUp` / `PageDown` (in numeric `ChannelInput`) | Steps numeric channel values (`Shift` for `largeStep`). |
+| `Escape` (in `Content` or `Control` input) | Closes the popover and restores focus to `ColorPicker.Trigger`. |
