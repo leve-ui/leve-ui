@@ -70,10 +70,13 @@ export const DrawerContent = component$<DrawerContentProps>(
         {...props}
         ref={ref}
         id={context.ids.content}
+        tabIndex={props.tabIndex ?? -1}
         popover={context.modal.value ? undefined : 'manual'}
         aria-modal={context.modal.value ? 'true' : undefined}
-        aria-labelledby={context.ids.title}
-        aria-describedby={context.ids.description}
+        aria-labelledby={
+          props['aria-labelledby'] ?? (props['aria-label'] ? undefined : context.ids.title)
+        }
+        aria-describedby={props['aria-describedby'] ?? context.ids.description}
         data-leve-drawer-content=""
         data-state={context.open.value ? 'open' : 'closed'}
         data-side={context.side.value}

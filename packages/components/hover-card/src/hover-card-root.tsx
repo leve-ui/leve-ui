@@ -8,6 +8,7 @@ import {
   useContextProvider,
   useId,
   useSignal,
+  useTask$,
 } from '@builder.io/qwik';
 import { useControllableState } from '@leve-ui/utils/qwik';
 import { type HoverCardIds, hoverCardContextId } from './hover-card-context';
@@ -69,6 +70,11 @@ export const HoverCardRoot = component$<HoverCardRootProps>(
     const pointerOnTrigger = useSignal(false);
     const pointerOnContent = useSignal(false);
     const focused = useSignal(false);
+    useTask$(({ track, cleanup }) => {
+      const id = track(() => timer.value);
+      if (id === undefined) return;
+      cleanup(() => clearTimeout(id));
+    });
     const cancel$ = $(() => {
       if (timer.value !== undefined) clearTimeout(timer.value);
       timer.value = undefined;

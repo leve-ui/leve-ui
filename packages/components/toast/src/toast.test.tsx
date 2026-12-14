@@ -1,6 +1,6 @@
-import { component$ } from '@builder.io/qwik';
+import { component$, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Toast, type ToastOptions, type ToastProviderProps } from './index';
 
 async function waitFor(condition: () => boolean) {
@@ -51,6 +51,15 @@ const App = component$<ToastProviderProps>((props) => (
     <Toaster />
   </Toast.Provider>
 ));
+
+function flushRafQueue(
+  rafQueue: Array<{ id: number; cb: FrameRequestCallback; cancelled: boolean }>,
+) {
+  const pending = rafQueue.splice(0, rafQueue.length);
+  for (const item of pending) {
+    if (!item.cancelled) item.cb(0);
+  }
+}
 
 describe('Toast', () => {
   it('Region は section と aria-label（ホットキー付き）、List は ol で描画される', async () => {
@@ -148,5 +157,113 @@ describe('Toast', () => {
     await second.render(<App placement="bottom-start" swipeDirection="down" />);
     await second.userEvent('.add', 'click');
     expect(query(second.screen, '')?.getAttribute('data-swipe-direction')).toBe('down');
+  });
+
+  it('閉じるアニメーション待機中のアンマウントで rAF をキャンセルし、保留中の remove$ を実行しない', async () => {
+    const rafQueue: Array<{ id: number; cb: FrameRequestCallback; cancelled: boolean }> = [];
+    let nextRafId = 1;
+    const cancelSpy = vi.fn((id: number) => {
+      const entry = rafQueue.find((item) => item.id === id);
+      if (entry) entry.cancelled = true;
+    });
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      const id = nextRafId++;
+      rafQueue.push({ id, cb, cancelled: false });
+      return id;
+    });
+    vi.stubGlobal('cancelAnimationFrame', cancelSpy);
+
+    try {
+      const Host = component$(() => {
+        const toaster = Toast.useToaster();
+        const showList = useSignal(true);
+        return (
+          <>
+            <button
+              type="button"
+              class="add-item"
+              onClick$={() => toaster.add$({ title: 'Saved' })}
+            >
+              Add
+            </button>
+            <button type="button" class="unmount-list" onClick$={() => (showList.value = false)}>
+              Unmount
+            </button>
+            <span class="toast-count">{toaster.toasts.value.length}</span>
+            <Toast.Region>
+              {showList.value && (
+                <Toast.List>
+                  {toaster.toasts.value.map((toast) => (
+                    <Toast.Root key={toast.id} toast={toast}>
+                      <Toast.Title>{toast.title}</Toast.Title>
+                      <Toast.Close>Close</Toast.Close>
+                    </Toast.Root>
+                  ))}
+                </Toast.List>
+              )}
+            </Toast.Region>
+          </>
+        );
+      });
+
+      // Case 1: unmount while nested requestAnimationFrame is pending
+      const dom1 = await createDOM();
+      await dom1.render(
+        <Toast.Provider>
+          <Host />
+        </Toast.Provider>,
+      );
+      await dom1.userEvent('.add-item', 'click');
+      const toastEl1 = query(dom1.screen, '');
+      if (!toastEl1) throw new Error('Expected toast element');
+      Object.defineProperty(toastEl1, 'getAnimations', {
+        value: () => [{ finished: Promise.resolve() }],
+        configurable: true,
+      });
+
+      await dom1.userEvent('[data-leve-toast-close]', 'click');
+      expect(rafQueue).toHaveLength(1);
+      // Advance outer rAF so inner rAF is scheduled
+      flushRafQueue(rafQueue);
+      expect(rafQueue).toHaveLength(1);
+      const innerId = rafQueue[0].id;
+
+      await dom1.userEvent('.unmount-list', 'click');
+      expect(cancelSpy).toHaveBeenCalledWith(innerId);
+      flushRafQueue(rafQueue);
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(dom1.screen.querySelector('.toast-count')?.textContent).toBe('1');
+
+      // Case 2: unmount while Promise.allSettled(...).then(remove$) is pending
+      const dom2 = await createDOM();
+      await dom2.render(
+        <Toast.Provider>
+          <Host />
+        </Toast.Provider>,
+      );
+      await dom2.userEvent('.add-item', 'click');
+      let resolveAnimation!: () => void;
+      const animationFinished = new Promise<void>((resolve) => {
+        resolveAnimation = resolve;
+      });
+      const toastEl2 = query(dom2.screen, '');
+      if (!toastEl2) throw new Error('Expected toast element');
+      Object.defineProperty(toastEl2, 'getAnimations', {
+        value: () => [{ finished: animationFinished }],
+        configurable: true,
+      });
+
+      await dom2.userEvent('[data-leve-toast-close]', 'click');
+      flushRafQueue(rafQueue);
+      flushRafQueue(rafQueue);
+
+      await dom2.userEvent('.unmount-list', 'click');
+      resolveAnimation();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      await dom2.userEvent('.toast-count', 'noop');
+      expect(dom2.screen.querySelector('.toast-count')?.textContent).toBe('1');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

@@ -1,12 +1,53 @@
 import { $, component$, type PropsOf, Slot, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Tooltip } from './index';
 
 function query(screen: HTMLElement, part: string) {
   return screen.querySelector<HTMLElement>(
     part ? `[data-leve-tooltip-${part}]` : '[data-leve-tooltip]',
   );
+}
+
+function installBrowserTimers() {
+  vi.useFakeTimers();
+  const fakeSetTimeout = globalThis.setTimeout;
+  const fakeClearTimeout = globalThis.clearTimeout;
+  const handles = new Map<number, ReturnType<typeof setTimeout>>();
+  const clearedIds: number[] = [];
+  let nextId = 1;
+
+  const setTimer = ((fn: (...args: unknown[]) => void, delay?: number, ...args: unknown[]) => {
+    const id = nextId++;
+    const handle = fakeSetTimeout(() => {
+      handles.delete(id);
+      fn(...args);
+    }, delay);
+    handles.set(id, handle);
+    return id;
+  }) as unknown as typeof setTimeout;
+
+  const clearTimer = ((id?: number) => {
+    if (typeof id !== 'number') return;
+    clearedIds.push(id);
+    const handle = handles.get(id);
+    if (handle !== undefined) {
+      handles.delete(id);
+      fakeClearTimeout(handle);
+    }
+  }) as unknown as typeof clearTimeout;
+
+  vi.stubGlobal('setTimeout', setTimer);
+  vi.stubGlobal('clearTimeout', clearTimer);
+  vi.stubGlobal('window', { setTimeout: setTimer, clearTimeout: clearTimer });
+
+  return {
+    clearedIds,
+    cleanup() {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    },
+  };
 }
 
 describe('Tooltip', () => {
@@ -179,5 +220,90 @@ describe('Tooltip', () => {
     await userEvent('[data-leve-tooltip-trigger]', 'click');
     expect(trigger?.getAttribute('data-internal-clicks')).toBe('1');
     expect(trigger?.textContent).toBe('Docs (1)');
+  });
+
+  it('Trigger に利用者が指定した aria-describedby を Content の ID と合成し重複させない', async () => {
+    const { screen, render } = await createDOM();
+    await render(
+      <>
+        <Tooltip.Root ids={{ content: 'tip-1' }}>
+          <Tooltip.Trigger aria-describedby="hint-1">Save</Tooltip.Trigger>
+          <Tooltip.Content>Save document</Tooltip.Content>
+        </Tooltip.Root>
+        <Tooltip.Root ids={{ content: 'tip-2' }}>
+          <Tooltip.Trigger aria-describedby="hint-2 tip-2">Delete</Tooltip.Trigger>
+          <Tooltip.Content>Delete document</Tooltip.Content>
+        </Tooltip.Root>
+      </>,
+    );
+
+    const [first, second] = screen.querySelectorAll('[data-leve-tooltip-trigger]');
+    expect(first.getAttribute('aria-describedby')).toBe('hint-1 tip-1');
+    expect(second.getAttribute('aria-describedby')).toBe('hint-2 tip-2');
+  });
+
+  it('フォーカス中の Trigger からポインタが離れても閉じず、blur で閉じる', async () => {
+    const timers = installBrowserTimers();
+    try {
+      const { screen, render, userEvent } = await createDOM();
+      await render(
+        <Tooltip.Root closeDelay={100}>
+          <Tooltip.Trigger>Save</Tooltip.Trigger>
+          <Tooltip.Content>Save document</Tooltip.Content>
+        </Tooltip.Root>,
+      );
+
+      await userEvent('[data-leve-tooltip-trigger]', 'focus');
+      expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+
+      await userEvent('[data-leve-tooltip-trigger]', 'pointerenter', { pointerType: 'mouse' });
+      await userEvent('[data-leve-tooltip-trigger]', 'pointerleave', { pointerType: 'mouse' });
+
+      vi.advanceTimersByTime(500);
+      await userEvent('[data-leve-tooltip]', 'noop');
+      expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+
+      await userEvent('[data-leve-tooltip-trigger]', 'blur');
+      expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
+    } finally {
+      timers.cleanup();
+    }
+  });
+
+  it('openDelay タイマー待機中にアンマウントするとタイマーがクリアされる', async () => {
+    const timers = installBrowserTimers();
+    const openChanges: boolean[] = [];
+    try {
+      const Host = component$(() => {
+        const mounted = useSignal(true);
+        return (
+          <>
+            <button type="button" class="unmount" onClick$={() => (mounted.value = false)}>
+              Unmount
+            </button>
+            {mounted.value && (
+              <Tooltip.Root openDelay={500} onOpenChange$={(open) => openChanges.push(open)}>
+                <Tooltip.Trigger>Save</Tooltip.Trigger>
+                <Tooltip.Content>Save document</Tooltip.Content>
+              </Tooltip.Root>
+            )}
+          </>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<Host />);
+
+      await userEvent('[data-leve-tooltip-trigger]', 'pointerenter', { pointerType: 'mouse' });
+      await userEvent('.unmount', 'click');
+
+      expect(timers.clearedIds.length).toBeGreaterThanOrEqual(1);
+      expect(query(screen, '')).toBeFalsy();
+
+      vi.advanceTimersByTime(1000);
+      expect(openChanges).toEqual([]);
+    } finally {
+      timers.cleanup();
+    }
   });
 });

@@ -38,7 +38,7 @@ export default component$(() => {
   const visited = useSignal<string | null>(null);
 
   return (
-    <p class="hover-card-custom-trigger">
+    <div class="hover-card-custom-trigger">
       Reviewed by{' '}
       <HoverCard.Root>
         <HoverCard.Trigger
@@ -53,7 +53,6 @@ export default component$(() => {
         </HoverCard.Trigger>
         {/* A preview only: the profile page has the same information */}
         <HoverCard.Content sideOffset={8} class="hover-card-custom-trigger-content">
-          {/* Only inline elements (span) inside: the card is in a <p> */}
           <span class="hover-card-custom-trigger-avatar" aria-hidden="true">
             AL
           </span>
@@ -73,6 +72,6 @@ export default component$(() => {
       {visited.value && (
         <span class="hover-card-custom-trigger-status"> Navigated to {visited.value}</span>
       )}
-    </p>
+    </div>
   );
 });

@@ -9,6 +9,14 @@ const setup = async (page: Page) => {
 };
 
 test.describe('Hover Card', () => {
+  test('Content は div 要素で描画される', async ({ page }) => {
+    const { trigger, card } = await setup(page);
+
+    await trigger.focus();
+    await expect(card).toBeVisible();
+    await expect(card).toHaveJSProperty('tagName', 'DIV');
+  });
+
   test('ポインタを載せると遅れて表示し、離すと隠れる', async ({ page }) => {
     const { trigger, card } = await setup(page);
 

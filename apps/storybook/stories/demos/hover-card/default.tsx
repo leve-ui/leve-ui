@@ -6,7 +6,7 @@ export default component$(() => {
   useStyles$(styles);
 
   return (
-    <p class="hover-card-default">
+    <div class="hover-card-default">
       Reviewed by{' '}
       <HoverCard.Root>
         <HoverCard.Trigger href="#ada" class="hover-card-default-trigger">
@@ -14,7 +14,6 @@ export default component$(() => {
         </HoverCard.Trigger>
         {/* A preview only: the profile page has the same information */}
         <HoverCard.Content sideOffset={8} class="hover-card-default-content">
-          {/* Only inline elements (span) inside: the card is in a <p> */}
           <span class="hover-card-default-avatar" aria-hidden="true">
             AL
           </span>
@@ -29,6 +28,6 @@ export default component$(() => {
         </HoverCard.Content>
       </HoverCard.Root>{' '}
       yesterday.
-    </p>
+    </div>
   );
 });

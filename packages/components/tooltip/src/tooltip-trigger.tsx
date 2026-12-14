@@ -40,15 +40,28 @@ export const TooltipTrigger = component$<TooltipTriggerProps>(
       context.hide$(false);
     });
     const press$ = $(() => context.hide$(true));
-    const focus$ = $(() => context.show$(true));
-    const blur$ = $(() => context.hide$(true));
+    const focus$ = $(() => {
+      context.focused.value = true;
+      context.show$(true);
+    });
+    const blur$ = $(() => {
+      context.focused.value = false;
+      context.hide$(true);
+    });
+    const customDescribedBy =
+      typeof props['aria-describedby'] === 'string' ? props['aria-describedby'].trim() : '';
+    const describedBy = customDescribedBy
+      ? customDescribedBy.split(/\s+/).includes(context.ids.content)
+        ? customDescribedBy
+        : `${customDescribedBy} ${context.ids.content}`
+      : context.ids.content;
 
     return (
       <Element
         type={Component === 'button' ? (type ?? 'button') : type}
         {...props}
         id={context.ids.trigger}
-        aria-describedby={context.ids.content}
+        aria-describedby={describedBy}
         onPointerEnter$={[enter$, onPointerEnter$]}
         onPointerLeave$={[leave$, onPointerLeave$]}
         onPointerDown$={[press$, onPointerDown$]}

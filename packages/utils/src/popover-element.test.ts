@@ -28,12 +28,85 @@ doc.createElement = <K extends keyof HTMLElementTagNameMap>(
     writable: true,
     configurable: true,
   });
+  const origStyle = el.style as unknown as {
+    _parsed: { property: Record<string, string>; priority: Record<string, string> };
+    _serialize: () => void;
+    removeProperty: (p: string) => string;
+    setProperty: (p: string, v: string) => void;
+    getPropertyValue: (p: string) => string;
+  };
+  const styleProxy = new Proxy(origStyle, {
+    get(target, prop, receiver) {
+      if (prop === 'setProperty') {
+        return (property: string, value: string) => {
+          if (property.startsWith('--')) {
+            if (value === '') {
+              delete target._parsed.property[property];
+              target._serialize();
+              return;
+            }
+            target._parsed.property[property] = String(value);
+            target._serialize();
+            return;
+          }
+          return target.setProperty(property, value);
+        };
+      }
+      if (prop === 'removeProperty') {
+        return (property: string) => {
+          if (property.startsWith('--')) {
+            const prev = target._parsed.property[property] ?? '';
+            delete target._parsed.property[property];
+            target._serialize();
+            return prev;
+          }
+          return target.removeProperty(property);
+        };
+      }
+      if (prop === 'getPropertyValue') {
+        return (property: string) => {
+          if (property.startsWith('--')) {
+            return target._parsed.property[property] ?? '';
+          }
+          return target.getPropertyValue(property);
+        };
+      }
+      return Reflect.get(target, prop, receiver);
+    },
+  });
+  Object.defineProperty(el, 'style', {
+    get: () => styleProxy,
+    configurable: true,
+  });
   return el as HTMLElementTagNameMap[K];
 };
 
-// Mock startFloating so onUpdate runs immediately and synchronously in unit tests
+// Mock startFloating so positioning styles/attributes and onUpdate run synchronously in unit tests
 vi.mock('./floating', () => ({
-  startFloating: (_anchor: unknown, _floating: unknown, opts?: { onUpdate?: () => void }) => {
+  startFloating: (
+    _anchor: unknown,
+    floating: HTMLElement,
+    opts?: { arrow?: HTMLElement | null; cssVarPrefix?: string; onUpdate?: () => void },
+  ) => {
+    const prefix = opts?.cssVarPrefix ?? '--leve-test';
+    floating.style.setProperty('position', 'fixed');
+    floating.style.setProperty('left', '12px');
+    floating.style.setProperty('top', '34px');
+    floating.style.setProperty('right', 'auto');
+    floating.style.setProperty('bottom', 'auto');
+    floating.style.setProperty('margin', '0');
+    floating.style.setProperty(`${prefix}-anchor-width`, '80px');
+    floating.style.setProperty(`${prefix}-anchor-height`, '32px');
+    floating.style.setProperty(`${prefix}-available-width`, '400px');
+    floating.style.setProperty(`${prefix}-available-height`, '300px');
+    floating.setAttribute('data-side', 'bottom');
+    floating.setAttribute('data-align', 'start');
+    if (opts?.arrow) {
+      opts.arrow.style.setProperty('position', 'absolute');
+      opts.arrow.style.setProperty('top', '0');
+      opts.arrow.style.setProperty('left', '16px');
+      opts.arrow.setAttribute('data-side', 'bottom');
+    }
     opts?.onUpdate?.();
     return () => {};
   },
@@ -191,5 +264,130 @@ describe('openPopoverElement', () => {
 
     cleanup();
     expect(doc.activeElement).toBe(trigger);
+  });
+
+  it('resets triggerPressed on pointercancel so a subsequent focusout closes the popover', async () => {
+    const { trigger, popover } = makePopoverHost();
+    const open = makeSignal(true);
+    const setOpenSpy = vi.fn((next: boolean) => {
+      open.value = next;
+    });
+
+    const cleanup = openPopoverElement(popover, {
+      open,
+      setOpen$: setOpenSpy as unknown as QRL<(open: boolean) => unknown>,
+      trigger,
+      floating: { side: 'bottom', align: 'start', cssVarPrefix: '--leve-test' },
+      moveFocus: true,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup);
+
+    const pointerDown = doc.createEvent('Event');
+    pointerDown.initEvent('pointerdown', true, true);
+    trigger.dispatchEvent(pointerDown);
+
+    const pointerCancel = doc.createEvent('Event');
+    pointerCancel.initEvent('pointercancel', true, true);
+    trigger.dispatchEvent(pointerCancel);
+
+    currentActiveElement = doc.body;
+    const focusOut = doc.createEvent('Event');
+    focusOut.initEvent('focusout', true, false);
+    popover.dispatchEvent(focusOut);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    expect(setOpenSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('clears pending 0ms timers in cleanup so delayed focusout does not fire after close', async () => {
+    const { trigger, popover } = makePopoverHost();
+    const open = makeSignal(true);
+    const setOpenSpy = vi.fn((next: boolean) => {
+      open.value = next;
+    });
+    const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout');
+
+    const cleanup = openPopoverElement(popover, {
+      open,
+      setOpen$: setOpenSpy as unknown as QRL<(open: boolean) => unknown>,
+      trigger,
+      floating: { side: 'bottom', align: 'start', cssVarPrefix: '--leve-test' },
+      moveFocus: true,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup);
+
+    const pointerUp = doc.createEvent('Event');
+    pointerUp.initEvent('pointerup', true, true);
+    trigger.dispatchEvent(pointerUp);
+
+    currentActiveElement = doc.body;
+    const focusOut = doc.createEvent('Event');
+    focusOut.initEvent('focusout', true, false);
+    popover.dispatchEvent(focusOut);
+
+    cleanup();
+    expect(clearTimeoutSpy).toHaveBeenCalledTimes(2);
+
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(setOpenSpy).not.toHaveBeenCalled();
+  });
+
+  it('removes floating inline positioning styles, CSS vars, and data-side/data-align on cleanup', () => {
+    const { trigger, popover } = makePopoverHost();
+    const arrow = doc.createElement('span');
+    arrow.setAttribute('data-leve-test-arrow', '');
+    popover.appendChild(arrow);
+    popover.style.setProperty('color', 'red');
+
+    const cleanup = openPopoverElement(popover, {
+      open: makeSignal(true),
+      setOpen$: vi.fn() as unknown as QRL<(open: boolean) => unknown>,
+      trigger,
+      floating: {
+        side: 'bottom',
+        align: 'start',
+        cssVarPrefix: '--leve-test',
+        arrowSelector: '[data-leve-test-arrow]',
+      },
+      moveFocus: true,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup);
+
+    expect(popover.getAttribute('data-side')).toBe('bottom');
+    expect(popover.getAttribute('data-align')).toBe('start');
+    expect(popover.style.getPropertyValue('left')).toBe('12px');
+    expect(popover.style.getPropertyValue('--leve-test-anchor-width')).toBe('80px');
+    expect(arrow.getAttribute('data-side')).toBe('bottom');
+    expect(arrow.style.getPropertyValue('position')).toBe('absolute');
+
+    cleanup();
+
+    for (const prop of [
+      'position',
+      'left',
+      'top',
+      'right',
+      'bottom',
+      'margin',
+      '--leve-test-anchor-width',
+      '--leve-test-anchor-height',
+      '--leve-test-available-width',
+      '--leve-test-available-height',
+    ]) {
+      expect(popover.style.getPropertyValue(prop)).toBe('');
+    }
+    expect(popover.style.getPropertyValue('color')).toBe('red');
+    expect(popover.hasAttribute('data-side')).toBe(false);
+    expect(popover.hasAttribute('data-align')).toBe(false);
+    for (const prop of ['position', 'top', 'right', 'bottom', 'left']) {
+      expect(arrow.style.getPropertyValue(prop)).toBe('');
+    }
+    expect(arrow.hasAttribute('data-side')).toBe(false);
   });
 });

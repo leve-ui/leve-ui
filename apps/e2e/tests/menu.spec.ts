@@ -266,6 +266,29 @@ test.describe('Menu（サブメニュー）', () => {
     await expect(sub).toBeHidden();
     await expect(page.getByRole('menu', { name: 'File' })).toBeHidden();
   });
+
+  test('RTL では ← で開き、→ で閉じて SubTrigger に戻る', async ({ page }) => {
+    const { share, sub, item } = await setup(page);
+    await page.evaluate(() => {
+      document.documentElement.dir = 'rtl';
+    });
+
+    await page.keyboard.press('ArrowDown');
+    await expect(share).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(sub).toBeHidden();
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(sub).toBeVisible();
+    await expect(item('Copy link')).toBeFocused();
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(sub).toBeVisible();
+
+    await page.keyboard.press('ArrowRight');
+    await expect(sub).toBeHidden();
+    await expect(share).toBeFocused();
+  });
 });
 
 test.describe('Menu（コンテキストメニュー）', () => {

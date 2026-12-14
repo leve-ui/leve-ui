@@ -34,7 +34,7 @@ import { HoverCard } from '@leve-ui/hover-card'; // or '@leve-ui/core'
 | --- | --- | --- |
 | `HoverCard.Root` | `<span>` | Wraps the parts and holds the open state. An inline element, so it fits in text. |
 | `HoverCard.Trigger` | `<a>` | The link that shows the card. Use `as` to render another element or a router link component. |
-| `HoverCard.Content` | `<span>` | The card, a `popover="manual"` element in the top layer. A `<span>` so that it can be placed in a paragraph: use only inline elements inside it. |
+| `HoverCard.Content` | `<div>` | The card, a `popover="manual"` element in the top layer. |
 | `HoverCard.Arrow` | `<span>` | Optional. An arrow pointing at the Trigger, drawn with CSS. |
 
 Use `as` to render `HoverCard.Trigger` as a router link component such as Qwik City's `<Link>` or another element. A component passed to `as` must spread the props it receives onto a single element, including `id`, `aria-*`, `data-*`, and `on*$` event handlers.

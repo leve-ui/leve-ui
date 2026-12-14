@@ -1,6 +1,6 @@
 import { $, component$, type PropsOf, Slot, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Menu } from './index';
 
 function query(screen: HTMLElement, part: string) {
@@ -359,5 +359,151 @@ describe('Menu', () => {
     expect(custom?.getAttribute('data-internal-clicks')).toBe('1');
     expect(custom?.textContent).toBe('Components (1)');
     expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
+  });
+
+  it('Content / SubContent の aria-labelledby / aria-label / tabIndex を維持する', async () => {
+    const { screen, render } = await createDOM();
+    await render(
+      <Menu.Root defaultOpen>
+        <Menu.Trigger>File</Menu.Trigger>
+        <Menu.Content aria-labelledby="custom-menu-label" tabIndex={0}>
+          <Menu.Sub defaultOpen>
+            <Menu.SubTrigger>Share</Menu.SubTrigger>
+            <Menu.SubContent aria-label="Share options" tabIndex={0}>
+              <Menu.Item>Email</Menu.Item>
+            </Menu.SubContent>
+          </Menu.Sub>
+        </Menu.Content>
+      </Menu.Root>,
+    );
+
+    const content = query(screen, 'content');
+    const subContent = query(screen, 'sub-content');
+    expect(content?.getAttribute('aria-labelledby')).toBe('custom-menu-label');
+    expect(content?.getAttribute('tabindex')).toBe('0');
+    expect(subContent?.getAttribute('aria-label')).toBe('Share options');
+    expect(subContent?.hasAttribute('aria-labelledby')).toBe(false);
+    expect(subContent?.getAttribute('tabindex')).toBe('0');
+  });
+
+  it('RTL では SubTrigger を ArrowLeft で開き、SubContent を ArrowRight で閉じる', async () => {
+    const { screen, render, userEvent } = await createDOM();
+    await render(
+      <div dir="rtl">
+        <Menu.Root defaultOpen>
+          <Menu.Trigger>File</Menu.Trigger>
+          <Menu.Content>
+            <Menu.Sub>
+              <Menu.SubTrigger>Share</Menu.SubTrigger>
+              <Menu.SubContent>
+                <Menu.Item>Email</Menu.Item>
+              </Menu.SubContent>
+            </Menu.Sub>
+          </Menu.Content>
+        </Menu.Root>
+      </div>,
+    );
+
+    const sub = query(screen, 'sub');
+    const subTrigger = query(screen, 'sub-trigger');
+    const subContent = query(screen, 'sub-content');
+    if (!subTrigger || !subContent) throw new Error('Expected subTrigger and subContent');
+
+    // ArrowRight should NOT open in RTL
+    await userEvent(subTrigger, 'keydown', { key: 'ArrowRight', target: subTrigger });
+    expect(sub?.getAttribute('data-state')).toBe('closed');
+
+    // ArrowLeft opens in RTL
+    await userEvent(subTrigger, 'keydown', { key: 'ArrowLeft', target: subTrigger });
+    expect(sub?.getAttribute('data-state')).toBe('open');
+
+    // ArrowLeft should NOT close in RTL
+    await userEvent(subContent, 'keydown', { key: 'ArrowLeft', target: subContent });
+    expect(sub?.getAttribute('data-state')).toBe('open');
+
+    // ArrowRight closes in RTL
+    await userEvent(subContent, 'keydown', { key: 'ArrowRight', target: subContent });
+    expect(sub?.getAttribute('data-state')).toBe('closed');
+  });
+
+  it('ContextTrigger のマルチタッチで前のタイマーを破棄し、アンマウント時に保留中のタイマーをクリアする', async () => {
+    vi.useFakeTimers();
+    const fakeSetTimeout = globalThis.setTimeout;
+    const fakeClearTimeout = globalThis.clearTimeout;
+    const handles = new Map<number, ReturnType<typeof setTimeout>>();
+    const clearedIds: number[] = [];
+    let nextId = 1;
+    const setTimer = ((fn: (...args: unknown[]) => void, delay?: number, ...args: unknown[]) => {
+      const id = nextId++;
+      const handle = fakeSetTimeout(() => {
+        handles.delete(id);
+        fn(...args);
+      }, delay);
+      handles.set(id, handle);
+      return id;
+    }) as unknown as typeof setTimeout;
+    const clearTimer = ((id?: number) => {
+      if (typeof id !== 'number') return;
+      clearedIds.push(id);
+      const handle = handles.get(id);
+      if (handle !== undefined) {
+        handles.delete(id);
+        fakeClearTimeout(handle);
+      }
+    }) as unknown as typeof clearTimeout;
+    vi.stubGlobal('setTimeout', setTimer);
+    vi.stubGlobal('clearTimeout', clearTimer);
+    vi.stubGlobal('window', { setTimeout: setTimer, clearTimeout: clearTimer });
+    try {
+      const Host = component$(() => {
+        const mounted = useSignal(true);
+        return (
+          <>
+            <button type="button" class="unmount" onClick$={() => (mounted.value = false)}>
+              Unmount
+            </button>
+            {mounted.value && (
+              <Menu.Root>
+                <Menu.ContextTrigger>Area</Menu.ContextTrigger>
+                <Menu.Content aria-label="Context">
+                  <Menu.Item>Item</Menu.Item>
+                </Menu.Content>
+              </Menu.Root>
+            )}
+          </>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<Host />);
+
+      const area = query(screen, 'context-trigger');
+      if (!area) throw new Error('Expected context trigger');
+
+      await userEvent(area, 'pointerdown', {
+        pointerType: 'touch',
+        clientX: 10,
+        clientY: 20,
+        target: area,
+      });
+      await userEvent(area, 'pointerdown', {
+        pointerType: 'touch',
+        clientX: 30,
+        clientY: 40,
+        target: area,
+      });
+      // Second touch cancels the first pending long-press timer (both eagerly and via useTask$ cleanup)
+      expect(new Set(clearedIds)).toEqual(new Set([1]));
+
+      await userEvent('.unmount', 'click');
+      // Unmounting clears the second pending timer
+      expect(new Set(clearedIds)).toEqual(new Set([1, 2]));
+
+      vi.advanceTimersByTime(1000);
+      expect(query(screen, 'context-trigger')).toBeFalsy();
+    } finally {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
   });
 });

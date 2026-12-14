@@ -1,6 +1,6 @@
 import { $, component$, type PropsOf, Slot, useContext } from '@builder.io/qwik';
 import { dataAttr } from '@leve-ui/utils';
-import { menuSubContextId } from './menu-context';
+import { isRtl, menuSubContextId } from './menu-context';
 
 export type MenuSubTriggerProps = PropsOf<'div'> & {
   /**
@@ -26,8 +26,9 @@ export const MenuSubTrigger = component$<MenuSubTriggerProps>(
       sub.focusOnOpen.value = true;
       return sub.setOpen$(true);
     });
-    const keyDown$ = $((event: KeyboardEvent) => {
-      if (event.key === 'ArrowRight' || event.key === 'Enter' || event.key === ' ') {
+    const keyDown$ = $((event: KeyboardEvent, element: HTMLElement) => {
+      const openKey = isRtl(element) ? 'ArrowLeft' : 'ArrowRight';
+      if (event.key === openKey || event.key === 'Enter' || event.key === ' ') {
         return openWithKeyboard$();
       }
     });

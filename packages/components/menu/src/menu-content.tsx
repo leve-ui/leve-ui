@@ -163,8 +163,10 @@ export const MenuContent = component$<MenuContentProps>(
         id={context.ids.content}
         role="menu"
         popover="manual"
-        tabIndex={-1}
-        aria-labelledby={props['aria-label'] ? undefined : context.ids.trigger}
+        tabIndex={props.tabIndex ?? -1}
+        aria-labelledby={
+          props['aria-labelledby'] ?? (props['aria-label'] ? undefined : context.ids.trigger)
+        }
         onKeyDown$={[preventScroll$, move$, onKeyDown$]}
         data-leve-menu-content=""
         data-state={context.open.value ? 'open' : 'closed'}

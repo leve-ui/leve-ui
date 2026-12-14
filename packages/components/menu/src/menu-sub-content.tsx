@@ -17,7 +17,7 @@ import {
   moveMenuFocus,
   openPopoverElement,
 } from '@leve-ui/utils';
-import { menuContextId, menuSubContextId } from './menu-context';
+import { isRtl, menuContextId, menuSubContextId } from './menu-context';
 
 export type MenuSubContentProps = PropsOf<'div'> & {
   /**
@@ -140,7 +140,8 @@ export const MenuSubContent = component$<MenuSubContentProps>(
     const move$ = $((event: KeyboardEvent, menu: HTMLElement) => {
       // Keys in a nested submenu bubble up here; that submenu handles them
       if ((event.target as Element).closest('[role="menu"]') !== menu) return;
-      if (event.key === 'ArrowLeft') return sub.setOpen$(false);
+      const closeKey = isRtl(menu) ? 'ArrowRight' : 'ArrowLeft';
+      if (event.key === closeKey) return sub.setOpen$(false);
       moveMenuFocus(event, menu, { loop: context.loop.value });
     });
 
@@ -151,8 +152,10 @@ export const MenuSubContent = component$<MenuSubContentProps>(
         id={sub.ids.content}
         role="menu"
         popover="manual"
-        tabIndex={-1}
-        aria-labelledby={props['aria-label'] ? undefined : sub.ids.trigger}
+        tabIndex={props.tabIndex ?? -1}
+        aria-labelledby={
+          props['aria-labelledby'] ?? (props['aria-label'] ? undefined : sub.ids.trigger)
+        }
         onKeyDown$={[preventScroll$, move$, onKeyDown$]}
         data-leve-menu-sub-content=""
         data-state={sub.open.value ? 'open' : 'closed'}

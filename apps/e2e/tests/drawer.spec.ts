@@ -115,4 +115,43 @@ test.describe('Drawer（モーダル）', () => {
     await expect(drawer).toBeHidden();
     await expect(trigger).toBeFocused();
   });
+
+  test('フォーカス可能な子要素がないとき Content 自身にフォーカスし、aria-label / aria-describedby を維持する', async ({
+    page,
+  }) => {
+    const { trigger, drawer } = await open(page, 'no-focusables', 'View status', 'Status drawer');
+
+    await expect(drawer).toHaveAccessibleDescription(
+      'All services operational. Press Escape to close this panel.',
+    );
+    await expect(drawer).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test('開いたままアンマウントしてもスクロールロックとフォーカストラップが残らない', async ({
+    page,
+  }) => {
+    await gotoStory(page, 'components-drawer--unmount', { focusGuards: true });
+    const trigger = page.getByRole('button', { name: 'Order actions' });
+    await expect(trigger).toBeVisible({ timeout: 15_000 });
+
+    await trigger.click();
+    const drawer = page.getByRole('dialog', { name: 'Order #1042' });
+    await expect(drawer).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-leve-scroll-locked', '');
+
+    await drawer.getByRole('button', { name: 'Archive order' }).click();
+    await expect(drawer).toHaveCount(0);
+    await expect(page.locator('html')).not.toHaveAttribute('data-leve-scroll-locked');
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
+
+    const restoreButton = page.getByRole('button', { name: 'Restore order' });
+    await restoreButton.focus();
+    await expect(restoreButton).toBeFocused();
+    await pressTab(page);
+    await expect(page.getByRole('button', { name: 'After' })).toBeFocused();
+  });
 });

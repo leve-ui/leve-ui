@@ -91,6 +91,58 @@ test.describe('Popover', () => {
     expect(Math.round(popoverBox.x)).toBe(Math.round(anchorBox.x));
     expect(Math.round(popoverBox.width)).toBe(Math.round(anchorBox.width));
   });
+
+  test('閉じるとインライン配置スタイルと data-side / data-align がクリアされる', async ({
+    page,
+  }) => {
+    const { popover } = await open(page);
+    const arrow = popover.locator('[data-leve-popover-arrow]');
+
+    await expect(popover).toHaveAttribute('data-side', 'bottom');
+    await expect(popover).toHaveAttribute('data-align', /^(start|center|end)$/);
+    await expect(arrow).toHaveAttribute('data-side', 'bottom');
+    const openStyles = await popover.evaluate((el) => ({
+      position: el.style.getPropertyValue('position'),
+      left: el.style.getPropertyValue('left'),
+      top: el.style.getPropertyValue('top'),
+      anchorWidth: el.style.getPropertyValue('--leve-popover-anchor-width'),
+    }));
+    expect(openStyles.position).toBe('fixed');
+    expect(openStyles.left).not.toBe('');
+    expect(openStyles.top).not.toBe('');
+    expect(openStyles.anchorWidth).not.toBe('');
+
+    await page.keyboard.press('Escape');
+    await expect(popover).toBeHidden();
+    await expect(popover).not.toHaveAttribute('data-side');
+    await expect(popover).not.toHaveAttribute('data-align');
+    await expect(arrow).not.toHaveAttribute('data-side');
+
+    const closedStyles = await popover.evaluate((el) => {
+      const arrowEl = el.querySelector<HTMLElement>('[data-leve-popover-arrow]');
+      return {
+        popover: [
+          'position',
+          'left',
+          'top',
+          'right',
+          'bottom',
+          'margin',
+          '--leve-popover-anchor-width',
+          '--leve-popover-anchor-height',
+          '--leve-popover-available-width',
+          '--leve-popover-available-height',
+        ].map((prop) => el.style.getPropertyValue(prop)),
+        arrow: arrowEl
+          ? ['position', 'top', 'right', 'bottom', 'left'].map((prop) =>
+              arrowEl.style.getPropertyValue(prop),
+            )
+          : [],
+      };
+    });
+    expect(closedStyles.popover.every((v) => v === '')).toBe(true);
+    expect(closedStyles.arrow.every((v) => v === '')).toBe(true);
+  });
 });
 
 test('複数の Qwik コンテナがあるページでも、押した Trigger の隣に開く（#167）', async ({

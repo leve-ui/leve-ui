@@ -70,6 +70,28 @@ test.describe('Tooltip', () => {
     await page.mouse.up();
   });
 
+  test('フォーカス中はポインタが離れても閉じず、blur で閉じる', async ({ page }) => {
+    const { trigger, tooltip } = await setup(page);
+
+    await trigger.focus();
+    await expect(trigger).toBeFocused();
+    await expect(tooltip).toBeVisible();
+
+    await trigger.hover();
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(500);
+    await expect(tooltip).toBeVisible();
+    await expect(trigger).toBeFocused();
+
+    await tooltip.hover();
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(500);
+    await expect(tooltip).toBeVisible();
+
+    await trigger.blur();
+    await expect(tooltip).toBeHidden();
+  });
+
   test('as にカスタムリンクコンポーネントを渡しても属性とキーボード操作が機能する', async ({
     page,
   }) => {
