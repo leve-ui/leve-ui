@@ -1,0 +1,264 @@
+---
+title: Tour
+description: Guides users through a product with a sequence of anchored dialogs and spotlight highlights.
+---
+
+# Tour
+
+Guides users through a product with a sequence of anchored dialogs and spotlight highlights.
+
+There is no WAI-ARIA APG pattern for Tour. Tour renders each step as a non-modal (or modal when `modal` is set) `role="dialog"` in the top layer anchored to the active target element, or centered in the viewport when no target is provided.
+
+<Demo id="tour/default" />
+
+## Installation
+
+Install the individual package, or use `@leve-ui/core` to get every component at once:
+
+<Install package="@leve-ui/tour" />
+
+## Anatomy
+
+```tsx
+import { Tour } from '@leve-ui/tour'; // or '@leve-ui/core'
+
+<Tour.Root steps={steps}>
+  <Tour.Trigger>Start tour</Tour.Trigger>
+  <Tour.Backdrop />
+  <Tour.Spotlight />
+  <Tour.Content>
+    <Tour.Progress />
+    <Tour.Title />
+    <Tour.Description />
+    <Tour.PrevTrigger>Back</Tour.PrevTrigger>
+    <Tour.NextTrigger>Next</Tour.NextTrigger>
+    <Tour.Close>Close</Tour.Close>
+    <Tour.Arrow />
+  </Tour.Content>
+</Tour.Root>
+```
+
+| Part | Element | Description |
+| --- | --- | --- |
+| `Tour.Root` | `<div>` | Holds the open and active step state and provides Context to all parts. |
+| `Tour.Trigger` | `<button>` | Optional. Toggles the tour open or closed. Use `as` to render another element or component. |
+| `Tour.Backdrop` | `<div>` | Optional. Full-viewport dimmed layer in the top layer with a `clip-path` spotlight cutout around the target. |
+| `Tour.Spotlight` | `<div>` | Optional. Highlight frame positioned over the active target in the top layer. Set `background: transparent` in CSS. |
+| `Tour.Content` | `<div>` | The step dialog (`role="dialog"`, `popover="manual"`), positioned next to the target with Floating UI or centered in the viewport. |
+| `Tour.Arrow` | `<div>` | Optional. Arrow pointing at the target, drawn with CSS. Hidden on centered steps. |
+| `Tour.Title` | `<h2>` | Renders the active step's `title` and slotted children, referenced by `aria-labelledby`. |
+| `Tour.Description` | `<p>` | Renders the active step's `description` and slotted children, referenced by `aria-describedby`. |
+| `Tour.Progress` | `<span>` | Displays the formatted step progress (e.g. `"Step 1 of 3"`) and `--leve-tour-progress`. |
+| `Tour.PrevTrigger` | `<button>` | Navigates to the previous step. Disabled on the first step. Use `as` to render another element or component. |
+| `Tour.NextTrigger` | `<button>` | Advances to the next step, or completes (`onComplete$`) and closes on the last step. Use `as` to render another element or component. |
+| `Tour.Close` | `<button>` | Closes the tour without triggering `onComplete$`. Use `as` to render another element or component. |
+
+A component passed to `as` on `Tour.Trigger`, `Tour.PrevTrigger`, `Tour.NextTrigger`, or `Tour.Close` must spread the props it receives onto a single element, including `id`, `aria-*`, `data-*`, and `on*$` event handlers.
+
+## Defining Steps & Using `useTour()`
+
+Each entry in `steps` is a `TourStep` object:
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Optional identifier exposed as `data-step-id` on `Tour.Content`. |
+| `target` | `TourTarget` | CSS selector string, Qwik signal ref (`useSignal<Element>()`), QRL resolver (`$(() => el)`), or `null`/omitted to center in the viewport. |
+| `title` | `string` | Heading rendered by `Tour.Title`. |
+| `description` | `string` | Description rendered by `Tour.Description`. |
+| `side` / `align` | `'top' \| 'right' \| 'bottom' \| 'left'` / `'start' \| 'center' \| 'end'` | Overrides `Tour.Content`'s default placement for this step. |
+| `sideOffset` / `alignOffset` | `number` | Overrides `Tour.Content`'s offsets in px for this step. |
+| `spotlightPadding` / `spotlightRadius` | `number` | Overrides `Tour.Root`'s spotlight padding or corner radius in px for this step. |
+| `allowTargetInteraction` | `boolean` | Overrides whether pointer clicks reach the highlighted target element. |
+| `data` | `T` | Custom serializable metadata attached to the step. |
+
+Call `Tour.useTour()` (or `useTour<T>()`) from any component inside `Tour.Root` to read reactive state (`open`, `step`, `steps`, `currentStep`, `totalSteps`, `isFirstStep`, `isLastStep`) or invoke QRL actions (`open$`, `close$`, `next$`, `prev$`, `goTo$`).
+
+## Examples
+
+### Modal
+
+Set `modal` on `Tour.Root` to trap focus inside `Tour.Content`, lock page scroll, and block target pointer events through `Tour.Spotlight`. Set `closeOnOutsideClick` on `Tour.Content` to let clicks on the dimmed backdrop dismiss the tour.
+
+<Demo id="tour/modal" collapsed />
+
+### Centered steps & Signal refs
+
+Omit `target` (or pass `null`) on any step to center `Tour.Content` in the viewport and hide `Tour.Spotlight` and `Tour.Arrow`. Steps can also pass a Qwik `Signal` from `useSignal` as `target`.
+
+<Demo id="tour/centered" collapsed />
+
+### Controlled
+
+Use `bind:open`, `bind:step`, and `onComplete$` to control visibility and jump to specific steps from outside.
+
+<Demo id="tour/controlled" collapsed />
+
+## API Reference
+
+### Root
+
+<PropsTable component="tour" part="Root" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-tour` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+
+### Trigger
+
+<PropsTable component="tour" part="Trigger" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-tour-trigger` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+
+### Backdrop
+
+<PropsTable component="tour" part="Backdrop" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-tour-backdrop` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-tour-spotlight-x` | Left offset of the spotlight cutout in px (when anchored) |
+| `--leve-tour-spotlight-y` | Top offset of the spotlight cutout in px (when anchored) |
+| `--leve-tour-spotlight-width` | Width of the spotlight cutout in px (when anchored) |
+| `--leve-tour-spotlight-height` | Height of the spotlight cutout in px (when anchored) |
+| `--leve-tour-spotlight-radius` | Corner radius of the spotlight cutout in px (when anchored) |
+
+### Spotlight
+
+<PropsTable component="tour" part="Spotlight" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-tour-spotlight` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+| `data-anchored` | Present when the active step resolves to a target element |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-tour-spotlight-x` | Left offset of the spotlight frame in px (when anchored) |
+| `--leve-tour-spotlight-y` | Top offset of the spotlight frame in px (when anchored) |
+| `--leve-tour-spotlight-width` | Width of the spotlight frame in px (when anchored) |
+| `--leve-tour-spotlight-height` | Height of the spotlight frame in px (when anchored) |
+| `--leve-tour-spotlight-radius` | Corner radius of the spotlight frame in px (when anchored) |
+
+Browsers give `[popover]` elements an opaque default background (`Canvas`). Set `background: transparent` on `Tour.Spotlight` in your CSS so the highlighted target element remains visible through the frame.
+
+### Content
+
+<PropsTable component="tour" part="Content" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-tour-content` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+| `data-step` | Current 0-based step index |
+| `data-step-id` | The active step's `id`, when provided |
+| `data-anchored` | Present when the active step resolves to a target element |
+| `data-side` | The final side after flipping on anchored steps: `"top"` \| `"right"` \| `"bottom"` \| `"left"` |
+| `data-align` | The alignment on anchored steps: `"start"` \| `"center"` \| `"end"` |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-tour-anchor-width` | Width of the target (including `spotlightPadding`) on anchored steps |
+| `--leve-tour-anchor-height` | Height of the target (including `spotlightPadding`) on anchored steps |
+| `--leve-tour-available-width` | Width available in the viewport |
+| `--leve-tour-available-height` | Height available in the viewport |
+
+The Content gets inline `position`, `top`, and `left` while open. It matches `:popover-open` while shown; set `display` (for example `flex`) only on `:popover-open` so closed popovers keep the browser's `display: none`.
+
+### Arrow
+
+<PropsTable component="tour" part="Arrow" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-tour-arrow` | Always present |
+| `data-side` | The final side of `Tour.Content` on anchored steps |
+
+### Title
+
+<PropsTable component="tour" part="Title" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-tour-title` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+
+### Description
+
+<PropsTable component="tour" part="Description" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-tour-description` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+
+### Progress
+
+<PropsTable component="tour" part="Progress" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-tour-progress` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+| `data-step` | Current 0-based step index |
+| `data-total` | Total number of steps |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-tour-progress` | Step completion percentage (for example `"50%"`) |
+
+### PrevTrigger
+
+<PropsTable component="tour" part="PrevTrigger" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-tour-prev-trigger` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+| `data-disabled` | Present on the first step or when `disabled` is `true` |
+
+### NextTrigger
+
+<PropsTable component="tour" part="NextTrigger" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-tour-next-trigger` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+| `data-disabled` | Present when `steps` is empty, `disabled` is `true`, or on the last step with `closeOnLastStep={false}` |
+| `data-last-step` | Present when on the final step |
+
+### Close
+
+<PropsTable component="tour" part="Close" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-tour-close` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+
+## Accessibility
+
+- `Tour.Content` renders `role="dialog"`, `aria-labelledby` pointing to `Tour.Title`, and `aria-describedby` pointing to `Tour.Description`. Without `Tour.Title`, pass `aria-label` or `aria-labelledby` directly to `Tour.Content`.
+- `Tour.Trigger` renders `aria-haspopup="dialog"`, `aria-expanded`, and `aria-controls` pointing to `Tour.Content`.
+- When `modal` is `true`, `Tour.Content` outputs `aria-modal="true"`, traps Tab focus inside the dialog, and locks page scroll.
+- When `modal` is `false` (the default), the user can Tab out of the dialog and interact with the highlighted target element through the spotlight cutout without closing the tour.
+- `Tour.Backdrop`, `Tour.Spotlight`, and `Tour.Arrow` are hidden from assistive technologies with `aria-hidden="true"`.
+- On step transitions while open, the new step's title and progress are announced politely via a live region, and focus is recovered inside `Tour.Content` if a navigation trigger becomes disabled (such as `Tour.PrevTrigger` returning to step 0).
+- Closing via `Escape`, `Tour.Close`, completing on `Tour.NextTrigger`, or clicking the backdrop in modal mode restores focus to `Tour.Trigger`.
+
+### Keyboard Interactions
+
+| Key | Description |
+| --- | --- |
+| `Enter` / `Space` | Activates the focused `Tour.Trigger`, `Tour.PrevTrigger`, `Tour.NextTrigger`, or `Tour.Close` button. |
+| `Tab` / `Shift+Tab` | Moves focus between controls inside `Tour.Content`. Wraps inside `Tour.Content` when `modal` is `true`. |
+| `Escape` | Closes the tour and returns focus to `Tour.Trigger`, unless `closeOnEscape` is `false`. |
