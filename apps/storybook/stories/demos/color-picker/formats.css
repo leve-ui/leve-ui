@@ -1,0 +1,135 @@
+.color-picker-formats {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 300px;
+  padding: 12px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  font-family: inherit;
+}
+
+.color-picker-formats-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.color-picker-formats-value-text {
+  font-size: 13px;
+  font-family: ui-monospace, monospace;
+}
+
+.color-picker-formats-select {
+  flex-shrink: 0;
+}
+
+.color-picker-formats-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 82px;
+  padding: 4px 8px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.color-picker-formats-select-trigger:hover {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.color-picker-formats-select-trigger:focus-visible,
+.color-picker-formats-input:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+/* Top-layer Select popup positioned by the library */
+.color-picker-formats-select-content {
+  box-sizing: border-box;
+  width: var(--leve-select-anchor-width);
+  max-height: min(200px, var(--leve-select-available-height));
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  font-family: inherit;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.18);
+}
+
+.color-picker-formats-select-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: default;
+}
+
+.color-picker-formats-select-item[data-highlighted] {
+  background: #009dfd;
+  color: #ffffff;
+}
+
+.color-picker-formats-select-indicator {
+  display: inline-flex;
+}
+
+.color-picker-formats-select-indicator[hidden] {
+  display: none;
+}
+
+.color-picker-formats-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.color-picker-formats-view {
+  display: flex;
+  gap: 8px;
+}
+
+.color-picker-formats-view[hidden] {
+  display: none;
+}
+
+.color-picker-formats-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.color-picker-formats-field-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: light-dark(#475569, #c9ddf0);
+}
+
+.color-picker-formats-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 4px;
+  background: light-dark(#ffffff, #1b2045);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: center;
+}

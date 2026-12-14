@@ -1,0 +1,114 @@
+.color-picker-swatches {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 240px;
+  font-family: inherit;
+}
+
+.color-picker-swatches-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: light-dark(#0f172a, #ffffff);
+}
+
+.color-picker-swatches-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+}
+
+.color-picker-swatches-control:focus-within {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.color-picker-swatches-input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: light-dark(#0f172a, #ffffff);
+  outline: none;
+}
+
+.color-picker-swatches-trigger {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 4px;
+  overflow: hidden;
+  background: transparent;
+  cursor: pointer;
+}
+
+.color-picker-swatches-trigger:focus-visible,
+.color-picker-swatches-item:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.color-picker-swatches-content {
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 0;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.18);
+}
+
+.color-picker-swatches-group {
+  display: grid;
+  grid-template-columns: repeat(3, 32px);
+  gap: 8px;
+}
+
+.color-picker-swatches-item {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 4px;
+  overflow: hidden;
+  background: transparent;
+  cursor: pointer;
+}
+
+.color-picker-swatches-item[data-state="checked"] {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.color-picker-swatches-grid {
+  position: absolute;
+  inset: 0;
+  background-color: light-dark(#ffffff, #1b2045);
+  background-image:
+    linear-gradient(45deg, light-dark(#e2e8f0, #ffffff1f) 25%, transparent 25%),
+    linear-gradient(-45deg, light-dark(#e2e8f0, #ffffff1f) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, light-dark(#e2e8f0, #ffffff1f) 75%),
+    linear-gradient(-45deg, transparent 75%, light-dark(#e2e8f0, #ffffff1f) 75%);
+  background-size: var(--leve-color-picker-grid-size) var(--leve-color-picker-grid-size);
+  background-position:
+    0 0,
+    0 calc(var(--leve-color-picker-grid-size) / 2),
+    calc(var(--leve-color-picker-grid-size) / 2) calc(var(--leve-color-picker-grid-size) / -2),
+    calc(var(--leve-color-picker-grid-size) / -2) 0;
+}
+
+.color-picker-swatches-preview {
+  position: absolute;
+  inset: 0;
+  background: var(--leve-color-picker-swatch-color);
+}

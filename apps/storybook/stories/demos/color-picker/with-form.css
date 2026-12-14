@@ -1,0 +1,185 @@
+.color-picker-with-form {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 240px;
+  font-family: inherit;
+}
+
+.color-picker-with-form-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.color-picker-with-form-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: light-dark(#0f172a, #ffffff);
+}
+
+.color-picker-with-form-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+}
+
+.color-picker-with-form-control:focus-within {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.color-picker-with-form-input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: light-dark(#0f172a, #ffffff);
+  outline: none;
+}
+
+.color-picker-with-form-trigger {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 4px;
+  overflow: hidden;
+  background: transparent;
+  cursor: pointer;
+}
+
+.color-picker-with-form-content {
+  box-sizing: border-box;
+  width: 240px;
+  padding: 12px;
+  margin: 0;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.18);
+}
+
+.color-picker-with-form-content[data-state="open"] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.color-picker-with-form-area {
+  position: relative;
+  width: 100%;
+  height: 150px;
+  border-radius: 4px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.color-picker-with-form-area-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: var(--leve-color-picker-area-background);
+}
+
+.color-picker-with-form-area-thumb {
+  position: absolute;
+  top: var(--leve-color-picker-area-y);
+  inset-inline-start: var(--leve-color-picker-area-x);
+  transform: translate(-50%, -50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--leve-color-picker-value);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.35);
+  touch-action: none;
+}
+
+.color-picker-with-form-slider {
+  width: 100%;
+}
+
+.color-picker-with-form-track {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--leve-color-picker-channel-background);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.color-picker-with-form-thumb {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: var(--leve-color-picker-channel-percent);
+  transform: translate(-50%, -50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--leve-color-picker-channel-color);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.35);
+  touch-action: none;
+}
+
+.color-picker-with-form-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.color-picker-with-form-submit {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #009dfd;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.color-picker-with-form-submit:hover {
+  background: #006ce9;
+}
+
+.color-picker-with-form-reset {
+  padding: 6px 12px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.color-picker-with-form-reset:hover {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.color-picker-with-form-trigger:focus-visible,
+.color-picker-with-form-area-thumb:focus-visible,
+.color-picker-with-form-thumb:focus-visible,
+.color-picker-with-form-submit:focus-visible,
+.color-picker-with-form-reset:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.color-picker-with-form-result {
+  margin: 0;
+  font-size: 13px;
+  color: light-dark(#475569, #c9ddf0);
+}
