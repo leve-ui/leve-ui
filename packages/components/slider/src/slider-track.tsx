@@ -1,10 +1,10 @@
 import { $, component$, type PropsOf, Slot, useContext } from '@builder.io/qwik';
-import { dataAttr } from '@leve-ui/utils';
+import { dataAttr, readPointerDragGeometry } from '@leve-ui/utils';
 import { sliderContextId } from './slider-context';
 import {
   clampThumbValue,
   findNearestThumbIndex,
-  getValueFromPointer,
+  getValueFromGeometry,
   startSliderDrag,
 } from './slider-utils';
 
@@ -36,10 +36,11 @@ export const SliderTrack = component$<SliderTrackProps>((props) => {
     const orientation = context.orientation.value;
     const currentValues = context.values.value;
 
-    const rawValue = getValueFromPointer(
+    const geometry = readPointerDragGeometry(element);
+    const rawValue = getValueFromGeometry(
       event.clientX,
       event.clientY,
-      element,
+      geometry,
       orientation,
       min,
       max,
@@ -66,8 +67,14 @@ export const SliderTrack = component$<SliderTrackProps>((props) => {
     );
     thumbEl?.focus();
 
+    const ownerEl =
+      context.rootRef.value ?? element.closest<HTMLElement>('[data-leve-slider]') ?? element;
+
     startSliderDrag({
+      ownerEl,
       trackEl: element,
+      initialGeometry: geometry,
+      pointerId: typeof event.pointerId === 'number' ? event.pointerId : undefined,
       thumbIndex,
       orientation,
       min,

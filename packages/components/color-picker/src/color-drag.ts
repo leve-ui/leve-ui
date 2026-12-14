@@ -1,5 +1,10 @@
 import type { QRL, Signal } from '@builder.io/qwik';
-import { clamp } from '@leve-ui/utils';
+import {
+  clamp,
+  type PointerDragGeometry,
+  readPointerDragGeometry,
+  startPointerDrag,
+} from '@leve-ui/utils';
 import {
   type ColorChannel,
   type ColorSpace,
@@ -7,27 +12,19 @@ import {
   snapChannelValue,
 } from './color-utils';
 
-/** Resolves the computed writing direction (`ltr` or `rtl`) for pointer/keyboard symmetry. */
-export function getDirection(el: HTMLElement): 'ltr' | 'rtl' {
-  if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
-    return window.getComputedStyle(el).direction === 'rtl' ? 'rtl' : 'ltr';
-  }
-  return el.closest('[dir]')?.getAttribute('dir') === 'rtl' ? 'rtl' : 'ltr';
-}
-
-/** Converts pointer coordinates on a 1D track into a clamped `[0, 1]` ratio. */
-export function getPointerPercent1D(
+/** Converts pointer coordinates and cached 1D track geometry into a clamped `[0, 1]` ratio. */
+export function getPointerPercent1DFromGeometry(
   clientX: number,
   clientY: number,
-  trackEl: HTMLElement,
+  geometry: PointerDragGeometry,
   orientation: 'horizontal' | 'vertical',
 ): number {
-  const rect = trackEl.getBoundingClientRect();
+  const { rect, direction } = geometry;
   let percent = 0;
   if (orientation === 'vertical') {
     percent = rect.height > 0 ? (rect.bottom - clientY) / rect.height : 0;
   } else {
-    const isRtl = getDirection(trackEl) === 'rtl';
+    const isRtl = direction === 'rtl';
     percent =
       rect.width > 0
         ? isRtl
@@ -38,14 +35,29 @@ export function getPointerPercent1D(
   return clamp(percent, 0, 1);
 }
 
-/** Converts pointer coordinates on a 2D area into clamped `[0, 1]` X/Y ratios (Y=1 at top). */
-export function getPointerPercent2D(
+/** Converts pointer coordinates on a 1D track into a clamped `[0, 1]` ratio. */
+export function getPointerPercent1D(
   clientX: number,
   clientY: number,
-  areaEl: HTMLElement,
+  trackEl: HTMLElement,
+  orientation: 'horizontal' | 'vertical',
+): number {
+  return getPointerPercent1DFromGeometry(
+    clientX,
+    clientY,
+    readPointerDragGeometry(trackEl),
+    orientation,
+  );
+}
+
+/** Converts pointer coordinates and cached 2D area geometry into clamped `[0, 1]` X/Y ratios (Y=1 at top). */
+export function getPointerPercent2DFromGeometry(
+  clientX: number,
+  clientY: number,
+  geometry: PointerDragGeometry,
 ): { x: number; y: number } {
-  const rect = areaEl.getBoundingClientRect();
-  const isRtl = getDirection(areaEl) === 'rtl';
+  const { rect, direction } = geometry;
+  const isRtl = direction === 'rtl';
   const rawX =
     rect.width > 0
       ? isRtl
@@ -60,18 +72,20 @@ export function getPointerPercent2D(
   };
 }
 
-let activeDragCleanup: (() => void) | null = null;
-
-/** Tears down any active window drag listeners (used on unmount or drag replacement). */
-export function cleanupActiveColorDrag(): void {
-  if (activeDragCleanup) {
-    activeDragCleanup();
-    activeDragCleanup = null;
-  }
+/** Converts pointer coordinates on a 2D area into clamped `[0, 1]` X/Y ratios (Y=1 at top). */
+export function getPointerPercent2D(
+  clientX: number,
+  clientY: number,
+  areaEl: HTMLElement,
+): { x: number; y: number } {
+  return getPointerPercent2DFromGeometry(clientX, clientY, readPointerDragGeometry(areaEl));
 }
 
 export interface StartChannelDragOptions {
+  ownerEl: HTMLElement;
   trackEl: HTMLElement;
+  initialGeometry?: PointerDragGeometry;
+  pointerId?: number;
   controlId: string;
   channel: ColorChannel;
   colorSpace: ColorSpace;
@@ -84,11 +98,12 @@ export interface StartChannelDragOptions {
 }
 
 /** Starts a 1D pointer drag session on a `ChannelSlider` track or thumb. */
-export function startChannelDrag(options: StartChannelDragOptions): void {
-  cleanupActiveColorDrag();
-
+export function startChannelDrag(options: StartChannelDragOptions): () => void {
   const {
+    ownerEl,
     trackEl,
+    initialGeometry,
+    pointerId,
     controlId,
     channel,
     colorSpace,
@@ -102,41 +117,51 @@ export function startChannelDrag(options: StartChannelDragOptions): void {
   const range = getChannelRange(channel);
   const resolvedStep = step ?? range.step;
   let lastVal = options.initialValue;
+  let pendingUpdate: Promise<void> | null = null;
+
+  const stop = startPointerDrag(ownerEl, {
+    measureEl: trackEl,
+    initialGeometry,
+    pointerId,
+    onMove(point, geometry) {
+      const percent = getPointerPercent1DFromGeometry(
+        point.clientX,
+        point.clientY,
+        geometry,
+        orientation,
+      );
+      const raw = range.min + percent * (range.max - range.min);
+      const nextVal = snapChannelValue(raw, range.min, range.max, resolvedStep);
+      if (nextVal !== lastVal) {
+        lastVal = nextVal;
+        pendingUpdate = Promise.resolve(onUpdate$(channel, nextVal, colorSpace));
+      }
+    },
+    onEnd() {
+      activeControlSignal.value = null;
+      void (async () => {
+        if (pendingUpdate) {
+          await pendingUpdate;
+        }
+        await onCommit$();
+      })();
+    },
+    onCancel() {
+      if (activeControlSignal.value !== null) {
+        activeControlSignal.value = null;
+      }
+    },
+  });
+
   activeControlSignal.value = controlId;
-
-  function handlePointerMove(event: PointerEvent) {
-    const percent = getPointerPercent1D(event.clientX, event.clientY, trackEl, orientation);
-    const raw = range.min + percent * (range.max - range.min);
-    const nextVal = snapChannelValue(raw, range.min, range.max, resolvedStep);
-    if (nextVal !== lastVal) {
-      lastVal = nextVal;
-      void onUpdate$(channel, nextVal, colorSpace);
-    }
-  }
-
-  function finishDrag() {
-    cleanup();
-    activeControlSignal.value = null;
-    void onCommit$();
-  }
-
-  function cleanup() {
-    window.removeEventListener('pointermove', handlePointerMove);
-    window.removeEventListener('pointerup', finishDrag);
-    window.removeEventListener('pointercancel', finishDrag);
-    if (activeDragCleanup === cleanup) {
-      activeDragCleanup = null;
-    }
-  }
-
-  activeDragCleanup = cleanup;
-  window.addEventListener('pointermove', handlePointerMove);
-  window.addEventListener('pointerup', finishDrag);
-  window.addEventListener('pointercancel', finishDrag);
+  return stop;
 }
 
 export interface StartAreaDragOptions {
+  ownerEl: HTMLElement;
   areaEl: HTMLElement;
+  initialGeometry?: PointerDragGeometry;
+  pointerId?: number;
   controlId: string;
   xChannel: ColorChannel;
   yChannel: ColorChannel;
@@ -159,11 +184,12 @@ export interface StartAreaDragOptions {
 }
 
 /** Starts a 2D pointer drag session on `ColorPicker.Area` or `AreaThumb`. */
-export function startAreaDrag(options: StartAreaDragOptions): void {
-  cleanupActiveColorDrag();
-
+export function startAreaDrag(options: StartAreaDragOptions): () => void {
   const {
+    ownerEl,
     areaEl,
+    initialGeometry,
+    pointerId,
     controlId,
     xChannel,
     yChannel,
@@ -181,46 +207,48 @@ export function startAreaDrag(options: StartAreaDragOptions): void {
   const resolvedYStep = yStep ?? yRange.step;
   let lastX = options.initialX;
   let lastY = options.initialY;
+  let pendingUpdate: Promise<void> | null = null;
+
+  const stop = startPointerDrag(ownerEl, {
+    measureEl: areaEl,
+    initialGeometry,
+    pointerId,
+    onMove(point, geometry) {
+      const { x, y } = getPointerPercent2DFromGeometry(point.clientX, point.clientY, geometry);
+      const nextX = snapChannelValue(
+        xRange.min + x * (xRange.max - xRange.min),
+        xRange.min,
+        xRange.max,
+        resolvedXStep,
+      );
+      const nextY = snapChannelValue(
+        yRange.min + y * (yRange.max - yRange.min),
+        yRange.min,
+        yRange.max,
+        resolvedYStep,
+      );
+      if (nextX !== lastX || nextY !== lastY) {
+        lastX = nextX;
+        lastY = nextY;
+        pendingUpdate = Promise.resolve(onUpdate$(xChannel, nextX, yChannel, nextY, colorSpace));
+      }
+    },
+    onEnd() {
+      activeControlSignal.value = null;
+      void (async () => {
+        if (pendingUpdate) {
+          await pendingUpdate;
+        }
+        await onCommit$();
+      })();
+    },
+    onCancel() {
+      if (activeControlSignal.value !== null) {
+        activeControlSignal.value = null;
+      }
+    },
+  });
+
   activeControlSignal.value = controlId;
-
-  function handlePointerMove(event: PointerEvent) {
-    const { x, y } = getPointerPercent2D(event.clientX, event.clientY, areaEl);
-    const nextX = snapChannelValue(
-      xRange.min + x * (xRange.max - xRange.min),
-      xRange.min,
-      xRange.max,
-      resolvedXStep,
-    );
-    const nextY = snapChannelValue(
-      yRange.min + y * (yRange.max - yRange.min),
-      yRange.min,
-      yRange.max,
-      resolvedYStep,
-    );
-    if (nextX !== lastX || nextY !== lastY) {
-      lastX = nextX;
-      lastY = nextY;
-      void onUpdate$(xChannel, nextX, yChannel, nextY, colorSpace);
-    }
-  }
-
-  function finishDrag() {
-    cleanup();
-    activeControlSignal.value = null;
-    void onCommit$();
-  }
-
-  function cleanup() {
-    window.removeEventListener('pointermove', handlePointerMove);
-    window.removeEventListener('pointerup', finishDrag);
-    window.removeEventListener('pointercancel', finishDrag);
-    if (activeDragCleanup === cleanup) {
-      activeDragCleanup = null;
-    }
-  }
-
-  activeDragCleanup = cleanup;
-  window.addEventListener('pointermove', handlePointerMove);
-  window.addEventListener('pointerup', finishDrag);
-  window.addEventListener('pointercancel', finishDrag);
+  return stop;
 }

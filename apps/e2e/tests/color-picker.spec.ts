@@ -197,10 +197,14 @@ test.describe('ColorPicker', () => {
     await page.mouse.move(box.x + box.width * 0.25, box.y + box.height / 2);
     await page.mouse.down();
     await expect(hueThumb).toHaveAttribute('data-state', 'dragging');
-    expect(Number(await hueThumb.getAttribute('aria-valuenow'))).toBeCloseTo(90, -1);
+    await expect
+      .poll(async () => Number(await hueThumb.getAttribute('aria-valuenow')))
+      .toBeCloseTo(90, -1);
 
     await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2);
-    expect(Number(await hueThumb.getAttribute('aria-valuenow'))).toBeCloseTo(270, -1);
+    await expect
+      .poll(async () => Number(await hueThumb.getAttribute('aria-valuenow')))
+      .toBeCloseTo(270, -1);
 
     await page.mouse.up();
     await expect(hueThumb).toHaveAttribute('data-state', 'idle');
@@ -414,5 +418,187 @@ test.describe('ColorPicker', () => {
     await expect(readOnlyHue).toBeFocused();
     await pressTab(page);
     await expect(after).toBeFocused();
+  });
+
+  test('flushes rapid pointermove + pointerup on Area and ChannelSlider and leaks zero listeners', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const tracked = new Set(['pointermove', 'pointerup', 'pointercancel', 'resize', 'scroll']);
+      const counts: Record<string, number> = {
+        pointermove: 0,
+        pointerup: 0,
+        pointercancel: 0,
+        resize: 0,
+        scroll: 0,
+      };
+      const origAdd = window.addEventListener.bind(window) as (
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | AddEventListenerOptions,
+      ) => void;
+      const origRemove = window.removeEventListener.bind(window) as (
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | EventListenerOptions,
+      ) => void;
+      let lastPointerId = 0;
+      origAdd(
+        'pointerdown',
+        (event) => {
+          const pe = event as PointerEvent;
+          if (typeof pe.pointerId === 'number') {
+            lastPointerId = pe.pointerId;
+          }
+        },
+        true,
+      );
+      const isTrackedDragListener = (
+        type: string,
+        options?: boolean | AddEventListenerOptions | EventListenerOptions,
+      ) => {
+        const isCapture =
+          options === true ||
+          (typeof options === 'object' && options !== null && Boolean(options.capture));
+        if (type === 'scroll') return isCapture;
+        return tracked.has(type) && !isCapture;
+      };
+      window.addEventListener = ((
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | AddEventListenerOptions,
+      ) => {
+        if (isTrackedDragListener(type, options)) counts[type] = (counts[type] ?? 0) + 1;
+        origAdd(type, listener, options);
+      }) as typeof window.addEventListener;
+      window.removeEventListener = ((
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | EventListenerOptions,
+      ) => {
+        if (isTrackedDragListener(type, options) && (counts[type] ?? 0) > 0) counts[type] -= 1;
+        origRemove(type, listener, options);
+      }) as typeof window.removeEventListener;
+      (
+        window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+      ).__getDragListenerCounts = () => ({ ...counts });
+      (window as unknown as { __getLastPointerId: () => number }).__getLastPointerId = () =>
+        lastPointerId;
+    });
+
+    await gotoStory(page, 'components-colorpicker--controlled');
+
+    const trigger = page.getByRole('button', { name: 'Open color picker' });
+    const area = page.locator('[data-leve-color-picker-area]');
+    const areaThumb = page.locator('[data-leve-color-picker-area-thumb]');
+    const hueTrack = page.locator(
+      '[data-leve-color-picker-channel-slider-track][data-channel="hue"]',
+    );
+    const hueThumb = page.locator(
+      '[data-leve-color-picker-channel-slider-thumb][data-channel="hue"]',
+    );
+    const status = page.locator('.color-picker-controlled-status');
+
+    await expect(trigger).toBeVisible({ timeout: 15_000 });
+    await trigger.click();
+    await expect(area).toBeVisible();
+
+    // Capture baseline after popover opens (Floating UI autoUpdate holds resize/scroll listeners)
+    const areaBaseline = await page.evaluate(() =>
+      (
+        window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+      ).__getDragListenerCounts(),
+    );
+
+    const areaBox = await area.boundingBox();
+    if (!areaBox) throw new Error('Expected bounding box for ColorPicker.Area');
+
+    // Start drag on Area, then flush final coordinate (80% saturation, 80% brightness) in same frame
+    await page.mouse.move(areaBox.x + areaBox.width * 0.2, areaBox.y + areaBox.height * 0.5);
+    await page.mouse.down();
+    await expect(area).toHaveAttribute('data-state', 'dragging');
+
+    const countsDuringArea = await page.evaluate(() =>
+      (
+        window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+      ).__getDragListenerCounts(),
+    );
+    expect(countsDuringArea).toEqual({
+      pointermove: areaBaseline.pointermove + 1,
+      pointerup: areaBaseline.pointerup + 1,
+      pointercancel: areaBaseline.pointercancel + 1,
+      resize: areaBaseline.resize + 1,
+      scroll: areaBaseline.scroll + 1,
+    });
+
+    await page.evaluate(
+      ({ clientX, clientY }) => {
+        const pointerId = (
+          window as unknown as { __getLastPointerId: () => number }
+        ).__getLastPointerId();
+        window.dispatchEvent(
+          new PointerEvent('pointermove', { clientX, clientY, pointerId, bubbles: true }),
+        );
+        window.dispatchEvent(
+          new PointerEvent('pointerup', { clientX, clientY, pointerId, bubbles: true }),
+        );
+      },
+      { clientX: areaBox.x + areaBox.width * 0.8, clientY: areaBox.y + areaBox.height * 0.2 },
+    );
+
+    await expect(area).toHaveAttribute('data-state', 'idle');
+    await expect(areaThumb).toHaveAttribute('aria-valuenow', '80');
+    await expect(async () => {
+      const statusText = (await status.textContent()) ?? '';
+      const match = statusText.match(/Value: ([^|]+) \| Format: [^|]+ \| Committed: (.+)/);
+      expect(match?.[1]?.trim()).toBeTruthy();
+      expect(match?.[1]?.trim()).toBe(match?.[2]?.trim());
+    }).toPass();
+
+    const countsAfterArea = await page.evaluate(() =>
+      (
+        window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+      ).__getDragListenerCounts(),
+    );
+    expect(countsAfterArea).toEqual(areaBaseline);
+
+    await page.mouse.up();
+
+    // Same-frame pointermove + pointerup on 1D ChannelSlider
+    const hueBox = await hueTrack.boundingBox();
+    if (!hueBox) throw new Error('Expected bounding box for Hue track');
+
+    await page.mouse.move(hueBox.x + hueBox.width * 0.25, hueBox.y + hueBox.height / 2);
+    await page.mouse.down();
+    await expect(hueThumb).toHaveAttribute('data-state', 'dragging');
+
+    await page.evaluate(
+      ({ clientX, clientY }) => {
+        const pointerId = (
+          window as unknown as { __getLastPointerId: () => number }
+        ).__getLastPointerId();
+        window.dispatchEvent(
+          new PointerEvent('pointermove', { clientX, clientY, pointerId, bubbles: true }),
+        );
+        window.dispatchEvent(
+          new PointerEvent('pointerup', { clientX, clientY, pointerId, bubbles: true }),
+        );
+      },
+      { clientX: hueBox.x + hueBox.width * 0.5, clientY: hueBox.y + hueBox.height / 2 },
+    );
+
+    await expect(hueThumb).toHaveAttribute('data-state', 'idle');
+    await expect
+      .poll(async () => Number(await hueThumb.getAttribute('aria-valuenow')))
+      .toBeCloseTo(180, -1);
+
+    const countsAfterHue = await page.evaluate(() =>
+      (
+        window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+      ).__getDragListenerCounts(),
+    );
+    expect(countsAfterHue).toEqual(areaBaseline);
+
+    await page.mouse.up();
   });
 });

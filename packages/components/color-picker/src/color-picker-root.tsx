@@ -1,6 +1,7 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   type QRL,
   type Signal,
@@ -11,9 +12,8 @@ import {
   useSignal,
   useTask$,
 } from '@builder.io/qwik';
-import { clamp, dataAttr, withCssVars } from '@leve-ui/utils';
+import { clamp, dataAttr, stopPointerDrag, withCssVars } from '@leve-ui/utils';
 import { useControllableState, useFieldContext, useInheritedDisabled } from '@leve-ui/utils/qwik';
-import { cleanupActiveColorDrag } from './color-drag';
 import { type ColorPickerIds, colorPickerContextId } from './color-picker-context';
 import {
   type ColorChannel,
@@ -149,6 +149,8 @@ export const ColorPickerRoot = component$<ColorPickerRootProps>(
     const lastEmittedValue = useSignal<string>(value.value);
     const lastSeenFormat = useSignal<ColorFormat>(format.value);
     const activeControl = useSignal<string | null>(null);
+    const isDragging = useComputed$(() => activeControl.value !== null);
+    const rootRef = useSignal<HTMLElement>();
     const inputSyncCounter = useSignal(0);
 
     // Sync external bind:value or bind:format mutations into lossless internal state
@@ -177,9 +179,19 @@ export const ColorPickerRoot = component$<ColorPickerRootProps>(
       }
     });
 
-    useTask$(({ cleanup }) => {
+    useTask$(({ track, cleanup }) => {
+      const dragging = track(() => isDragging.value);
+      // Use runtime getPlatform().isServer (not build-time isServer) so SSR skips cleanup
+      // while both browsers and Vitest createDOM() register unmount cleanup.
+      if (getPlatform().isServer || !dragging) return;
+      const ownerEl = rootRef.value;
       cleanup(() => {
-        cleanupActiveColorDrag();
+        if (ownerEl) {
+          stopPointerDrag(ownerEl);
+        }
+        if (activeControl.value !== null) {
+          activeControl.value = null;
+        }
       });
     });
 
@@ -325,6 +337,7 @@ export const ColorPickerRoot = component$<ColorPickerRootProps>(
       required,
       invalid,
       activeControl,
+      rootRef,
       inputSyncCounter,
       setOpen$,
       setFormat$,
@@ -339,6 +352,7 @@ export const ColorPickerRoot = component$<ColorPickerRootProps>(
     return (
       <div
         {...props}
+        ref={rootRef}
         // Expose live color and hue via CSS custom properties only (per component-architecture.md)
         style={withCssVars(props.style, {
           '--leve-color-picker-value': cssValue.value,

@@ -163,4 +163,173 @@ test.describe('Slider', () => {
     await expect(thumb).toHaveAttribute('aria-valuenow', '35');
     await expect(page.getByText('Not submitted')).toBeVisible();
   });
+
+  test('caches track geometry during drag, refreshes on scroll, flushes rapid pointerup, and leaks zero listeners', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const tracked = new Set(['pointermove', 'pointerup', 'pointercancel', 'resize', 'scroll']);
+      const counts: Record<string, number> = {
+        pointermove: 0,
+        pointerup: 0,
+        pointercancel: 0,
+        resize: 0,
+        scroll: 0,
+      };
+      const origAdd = window.addEventListener.bind(window) as (
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | AddEventListenerOptions,
+      ) => void;
+      const origRemove = window.removeEventListener.bind(window) as (
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | EventListenerOptions,
+      ) => void;
+      let lastPointerId = 0;
+      origAdd(
+        'pointerdown',
+        (event) => {
+          const pe = event as PointerEvent;
+          if (typeof pe.pointerId === 'number') {
+            lastPointerId = pe.pointerId;
+          }
+        },
+        true,
+      );
+      const isTrackedDragListener = (
+        type: string,
+        options?: boolean | AddEventListenerOptions | EventListenerOptions,
+      ) => {
+        const isCapture =
+          options === true ||
+          (typeof options === 'object' && options !== null && Boolean(options.capture));
+        if (type === 'scroll') return isCapture;
+        return tracked.has(type) && !isCapture;
+      };
+      window.addEventListener = ((
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | AddEventListenerOptions,
+      ) => {
+        if (isTrackedDragListener(type, options)) counts[type] = (counts[type] ?? 0) + 1;
+        origAdd(type, listener, options);
+      }) as typeof window.addEventListener;
+      window.removeEventListener = ((
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | EventListenerOptions,
+      ) => {
+        if (isTrackedDragListener(type, options) && (counts[type] ?? 0) > 0) counts[type] -= 1;
+        origRemove(type, listener, options);
+      }) as typeof window.removeEventListener;
+      (
+        window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+      ).__getDragListenerCounts = () => ({ ...counts });
+      (window as unknown as { __getLastPointerId: () => number }).__getLastPointerId = () =>
+        lastPointerId;
+    });
+
+    await gotoStory(page, 'components-slider--controlled');
+
+    const track = page.locator('[data-leve-slider-track]');
+    const thumb = page.getByRole('slider', { name: 'Volume' });
+    const box = await track.boundingBox();
+    if (!box) throw new Error('Expected bounding box for slider track');
+
+    // Instrument track.getBoundingClientRect after render to verify cached geometry during pointermove
+    await track.evaluate((el) => {
+      let rectCalls = 0;
+      const orig = el.getBoundingClientRect.bind(el);
+      el.getBoundingClientRect = () => {
+        rectCalls++;
+        return orig();
+      };
+      (window as unknown as { __getTrackRectCalls: () => number }).__getTrackRectCalls = () =>
+        rectCalls;
+    });
+
+    const baseline = await page.evaluate(() =>
+      (
+        window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+      ).__getDragListenerCounts(),
+    );
+
+    const startX = Math.round(box.x + box.width * 0.2);
+    const midX = Math.round(box.x + box.width * 0.5);
+    const afterScrollX = Math.round(box.x + box.width * 0.6);
+    const endX = box.x + box.width * 0.9;
+    const y = Math.round(box.y + box.height / 2);
+
+    await page.mouse.move(startX, y);
+    await page.mouse.down();
+    await expect(thumb).toHaveAttribute('data-state', 'dragging');
+    const callsAfterStart = await page.evaluate(() =>
+      (window as unknown as { __getTrackRectCalls: () => number }).__getTrackRectCalls(),
+    );
+    expect(callsAfterStart).toBe(1);
+
+    const countsWhileDragging = await page.evaluate(() =>
+      (
+        window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+      ).__getDragListenerCounts(),
+    );
+    expect(countsWhileDragging).toEqual({
+      pointermove: baseline.pointermove + 1,
+      pointerup: baseline.pointerup + 1,
+      pointercancel: baseline.pointercancel + 1,
+      resize: baseline.resize + 1,
+      scroll: baseline.scroll + 1,
+    });
+
+    // Rapid pointermove burst must not trigger per-event getBoundingClientRect calls
+    await page.mouse.move(Math.round(box.x + box.width * 0.3), y);
+    await page.mouse.move(Math.round(box.x + box.width * 0.4), y);
+    await page.mouse.move(midX, y);
+    await expect(thumb).toHaveAttribute('aria-valuenow', '50');
+    const callsAfterBurst = await page.evaluate(() =>
+      (window as unknown as { __getTrackRectCalls: () => number }).__getTrackRectCalls(),
+    );
+    expect(callsAfterBurst).toBe(1);
+
+    // Dispatching scroll invalidates the cached rect so the next pointermove refreshes it once
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event('scroll'));
+    });
+    await page.mouse.move(afterScrollX, y);
+    await expect(thumb).toHaveAttribute('aria-valuenow', '60');
+    const callsAfterScroll = await page.evaluate(() =>
+      (window as unknown as { __getTrackRectCalls: () => number }).__getTrackRectCalls(),
+    );
+    expect(callsAfterScroll).toBe(2);
+
+    // Same-frame pointermove + pointerup must flush the final 90% coordinate before committing
+    await page.evaluate(
+      ({ clientX, clientY }) => {
+        const pointerId = (
+          window as unknown as { __getLastPointerId: () => number }
+        ).__getLastPointerId();
+        window.dispatchEvent(
+          new PointerEvent('pointermove', { clientX, clientY, pointerId, bubbles: true }),
+        );
+        window.dispatchEvent(
+          new PointerEvent('pointerup', { clientX, clientY, pointerId, bubbles: true }),
+        );
+      },
+      { clientX: endX, clientY: y },
+    );
+
+    await expect(thumb).toHaveAttribute('data-state', 'idle');
+    await expect(thumb).toHaveAttribute('aria-valuenow', '90');
+    await expect(page.getByText('90% (committed: 90%)')).toBeVisible();
+
+    const countsAfterEnd = await page.evaluate(() =>
+      (
+        window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+      ).__getDragListenerCounts(),
+    );
+    expect(countsAfterEnd).toEqual(baseline);
+
+    await page.mouse.up();
+  });
 });

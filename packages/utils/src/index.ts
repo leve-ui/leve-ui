@@ -44,8 +44,24 @@ export {
   getTabbableElements,
 } from './focus-scope';
 export { getEdgeMenuItem, getMenuItems, MENU_ITEM_SELECTOR, moveMenuFocus } from './menu';
+export {
+  getElementDirection,
+  type PointerDragDirection,
+  type PointerDragGeometry,
+  type PointerDragOptions,
+  type PointerDragPoint,
+  readPointerDragGeometry,
+  startPointerDrag,
+  stopPointerDrag,
+} from './pointer-drag';
 export { openPopoverElement, type PopoverElementOptions } from './popover-element';
-export { clamp, valueToPercent } from './range';
+export {
+  clamp,
+  getDecimalPlaces,
+  roundToPrecision,
+  snapToStep,
+  valueToPercent,
+} from './range';
 export {
   getRovingIndex,
   isRovingItemDisabled,

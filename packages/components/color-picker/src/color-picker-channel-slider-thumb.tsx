@@ -1,6 +1,6 @@
 import { $, component$, type PropsOf, Slot, sync$, useContext } from '@builder.io/qwik';
-import { dataAttr, valueToPercent, withCssVars } from '@leve-ui/utils';
-import { getDirection, startChannelDrag } from './color-drag';
+import { dataAttr, getElementDirection, valueToPercent, withCssVars } from '@leve-ui/utils';
+import { startChannelDrag } from './color-drag';
 import { colorPickerChannelSliderContextId, colorPickerContextId } from './color-picker-context';
 import {
   formatChannelAriaValueText,
@@ -69,6 +69,11 @@ export const ColorPickerChannelSliderThumb = component$<ColorPickerChannelSlider
           ?.querySelector<HTMLElement>('[data-leve-color-picker-channel-slider-track]');
       if (!trackEl) return;
 
+      const ownerEl =
+        context.rootRef.value ??
+        trackEl.closest<HTMLElement>('[data-leve-color-picker]') ??
+        trackEl;
+
       element.focus();
 
       const curChannel = slider.channel.value;
@@ -76,7 +81,9 @@ export const ColorPickerChannelSliderThumb = component$<ColorPickerChannelSlider
       const curVal = getChannelValue(context.internalColor.value, curChannel, curSpace);
 
       startChannelDrag({
+        ownerEl,
         trackEl,
+        pointerId: typeof event.pointerId === 'number' ? event.pointerId : undefined,
         controlId: slider.sliderId,
         channel: curChannel,
         colorSpace: curSpace,
@@ -97,7 +104,8 @@ export const ColorPickerChannelSliderThumb = component$<ColorPickerChannelSlider
       const curRange = getChannelRange(curChannel);
       const curVal = getChannelValue(context.internalColor.value, curChannel, curSpace);
       const step = event.shiftKey ? slider.largeStep.value : slider.step.value;
-      const isRtl = slider.orientation.value === 'horizontal' && getDirection(element) === 'rtl';
+      const isRtl =
+        slider.orientation.value === 'horizontal' && getElementDirection(element) === 'rtl';
 
       let target: number | undefined;
       switch (event.key) {

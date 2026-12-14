@@ -1,6 +1,6 @@
 import { $, component$, type PropsOf, Slot, sync$, useContext } from '@builder.io/qwik';
-import { dataAttr, valueToPercent, withCssVars } from '@leve-ui/utils';
-import { getDirection, startAreaDrag } from './color-drag';
+import { dataAttr, getElementDirection, valueToPercent, withCssVars } from '@leve-ui/utils';
+import { startAreaDrag } from './color-drag';
 import { colorPickerAreaContextId, colorPickerContextId } from './color-picker-context';
 import {
   formatChannelAriaValueText,
@@ -68,6 +68,9 @@ export const ColorPickerAreaThumb = component$<ColorPickerAreaThumbProps>(
         area.areaRef.value ?? element.closest<HTMLElement>('[data-leve-color-picker-area]');
       if (!areaEl) return;
 
+      const ownerEl =
+        context.rootRef.value ?? areaEl.closest<HTMLElement>('[data-leve-color-picker]') ?? areaEl;
+
       element.focus();
 
       const curXChannel = area.xChannel.value;
@@ -77,7 +80,9 @@ export const ColorPickerAreaThumb = component$<ColorPickerAreaThumbProps>(
       const curY = getChannelValue(context.internalColor.value, curYChannel, curSpace);
 
       startAreaDrag({
+        ownerEl,
         areaEl,
+        pointerId: typeof event.pointerId === 'number' ? event.pointerId : undefined,
         controlId: area.areaId,
         xChannel: curXChannel,
         yChannel: curYChannel,
@@ -105,7 +110,7 @@ export const ColorPickerAreaThumb = component$<ColorPickerAreaThumbProps>(
 
       const xDelta = event.shiftKey ? area.xLargeStep.value : area.xStep.value;
       const yDelta = event.shiftKey ? area.yLargeStep.value : area.yStep.value;
-      const isRtl = getDirection(element) === 'rtl';
+      const isRtl = getElementDirection(element) === 'rtl';
 
       let targetX = curX;
       let targetY = curY;

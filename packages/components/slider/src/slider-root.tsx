@@ -1,6 +1,7 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   type QRL,
   type Signal,
@@ -10,10 +11,9 @@ import {
   useSignal,
   useTask$,
 } from '@builder.io/qwik';
-import { dataAttr } from '@leve-ui/utils';
+import { dataAttr, stopPointerDrag } from '@leve-ui/utils';
 import { useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils/qwik';
 import { type SliderIds, sliderContextId } from './slider-context';
-import { cleanupActiveSliderDrag } from './slider-utils';
 
 export type SliderRootProps = PropsOf<'div'> & {
   /** Overrides the element IDs of the parts. Inside a Field, the Field's IDs are used instead. */
@@ -135,12 +135,23 @@ export const SliderRoot = component$<SliderRootProps>((props) => {
   const invalidSignal = useComputed$(() => control.value.invalid);
 
   const activeThumb = useSignal<number | null>(null);
+  const isDragging = useComputed$(() => activeThumb.value !== null);
   const rootRef = useSignal<HTMLElement>();
   const trackRef = useSignal<HTMLElement>();
 
-  useTask$(({ cleanup }) => {
+  useTask$(({ track, cleanup }) => {
+    const dragging = track(() => isDragging.value);
+    // Use runtime getPlatform().isServer (not build-time isServer) so SSR skips cleanup
+    // while both browsers and Vitest createDOM() register unmount cleanup.
+    if (getPlatform().isServer || !dragging) return;
+    const ownerEl = rootRef.value;
     cleanup(() => {
-      cleanupActiveSliderDrag();
+      if (ownerEl) {
+        stopPointerDrag(ownerEl);
+      }
+      if (activeThumb.value !== null) {
+        activeThumb.value = null;
+      }
     });
   });
 
@@ -174,15 +185,13 @@ export const SliderRoot = component$<SliderRootProps>((props) => {
     reset$,
   });
 
-  const isDragging = activeThumb.value !== null;
-
   return (
     <div
       {...restProps}
       ref={rootRef}
       data-leve-slider=""
       data-orientation={orientationSignal.value}
-      data-state={isDragging ? 'dragging' : 'idle'}
+      data-state={isDragging.value ? 'dragging' : 'idle'}
       data-disabled={dataAttr(disabledSignal.value)}
       data-readonly={dataAttr(readOnlySignal.value)}
       data-invalid={dataAttr(invalidSignal.value)}
