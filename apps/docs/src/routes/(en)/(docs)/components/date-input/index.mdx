@@ -1,0 +1,178 @@
+---
+title: Date Input
+description: Locale-ordered segmented date input with spinbutton controls.
+---
+
+# Date Input
+
+Locale-ordered segmented date input with spinbutton controls.
+
+Date Input renders a `role="group"` of `role="spinbutton"` segments following the [WAI-ARIA APG Spinbutton pattern](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/). Values are represented as ISO 8601 calendar date strings (`"YYYY-MM-DD"`) or `null` when empty or incomplete.
+
+<Demo id="date-input/default" />
+
+## Installation
+
+Install the individual package, or use `@leve-ui/core` to get every component at once:
+
+<Install package="@leve-ui/date-input" />
+
+## Anatomy
+
+```tsx
+import { DateInput } from '@leve-ui/date-input'; // or '@leve-ui/core'
+
+<DateInput.Root>
+  <DateInput.Label>Date</DateInput.Label>
+  <DateInput.Segment type="month" />
+  <DateInput.Literal>/</DateInput.Literal>
+  <DateInput.Segment type="day" />
+  <DateInput.Literal>/</DateInput.Literal>
+  <DateInput.Segment type="year" />
+  <DateInput.HiddenInput name="date" />
+</DateInput.Root>
+```
+
+| Part | Element | Description |
+| --- | --- | --- |
+| `DateInput.Root` | `<div>` | Group container (`role="group"`) that manages ISO date state, segment values, min/max validation, and Field wiring. |
+| `DateInput.Label` | `<span>` | Accessible group label wired via `aria-labelledby`; clicking focuses the first enabled segment. |
+| `DateInput.Segment` | `<span>` | Editable spinbutton segment (`year`, `month`, or `day`) with digit typing, stepping, and paste support. |
+| `DateInput.Literal` | `<span>` | Decorative separator (`aria-hidden="true"`) placed between segments. |
+| `DateInput.HiddenInput` | `<input>` | Visually hidden input that submits the ISO date string (`"YYYY-MM-DD"`) in a `<form>` and resets on form reset. |
+
+## Examples
+
+### Controlled
+
+Control the ISO date string (`string | null`) with `bind:value` and `onValueChange$`.
+
+<Demo id="date-input/controlled" collapsed />
+
+### Locale
+
+Use `getDateInputSegments(locale)` with `locale` on `DateInput.Root` to render segments and separators in locale order while matching SSR and client output.
+
+<Demo id="date-input/locale" collapsed />
+
+### Min and Max
+
+Pass ISO date strings to `min` and `max` to mark out-of-range dates invalid via `aria-invalid` and `data-invalid` without blocking intermediate entry.
+
+<Demo id="date-input/min-max" collapsed />
+
+### Disabled
+
+`disabled` on the Root disables all segments and removes them from the tab order.
+
+<Demo id="date-input/disabled" collapsed />
+
+### Read Only
+
+`readOnly` prevents editing while keeping segments focusable and navigable with arrow keys.
+
+<Demo id="date-input/read-only" collapsed />
+
+### With Field
+
+Inside a `Field.Root`, `DateInput.Label` uses the Field's label ID, and `Field.Description`, `Field.ErrorMessage`, and inherited states are wired automatically.
+
+<Demo id="date-input/with-field" collapsed />
+
+### With Form
+
+Use `DateInput.HiddenInput` to submit the ISO date string in a `<form>`, participate in native `required` validation, and reset on form reset.
+
+<Demo id="date-input/with-form" collapsed />
+
+## API Reference
+
+### Root
+
+<PropsTable component="date-input" part="Root" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-date-input` | Always present |
+| `data-state` | `"filled"` \| `"partial"` \| `"empty"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+| `data-invalid` | Present when invalid or outside `[min, max]` |
+
+### Label
+
+<PropsTable component="date-input" part="Label" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-date-input-label` | Always present |
+| `data-state` | `"filled"` \| `"partial"` \| `"empty"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+| `data-invalid` | Present when invalid |
+
+### Segment
+
+<PropsTable component="date-input" part="Segment" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-date-input-segment` | Always present |
+| `data-type` | `"year"` \| `"month"` \| `"day"` |
+| `data-placeholder` | Present when the segment is empty |
+| `data-state` | `"filled"` \| `"empty"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+| `data-invalid` | Present when invalid |
+
+### Literal
+
+<PropsTable component="date-input" part="Literal" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-date-input-literal` | Always present |
+| `data-state` | `"filled"` \| `"partial"` \| `"empty"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+| `data-invalid` | Present when invalid |
+
+### HiddenInput
+
+<PropsTable component="date-input" part="HiddenInput" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-date-input-hidden-input` | Always present |
+| `data-state` | `"filled"` \| `"partial"` \| `"empty"` |
+| `data-disabled` | Present when disabled |
+| `data-readonly` | Present when read-only |
+| `data-invalid` | Present when invalid |
+
+### Helpers & Hooks
+
+- `getDateInputSegments(locale = 'en-US')`: Returns a deterministic array of `{ type: 'year' | 'month' | 'day' } | { type: 'literal'; text: string }` templates ordered for the given BCP 47 locale tag.
+- `useDateInput()`: Returns the `DateInputContext` from the nearest `DateInput.Root`.
+
+## Accessibility
+
+Implements a `role="group"` container of `role="spinbutton"` segments following the [WAI-ARIA APG Spinbutton pattern](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/).
+
+- `DateInput.Root` sets `role="group"`, `aria-labelledby`, `aria-describedby`, `aria-disabled`, `aria-readonly`, and `aria-invalid`.
+- Provide an accessible name via `DateInput.Label` (including inside `Field.Root`), `aria-label`, or `aria-labelledby`.
+- Each `DateInput.Segment` outputs `role="spinbutton"`, `inputMode="numeric"`, localized `aria-label`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, and `aria-valuetext` (`"Empty"` when empty, localized month name for `month`, zero-padded value otherwise).
+- `DateInput.Literal` and `DateInput.HiddenInput` are hidden from assistive technologies with `aria-hidden="true"`.
+
+### Keyboard Interactions
+
+| Key | Description |
+| --- | --- |
+| `0`–`9` | Enters digits into the focused segment and auto-advances focus when the entry is complete or unambiguous. |
+| `ArrowUp` / `ArrowDown` | Steps the segment by `1` (wrapping `month` and `day`), or initializes an empty segment from `placeholderDate` (or today on the client). |
+| `PageUp` / `PageDown` | Steps the segment by a larger increment (`year` ±10, `month` ±3, `day` ±7). |
+| `Home` / `End` | Sets the segment to its minimum or maximum value (`min`/`max` year when provided for `year`). |
+| `ArrowLeft` / `ArrowRight` | Moves focus to the previous or next enabled segment (respecting RTL direction). |
+| `Backspace` | Removes the last typed digit on `year` while typing, clears the current segment if filled, or moves focus to the previous enabled segment when already empty. |
+| `Delete` | Clears the current segment. |
+| `Tab` / `Shift+Tab` | Moves focus through the segments in document order. |
+| Paste | Parses an ISO (`YYYY-MM-DD`) or locale-ordered numeric date string and fills all three segments. |

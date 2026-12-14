@@ -1,0 +1,86 @@
+.date-input-min-max-wrapper {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: inherit;
+}
+
+.date-input-min-max {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.date-input-min-max-label {
+  color: light-dark(#0f172a, #ffffff);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: default;
+}
+
+.date-input-min-max-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  padding: 6px 10px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  font-variant-numeric: tabular-nums;
+  cursor: text;
+}
+
+.date-input-min-max-control:focus-within {
+  border-color: #009dfd;
+}
+
+/* Highlight the border when the entered date falls outside [min, max] */
+.date-input-min-max[data-invalid] .date-input-min-max-control {
+  border-color: light-dark(#dc2626, #f87171);
+  background: light-dark(#fef2f2, #f871711f);
+}
+
+.date-input-min-max-segment {
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: light-dark(#0f172a, #ffffff);
+  font-size: 14px;
+  caret-color: transparent;
+  cursor: text;
+}
+
+.date-input-min-max-segment::selection {
+  background: transparent;
+  color: inherit;
+}
+
+.date-input-min-max-segment[data-placeholder] {
+  color: light-dark(#475569, #c9ddf0);
+}
+
+.date-input-min-max-segment:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.date-input-min-max-segment:not([data-disabled]):focus {
+  background: #009dfd;
+  color: #ffffff;
+}
+
+.date-input-min-max-segment[data-placeholder]:not([data-disabled]):focus {
+  color: #ffffff;
+}
+
+.date-input-min-max-literal {
+  color: light-dark(#475569, #c9ddf0);
+  font-size: 14px;
+  user-select: none;
+}
+
+.date-input-min-max-hint {
+  margin: 0;
+  color: light-dark(#475569, #c9ddf0);
+  font-size: 13px;
+}

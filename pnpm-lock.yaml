@@ -89,6 +89,9 @@ importers:
       '@leve-ui/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@leve-ui/date-input':
+        specifier: workspace:*
+        version: link:../../packages/components/date-input
       '@leve-ui/date-picker':
         specifier: workspace:*
         version: link:../../packages/components/date-picker
@@ -305,6 +308,9 @@ importers:
       '@leve-ui/combobox':
         specifier: workspace:*
         version: link:../../packages/components/combobox
+      '@leve-ui/date-input':
+        specifier: workspace:*
+        version: link:../../packages/components/date-input
       '@leve-ui/date-picker':
         specifier: workspace:*
         version: link:../../packages/components/date-picker
@@ -650,6 +656,40 @@ importers:
       '@builder.io/qwik':
         specifier: 1.20.4
         version: 1.20.4(vite@7.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@leve-ui/tsconfig':
+        specifier: workspace:*
+        version: link:../../../tooling/tsconfig
+      '@leve-ui/vite-config':
+        specifier: workspace:*
+        version: link:../../../tooling/vite-config
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vite:
+        specifier: ^7.3.8
+        version: 7.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
+      vitest:
+        specifier: ^5.1.0
+        version: 5.1.0(@types/node@24.19.2)(vite@7.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/components/date-input:
+    dependencies:
+      '@internationalized/date':
+        specifier: ^3.12.4
+        version: 3.12.4
+      '@leve-ui/utils':
+        specifier: workspace:*
+        version: link:../../utils
+    devDependencies:
+      '@builder.io/qwik':
+        specifier: 1.20.4
+        version: 1.20.4(vite@7.3.8(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@leve-ui/field':
+        specifier: workspace:*
+        version: link:../field
+      '@leve-ui/fieldset':
+        specifier: workspace:*
+        version: link:../fieldset
       '@leve-ui/tsconfig':
         specifier: workspace:*
         version: link:../../../tooling/tsconfig
@@ -1602,6 +1642,9 @@ importers:
       '@leve-ui/combobox':
         specifier: workspace:*
         version: link:../components/combobox
+      '@leve-ui/date-input':
+        specifier: workspace:*
+        version: link:../components/date-input
       '@leve-ui/date-picker':
         specifier: workspace:*
         version: link:../components/date-picker

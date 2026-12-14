@@ -1,0 +1,68 @@
+.date-input-read-only {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: inherit;
+}
+
+.date-input-read-only-label {
+  color: light-dark(#0f172a, #ffffff);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: default;
+}
+
+.date-input-read-only-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  padding: 6px 10px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#f1f5f9, #ffffff14);
+  font-variant-numeric: tabular-nums;
+  cursor: text;
+}
+
+.date-input-read-only-control:focus-within {
+  border-color: #009dfd;
+}
+
+.date-input-read-only-segment {
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: light-dark(#0f172a, #ffffff);
+  font-size: 14px;
+  caret-color: transparent;
+  cursor: text;
+}
+
+.date-input-read-only-segment::selection {
+  background: transparent;
+  color: inherit;
+}
+
+.date-input-read-only-segment[data-placeholder] {
+  color: light-dark(#475569, #c9ddf0);
+}
+
+.date-input-read-only-segment:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.date-input-read-only-segment:not([data-disabled]):focus {
+  background: #009dfd;
+  color: #ffffff;
+}
+
+.date-input-read-only-segment[data-placeholder]:not([data-disabled]):focus {
+  color: #ffffff;
+}
+
+.date-input-read-only-literal {
+  color: light-dark(#475569, #c9ddf0);
+  font-size: 14px;
+  user-select: none;
+}
