@@ -40,6 +40,7 @@
     "@leve-ui/progress": "workspace:*",
     "@leve-ui/radio-group": "workspace:*",
     "@leve-ui/rating-group": "workspace:*",
+    "@leve-ui/scroll-area": "workspace:*",
     "@leve-ui/select": "workspace:*",
     "@leve-ui/separator": "workspace:*",
     "@leve-ui/slider": "workspace:*",

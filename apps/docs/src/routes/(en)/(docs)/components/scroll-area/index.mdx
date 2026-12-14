@@ -1,0 +1,189 @@
+---
+title: Scroll Area
+description: A native scrollable container with custom styleable vertical and horizontal scrollbars.
+---
+
+# Scroll Area
+
+A native scrollable container with custom styleable vertical and horizontal scrollbars.
+
+There is no WAI-ARIA APG pattern for custom scrollbars. Scroll Area preserves native browser scrolling, wheel and touch physics, and keyboard navigation while hiding native scrollbars via `scrollbar-width: none`.
+
+<Demo id="scroll-area/default" />
+
+## Installation
+
+Install the individual package, or use `@leve-ui/core` to get every component at once:
+
+<Install package="@leve-ui/scroll-area" />
+
+## Anatomy
+
+```tsx
+import { ScrollArea } from '@leve-ui/scroll-area'; // or '@leve-ui/core'
+
+<ScrollArea.Root>
+  <ScrollArea.Viewport aria-label="Scrollable region">
+    <ScrollArea.Content />
+  </ScrollArea.Viewport>
+  <ScrollArea.Scrollbar orientation="vertical">
+    <ScrollArea.Thumb />
+  </ScrollArea.Scrollbar>
+  <ScrollArea.Scrollbar orientation="horizontal">
+    <ScrollArea.Thumb />
+  </ScrollArea.Scrollbar>
+  <ScrollArea.Corner />
+</ScrollArea.Root>
+```
+
+| Part | Element | Description |
+| --- | --- | --- |
+| `ScrollArea.Root` | `<div>` | Root container managing visibility mode, hide delay, hover/scroll state, and corner dimensions. |
+| `ScrollArea.Viewport` | `<div>` | Native scrollable area with hidden native scrollbars and conditional `tabindex="0"` on overflow. |
+| `ScrollArea.Content` | `<div>` | Inner wrapper observed with `ResizeObserver` for dynamic content size changes. |
+| `ScrollArea.Scrollbar` | `<div>` | Custom scrollbar track exposing thumb size and offset CSS custom properties. |
+| `ScrollArea.Thumb` | `<div>` | Pointer-draggable scrollbar thumb inside a `Scrollbar`. |
+| `ScrollArea.Corner` | `<div>` | Intersection area rendered when both vertical and horizontal scrollbars are active. |
+
+## Examples
+
+### Horizontal
+
+Set `orientation="horizontal"` on `ScrollArea.Scrollbar` for horizontally scrolling content.
+
+<Demo id="scroll-area/horizontal" collapsed />
+
+### Both Axes
+
+Render both vertical and horizontal `ScrollArea.Scrollbar` parts along with `ScrollArea.Corner`, using `--leve-scroll-area-corner-width` and `--leve-scroll-area-corner-height` to offset tracks cleanly.
+
+<Demo id="scroll-area/both-axes" collapsed />
+
+### Scroll Visibility
+
+Set `type="scroll"` so scrollbars stay hidden on hover and appear only while scrolling (or dragging), hiding after `scrollHideDelay` milliseconds.
+
+<Demo id="scroll-area/scroll-type" collapsed />
+
+### Always Visible
+
+Set `type="always"` to keep scrollbars persistently visible regardless of overflow or pointer state.
+
+<Demo id="scroll-area/always-visible" collapsed />
+
+### Dynamic Content
+
+`Viewport` and `Content` are observed with `ResizeObserver` so overflow state, `tabindex`, and thumb sizes update automatically as content changes.
+
+<Demo id="scroll-area/dynamic-content" collapsed />
+
+### Right-to-Left (RTL)
+
+Inside a `dir="rtl"` container, use logical CSS properties (`inset-inline-start`, `inset-inline-end`) so `--leve-scroll-area-thumb-offset-x` shifts the thumb cleanly in the inline direction.
+
+<Demo id="scroll-area/rtl" collapsed />
+
+### Nested
+
+Nested `ScrollArea` instances maintain independent state, timers, and custom scrollbars. Add `overscroll-behavior: contain` to the inner `Viewport` when you want to prevent wheel scrolling from chaining into the outer viewport.
+
+<Demo id="scroll-area/nested" collapsed />
+
+### Edge Reach Callback
+
+Pass `onReachEdge$` to `ScrollArea.Root` to react when scrolling enters `'top'`, `'bottom'`, `'start'`, or `'end'` on an overflowing axis, and optionally set `edgeThreshold` to trigger early within a pixel distance of the edge.
+
+<Demo id="scroll-area/reach-edge" collapsed />
+
+## API Reference
+
+### Root
+
+<PropsTable component="scroll-area" part="Root" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-scroll-area` | Always present |
+| `data-scrolling` | Present while scrolling or dragging |
+| `data-overflow-x` | Present when horizontal overflow exists |
+| `data-overflow-y` | Present when vertical overflow exists |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-scroll-area-corner-width` | Width of the vertical scrollbar when both scrollbars are active, e.g. `10px` |
+| `--leve-scroll-area-corner-height` | Height of the horizontal scrollbar when both scrollbars are active, e.g. `10px` |
+
+### Viewport
+
+<PropsTable component="scroll-area" part="Viewport" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-scroll-area-viewport` | Always present |
+| `data-scrolling` | Present while scrolling or dragging |
+| `data-overflow-x` | Present when horizontal overflow exists |
+| `data-overflow-y` | Present when vertical overflow exists |
+| `data-overflow-x-start` | Present when scrolled past the inline-start edge |
+| `data-overflow-x-end` | Present when more content remains toward the inline-end edge |
+| `data-overflow-y-start` | Present when scrolled past the top edge |
+| `data-overflow-y-end` | Present when more content remains toward the bottom edge |
+
+### Content
+
+<PropsTable component="scroll-area" part="Content" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-scroll-area-content` | Always present |
+
+### Scrollbar
+
+<PropsTable component="scroll-area" part="Scrollbar" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-scroll-area-scrollbar` | Always present |
+| `data-orientation` | `"vertical"` \| `"horizontal"` |
+| `data-state` | `"visible"` \| `"hidden"` |
+| `data-scrolling` | Present while this axis is scrolling or dragging |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-scroll-area-thumb-height` | Computed thumb height for vertical scrollbars, e.g. `48px` |
+| `--leve-scroll-area-thumb-offset-y` | Vertical thumb offset in pixels, e.g. `12px` |
+| `--leve-scroll-area-thumb-width` | Computed thumb width for horizontal scrollbars, e.g. `64px` |
+| `--leve-scroll-area-thumb-offset-x` | Horizontal thumb offset in pixels (negative in RTL), e.g. `24px` |
+
+### Thumb
+
+<PropsTable component="scroll-area" part="Thumb" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-scroll-area-thumb` | Always present |
+| `data-orientation` | `"vertical"` \| `"horizontal"` |
+| `data-state` | `"idle"` \| `"dragging"` |
+| `data-scrolling` | Present while this axis is scrolling or dragging |
+
+### Corner
+
+<PropsTable component="scroll-area" part="Corner" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-scroll-area-corner` | Always present |
+| `data-state` | `"visible"` \| `"hidden"` |
+
+## Accessibility
+
+- `ScrollArea.Viewport` automatically receives `tabindex="0"` when horizontal or vertical overflow is detected, keeping non-overflowing containers out of the tab order. Passing an explicit `tabIndex` overrides this behavior.
+- Add `aria-label` or `aria-labelledby` (and optionally `role="region"`) on `ScrollArea.Viewport` when naming a scrollable landmark for assistive technologies.
+- `ScrollArea.Viewport` outputs `scrollbar-width: none` as a functional inline style. To also hide native scrollbars on Safari 18.1 and earlier, add `[data-leve-scroll-area-viewport]::-webkit-scrollbar { display: none; }` in your CSS.
+
+| Key | Action |
+| --- | --- |
+| `ArrowUp` / `ArrowDown` | Scrolls vertically by one line step when `Viewport` is focused |
+| `ArrowLeft` / `ArrowRight` | Scrolls horizontally by one step when `Viewport` is focused |
+| `PageUp` / `PageDown` | Scrolls vertically by one page |
+| `Home` / `End` | Scrolls to the top or bottom of `Viewport` |
+| `Space` / `Shift+Space` | Scrolls down or up by one page |

@@ -1,0 +1,88 @@
+.scroll-area-horizontal {
+  position: relative;
+  width: 100%;
+  max-width: 24rem;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  font-family: inherit;
+  overflow: hidden;
+}
+
+.scroll-area-horizontal-viewport {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: inherit;
+}
+
+.scroll-area-horizontal-viewport:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: -2px;
+}
+
+.scroll-area-horizontal-content {
+  display: flex;
+  gap: 0.75rem;
+  width: max-content;
+  padding: 0.875rem 0.875rem 1.25rem;
+}
+
+.scroll-area-horizontal-card {
+  width: 8.5rem;
+  padding: 0.75rem;
+  border: 1px solid light-dark(#e2e8f0, #ffffff1f);
+  border-radius: 6px;
+  background: light-dark(#f1f5f9, #ffffff14);
+  flex-shrink: 0;
+}
+
+.scroll-area-horizontal-card-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.scroll-area-horizontal-card-subtitle {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: light-dark(#475569, #c9ddf0);
+}
+
+.scroll-area-horizontal-scrollbar {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  inset-block-end: 0;
+  display: flex;
+  flex-direction: row;
+  height: 0.625rem;
+  padding: 2px;
+  box-sizing: border-box;
+  background: light-dark(#f1f5f9, #ffffff14);
+  user-select: none;
+  touch-action: none;
+}
+
+.scroll-area-horizontal-scrollbar[hidden] {
+  display: none;
+}
+
+.scroll-area-horizontal-thumb {
+  height: 100%;
+  width: var(--leve-scroll-area-thumb-width);
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: light-dark(#cbd5e1, #ffffff3d);
+  transform: translate3d(var(--leve-scroll-area-thumb-offset-x, 0px), 0, 0);
+  cursor: pointer;
+}
+
+.scroll-area-horizontal-thumb:hover,
+.scroll-area-horizontal-thumb[data-state="dragging"] {
+  background: #009dfd;
+}
+
+.scroll-area-horizontal-thumb[hidden] {
+  display: none;
+}

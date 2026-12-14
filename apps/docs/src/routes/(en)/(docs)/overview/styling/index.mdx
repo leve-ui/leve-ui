@@ -46,6 +46,8 @@ The state of a part is exposed as data attributes. Combine them with your class 
 | `data-highlighted` | Present on the highlighted option or item | Listbox, Select, Combobox, Menu |
 | `data-placeholder` | Present when empty or no option is selected | Select, Date Input |
 | `data-readonly` | Present when read-only | Field and form controls |
+| `data-scrolling` | Present while scrolling or dragging | Scroll Area |
+| `data-overflow-x`, `data-overflow-y` | Present when content overflows horizontally or vertically | Scroll Area |
 
 ```css
 .switch-control[data-state='checked'] {
@@ -84,6 +86,8 @@ Some parts expose values that only make sense as CSS variables:
 | `--leve-<name>-available-width` / `--leve-<name>-available-height` | Same floating `Content` parts | Available viewport space, e.g. for `max-height` |
 | `--leve-slider-range-start`, `--leve-slider-range-size`, `--leve-slider-thumb-percent` | `Slider.Range`, `Slider.Thumb` | Position and size of the active range and thumb as percentages |
 | `--leve-color-picker-value`, `--leve-color-picker-hue`, `--leve-color-picker-area-x`, `--leve-color-picker-area-y`, `--leve-color-picker-area-background`, `--leve-color-picker-channel-percent`, `--leve-color-picker-channel-background`, `--leve-color-picker-channel-color`, `--leve-color-picker-swatch-color`, `--leve-color-picker-grid-size` | `ColorPicker` parts | Live color, hue, 2D area coordinates and gradient, 1D channel slider position and gradient, swatch color, and transparency grid size |
+| `--leve-scroll-area-thumb-width`, `--leve-scroll-area-thumb-height`, `--leve-scroll-area-thumb-offset-x`, `--leve-scroll-area-thumb-offset-y` | `ScrollArea.Scrollbar` | Computed thumb dimensions and scroll offsets in pixels |
+| `--leve-scroll-area-corner-width`, `--leve-scroll-area-corner-height` | `ScrollArea.Root` | Dimensions of the corner intersection when both scrollbars are active |
 
 ```css
 .progress-indicator {

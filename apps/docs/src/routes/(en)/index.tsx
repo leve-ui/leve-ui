@@ -32,7 +32,7 @@ const componentItems =
     .find((section) => section.items.some((i) => i.href === '/components/accordion/'))
     ?.items.filter((item) => item.href !== '/components/') ?? [];
 
-const plannedItems = [msg('Scroll Area')];
+const plannedItems: string[] = [];
 
 const variantCardStyles = css({
   bg: 'bg-canvas',
@@ -661,7 +661,7 @@ export default component$(() => {
               )}
             </h2>
             <p class={css({ fontSize: '17px', color: 'fg-muted' })}>
-              {t(locale, 'Scroll areas and more are next on the roadmap.')}
+              {t(locale, 'More components and Qwik v2 support are next on the roadmap.')}
             </p>
           </div>
 

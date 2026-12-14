@@ -1,0 +1,88 @@
+.scroll-area-scroll-type {
+  position: relative;
+  width: 16rem;
+  height: 13.75rem;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  font-family: inherit;
+  overflow: hidden;
+}
+
+.scroll-area-scroll-type-viewport {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: inherit;
+}
+
+.scroll-area-scroll-type-viewport:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: -2px;
+}
+
+.scroll-area-scroll-type-content {
+  padding: 0.75rem 1rem;
+}
+
+.scroll-area-scroll-type-heading {
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.scroll-area-scroll-type-item {
+  padding-block: 0.4375rem;
+  border-top: 1px solid light-dark(#e2e8f0, #ffffff1f);
+  font-size: 0.8125rem;
+  color: light-dark(#475569, #c9ddf0);
+}
+
+/* Scrollbar stays hidden until the user scrolls */
+.scroll-area-scroll-type-scrollbar {
+  position: absolute;
+  inset-block-start: 0;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  display: flex;
+  width: 0.625rem;
+  padding: 2px;
+  box-sizing: border-box;
+  user-select: none;
+  touch-action: none;
+  transition: opacity 150ms ease;
+}
+
+.scroll-area-scroll-type-scrollbar[data-state="hidden"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scroll-area-scroll-type-scrollbar[data-state="visible"] {
+  opacity: 1;
+}
+
+.scroll-area-scroll-type-scrollbar[hidden] {
+  display: none;
+}
+
+.scroll-area-scroll-type-thumb {
+  width: 100%;
+  height: var(--leve-scroll-area-thumb-height);
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: light-dark(#cbd5e1, #ffffff3d);
+  transform: translate3d(0, var(--leve-scroll-area-thumb-offset-y, 0px), 0);
+  cursor: pointer;
+}
+
+.scroll-area-scroll-type-thumb:hover,
+.scroll-area-scroll-type-thumb[data-state="dragging"] {
+  background: #009dfd;
+}
+
+.scroll-area-scroll-type-thumb[hidden] {
+  display: none;
+}
