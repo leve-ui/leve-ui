@@ -1,0 +1,262 @@
+name: Cloudflare Pages deploy
+
+on:
+  workflow_call:
+    inputs:
+      site_name:
+        description: "Human-readable site name for summaries and PR comments"
+        required: true
+        type: string
+      package_filter:
+        description: "Workspace package filter to build"
+        required: true
+        type: string
+      output_dir:
+        description: "Build output directory relative to repository root"
+        required: true
+        type: string
+      project_name:
+        description: "Cloudflare Pages project name"
+        required: true
+        type: string
+      comment_marker:
+        description: "HTML comment marker used to upsert the PR preview comment"
+        required: true
+        type: string
+      concurrency_prefix:
+        description: "Prefix for workflow concurrency groups and artifact names"
+        required: true
+        type: string
+      deploy_branch:
+        description: "Target Cloudflare Pages branch name"
+        required: true
+        type: string
+      deploy_sha:
+        description: "Commit SHA associated with the deployment"
+        required: true
+        type: string
+      pr_number:
+        description: "Pull request number for preview deployments"
+        required: false
+        type: string
+        default: ""
+      is_preview:
+        description: "Whether this run is a pull request preview deployment"
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
+      LEVE_BOT_APP_ID:
+        required: false
+      LEVE_BOT_PRIVATE_KEY:
+        required: false
+
+permissions: {}
+
+env:
+  LEFTHOOK: 0
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  build:
+    name: Build ${{ inputs.site_name }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ inputs.concurrency_prefix }}-build-${{ inputs.pr_number || github.ref }}
+      cancel-in-progress: ${{ inputs.is_preview }}
+    permissions: {}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Build ${{ inputs.site_name }}
+        env:
+          PACKAGE_FILTER: ${{ inputs.package_filter }}
+        run: pnpm --filter "$PACKAGE_FILTER" build
+      - name: Upload static output
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.concurrency_prefix }}-site
+          path: ${{ inputs.output_dir }}
+          include-hidden-files: false
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    name: Deploy ${{ inputs.site_name }}
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ inputs.concurrency_prefix }}-${{ inputs.pr_number || github.ref }}
+      cancel-in-progress: ${{ inputs.is_preview }}
+    permissions:
+      contents: read
+      deployments: write
+    env:
+      DEPLOY_BRANCH: ${{ inputs.deploy_branch }}
+      DEPLOY_SHA: ${{ inputs.deploy_sha }}
+      PROJECT_NAME: ${{ inputs.project_name }}
+      PR_NUMBER: ${{ inputs.pr_number }}
+      IS_PREVIEW: ${{ inputs.is_preview }}
+    steps:
+      - name: Validate deployment parameters
+        id: validate
+        run: |
+          set -euo pipefail
+
+          if [ -z "$DEPLOY_BRANCH" ] || ! [[ "$DEPLOY_BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+            echo "::error::Invalid DEPLOY_BRANCH: '$DEPLOY_BRANCH'"
+            exit 1
+          fi
+
+          case "$DEPLOY_BRANCH" in
+            -*|/*|*/|*..*|*//*)
+              echo "::error::Unsafe DEPLOY_BRANCH format: '$DEPLOY_BRANCH'"
+              exit 1
+              ;;
+          esac
+
+          if [ "$IS_PREVIEW" = "true" ] || [ -n "$PR_NUMBER" ]; then
+            if [ "$DEPLOY_BRANCH" = "main" ]; then
+              echo "::error::Refusing to deploy a PR preview to the production branch 'main'."
+              exit 1
+            fi
+          fi
+
+          if ! [[ "$DEPLOY_SHA" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "::error::Invalid DEPLOY_SHA: '$DEPLOY_SHA'"
+            exit 1
+          fi
+
+          if ! [[ "$PROJECT_NAME" =~ ^[a-z0-9-]+$ ]]; then
+            echo "::error::Invalid PROJECT_NAME: '$PROJECT_NAME'"
+            exit 1
+          fi
+
+          if [ -n "$PR_NUMBER" ] && ! [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Invalid PR_NUMBER: '$PR_NUMBER'"
+            exit 1
+          fi
+
+          {
+            echo "branch=$DEPLOY_BRANCH"
+            echo "sha=$DEPLOY_SHA"
+            echo "project=$PROJECT_NAME"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Download static output
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.concurrency_prefix }}-site
+          path: site
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+
+      - name: Deploy to Cloudflare Pages
+        id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: npm
+          wranglerVersion: "4.160.1"
+          command: pages deploy site --project-name=${{ steps.validate.outputs.project }} --branch=${{ steps.validate.outputs.branch }} --commit-hash=${{ steps.validate.outputs.sha }} --commit-dirty=true
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate GitHub App token
+        id: app-token
+        if: inputs.is_preview
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.LEVE_BOT_APP_ID }}
+          private-key: ${{ secrets.LEVE_BOT_PRIVATE_KEY }}
+          permission-pull-requests: write
+
+      - name: Comment on pull request
+        if: inputs.is_preview
+        uses: actions/github-script@v8
+        env:
+          SITE_NAME: ${{ inputs.site_name }}
+          COMMENT_MARKER: ${{ inputs.comment_marker }}
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+          ALIAS_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+          COMMIT_SHA: ${{ steps.validate.outputs.sha }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          script: |
+            const rawPrNumber = (process.env.PR_NUMBER || '').trim();
+            if (!/^[1-9]\d*$/.test(rawPrNumber)) {
+              throw new Error(`Invalid PR_NUMBER: "${rawPrNumber}"`);
+            }
+            const issueNumber = Number(rawPrNumber);
+
+            const siteName = (process.env.SITE_NAME || '').trim();
+            const marker = (process.env.COMMENT_MARKER || '').trim();
+            const shortSha = (process.env.COMMIT_SHA || '').slice(0, 7);
+            const deploymentUrl = (process.env.DEPLOYMENT_URL || '').trim();
+            const aliasUrl = (process.env.ALIAS_URL || '').trim();
+
+            let body = `${marker}\n### ${siteName} preview\n\n| | URL |\n| --- | --- |\n| This commit (\`${shortSha}\`) | ${deploymentUrl} |`;
+            if (aliasUrl) {
+              body += `\n| Branch alias (latest) | ${aliasUrl} |`;
+            }
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber,
+              per_page: 100,
+            });
+
+            const existing = comments.find((comment) =>
+              comment.body && comment.body.includes(marker)
+            );
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNumber,
+                body,
+              });
+            }
+
+      - name: Write step summary
+        env:
+          SITE_NAME: ${{ inputs.site_name }}
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+          ALIAS_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+          COMMIT_SHA: ${{ steps.validate.outputs.sha }}
+          IS_PREVIEW: ${{ inputs.is_preview }}
+        run: |
+          SHORT_SHA="${COMMIT_SHA:0:7}"
+          {
+            if [ "$IS_PREVIEW" = "true" ]; then
+              echo "### $SITE_NAME preview"
+            else
+              echo "### $SITE_NAME deploy"
+            fi
+            echo ""
+            echo "| | URL |"
+            echo "| --- | --- |"
+            echo "| This commit (\`$SHORT_SHA\`) | $DEPLOYMENT_URL |"
+            if [ -n "$ALIAS_URL" ]; then
+              echo "| Branch alias (latest) | $ALIAS_URL |"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

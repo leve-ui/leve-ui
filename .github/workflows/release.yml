@@ -31,6 +31,9 @@ jobs:
         with:
           app-id: ${{ secrets.LEVE_BOT_APP_ID }}
           private-key: ${{ secrets.LEVE_BOT_PRIVATE_KEY }}
+          permission-checks: write
+          permission-contents: write
+          permission-pull-requests: write
 
       - uses: actions/checkout@v7
         with:
@@ -70,10 +73,11 @@ jobs:
     if: needs.release.outputs.published == 'true'
     permissions:
       contents: read
-      pull-requests: write
       deployments: write
     uses: ./.github/workflows/docs-deploy.yml
-    secrets: inherit
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
   deploy-storybook:
     name: Deploy Storybook
@@ -81,10 +85,11 @@ jobs:
     if: needs.release.outputs.published == 'true'
     permissions:
       contents: read
-      pull-requests: write
       deployments: write
     uses: ./.github/workflows/storybook-preview.yml
-    secrets: inherit
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
   # Open (or update) a back-sync PR into main after publishing from an ephemeral release/* branch (adr/0045).
   sync-hotfix:
@@ -101,6 +106,9 @@ jobs:
         with:
           app-id: ${{ secrets.LEVE_BOT_APP_ID }}
           private-key: ${{ secrets.LEVE_BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
 
       - uses: actions/checkout@v7
         with:
