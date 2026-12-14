@@ -1,0 +1,160 @@
+.tour-modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  font-family: inherit;
+  color: light-dark(#0f172a, #ffffff);
+}
+
+.tour-modal-row {
+  display: flex;
+  gap: 8px;
+}
+
+.tour-modal-action,
+.tour-modal-settings,
+.tour-modal-trigger,
+.tour-modal-button {
+  padding: 8px 14px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: light-dark(#0f172a, #ffffff);
+  cursor: pointer;
+}
+
+.tour-modal-action:hover,
+.tour-modal-settings:hover,
+.tour-modal-trigger:hover,
+.tour-modal-button:hover {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.tour-modal-button-primary {
+  border-color: #009dfd;
+  background: #009dfd;
+  color: #ffffff;
+}
+
+.tour-modal-button-primary:hover {
+  background: #006ce9;
+}
+
+.tour-modal-button[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tour-modal-button[data-last-step] .tour-modal-next-label,
+.tour-modal-button:not([data-last-step]) .tour-modal-done-label {
+  display: none;
+}
+
+.tour-modal-backdrop {
+  background: light-dark(rgb(15 23 42 / 0.5), rgb(0 0 0 / 0.6));
+}
+
+/* Override the browser's default [popover] background so the target remains visible */
+.tour-modal-spotlight {
+  background: transparent;
+  border: 2px solid #009dfd;
+  border-radius: var(--leve-tour-spotlight-radius);
+}
+
+.tour-modal-content {
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  font-family: inherit;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.22);
+  overflow: visible;
+}
+
+.tour-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tour-modal-progress {
+  font-size: 12px;
+  font-weight: 500;
+  color: light-dark(#475569, #c9ddf0);
+}
+
+.tour-modal-close {
+  display: inline-flex;
+  padding: 4px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: light-dark(#475569, #c9ddf0);
+  cursor: pointer;
+}
+
+.tour-modal-close:hover {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.tour-modal-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.tour-modal-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tour-modal-description {
+  margin: 4px 0 14px;
+  font-size: 13px;
+  color: light-dark(#475569, #c9ddf0);
+}
+
+.tour-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.tour-modal-arrow {
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border: inherit;
+  rotate: 45deg;
+}
+
+.tour-modal-arrow[data-side="bottom"] {
+  margin-top: -6px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.tour-modal-arrow[data-side="top"] {
+  margin-bottom: -6px;
+  border-left: none;
+  border-top: none;
+}
+
+.tour-modal-action:focus-visible,
+.tour-modal-settings:focus-visible,
+.tour-modal-trigger:focus-visible,
+.tour-modal-button:focus-visible,
+.tour-modal-close:focus-visible,
+.tour-modal-content:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}

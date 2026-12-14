@@ -1,6 +1,13 @@
 {
   "worktree": {
-    "setup": "mise exec -- pnpm i"
+    "setup": [
+      "mise exec -- pnpm i",
+      "mkdir -p ~/.gemini/antigravity-cli && [ -f ~/.gemini/antigravity-cli/settings.json ] || echo '{}' > ~/.gemini/antigravity-cli/settings.json",
+      "jq --arg p \"$PASEO_WORKTREE_PATH\" '.trustedWorkspaces = ((.trustedWorkspaces // []) + [$p] | unique)' ~/.gemini/antigravity-cli/settings.json > ~/.gemini/antigravity-cli/settings.json.tmp && mv ~/.gemini/antigravity-cli/settings.json.tmp ~/.gemini/antigravity-cli/settings.json"
+    ],
+    "teardown": [
+      "[ -f ~/.gemini/antigravity-cli/settings.json ] && jq --arg p \"$PASEO_WORKTREE_PATH\" '.trustedWorkspaces = ((.trustedWorkspaces // []) - [$p])' ~/.gemini/antigravity-cli/settings.json > ~/.gemini/antigravity-cli/settings.json.tmp && mv ~/.gemini/antigravity-cli/settings.json.tmp ~/.gemini/antigravity-cli/settings.json || true"
+    ]
   },
   "scripts": {
     "storybook": {

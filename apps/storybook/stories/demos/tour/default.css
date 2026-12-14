@@ -1,0 +1,206 @@
+.tour-default {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  font-family: inherit;
+  color: light-dark(#0f172a, #ffffff);
+}
+
+.tour-default-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.tour-default-search,
+.tour-default-create,
+.tour-default-share,
+.tour-default-trigger,
+.tour-default-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: light-dark(#0f172a, #ffffff);
+  cursor: pointer;
+}
+
+.tour-default-search:hover,
+.tour-default-create:hover,
+.tour-default-share:hover,
+.tour-default-trigger:hover,
+.tour-default-button:hover {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.tour-default-button-primary {
+  border-color: #009dfd;
+  background: #009dfd;
+  color: #ffffff;
+}
+
+.tour-default-button-primary:hover {
+  background: #006ce9;
+}
+
+.tour-default-button[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tour-default-button[data-last-step] .tour-default-next-label,
+.tour-default-button:not([data-last-step]) .tour-default-done-label {
+  display: none;
+}
+
+.tour-default-icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* Full-viewport backdrop with a spotlight cutout applied by the library */
+.tour-default-backdrop {
+  background: light-dark(rgb(15 23 42 / 0.5), rgb(0 0 0 / 0.6));
+}
+
+/* Override the browser's default [popover] background so the target remains visible */
+.tour-default-spotlight {
+  background: transparent;
+  border: 2px solid #009dfd;
+  border-radius: var(--leve-tour-spotlight-radius);
+  transition:
+    left 180ms ease,
+    top 180ms ease,
+    width 180ms ease,
+    height 180ms ease;
+}
+
+/* The Content is a popover in the top layer; the library sets its position */
+.tour-default-content {
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  font-family: inherit;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.22);
+  overflow: visible;
+}
+
+.tour-default-content:popover-open {
+  transition: opacity 150ms ease;
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.tour-default-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tour-default-progress {
+  font-size: 12px;
+  font-weight: 500;
+  color: light-dark(#475569, #c9ddf0);
+}
+
+.tour-default-close {
+  display: inline-flex;
+  padding: 4px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: light-dark(#475569, #c9ddf0);
+  cursor: pointer;
+}
+
+.tour-default-close:hover {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.tour-default-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tour-default-description {
+  margin: 4px 0 14px;
+  font-size: 13px;
+  color: light-dark(#475569, #c9ddf0);
+}
+
+.tour-default-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Rotated square positioned along the edge facing the target */
+.tour-default-arrow {
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border: inherit;
+  rotate: 45deg;
+}
+
+.tour-default-arrow[data-side="bottom"] {
+  margin-top: -6px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.tour-default-arrow[data-side="top"] {
+  margin-bottom: -6px;
+  border-left: none;
+  border-top: none;
+}
+
+.tour-default-arrow[data-side="left"] {
+  margin-right: -6px;
+  border-left: none;
+  border-bottom: none;
+}
+
+.tour-default-arrow[data-side="right"] {
+  margin-left: -6px;
+  border-right: none;
+  border-top: none;
+}
+
+.tour-default-search:focus-visible,
+.tour-default-create:focus-visible,
+.tour-default-share:focus-visible,
+.tour-default-trigger:focus-visible,
+.tour-default-button:focus-visible,
+.tour-default-close:focus-visible,
+.tour-default-content:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-default-spotlight,
+  .tour-default-content:popover-open {
+    transition: none;
+  }
+}
