@@ -66,6 +66,8 @@ pnpm changeset    # 変更記録
 
 スキルを自動で読み込まないエージェントは、該当する作業の前に `SKILL.md` を読むこと。
 
+また、`code-refactoring-tech-debt` と `comprehensive-review-full-review` は手動実行専用スキル（`disable-model-invocation: true`）のため、ユーザーから明示的に指定されたとき以外は自発的に使用しない。
+
 ## 設計判断（ADR）
 
 ライブラリ全体の設計判断は [`adr/`](adr/README.md) に記録している。**ADR は英語で書く。**
