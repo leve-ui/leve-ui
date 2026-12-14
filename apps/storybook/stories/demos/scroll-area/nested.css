@@ -1,0 +1,115 @@
+.scroll-area-nested {
+  position: relative;
+  width: 22rem;
+  height: 20rem;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  font-family: inherit;
+  overflow: hidden;
+}
+
+.scroll-area-nested-viewport {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: inherit;
+}
+
+.scroll-area-nested-viewport:focus-visible,
+.scroll-area-nested-inner-viewport:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: -2px;
+}
+
+.scroll-area-nested-content {
+  padding: 0.75rem 1.25rem 0.75rem 1rem;
+}
+
+.scroll-area-nested-heading {
+  margin-bottom: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.scroll-area-nested-item {
+  padding-block: 0.3125rem;
+  border-top: 1px solid light-dark(#e2e8f0, #ffffff1f);
+  font-size: 0.8125rem;
+  color: light-dark(#475569, #c9ddf0);
+}
+
+.scroll-area-nested-inner {
+  position: relative;
+  height: 8.5rem;
+  margin-block: 0.5rem;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#f1f5f9, #ffffff14);
+  overflow: hidden;
+}
+
+/* Prevent wheel overscroll from chaining to the outer viewport */
+.scroll-area-nested-inner-viewport {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
+}
+
+.scroll-area-nested-inner-content {
+  padding: 0.625rem 1.25rem 0.625rem 0.75rem;
+}
+
+.scroll-area-nested-inner-heading {
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.scroll-area-nested-inner-item {
+  padding-block: 0.3125rem;
+  border-top: 1px solid light-dark(#e2e8f0, #ffffff1f);
+  font-size: 0.75rem;
+  color: light-dark(#475569, #c9ddf0);
+}
+
+.scroll-area-nested-scrollbar {
+  position: absolute;
+  inset-block-start: 0;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  display: flex;
+  width: 0.625rem;
+  padding: 2px;
+  box-sizing: border-box;
+  user-select: none;
+  touch-action: none;
+}
+
+.scroll-area-nested-scrollbar[hidden] {
+  display: none;
+}
+
+.scroll-area-nested-thumb {
+  width: 100%;
+  height: var(--leve-scroll-area-thumb-height);
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: light-dark(#cbd5e1, #ffffff3d);
+  transform: translate3d(0, var(--leve-scroll-area-thumb-offset-y, 0px), 0);
+  cursor: pointer;
+}
+
+.scroll-area-nested-thumb:hover,
+.scroll-area-nested-thumb[data-state="dragging"] {
+  background: #009dfd;
+}
+
+.scroll-area-nested-thumb[hidden] {
+  display: none;
+}
