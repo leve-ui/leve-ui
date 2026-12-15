@@ -24,7 +24,10 @@ export function getDecimalPlaces(value: number): number {
   return Math.max(0, fracDigits - exp);
 }
 
-function roundToDecimals(value: number, decimals: number): number {
+/**
+ * Rounds `value` to the specified number of decimal places while normalizing `-0` to `0`.
+ */
+export function roundToDecimals(value: number, decimals: number): number {
   if (!Number.isFinite(value)) return value;
   let result: number;
   if (decimals <= 0) {
@@ -52,6 +55,7 @@ export function roundToPrecision(value: number, step: number): number {
  */
 export function snapToStep(raw: number, min: number, max: number, step: number): number {
   if (max <= min) return min;
+  if (Number.isNaN(raw)) return min;
   const safeStep = step > 0 && Number.isFinite(step) ? step : 1;
   const decimals = Math.max(getDecimalPlaces(safeStep), getDecimalPlaces(min));
   const clamped = clamp(raw, min, max);

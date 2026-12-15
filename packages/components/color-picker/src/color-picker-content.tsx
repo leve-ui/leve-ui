@@ -12,6 +12,7 @@ import {
   type FloatingSide,
   getElementByIdInContainer,
   openPopoverElement,
+  stopPointerDrag,
 } from '@leve-ui/utils';
 import { colorPickerContextId } from './color-picker-context';
 
@@ -115,27 +116,36 @@ export const ColorPickerContent = component$<ColorPickerContentProps>(
 
         const triggerEl = getElementByIdInContainer(element, context.ids.trigger);
         const controlEl = getElementByIdInContainer(element, context.ids.control);
-        cleanup(
-          openPopoverElement(element, {
-            open: context.open,
-            setOpen$: context.setOpen$,
-            trigger: triggerEl,
-            anchor: controlEl ?? triggerEl,
-            floating: {
-              ...options,
-              cssVarPrefix: '--leve-color-picker',
-              arrowSelector: '[data-leve-color-picker-arrow]',
-            },
-            moveFocus: true,
-            trapFocus: isModal,
-            initialFocus: () =>
-              element.querySelector<HTMLElement>(
-                '[data-leve-color-picker-area-thumb][tabindex="0"]',
-              ) ?? undefined,
-            closeOnEscape: closeOnEscapeSignal,
-            closeOnOutsideClick: closeOnOutsideClickSignal,
-          }),
-        );
+        const closePopover = openPopoverElement(element, {
+          open: context.open,
+          setOpen$: context.setOpen$,
+          trigger: triggerEl,
+          anchor: controlEl ?? triggerEl,
+          floating: {
+            ...options,
+            cssVarPrefix: '--leve-color-picker',
+            arrowSelector: '[data-leve-color-picker-arrow]',
+          },
+          moveFocus: true,
+          trapFocus: isModal,
+          initialFocus: () =>
+            element.querySelector<HTMLElement>(
+              '[data-leve-color-picker-area-thumb][tabindex="0"]',
+            ) ?? undefined,
+          closeOnEscape: closeOnEscapeSignal,
+          closeOnOutsideClick: closeOnOutsideClickSignal,
+        });
+        cleanup(() => {
+          closePopover();
+          const ownerEl = context.activeDragOwner.value ?? context.rootRef.value;
+          if (ownerEl) {
+            stopPointerDrag(ownerEl);
+          }
+          context.activeDragOwner.value = undefined;
+          if (context.activeControl.value !== null) {
+            context.activeControl.value = null;
+          }
+        });
       },
       { strategy: 'document-ready' },
     );

@@ -52,7 +52,7 @@ export const ColorPickerChannelSliderTrack = component$<ColorPickerChannelSlider
       const raw = range.min + percent * (range.max - range.min);
       const nextVal = snapChannelValue(raw, range.min, range.max, slider.step.value);
 
-      await context.setChannel$(curChannel, nextVal, curSpace);
+      const initialUpdate = Promise.resolve(context.setChannel$(curChannel, nextVal, curSpace));
 
       const thumbEl = element
         .closest('[data-leve-color-picker-channel-slider]')
@@ -76,9 +76,13 @@ export const ColorPickerChannelSliderTrack = component$<ColorPickerChannelSlider
         step: slider.step.value,
         initialValue: nextVal,
         activeControlSignal: context.activeControl,
+        activeDragOwnerSignal: context.activeDragOwner,
+        initialUpdate,
         onUpdate$: context.setChannel$,
         onCommit$: context.commit$,
       });
+
+      await initialUpdate;
     });
 
     return (

@@ -17,6 +17,8 @@ export interface PointerDragOptions {
   initialGeometry?: PointerDragGeometry;
   /** Optional pointer ID filter to ignore unrelated concurrent pointers. */
   pointerId?: number;
+  /** Called once listeners are attached and the drag session is active. */
+  onStart?: () => void;
   /** Called on each animation frame (or on final `pointerup` flush) with the latest pointer coordinates and geometry. */
   onMove: (point: PointerDragPoint, geometry: PointerDragGeometry) => void;
   /** Called when the drag ends via `pointerup` or `pointercancel`. */
@@ -155,12 +157,17 @@ export function startPointerDrag(ownerEl: HTMLElement, options: PointerDragOptio
   const activeDrags = getActiveDrags();
   const measureEl = options.measureEl ?? ownerEl;
   const rafHost = getAnimationFrameHost(target);
+  const startedConnected = ownerEl.isConnected === true;
 
   let geometry = options.initialGeometry ?? readPointerDragGeometry(measureEl);
   let geometryDirty = false;
   let finished = false;
   let pendingPoint: PointerDragPoint | null = null;
   let rafId: number | null = null;
+
+  function isDisconnected(): boolean {
+    return startedConnected && !ownerEl.isConnected;
+  }
 
   function isMatchingPointer(event: Event): boolean {
     if (options.pointerId === undefined) return true;
@@ -195,6 +202,10 @@ export function startPointerDrag(ownerEl: HTMLElement, options: PointerDragOptio
 
   function handlePointerMove(event: Event): void {
     if (finished || !isMatchingPointer(event)) return;
+    if (isDisconnected()) {
+      cancel();
+      return;
+    }
     const pointerEvent = event as PointerEvent;
     pendingPoint = {
       clientX: pointerEvent.clientX ?? 0,
@@ -205,6 +216,10 @@ export function startPointerDrag(ownerEl: HTMLElement, options: PointerDragOptio
         rafId = rafHost.requestAnimationFrame(() => {
           rafId = null;
           if (finished) return;
+          if (isDisconnected()) {
+            cancel();
+            return;
+          }
           flushPendingMove();
         });
       }
@@ -228,6 +243,10 @@ export function startPointerDrag(ownerEl: HTMLElement, options: PointerDragOptio
 
   function handlePointerUp(event: Event): void {
     if (finished || !isMatchingPointer(event)) return;
+    if (isDisconnected()) {
+      cancel();
+      return;
+    }
     finished = true;
     detach();
     flushPendingMove();
@@ -236,6 +255,10 @@ export function startPointerDrag(ownerEl: HTMLElement, options: PointerDragOptio
 
   function handlePointerCancel(event: Event): void {
     if (finished || !isMatchingPointer(event)) return;
+    if (isDisconnected()) {
+      cancel();
+      return;
+    }
     finished = true;
     pendingPoint = null;
     detach();
@@ -256,6 +279,7 @@ export function startPointerDrag(ownerEl: HTMLElement, options: PointerDragOptio
   target.addEventListener('pointercancel', handlePointerCancel);
   target.addEventListener('resize', handleGeometryChange);
   target.addEventListener('scroll', handleGeometryChange, true);
+  options.onStart?.();
 
   return cancel;
 }

@@ -58,6 +58,7 @@ export { openPopoverElement, type PopoverElementOptions } from './popover-elemen
 export {
   clamp,
   getDecimalPlaces,
+  roundToDecimals,
   roundToPrecision,
   snapToStep,
   valueToPercent,

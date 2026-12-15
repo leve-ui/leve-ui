@@ -126,7 +126,9 @@ export const ColorPickerArea = component$<ColorPickerAreaProps>(
         yStep.value,
       );
 
-      await context.setAreaChannels$(curX, nextX, curY, nextY, curSpace);
+      const initialUpdate = Promise.resolve(
+        context.setAreaChannels$(curX, nextX, curY, nextY, curSpace),
+      );
 
       const thumbEl = element.querySelector<HTMLElement>('[data-leve-color-picker-area-thumb]');
       thumbEl?.focus();
@@ -150,9 +152,13 @@ export const ColorPickerArea = component$<ColorPickerAreaProps>(
         initialX: nextX,
         initialY: nextY,
         activeControlSignal: context.activeControl,
+        activeDragOwnerSignal: context.activeDragOwner,
+        initialUpdate,
         onUpdate$: context.setAreaChannels$,
         onCommit$: context.commit$,
       });
+
+      await initialUpdate;
     });
 
     const isDragging = context.activeControl.value === areaId;

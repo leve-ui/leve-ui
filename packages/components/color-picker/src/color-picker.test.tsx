@@ -1,4 +1,4 @@
-import { $, component$, type PropsOf, Slot, useSignal } from '@builder.io/qwik';
+import { $, component$, type PropsOf, type Signal, Slot, useSignal } from '@builder.io/qwik';
 import { renderToString } from '@builder.io/qwik/server';
 import { createDOM } from '@builder.io/qwik/testing';
 import { Field } from '@leve-ui/field';
@@ -371,22 +371,54 @@ describe('ColorPicker', () => {
   });
 });
 
+interface TrackedMockListener {
+  type: string;
+  listener: EventListenerOrEventListenerObject;
+  capture: boolean;
+}
+
+let deferredColorChangeResolve: (() => void) | null = null;
+
+function createColorDeferredPromise(): Promise<void> {
+  return new Promise<void>((resolve) => {
+    deferredColorChangeResolve = resolve;
+  });
+}
+
+function resolveColorDeferredPromise(): void {
+  const resolve = deferredColorChangeResolve;
+  deferredColorChangeResolve = null;
+  resolve?.();
+}
+
 function createTrackedDragEnv() {
   const originalWindow = (globalThis as { window?: unknown }).window;
   const originalRaf = globalThis.requestAnimationFrame;
   const originalCancelRaf = globalThis.cancelAnimationFrame;
 
   class MockWindow extends EventTarget {
-    readonly activeCounts = new Map<string, number>();
+    readonly entries: TrackedMockListener[] = [];
+
+    private normalizeCapture(
+      options?: boolean | AddEventListenerOptions | EventListenerOptions,
+    ): boolean {
+      return typeof options === 'boolean' ? options : Boolean(options?.capture);
+    }
 
     override addEventListener(
       type: string,
       listener: EventListenerOrEventListenerObject | null,
       options?: boolean | AddEventListenerOptions,
     ): void {
-      const prev = this.activeCounts.get(type) ?? 0;
+      if (!listener) return;
+      const capture = this.normalizeCapture(options);
+      const exists = this.entries.some(
+        (entry) => entry.type === type && entry.listener === listener && entry.capture === capture,
+      );
       super.addEventListener(type, listener, options);
-      this.activeCounts.set(type, prev + 1);
+      if (!exists) {
+        this.entries.push({ type, listener, capture });
+      }
     }
 
     override removeEventListener(
@@ -395,20 +427,20 @@ function createTrackedDragEnv() {
       options?: boolean | EventListenerOptions,
     ): void {
       super.removeEventListener(type, listener, options);
-      const prev = this.activeCounts.get(type) ?? 0;
-      if (prev > 0) {
-        this.activeCounts.set(type, prev - 1);
+      if (!listener) return;
+      const capture = this.normalizeCapture(options);
+      const index = this.entries.findIndex(
+        (entry) => entry.type === type && entry.listener === listener && entry.capture === capture,
+      );
+      if (index !== -1) {
+        this.entries.splice(index, 1);
       }
     }
 
     getComputedStyle = () => ({ direction: 'ltr' }) as unknown as CSSStyleDeclaration;
 
     totalActiveListeners(): number {
-      let total = 0;
-      for (const count of this.activeCounts.values()) {
-        total += count;
-      }
-      return total;
+      return this.entries.length;
     }
   }
 
@@ -561,12 +593,12 @@ describe('ColorPicker drag lifecycle & isolation', () => {
           <div>
             <button
               type="button"
-              data-testid="unmount-a"
+              data-testid="toggle-a"
               onClick$={$(() => {
-                showA.value = false;
+                showA.value = !showA.value;
               })}
             >
-              Unmount A
+              Toggle A
             </button>
             <span data-testid="committed-a">{committedA.value}</span>
             <span data-testid="committed-b">{committedB.value}</span>
@@ -590,6 +622,9 @@ describe('ColorPicker drag lifecycle & isolation', () => {
                 committedB.value = v;
               })}
             >
+              <ColorPicker.Area data-testid="area-b">
+                <ColorPicker.AreaThumb data-testid="area-thumb-b" />
+              </ColorPicker.Area>
               <ColorPicker.ChannelSlider channel="hue">
                 <ColorPicker.ChannelSliderTrack data-testid="hue-track-b">
                   <ColorPicker.ChannelSliderThumb data-testid="hue-thumb-b" />
@@ -604,11 +639,14 @@ describe('ColorPicker drag lifecycle & isolation', () => {
       const { screen, render, userEvent } = await createDOM();
       await render(<DualPickers />);
 
+      const areaB = screen.querySelector('[data-testid="area-b"]');
+      const areaThumbB = screen.querySelector('[data-testid="area-thumb-b"]');
       const hueTrackB = screen.querySelector('[data-testid="hue-track-b"]');
       const hueThumbB = screen.querySelector('[data-testid="hue-thumb-b"]');
+      mockBoxRect(areaB, 100, 100);
       mockBoxRect(hueTrackB, 360, 20);
 
-      // Start dragging Instance B's hue thumb, then unmount Instance A
+      // Phase 1: Start dragging Instance B's ChannelSlider thumb, then unmount Instance A
       await userEvent(hueThumbB, 'pointerdown', {
         button: 0,
         pointerType: 'mouse',
@@ -618,7 +656,7 @@ describe('ColorPicker drag lifecycle & isolation', () => {
       expect(hueThumbB?.getAttribute('data-state')).toBe('dragging');
       expect(env.mockWindow.totalActiveListeners()).toBe(5);
 
-      await userEvent('[data-testid="unmount-a"]', 'click');
+      await userEvent('[data-testid="toggle-a"]', 'click');
       await flushQwik(userEvent, screen);
 
       expect(screen.querySelector('[data-testid="picker-a"]')).toBeUndefined();
@@ -632,7 +670,6 @@ describe('ColorPicker drag lifecycle & isolation', () => {
       expect(hueThumbB?.getAttribute('aria-valuenow')).toBe('180');
       expect(screen.querySelector('[data-testid="value-b"]')?.textContent).toBe('#00ffff');
 
-      // Rapid pointermove + pointerup before rAF flushes final hue=240 -> blue #0000ff
       env.dispatchPointer(screen.ownerDocument, 'pointermove', 240, 10);
       env.dispatchPointer(screen.ownerDocument, 'pointerup', 240, 10);
       await flushQwik(userEvent, screen);
@@ -641,6 +678,34 @@ describe('ColorPicker drag lifecycle & isolation', () => {
       expect(hueThumbB?.getAttribute('data-state')).toBe('idle');
       expect(screen.querySelector('[data-testid="committed-b"]')?.textContent).toBe('#0000ff');
       expect(screen.querySelector('[data-testid="committed-a"]')?.textContent).toBe('none');
+      expect(env.mockWindow.totalActiveListeners()).toBe(0);
+
+      // Phase 2: Re-mount Instance A, start dragging Instance B's Area, and unmount Instance A
+      await userEvent('[data-testid="toggle-a"]', 'click');
+      expect(screen.querySelector('[data-testid="picker-a"]')).not.toBeUndefined();
+
+      await userEvent(areaThumbB, 'pointerdown', {
+        button: 0,
+        pointerType: 'mouse',
+        clientX: 100,
+        clientY: 0,
+      });
+      expect(areaB?.getAttribute('data-state')).toBe('dragging');
+      expect(env.mockWindow.totalActiveListeners()).toBe(5);
+
+      await userEvent('[data-testid="toggle-a"]', 'click');
+      await flushQwik(userEvent, screen);
+
+      expect(screen.querySelector('[data-testid="picker-a"]')).toBeUndefined();
+      expect(areaB?.getAttribute('data-state')).toBe('dragging');
+      expect(env.mockWindow.totalActiveListeners()).toBe(5);
+
+      env.dispatchPointer(screen.ownerDocument, 'pointermove', 0, 0);
+      env.dispatchPointer(screen.ownerDocument, 'pointerup', 0, 0);
+      await flushQwik(userEvent, screen);
+
+      expect(areaB?.getAttribute('data-state')).toBe('idle');
+      expect(screen.querySelector('[data-testid="committed-b"]')?.textContent).toBe('#ffffff');
       expect(env.mockWindow.totalActiveListeners()).toBe(0);
     } finally {
       env.restore();
@@ -698,19 +763,352 @@ describe('ColorPicker drag lifecycle & isolation', () => {
     }
   });
 
-  it('renders cleanly in SSR via renderToString', async () => {
-    const { html } = await renderToString(
-      <ColorPicker.Root defaultValue="#009dfd">
-        <ColorPicker.Area>
-          <ColorPicker.AreaThumb />
-        </ColorPicker.Area>
-      </ColorPicker.Root>,
-      {
-        containerTagName: 'div',
-        symbolMapper: (symbolName) => [symbolName, 'test.js'],
-      },
-    );
-    expect(html).toContain('data-leve-color-picker');
-    expect(html).toContain('data-state="closed"');
+  it('starts Area and ChannelSliderTrack surface pointerdown drags synchronously before onValueChange$ resolves', async () => {
+    const env = createTrackedDragEnv();
+    deferredColorChangeResolve = null;
+    try {
+      const RacePicker = component$(() => {
+        const committed = useSignal('none');
+        return (
+          <div>
+            <span data-testid="committed">{committed.value}</span>
+            <ColorPicker.Root
+              defaultValue="#ff0000"
+              onValueChange$={$(async () => {
+                await createColorDeferredPromise();
+              })}
+              onValueCommit$={$((v: string) => {
+                committed.value = v;
+              })}
+            >
+              <ColorPicker.Area>
+                <ColorPicker.AreaThumb />
+              </ColorPicker.Area>
+              <ColorPicker.ChannelSlider channel="hue">
+                <ColorPicker.ChannelSliderTrack>
+                  <ColorPicker.ChannelSliderThumb />
+                </ColorPicker.ChannelSliderTrack>
+              </ColorPicker.ChannelSlider>
+            </ColorPicker.Root>
+          </div>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<RacePicker />);
+
+      const area = screen.querySelector('[data-leve-color-picker-area]');
+      const hueTrack = screen.querySelector('[data-leve-color-picker-channel-slider-track]');
+      mockBoxRect(area, 100, 100);
+      mockBoxRect(hueTrack, 360, 20);
+
+      // 1. Area surface click with early pointerup
+      const areaPointerDown = userEvent(area, 'pointerdown', {
+        button: 0,
+        pointerType: 'mouse',
+        clientX: 0,
+        clientY: 0,
+      });
+      await flushQwik(userEvent, screen);
+
+      expect(area?.getAttribute('data-state')).toBe('dragging');
+      expect(env.mockWindow.totalActiveListeners()).toBe(5);
+
+      env.dispatchPointer(screen.ownerDocument, 'pointerup', 0, 0);
+      expect(env.mockWindow.totalActiveListeners()).toBe(0);
+      expect(screen.querySelector('[data-testid="committed"]')?.textContent).toBe('none');
+
+      resolveColorDeferredPromise();
+      await areaPointerDown;
+      await flushQwik(userEvent, screen);
+
+      expect(area?.getAttribute('data-state')).toBe('idle');
+      expect(screen.querySelector('[data-testid="committed"]')?.textContent).toBe('#ffffff');
+      expect(env.mockWindow.totalActiveListeners()).toBe(0);
+
+      // 2. ChannelSliderTrack surface click with early pointerup
+      const trackPointerDown = userEvent(hueTrack, 'pointerdown', {
+        button: 0,
+        pointerType: 'mouse',
+        clientX: 240,
+        clientY: 10,
+      });
+      await flushQwik(userEvent, screen);
+
+      expect(
+        screen.querySelector('[data-leve-color-picker-channel-slider]')?.getAttribute('data-state'),
+      ).toBe('dragging');
+      expect(env.mockWindow.totalActiveListeners()).toBe(5);
+
+      env.dispatchPointer(screen.ownerDocument, 'pointerup', 240, 10);
+      expect(env.mockWindow.totalActiveListeners()).toBe(0);
+
+      resolveColorDeferredPromise();
+      await trackPointerDown;
+      await flushQwik(userEvent, screen);
+
+      expect(
+        screen.querySelector('[data-leve-color-picker-channel-slider]')?.getAttribute('data-state'),
+      ).toBe('idle');
+      // After #ffffff (saturation=0, brightness=100), changing hue stays #ffffff
+      expect(screen.querySelector('[data-testid="committed"]')?.textContent).toBe('#ffffff');
+      expect(env.mockWindow.totalActiveListeners()).toBe(0);
+    } finally {
+      resolveColorDeferredPromise();
+      env.restore();
+    }
+  });
+
+  it('preserves consumer ref Signal on ColorPicker.Root and cleans up drag on unmount', async () => {
+    const env = createTrackedDragEnv();
+    try {
+      const RefPicker = component$(() => {
+        const mounted = useSignal(true);
+        const userRef = useSignal<HTMLElement>() as Signal<Element | undefined>;
+        return (
+          <div>
+            <button
+              type="button"
+              data-testid="unmount"
+              onClick$={$(() => {
+                mounted.value = false;
+              })}
+            >
+              Unmount
+            </button>
+            <span data-testid="ref-bound">
+              {(userRef.value as HTMLElement | undefined)?.getAttribute('data-testid') ?? 'none'}
+            </span>
+            {mounted.value && (
+              <ColorPicker.Root ref={userRef} data-testid="custom-picker" defaultValue="#009dfd">
+                <ColorPicker.Area>
+                  <ColorPicker.AreaThumb />
+                </ColorPicker.Area>
+              </ColorPicker.Root>
+            )}
+          </div>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<RefPicker />);
+
+      expect(screen.querySelector('[data-testid="ref-bound"]')?.textContent).toBe('custom-picker');
+
+      const area = screen.querySelector('[data-leve-color-picker-area]');
+      const thumb = screen.querySelector('[data-leve-color-picker-area-thumb]');
+      mockBoxRect(area, 100, 100);
+
+      await userEvent(thumb, 'pointerdown', {
+        button: 0,
+        pointerType: 'mouse',
+        clientX: 50,
+        clientY: 50,
+      });
+      expect(env.mockWindow.totalActiveListeners()).toBe(5);
+
+      await userEvent('[data-testid="unmount"]', 'click');
+      await flushQwik(userEvent, screen);
+      expect(env.mockWindow.totalActiveListeners()).toBe(0);
+    } finally {
+      env.restore();
+    }
+  });
+
+  it('cancels active drag when popover closes or disabled/readOnly turns true mid-drag while keeping inline dragging working', async () => {
+    const env = createTrackedDragEnv();
+    try {
+      const LifecyclePicker = component$(() => {
+        const open = useSignal(true);
+        const disabled = useSignal(false);
+        const readOnly = useSignal(false);
+        const committed = useSignal('none');
+        return (
+          <div>
+            <button
+              type="button"
+              data-testid="close-popover"
+              onClick$={$(() => {
+                open.value = false;
+              })}
+            >
+              Close
+            </button>
+            <button
+              type="button"
+              data-testid="disable"
+              onClick$={$(() => {
+                disabled.value = true;
+              })}
+            >
+              Disable
+            </button>
+            <button
+              type="button"
+              data-testid="enable"
+              onClick$={$(() => {
+                disabled.value = false;
+              })}
+            >
+              Enable
+            </button>
+            <button
+              type="button"
+              data-testid="readonly"
+              onClick$={$(() => {
+                readOnly.value = true;
+              })}
+            >
+              ReadOnly
+            </button>
+            <span data-testid="committed">{committed.value}</span>
+            <ColorPicker.Root
+              defaultValue="#ff0000"
+              bind:open={open}
+              disabled={disabled.value}
+              readOnly={readOnly.value}
+              onValueCommit$={$((v: string) => {
+                committed.value = v;
+              })}
+            >
+              <ColorPicker.Area data-testid="popover-area">
+                <ColorPicker.AreaThumb data-testid="popover-thumb" />
+              </ColorPicker.Area>
+            </ColorPicker.Root>
+          </div>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<LifecyclePicker />);
+
+      const area = screen.querySelector('[data-testid="popover-area"]');
+      const thumb = screen.querySelector('[data-testid="popover-thumb"]');
+      mockBoxRect(area, 100, 100);
+
+      // 1. Closing open (true -> false) cancels drag cleanly without committing
+      await userEvent(thumb, 'pointerdown', {
+        button: 0,
+        pointerType: 'mouse',
+        clientX: 100,
+        clientY: 0,
+      });
+      expect(area?.getAttribute('data-state')).toBe('dragging');
+      expect(env.mockWindow.totalActiveListeners()).toBe(5);
+
+      await userEvent('[data-testid="close-popover"]', 'click');
+      await flushQwik(userEvent, screen);
+
+      expect(area?.getAttribute('data-state')).toBe('idle');
+      expect(env.mockWindow.totalActiveListeners()).toBe(0);
+      expect(screen.querySelector('[data-testid="committed"]')?.textContent).toBe('none');
+
+      // 2. While open stays false (inline mode), dragging still works and commits on pointerup
+      await userEvent(thumb, 'pointerdown', {
+        button: 0,
+        pointerType: 'mouse',
+        clientX: 100,
+        clientY: 0,
+      });
+      expect(area?.getAttribute('data-state')).toBe('dragging');
+      expect(env.mockWindow.totalActiveListeners()).toBe(5);
+
+      // 3. Toggling disabled = true mid-drag cancels drag
+      await userEvent('[data-testid="disable"]', 'click');
+      await flushQwik(userEvent, screen);
+      expect(area?.getAttribute('data-state')).toBe('idle');
+      expect(env.mockWindow.totalActiveListeners()).toBe(0);
+      expect(screen.querySelector('[data-testid="committed"]')?.textContent).toBe('none');
+
+      // 4. Re-enable and toggle readOnly = true mid-drag cancels drag
+      await userEvent('[data-testid="enable"]', 'click');
+      await userEvent(thumb, 'pointerdown', {
+        button: 0,
+        pointerType: 'mouse',
+        clientX: 100,
+        clientY: 0,
+      });
+      expect(area?.getAttribute('data-state')).toBe('dragging');
+      await userEvent('[data-testid="readonly"]', 'click');
+      await flushQwik(userEvent, screen);
+
+      expect(area?.getAttribute('data-state')).toBe('idle');
+      expect(env.mockWindow.totalActiveListeners()).toBe(0);
+      expect(screen.querySelector('[data-testid="committed"]')?.textContent).toBe('none');
+    } finally {
+      env.restore();
+    }
+  });
+
+  it('resets state and cleans up listeners on pointercancel without calling onValueCommit$', async () => {
+    const env = createTrackedDragEnv();
+    try {
+      const CancelPicker = component$(() => {
+        const committed = useSignal('none');
+        return (
+          <div>
+            <span data-testid="committed">{committed.value}</span>
+            <ColorPicker.Root
+              defaultValue="#ff0000"
+              onValueCommit$={$((v: string) => {
+                committed.value = v;
+              })}
+            >
+              <ColorPicker.Area>
+                <ColorPicker.AreaThumb />
+              </ColorPicker.Area>
+            </ColorPicker.Root>
+          </div>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<CancelPicker />);
+
+      const area = screen.querySelector('[data-leve-color-picker-area]');
+      const thumb = screen.querySelector('[data-leve-color-picker-area-thumb]');
+      mockBoxRect(area, 100, 100);
+
+      await userEvent(thumb, 'pointerdown', {
+        button: 0,
+        pointerType: 'mouse',
+        clientX: 100,
+        clientY: 0,
+      });
+      expect(area?.getAttribute('data-state')).toBe('dragging');
+      expect(env.mockWindow.totalActiveListeners()).toBe(5);
+
+      env.dispatchPointer(screen.ownerDocument, 'pointermove', 0, 0);
+      env.dispatchPointer(screen.ownerDocument, 'pointercancel', 0, 0);
+      await flushQwik(userEvent, screen);
+
+      expect(area?.getAttribute('data-state')).toBe('idle');
+      expect(screen.querySelector('[data-testid="committed"]')?.textContent).toBe('none');
+      expect(env.mockWindow.totalActiveListeners()).toBe(0);
+    } finally {
+      env.restore();
+    }
+  });
+
+  it('renders cleanly in SSR via renderToString without registering window listeners', async () => {
+    const env = createTrackedDragEnv();
+    try {
+      const { html } = await renderToString(
+        <ColorPicker.Root defaultValue="#009dfd">
+          <ColorPicker.Area>
+            <ColorPicker.AreaThumb />
+          </ColorPicker.Area>
+        </ColorPicker.Root>,
+        {
+          containerTagName: 'div',
+          symbolMapper: (symbolName) => [symbolName, 'test.js'],
+        },
+      );
+      expect(html).toContain('data-leve-color-picker');
+      expect(html).toContain('data-state="closed"');
+      expect(env.mockWindow.totalActiveListeners()).toBe(0);
+    } finally {
+      env.restore();
+    }
   });
 });

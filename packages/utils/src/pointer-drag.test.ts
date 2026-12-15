@@ -11,17 +11,35 @@ const { screen } = await createDOM();
 const doc = screen.ownerDocument as unknown as Document;
 (globalThis as unknown as { document: Document }).document = doc;
 
+interface TrackedListener {
+  type: string;
+  listener: EventListenerOrEventListenerObject;
+  capture: boolean;
+}
+
 class TrackedWindow extends EventTarget {
-  readonly activeCounts = new Map<string, number>();
+  readonly entries: TrackedListener[] = [];
+
+  private normalizeCapture(
+    options?: boolean | AddEventListenerOptions | EventListenerOptions,
+  ): boolean {
+    return typeof options === 'boolean' ? options : Boolean(options?.capture);
+  }
 
   override addEventListener(
     type: string,
     listener: EventListenerOrEventListenerObject | null,
     options?: boolean | AddEventListenerOptions,
   ): void {
-    const prev = this.activeCounts.get(type) ?? 0;
+    if (!listener) return;
+    const capture = this.normalizeCapture(options);
+    const exists = this.entries.some(
+      (entry) => entry.type === type && entry.listener === listener && entry.capture === capture,
+    );
     super.addEventListener(type, listener, options);
-    this.activeCounts.set(type, prev + 1);
+    if (!exists) {
+      this.entries.push({ type, listener, capture });
+    }
   }
 
   override removeEventListener(
@@ -30,9 +48,13 @@ class TrackedWindow extends EventTarget {
     options?: boolean | EventListenerOptions,
   ): void {
     super.removeEventListener(type, listener, options);
-    const prev = this.activeCounts.get(type) ?? 0;
-    if (prev > 0) {
-      this.activeCounts.set(type, prev - 1);
+    if (!listener) return;
+    const capture = this.normalizeCapture(options);
+    const index = this.entries.findIndex(
+      (entry) => entry.type === type && entry.listener === listener && entry.capture === capture,
+    );
+    if (index !== -1) {
+      this.entries.splice(index, 1);
     }
   }
 
@@ -40,11 +62,13 @@ class TrackedWindow extends EventTarget {
     ((el as HTMLElement).style || { direction: '' }) as unknown as CSSStyleDeclaration;
 
   getTotalActiveListeners(): number {
-    let total = 0;
-    for (const count of this.activeCounts.values()) {
-      total += count;
-    }
-    return total;
+    return this.entries.length;
+  }
+
+  hasListener(type: string, capture?: boolean): boolean {
+    return this.entries.some(
+      (entry) => entry.type === type && (capture === undefined || entry.capture === capture),
+    );
   }
 }
 
@@ -247,6 +271,8 @@ describe('pointer-drag', () => {
 
     startPointerDrag(owner, { onMove, onEnd });
     expect(trackedWindow.getTotalActiveListeners()).toBe(5);
+    expect(trackedWindow.hasListener('scroll', true)).toBe(true);
+    expect(trackedWindow.hasListener('scroll', false)).toBe(false);
 
     dispatchPointerEvent(trackedWindow, 'pointermove', { clientX: 88, clientY: 10 });
     expect(fakeRaf.pendingCount).toBe(1);
@@ -391,5 +417,81 @@ describe('pointer-drag', () => {
       { clientX: 42, clientY: 10 },
       expect.objectContaining({ direction: 'rtl' }),
     );
+  });
+
+  it('invokes onStart only when listeners attach and skips it when no target exists', () => {
+    const owner = registerOwner(doc.createElement('div'));
+    owner.getBoundingClientRect = () => makeRect(0, 0, 100, 20);
+    const onStartAttached = vi.fn();
+
+    startPointerDrag(owner, { onStart: onStartAttached, onMove: vi.fn() });
+    expect(onStartAttached).toHaveBeenCalledTimes(1);
+    expect(trackedWindow.getTotalActiveListeners()).toBe(5);
+
+    // Without window or ownerDocument, no drag target exists so onStart must not fire.
+    delete (globalThis as { window?: unknown }).window;
+    const orphan = doc.createElement('div');
+    Object.defineProperty(orphan, 'ownerDocument', { value: null, configurable: true });
+    const onStartMissing = vi.fn();
+    const stopMissing = startPointerDrag(orphan, { onStart: onStartMissing, onMove: vi.fn() });
+    expect(onStartMissing).not.toHaveBeenCalled();
+    stopMissing();
+  });
+
+  it('auto-cancels as a safety net when ownerEl becomes disconnected mid-drag', () => {
+    const ownerA = registerOwner(doc.createElement('div'));
+    doc.body.appendChild(ownerA);
+    ownerA.getBoundingClientRect = () => makeRect(0, 0, 100, 20);
+
+    const onMoveA = vi.fn();
+    const onEndA = vi.fn();
+    const onCancelA = vi.fn();
+    startPointerDrag(ownerA, { onMove: onMoveA, onEnd: onEndA, onCancel: onCancelA });
+    expect(trackedWindow.getTotalActiveListeners()).toBe(5);
+
+    // Simulate out-of-band DOM removal without explicit stopPointerDrag
+    ownerA.remove();
+    dispatchPointerEvent(trackedWindow, 'pointermove', { clientX: 50, clientY: 10 });
+    fakeRaf.flush();
+
+    expect(onCancelA).toHaveBeenCalledTimes(1);
+    expect(onMoveA).not.toHaveBeenCalled();
+    expect(onEndA).not.toHaveBeenCalled();
+    expect(trackedWindow.getTotalActiveListeners()).toBe(0);
+
+    // Also verify pending rAF -> disconnect -> pointerup does not commit/flush
+    const ownerB = registerOwner(doc.createElement('div'));
+    doc.body.appendChild(ownerB);
+    ownerB.getBoundingClientRect = () => makeRect(0, 0, 100, 20);
+
+    const onMoveB = vi.fn();
+    const onEndB = vi.fn();
+    const onCancelB = vi.fn();
+    startPointerDrag(ownerB, { onMove: onMoveB, onEnd: onEndB, onCancel: onCancelB });
+    dispatchPointerEvent(trackedWindow, 'pointermove', { clientX: 70, clientY: 10 });
+    expect(fakeRaf.pendingCount).toBe(1);
+
+    ownerB.remove();
+    dispatchPointerEvent(trackedWindow, 'pointerup', { clientX: 70, clientY: 10 });
+    fakeRaf.flush();
+
+    expect(onCancelB).toHaveBeenCalledTimes(1);
+    expect(onMoveB).not.toHaveBeenCalled();
+    expect(onEndB).not.toHaveBeenCalled();
+    expect(trackedWindow.getTotalActiveListeners()).toBe(0);
+  });
+
+  it('requires identical (type, listener, capture) on removeEventListener in TrackedWindow', () => {
+    const listener = vi.fn();
+    trackedWindow.addEventListener('scroll', listener, true);
+    expect(trackedWindow.getTotalActiveListeners()).toBe(1);
+
+    // Mismatched capture flag must NOT remove the listener
+    trackedWindow.removeEventListener('scroll', listener, false);
+    expect(trackedWindow.getTotalActiveListeners()).toBe(1);
+    expect(trackedWindow.hasListener('scroll', true)).toBe(true);
+
+    trackedWindow.removeEventListener('scroll', listener, true);
+    expect(trackedWindow.getTotalActiveListeners()).toBe(0);
   });
 });

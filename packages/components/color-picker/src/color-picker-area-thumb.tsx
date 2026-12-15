@@ -92,6 +92,7 @@ export const ColorPickerAreaThumb = component$<ColorPickerAreaThumbProps>(
         initialX: curX,
         initialY: curY,
         activeControlSignal: context.activeControl,
+        activeDragOwnerSignal: context.activeDragOwner,
         onUpdate$: context.setAreaChannels$,
         onCommit$: context.commit$,
       });

@@ -500,6 +500,11 @@ test.describe('ColorPicker', () => {
     const status = page.locator('.color-picker-controlled-status');
 
     await expect(trigger).toBeVisible({ timeout: 15_000 });
+    const preOpenBaseline = await page.evaluate(() =>
+      (
+        window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+      ).__getDragListenerCounts(),
+    );
     await trigger.click();
     await expect(area).toBeVisible();
 
@@ -513,10 +518,35 @@ test.describe('ColorPicker', () => {
     const areaBox = await area.boundingBox();
     if (!areaBox) throw new Error('Expected bounding box for ColorPicker.Area');
 
-    // Start drag on Area, then flush final coordinate (80% saturation, 80% brightness) in same frame
-    await page.mouse.move(areaBox.x + areaBox.width * 0.2, areaBox.y + areaBox.height * 0.5);
+    // Instrument area.getBoundingClientRect after boundingBox() to verify cached drag geometry
+    await area.evaluate((el) => {
+      let rectCalls = 0;
+      const orig = el.getBoundingClientRect.bind(el);
+      el.getBoundingClientRect = () => {
+        rectCalls++;
+        return orig();
+      };
+      (window as unknown as { __getAreaRectCalls: () => number }).__getAreaRectCalls = () =>
+        rectCalls;
+    });
+
+    const areaStartX = Math.round(areaBox.x + areaBox.width * 0.2);
+    const areaStartY = Math.round(areaBox.y + areaBox.height * 0.5);
+    const areaBurstX = Math.round(areaBox.x + areaBox.width * 0.6);
+    const areaBurstY = Math.round(areaBox.y + areaBox.height * 0.3);
+    const areaAfterScrollX = Math.round(areaBox.x + areaBox.width * 0.7);
+    const expectedBurstSat = Math.round(((areaBurstX - areaBox.x) / areaBox.width) * 100);
+    const expectedScrollSat = Math.round(((areaAfterScrollX - areaBox.x) / areaBox.width) * 100);
+
+    // Start drag on Area, verify initial geometry cache and listener registration
+    await page.mouse.move(areaStartX, areaStartY);
     await page.mouse.down();
     await expect(area).toHaveAttribute('data-state', 'dragging');
+
+    const areaCallsAfterStart = await page.evaluate(() =>
+      (window as unknown as { __getAreaRectCalls: () => number }).__getAreaRectCalls(),
+    );
+    expect(areaCallsAfterStart).toBe(1);
 
     const countsDuringArea = await page.evaluate(() =>
       (
@@ -531,6 +561,30 @@ test.describe('ColorPicker', () => {
       scroll: areaBaseline.scroll + 1,
     });
 
+    // Rapid pointermove burst must not trigger extra getBoundingClientRect calls
+    await page.mouse.move(
+      Math.round(areaBox.x + areaBox.width * 0.4),
+      Math.round(areaBox.y + areaBox.height * 0.4),
+    );
+    await page.mouse.move(areaBurstX, areaBurstY);
+    await expect(areaThumb).toHaveAttribute('aria-valuenow', String(expectedBurstSat));
+    const areaCallsAfterBurst = await page.evaluate(() =>
+      (window as unknown as { __getAreaRectCalls: () => number }).__getAreaRectCalls(),
+    );
+    expect(areaCallsAfterBurst).toBe(1);
+
+    // Dispatching scroll invalidates cached Area rect so the next move refreshes it once
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event('scroll'));
+    });
+    await page.mouse.move(areaAfterScrollX, areaBurstY);
+    await expect(areaThumb).toHaveAttribute('aria-valuenow', String(expectedScrollSat));
+    const areaCallsAfterScroll = await page.evaluate(() =>
+      (window as unknown as { __getAreaRectCalls: () => number }).__getAreaRectCalls(),
+    );
+    expect(areaCallsAfterScroll).toBe(2);
+
+    // Flush final coordinate (80% saturation, 80% brightness) in same frame
     await page.evaluate(
       ({ clientX, clientY }) => {
         const pointerId = (
@@ -564,13 +618,42 @@ test.describe('ColorPicker', () => {
 
     await page.mouse.up();
 
-    // Same-frame pointermove + pointerup on 1D ChannelSlider
+    // Same-frame pointermove + pointerup and geometry cache verification on 1D ChannelSlider
     const hueBox = await hueTrack.boundingBox();
     if (!hueBox) throw new Error('Expected bounding box for Hue track');
 
-    await page.mouse.move(hueBox.x + hueBox.width * 0.25, hueBox.y + hueBox.height / 2);
+    await hueTrack.evaluate((el) => {
+      let rectCalls = 0;
+      const orig = el.getBoundingClientRect.bind(el);
+      el.getBoundingClientRect = () => {
+        rectCalls++;
+        return orig();
+      };
+      (window as unknown as { __getHueRectCalls: () => number }).__getHueRectCalls = () =>
+        rectCalls;
+    });
+
+    const hueY = Math.round(hueBox.y + hueBox.height / 2);
+    await page.mouse.move(Math.round(hueBox.x + hueBox.width * 0.25), hueY);
     await page.mouse.down();
     await expect(hueThumb).toHaveAttribute('data-state', 'dragging');
+
+    const hueCallsAfterStart = await page.evaluate(() =>
+      (window as unknown as { __getHueRectCalls: () => number }).__getHueRectCalls(),
+    );
+    expect(hueCallsAfterStart).toBe(1);
+
+    const hueBurstX = Math.round(hueBox.x + hueBox.width * 0.4);
+    const expectedBurstHue = Math.round(((hueBurstX - hueBox.x) / hueBox.width) * 360);
+    await page.mouse.move(Math.round(hueBox.x + hueBox.width * 0.35), hueY);
+    await page.mouse.move(hueBurstX, hueY);
+    await expect
+      .poll(async () => Number(await hueThumb.getAttribute('aria-valuenow')))
+      .toBeCloseTo(expectedBurstHue, -1);
+    const hueCallsAfterBurst = await page.evaluate(() =>
+      (window as unknown as { __getHueRectCalls: () => number }).__getHueRectCalls(),
+    );
+    expect(hueCallsAfterBurst).toBe(1);
 
     await page.evaluate(
       ({ clientX, clientY }) => {
@@ -598,6 +681,29 @@ test.describe('ColorPicker', () => {
       ).__getDragListenerCounts(),
     );
     expect(countsAfterHue).toEqual(areaBaseline);
+
+    await page.mouse.up();
+
+    // Closing the popover with Escape mid-drag cancels drag and cleans up all listeners
+    await page.mouse.move(
+      Math.round(areaBox.x + areaBox.width * 0.3),
+      Math.round(areaBox.y + areaBox.height * 0.6),
+    );
+    await page.mouse.down();
+    await expect(area).toHaveAttribute('data-state', 'dragging');
+
+    await page.keyboard.press('Escape');
+    await expect(area).toBeHidden();
+    await expect(area).toHaveAttribute('data-state', 'idle');
+
+    await expect(async () => {
+      const countsAfterEscape = await page.evaluate(() =>
+        (
+          window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+        ).__getDragListenerCounts(),
+      );
+      expect(countsAfterEscape).toEqual(preOpenBaseline);
+    }).toPass();
 
     await page.mouse.up();
   });

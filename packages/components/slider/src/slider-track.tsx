@@ -56,10 +56,11 @@ export const SliderTrack = component$<SliderTrackProps>((props) => {
       minSteps,
     );
 
+    let initialUpdate: Promise<void> | null = null;
     if (nextValue !== currentValues[thumbIndex]) {
       const nextValues = [...currentValues];
       nextValues[thumbIndex] = nextValue;
-      await context.setValues$(nextValues);
+      initialUpdate = Promise.resolve(context.setValues$(nextValues));
     }
 
     const thumbEl = context.rootRef.value?.querySelector<HTMLElement>(
@@ -83,9 +84,16 @@ export const SliderTrack = component$<SliderTrackProps>((props) => {
       minStepsBetweenThumbs: minSteps,
       valuesSignal: context.values,
       activeThumbSignal: context.activeThumb,
+      activeDragOwnerSignal: context.activeDragOwner,
+      initialThumbValue: nextValue,
+      initialUpdate,
       onUpdate$: context.setValues$,
       onCommit$: context.commit$,
     });
+
+    if (initialUpdate) {
+      await initialUpdate;
+    }
   });
 
   return (

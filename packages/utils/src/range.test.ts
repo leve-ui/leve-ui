@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { clamp, getDecimalPlaces, roundToPrecision, snapToStep, valueToPercent } from './range';
+import {
+  clamp,
+  getDecimalPlaces,
+  roundToDecimals,
+  roundToPrecision,
+  snapToStep,
+  valueToPercent,
+} from './range';
 
 describe('clamp', () => {
   it('範囲内の値はそのまま返す', () => {
@@ -78,5 +85,25 @@ describe('snapToStep', () => {
     expect(snapToStep(5.4, 0, 10, -2)).toBe(5);
     expect(snapToStep(50, 10, 10, 1)).toBe(10);
     expect(snapToStep(50, 20, 10, 1)).toBe(20);
+  });
+
+  it('handles NaN and infinite raw values safely', () => {
+    expect(snapToStep(Number.NaN, 5, 100, 1)).toBe(5);
+    expect(snapToStep(Number.POSITIVE_INFINITY, 0, 95, 10)).toBe(90);
+    expect(snapToStep(Number.NEGATIVE_INFINITY, 5, 100, 1)).toBe(5);
+  });
+});
+
+describe('roundToDecimals', () => {
+  it('rounds to the specified decimal places and normalizes -0', () => {
+    expect(roundToDecimals(0.1 + 0.2, 1)).toBe(0.3);
+    expect(roundToDecimals(1.2345, 2)).toBe(1.23);
+    expect(roundToDecimals(12.6, 0)).toBe(13);
+    expect(roundToDecimals(12.6, -2)).toBe(13);
+    expect(roundToDecimals(1.234e-16, 17)).toBe(1.2e-16);
+    expect(Object.is(roundToDecimals(-0.0001, 1), -0)).toBe(false);
+    expect(roundToDecimals(-0.0001, 1)).toBe(0);
+    expect(Number.isNaN(roundToDecimals(Number.NaN, 2))).toBe(true);
+    expect(roundToDecimals(Number.POSITIVE_INFINITY, 2)).toBe(Number.POSITIVE_INFINITY);
   });
 });

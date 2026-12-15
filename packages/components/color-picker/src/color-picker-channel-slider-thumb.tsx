@@ -91,6 +91,7 @@ export const ColorPickerChannelSliderThumb = component$<ColorPickerChannelSlider
         step: slider.step.value,
         initialValue: curVal,
         activeControlSignal: context.activeControl,
+        activeDragOwnerSignal: context.activeDragOwner,
         onUpdate$: context.setChannel$,
         onCommit$: context.commit$,
       });

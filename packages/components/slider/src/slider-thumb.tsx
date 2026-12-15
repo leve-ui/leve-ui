@@ -84,6 +84,7 @@ export const SliderThumb = component$<SliderThumbProps>((props) => {
       minStepsBetweenThumbs: context.minStepsBetweenThumbs.value,
       valuesSignal: context.values,
       activeThumbSignal: context.activeThumb,
+      activeDragOwnerSignal: context.activeDragOwner,
       onUpdate$: context.setValues$,
       onCommit$: context.commit$,
     });

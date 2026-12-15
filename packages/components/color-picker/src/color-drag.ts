@@ -4,6 +4,7 @@ import {
   type PointerDragGeometry,
   readPointerDragGeometry,
   startPointerDrag,
+  stopPointerDrag,
 } from '@leve-ui/utils';
 import {
   type ColorChannel,
@@ -93,6 +94,8 @@ export interface StartChannelDragOptions {
   step?: number;
   initialValue: number;
   activeControlSignal: Signal<string | null>;
+  activeDragOwnerSignal?: Signal<HTMLElement | undefined>;
+  initialUpdate?: Promise<void> | null;
   onUpdate$: QRL<(channel: ColorChannel, value: number, colorSpace: ColorSpace) => Promise<void>>;
   onCommit$: QRL<() => Promise<void>>;
 }
@@ -110,19 +113,36 @@ export function startChannelDrag(options: StartChannelDragOptions): () => void {
     orientation,
     step,
     activeControlSignal,
+    activeDragOwnerSignal,
+    initialUpdate,
     onUpdate$,
     onCommit$,
   } = options;
 
+  if (activeDragOwnerSignal?.value && activeDragOwnerSignal.value !== ownerEl) {
+    stopPointerDrag(activeDragOwnerSignal.value);
+  }
+
   const range = getChannelRange(channel);
   const resolvedStep = step ?? range.step;
   let lastVal = options.initialValue;
-  let pendingUpdate: Promise<void> | null = null;
+  let pendingUpdate: Promise<void> | null = initialUpdate
+    ? Promise.resolve(initialUpdate).then(
+        () => undefined,
+        () => undefined,
+      )
+    : null;
 
   const stop = startPointerDrag(ownerEl, {
     measureEl: trackEl,
     initialGeometry,
     pointerId,
+    onStart() {
+      if (activeDragOwnerSignal) {
+        activeDragOwnerSignal.value = ownerEl;
+      }
+      activeControlSignal.value = controlId;
+    },
     onMove(point, geometry) {
       const percent = getPointerPercent1DFromGeometry(
         point.clientX,
@@ -134,26 +154,42 @@ export function startChannelDrag(options: StartChannelDragOptions): () => void {
       const nextVal = snapChannelValue(raw, range.min, range.max, resolvedStep);
       if (nextVal !== lastVal) {
         lastVal = nextVal;
-        pendingUpdate = Promise.resolve(onUpdate$(channel, nextVal, colorSpace));
+        const nextPromise = Promise.resolve(onUpdate$(channel, nextVal, colorSpace)).then(
+          () => undefined,
+          () => undefined,
+        );
+        pendingUpdate = pendingUpdate
+          ? Promise.all([pendingUpdate, nextPromise]).then(() => undefined)
+          : nextPromise;
       }
     },
-    onEnd() {
+    onEnd(reason) {
       activeControlSignal.value = null;
+      if (activeDragOwnerSignal) {
+        activeDragOwnerSignal.value = undefined;
+      }
+      if (reason !== 'pointerup') return;
       void (async () => {
         if (pendingUpdate) {
           await pendingUpdate;
         }
-        await onCommit$();
+        try {
+          await onCommit$();
+        } catch {
+          // Ignore consumer callback errors to prevent unhandled rejections in window listeners.
+        }
       })();
     },
     onCancel() {
+      if (activeDragOwnerSignal && activeDragOwnerSignal.value === ownerEl) {
+        activeDragOwnerSignal.value = undefined;
+      }
       if (activeControlSignal.value !== null) {
         activeControlSignal.value = null;
       }
     },
   });
 
-  activeControlSignal.value = controlId;
   return stop;
 }
 
@@ -171,6 +207,8 @@ export interface StartAreaDragOptions {
   initialX: number;
   initialY: number;
   activeControlSignal: Signal<string | null>;
+  activeDragOwnerSignal?: Signal<HTMLElement | undefined>;
+  initialUpdate?: Promise<void> | null;
   onUpdate$: QRL<
     (
       xChannel: ColorChannel,
@@ -197,9 +235,15 @@ export function startAreaDrag(options: StartAreaDragOptions): () => void {
     xStep,
     yStep,
     activeControlSignal,
+    activeDragOwnerSignal,
+    initialUpdate,
     onUpdate$,
     onCommit$,
   } = options;
+
+  if (activeDragOwnerSignal?.value && activeDragOwnerSignal.value !== ownerEl) {
+    stopPointerDrag(activeDragOwnerSignal.value);
+  }
 
   const xRange = getChannelRange(xChannel);
   const yRange = getChannelRange(yChannel);
@@ -207,12 +251,23 @@ export function startAreaDrag(options: StartAreaDragOptions): () => void {
   const resolvedYStep = yStep ?? yRange.step;
   let lastX = options.initialX;
   let lastY = options.initialY;
-  let pendingUpdate: Promise<void> | null = null;
+  let pendingUpdate: Promise<void> | null = initialUpdate
+    ? Promise.resolve(initialUpdate).then(
+        () => undefined,
+        () => undefined,
+      )
+    : null;
 
   const stop = startPointerDrag(ownerEl, {
     measureEl: areaEl,
     initialGeometry,
     pointerId,
+    onStart() {
+      if (activeDragOwnerSignal) {
+        activeDragOwnerSignal.value = ownerEl;
+      }
+      activeControlSignal.value = controlId;
+    },
     onMove(point, geometry) {
       const { x, y } = getPointerPercent2DFromGeometry(point.clientX, point.clientY, geometry);
       const nextX = snapChannelValue(
@@ -230,25 +285,43 @@ export function startAreaDrag(options: StartAreaDragOptions): () => void {
       if (nextX !== lastX || nextY !== lastY) {
         lastX = nextX;
         lastY = nextY;
-        pendingUpdate = Promise.resolve(onUpdate$(xChannel, nextX, yChannel, nextY, colorSpace));
+        const nextPromise = Promise.resolve(
+          onUpdate$(xChannel, nextX, yChannel, nextY, colorSpace),
+        ).then(
+          () => undefined,
+          () => undefined,
+        );
+        pendingUpdate = pendingUpdate
+          ? Promise.all([pendingUpdate, nextPromise]).then(() => undefined)
+          : nextPromise;
       }
     },
-    onEnd() {
+    onEnd(reason) {
       activeControlSignal.value = null;
+      if (activeDragOwnerSignal) {
+        activeDragOwnerSignal.value = undefined;
+      }
+      if (reason !== 'pointerup') return;
       void (async () => {
         if (pendingUpdate) {
           await pendingUpdate;
         }
-        await onCommit$();
+        try {
+          await onCommit$();
+        } catch {
+          // Ignore consumer callback errors to prevent unhandled rejections in window listeners.
+        }
       })();
     },
     onCancel() {
+      if (activeDragOwnerSignal && activeDragOwnerSignal.value === ownerEl) {
+        activeDragOwnerSignal.value = undefined;
+      }
       if (activeControlSignal.value !== null) {
         activeControlSignal.value = null;
       }
     },
   });
 
-  activeControlSignal.value = controlId;
   return stop;
 }
