@@ -7,13 +7,26 @@ on:
     types: [created]
 
 concurrency:
-  group: ${{ (github.event_name == 'issue_comment' && !(github.event.issue.pull_request != null && github.event.issue.state == 'open' && contains(github.event.comment.body, '/review') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))) && format('skip-{0}', github.run_id) || format('gemini-review-{0}', github.event.pull_request.number || github.event.issue.number) }}
+  group: >-
+    ${{
+      (
+        github.event_name == 'issue_comment' &&
+        !(
+          github.event.issue.pull_request != null &&
+          github.event.issue.state == 'open' &&
+          contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+          (
+            contains(format('{0}{1}{0}', fromJSON('"\n"'), github.event.comment.body || ''), fromJSON('"\n/review\n"')) ||
+            contains(format('{0}{1}{0}', fromJSON('"\n"'), github.event.comment.body || ''), fromJSON('"\n/review\r\n"'))
+          )
+        )
+      ) && format('skip-{0}', github.run_id) || format('gemini-review-{0}', github.event.pull_request.number || github.event.issue.number)
+    }}
   cancel-in-progress: true
 
 permissions:
   contents: read
-  pull-requests: write
-  issues: write
+  pull-requests: read
 
 jobs:
   review:
@@ -29,8 +42,11 @@ jobs:
         github.event_name == 'issue_comment' &&
         github.event.issue.pull_request != null &&
         github.event.issue.state == 'open' &&
-        contains(github.event.comment.body, '/review') &&
-        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+        (
+          contains(format('{0}{1}{0}', fromJSON('"\n"'), github.event.comment.body || ''), fromJSON('"\n/review\n"')) ||
+          contains(format('{0}{1}{0}', fromJSON('"\n"'), github.event.comment.body || ''), fromJSON('"\n/review\r\n"'))
+        )
       )
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -42,7 +58,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EVENT_NAME: ${{ github.event_name }}
           PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
         run: |
+          set -euo pipefail
+
           if [ -z "$GEMINI_API_KEY" ]; then
             echo "run_review=false" >> "$GITHUB_OUTPUT"
             echo "Skipping review: secrets.GEMINI_API_KEY is not configured."
@@ -50,20 +69,28 @@ jobs:
           fi
 
           if [ "$EVENT_NAME" = "issue_comment" ]; then
-            is_cross_repo=$(gh pr view "$PR_NUMBER" --repo "${{ github.repository }}" --json isCrossRepository --jq .isCrossRepository)
-            if [ "$is_cross_repo" = "true" ]; then
+            # Matches jobs.review.if standalone line rule while enforcing exact lowercase '/review'.
+            if ! printf '%s\n' "$COMMENT_BODY" | tr -d '\r' | grep -qxF '/review'; then
               echo "run_review=false" >> "$GITHUB_OUTPUT"
-              echo "Skipping review: fork PRs are excluded from credentialed review for security."
+              echo "Skipping review: comment does not contain a standalone /review command."
+              exit 0
+            fi
+
+            is_cross_repo=$(gh pr view "$PR_NUMBER" --repo "${{ github.repository }}" --json isCrossRepository --jq .isCrossRepository || true)
+            if [ "$is_cross_repo" != "false" ]; then
+              echo "run_review=false" >> "$GITHUB_OUTPUT"
+              echo "Skipping review: PR is from a fork or cross-repository status could not be verified (got '${is_cross_repo:-empty}')."
               exit 0
             fi
           fi
 
           echo "run_review=true" >> "$GITHUB_OUTPUT"
 
+      # Always check out the trusted default branch (main) so review scripts and mise.toml never come from PR refs.
       - uses: actions/checkout@v7
         if: steps.guard.outputs.run_review == 'true'
         with:
-          ref: ${{ github.event_name == 'issue_comment' && format('refs/pull/{0}/head', github.event.issue.number) || '' }}
+          ref: ${{ github.event.repository.default_branch || 'main' }}
           persist-credentials: false
 
       - uses: actions/setup-node@v7
@@ -78,6 +105,8 @@ jobs:
         with:
           app-id: ${{ secrets.LEVE_BOT_APP_ID }}
           private-key: ${{ secrets.LEVE_BOT_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: write
 
       - name: Run Gemini PR Review
         if: steps.guard.outputs.run_review == 'true'

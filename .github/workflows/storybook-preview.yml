@@ -15,8 +15,20 @@ on:
       - "mise.toml"
       - ".github/actions/setup/**"
       - ".github/workflows/storybook-preview.yml"
+      - ".github/workflows/cloudflare-pages-deploy.yml"
   # Called by release.yml after packages are published to update production Storybook (adr/0039).
   workflow_call:
+    inputs:
+      deploy_branch:
+        description: "Target Cloudflare Pages branch name (defaults to 'main' for production releases)"
+        required: false
+        type: string
+        default: "main"
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
   # Allows a maintainer to deploy production Storybook manually,
   # or to deploy a preview for a specific PR (e.g. release PRs dispatched from release.yml).
   workflow_dispatch:
@@ -29,10 +41,7 @@ on:
 
 permissions:
   contents: read
-
-env:
-  LEFTHOOK: 0
-  TURBO_TELEMETRY_DISABLED: 1
+  deployments: write
 
 jobs:
   deploy:
@@ -40,114 +49,23 @@ jobs:
     # Skip pull requests from forks because repository secrets are unavailable
     # to them and pull_request_target must not be used (see adr/0027).
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    # Cancel any older in-progress preview for the same PR; keep production deploys ordered without canceling.
-    concurrency:
-      group: storybook-preview-${{ github.event.pull_request.number || inputs.pr_number || github.ref }}
-      cancel-in-progress: ${{ github.event_name == 'pull_request' || inputs.pr_number != '' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-      deployments: write
-    env:
-      # workflow_call from release.yml updates production (main) even when triggered from a release/* hotfix branch (adr/0044).
-      DEPLOY_BRANCH: ${{ github.event_name == 'workflow_call' && 'main' || github.head_ref || github.ref_name }}
-      DEPLOY_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-      - name: Build Storybook
-        # Storybook resolves component sources via the @leve-ui/source condition, so packages do not need to be built first.
-        run: pnpm --filter @leve-ui/storybook build
-      - name: Deploy to Cloudflare Pages
-        id: deploy
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          # wrangler is a devDependency of @leve-ui/storybook; without it the action runs pnpm add at the workspace root, which fails.
-          workingDirectory: apps/storybook
-          command: pages deploy storybook-static --project-name=leve-ui-storybook --branch=${{ env.DEPLOY_BRANCH }} --commit-hash=${{ env.DEPLOY_SHA }} --commit-dirty=true
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-      - name: Generate GitHub App token
-        id: app-token
-        if: github.event_name == 'pull_request' || inputs.pr_number != ''
-        uses: actions/create-github-app-token@v2
-        with:
-          app-id: ${{ secrets.LEVE_BOT_APP_ID }}
-          private-key: ${{ secrets.LEVE_BOT_PRIVATE_KEY }}
-      - name: Comment on pull request
-        if: github.event_name == 'pull_request' || inputs.pr_number != ''
-        uses: actions/github-script@v8
-        env:
-          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
-          ALIAS_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
-          COMMIT_SHA: ${{ env.DEPLOY_SHA }}
-          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
-        with:
-          github-token: ${{ steps.app-token.outputs.token }}
-          script: |
-            const rawPrNumber = (process.env.PR_NUMBER || '').trim();
-            if (!/^[1-9]\d*$/.test(rawPrNumber)) {
-              throw new Error(`Invalid PR_NUMBER: "${rawPrNumber}"`);
-            }
-            const issueNumber = Number(rawPrNumber);
-
-            const marker = '<!-- storybook-preview -->';
-            const shortSha = (process.env.COMMIT_SHA || '').slice(0, 7);
-            const deploymentUrl = (process.env.DEPLOYMENT_URL || '').trim();
-            const aliasUrl = (process.env.ALIAS_URL || '').trim();
-
-            let body = `${marker}\n### Storybook preview\n\n| | URL |\n| --- | --- |\n| This commit (\`${shortSha}\`) | ${deploymentUrl} |`;
-            if (aliasUrl) {
-              body += `\n| Branch alias (latest) | ${aliasUrl} |`;
-            }
-
-            const comments = await github.paginate(github.rest.issues.listComments, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: issueNumber,
-              per_page: 100,
-            });
-
-            const existing = comments.find((comment) =>
-              comment.body && comment.body.includes(marker)
-            );
-
-            if (existing) {
-              await github.rest.issues.updateComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                comment_id: existing.id,
-                body,
-              });
-            } else {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: issueNumber,
-                body,
-              });
-            }
-      - name: Write step summary
-        env:
-          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
-          ALIAS_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
-          COMMIT_SHA: ${{ env.DEPLOY_SHA }}
-          IS_PREVIEW: ${{ github.event_name == 'pull_request' || inputs.pr_number != '' }}
-        run: |
-          SHORT_SHA="${COMMIT_SHA:0:7}"
-          {
-            if [ "$IS_PREVIEW" = "true" ]; then
-              echo "### Storybook preview"
-            else
-              echo "### Storybook deploy"
-            fi
-            echo ""
-            echo "| | URL |"
-            echo "| --- | --- |"
-            echo "| This commit (\`$SHORT_SHA\`) | $DEPLOYMENT_URL |"
-            if [ -n "$ALIAS_URL" ]; then
-              echo "| Branch alias (latest) | $ALIAS_URL |"
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
+    uses: ./.github/workflows/cloudflare-pages-deploy.yml
+    with:
+      site_name: Storybook
+      package_filter: "@leve-ui/storybook"
+      output_dir: apps/storybook/storybook-static
+      project_name: leve-ui-storybook
+      comment_marker: "<!-- storybook-preview -->"
+      concurrency_prefix: storybook-preview
+      # release.yml invokes this via workflow_call from a push event (main or release/*);
+      # GitHub preserves github.event_name == 'push', so use inputs.deploy_branch (default 'main')
+      # whenever this workflow is not triggered directly by pull_request or workflow_dispatch (adr/0044).
+      deploy_branch: ${{ (github.event_name != 'pull_request' && github.event_name != 'workflow_dispatch') && (inputs.deploy_branch || 'main') || github.head_ref || github.ref_name }}
+      deploy_sha: ${{ github.event.pull_request.head.sha || github.sha }}
+      pr_number: ${{ github.event_name == 'pull_request' && format('{0}', github.event.pull_request.number) || (github.event_name == 'workflow_dispatch' && inputs.pr_number) || '' }}
+      is_preview: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.pr_number != '') }}
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      LEVE_BOT_APP_ID: ${{ secrets.LEVE_BOT_APP_ID }}
+      LEVE_BOT_PRIVATE_KEY: ${{ secrets.LEVE_BOT_PRIVATE_KEY }}

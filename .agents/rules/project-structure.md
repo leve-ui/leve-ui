@@ -44,6 +44,7 @@ leve-ui/
 │   ├── CODEOWNERS
 │   └── workflows/
 │       ├── ci.yml                 # PR と main への push で実行する CI
+│       ├── cloudflare-pages-deploy.yml # Cloudflare Pages ビルド・デプロイ用の共通再利用ワークフロー（build と deploy を分離）
 │       ├── docs-deploy.yml        # docs サイトを静的ビルドして Cloudflare Pages にデプロイ（PR プレビュー / リリース時本番更新。adr/0034, adr/0039）
 │       ├── docs-translate.yml     # main の英語の docs を Gemini で翻訳し、i18n/*.json の PR を作る（adr/0033）
 │       ├── hotfix-cleanup.yml     # Hotfix の同期 PR が main にマージされたら release/* ブランチを削除する（adr/0045）

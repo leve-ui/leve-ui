@@ -74,6 +74,9 @@ jobs:
         with:
           app-id: ${{ secrets.LEVE_BOT_APP_ID }}
           private-key: ${{ secrets.LEVE_BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write # needed for labels on the translations PR
+          permission-pull-requests: write
 
       - name: Open or update the translations PR
         id: pr
