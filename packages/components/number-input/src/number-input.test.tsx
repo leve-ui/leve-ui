@@ -42,6 +42,8 @@ describe('number-format', () => {
     expect(stepNumber(-0.1, 0.1)).toBe(0);
     expect(Object.is(stepNumber(-0.1, 0.1), -0)).toBe(false);
     expect(stepNumber(1e-7, 2e-7)).toBe(3e-7);
+    expect(stepNumber(1.5e-7, 2.5e-7)).toBe(4e-7);
+    expect(parseNumber('12.345%', 'en-US', { style: 'percent' })).toBe(0.12345);
   });
 
   it('clamps numbers to finite min and max', () => {

@@ -197,10 +197,14 @@ test.describe('ColorPicker', () => {
     await page.mouse.move(box.x + box.width * 0.25, box.y + box.height / 2);
     await page.mouse.down();
     await expect(hueThumb).toHaveAttribute('data-state', 'dragging');
-    expect(Number(await hueThumb.getAttribute('aria-valuenow'))).toBeCloseTo(90, -1);
+    await expect
+      .poll(async () => Number(await hueThumb.getAttribute('aria-valuenow')))
+      .toBeCloseTo(90, -1);
 
     await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2);
-    expect(Number(await hueThumb.getAttribute('aria-valuenow'))).toBeCloseTo(270, -1);
+    await expect
+      .poll(async () => Number(await hueThumb.getAttribute('aria-valuenow')))
+      .toBeCloseTo(270, -1);
 
     await page.mouse.up();
     await expect(hueThumb).toHaveAttribute('data-state', 'idle');
@@ -414,5 +418,293 @@ test.describe('ColorPicker', () => {
     await expect(readOnlyHue).toBeFocused();
     await pressTab(page);
     await expect(after).toBeFocused();
+  });
+
+  test('flushes rapid pointermove + pointerup on Area and ChannelSlider and leaks zero listeners', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const tracked = new Set(['pointermove', 'pointerup', 'pointercancel', 'resize', 'scroll']);
+      const counts: Record<string, number> = {
+        pointermove: 0,
+        pointerup: 0,
+        pointercancel: 0,
+        resize: 0,
+        scroll: 0,
+      };
+      const origAdd = window.addEventListener.bind(window) as (
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | AddEventListenerOptions,
+      ) => void;
+      const origRemove = window.removeEventListener.bind(window) as (
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | EventListenerOptions,
+      ) => void;
+      let lastPointerId = 0;
+      origAdd(
+        'pointerdown',
+        (event) => {
+          const pe = event as PointerEvent;
+          if (typeof pe.pointerId === 'number') {
+            lastPointerId = pe.pointerId;
+          }
+        },
+        true,
+      );
+      const isTrackedDragListener = (
+        type: string,
+        options?: boolean | AddEventListenerOptions | EventListenerOptions,
+      ) => {
+        const isCapture =
+          options === true ||
+          (typeof options === 'object' && options !== null && Boolean(options.capture));
+        if (type === 'scroll') return isCapture;
+        return tracked.has(type) && !isCapture;
+      };
+      window.addEventListener = ((
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | AddEventListenerOptions,
+      ) => {
+        if (isTrackedDragListener(type, options)) counts[type] = (counts[type] ?? 0) + 1;
+        origAdd(type, listener, options);
+      }) as typeof window.addEventListener;
+      window.removeEventListener = ((
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | EventListenerOptions,
+      ) => {
+        if (isTrackedDragListener(type, options) && (counts[type] ?? 0) > 0) counts[type] -= 1;
+        origRemove(type, listener, options);
+      }) as typeof window.removeEventListener;
+      (
+        window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+      ).__getDragListenerCounts = () => ({ ...counts });
+      (window as unknown as { __getLastPointerId: () => number }).__getLastPointerId = () =>
+        lastPointerId;
+    });
+
+    await gotoStory(page, 'components-colorpicker--controlled');
+
+    const trigger = page.getByRole('button', { name: 'Open color picker' });
+    const area = page.locator('[data-leve-color-picker-area]');
+    const areaThumb = page.locator('[data-leve-color-picker-area-thumb]');
+    const hueTrack = page.locator(
+      '[data-leve-color-picker-channel-slider-track][data-channel="hue"]',
+    );
+    const hueThumb = page.locator(
+      '[data-leve-color-picker-channel-slider-thumb][data-channel="hue"]',
+    );
+    const status = page.locator('.color-picker-controlled-status');
+
+    await expect(trigger).toBeVisible({ timeout: 15_000 });
+    const preOpenBaseline = await page.evaluate(() =>
+      (
+        window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+      ).__getDragListenerCounts(),
+    );
+    await trigger.click();
+    await expect(area).toBeVisible();
+
+    // Capture baseline after popover opens (Floating UI autoUpdate holds resize/scroll listeners)
+    const areaBaseline = await page.evaluate(() =>
+      (
+        window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+      ).__getDragListenerCounts(),
+    );
+
+    const areaBox = await area.boundingBox();
+    if (!areaBox) throw new Error('Expected bounding box for ColorPicker.Area');
+
+    // Instrument area.getBoundingClientRect after boundingBox() to verify cached drag geometry
+    await area.evaluate((el) => {
+      let rectCalls = 0;
+      const orig = el.getBoundingClientRect.bind(el);
+      el.getBoundingClientRect = () => {
+        rectCalls++;
+        return orig();
+      };
+      (window as unknown as { __getAreaRectCalls: () => number }).__getAreaRectCalls = () =>
+        rectCalls;
+    });
+
+    const areaStartX = Math.round(areaBox.x + areaBox.width * 0.2);
+    const areaStartY = Math.round(areaBox.y + areaBox.height * 0.5);
+    const areaBurstX = Math.round(areaBox.x + areaBox.width * 0.6);
+    const areaBurstY = Math.round(areaBox.y + areaBox.height * 0.3);
+    const areaAfterScrollX = Math.round(areaBox.x + areaBox.width * 0.7);
+    const expectedBurstSat = Math.round(((areaBurstX - areaBox.x) / areaBox.width) * 100);
+    const expectedScrollSat = Math.round(((areaAfterScrollX - areaBox.x) / areaBox.width) * 100);
+
+    // Start drag on Area, verify initial geometry cache and listener registration
+    await page.mouse.move(areaStartX, areaStartY);
+    await page.mouse.down();
+    await expect(area).toHaveAttribute('data-state', 'dragging');
+
+    const areaCallsAfterStart = await page.evaluate(() =>
+      (window as unknown as { __getAreaRectCalls: () => number }).__getAreaRectCalls(),
+    );
+    expect(areaCallsAfterStart).toBe(1);
+
+    const countsDuringArea = await page.evaluate(() =>
+      (
+        window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+      ).__getDragListenerCounts(),
+    );
+    expect(countsDuringArea).toEqual({
+      pointermove: areaBaseline.pointermove + 1,
+      pointerup: areaBaseline.pointerup + 1,
+      pointercancel: areaBaseline.pointercancel + 1,
+      resize: areaBaseline.resize + 1,
+      scroll: areaBaseline.scroll + 1,
+    });
+
+    // Rapid pointermove burst must not trigger extra getBoundingClientRect calls
+    await page.mouse.move(
+      Math.round(areaBox.x + areaBox.width * 0.4),
+      Math.round(areaBox.y + areaBox.height * 0.4),
+    );
+    await page.mouse.move(areaBurstX, areaBurstY);
+    await expect(areaThumb).toHaveAttribute('aria-valuenow', String(expectedBurstSat));
+    const areaCallsAfterBurst = await page.evaluate(() =>
+      (window as unknown as { __getAreaRectCalls: () => number }).__getAreaRectCalls(),
+    );
+    expect(areaCallsAfterBurst).toBe(1);
+
+    // Dispatching scroll invalidates cached Area rect so the next move refreshes it once
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event('scroll'));
+    });
+    await page.mouse.move(areaAfterScrollX, areaBurstY);
+    await expect(areaThumb).toHaveAttribute('aria-valuenow', String(expectedScrollSat));
+    const areaCallsAfterScroll = await page.evaluate(() =>
+      (window as unknown as { __getAreaRectCalls: () => number }).__getAreaRectCalls(),
+    );
+    expect(areaCallsAfterScroll).toBe(2);
+
+    // Flush final coordinate (80% saturation, 80% brightness) in same frame
+    await page.evaluate(
+      ({ clientX, clientY }) => {
+        const pointerId = (
+          window as unknown as { __getLastPointerId: () => number }
+        ).__getLastPointerId();
+        window.dispatchEvent(
+          new PointerEvent('pointermove', { clientX, clientY, pointerId, bubbles: true }),
+        );
+        window.dispatchEvent(
+          new PointerEvent('pointerup', { clientX, clientY, pointerId, bubbles: true }),
+        );
+      },
+      { clientX: areaBox.x + areaBox.width * 0.8, clientY: areaBox.y + areaBox.height * 0.2 },
+    );
+
+    await expect(area).toHaveAttribute('data-state', 'idle');
+    await expect(areaThumb).toHaveAttribute('aria-valuenow', '80');
+    await expect(async () => {
+      const statusText = (await status.textContent()) ?? '';
+      const match = statusText.match(/Value: ([^|]+) \| Format: [^|]+ \| Committed: (.+)/);
+      expect(match?.[1]?.trim()).toBeTruthy();
+      expect(match?.[1]?.trim()).toBe(match?.[2]?.trim());
+    }).toPass();
+
+    const countsAfterArea = await page.evaluate(() =>
+      (
+        window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+      ).__getDragListenerCounts(),
+    );
+    expect(countsAfterArea).toEqual(areaBaseline);
+
+    await page.mouse.up();
+
+    // Same-frame pointermove + pointerup and geometry cache verification on 1D ChannelSlider
+    const hueBox = await hueTrack.boundingBox();
+    if (!hueBox) throw new Error('Expected bounding box for Hue track');
+
+    await hueTrack.evaluate((el) => {
+      let rectCalls = 0;
+      const orig = el.getBoundingClientRect.bind(el);
+      el.getBoundingClientRect = () => {
+        rectCalls++;
+        return orig();
+      };
+      (window as unknown as { __getHueRectCalls: () => number }).__getHueRectCalls = () =>
+        rectCalls;
+    });
+
+    const hueY = Math.round(hueBox.y + hueBox.height / 2);
+    await page.mouse.move(Math.round(hueBox.x + hueBox.width * 0.25), hueY);
+    await page.mouse.down();
+    await expect(hueThumb).toHaveAttribute('data-state', 'dragging');
+
+    const hueCallsAfterStart = await page.evaluate(() =>
+      (window as unknown as { __getHueRectCalls: () => number }).__getHueRectCalls(),
+    );
+    expect(hueCallsAfterStart).toBe(1);
+
+    const hueBurstX = Math.round(hueBox.x + hueBox.width * 0.4);
+    const expectedBurstHue = Math.round(((hueBurstX - hueBox.x) / hueBox.width) * 360);
+    await page.mouse.move(Math.round(hueBox.x + hueBox.width * 0.35), hueY);
+    await page.mouse.move(hueBurstX, hueY);
+    await expect
+      .poll(async () => Number(await hueThumb.getAttribute('aria-valuenow')))
+      .toBeCloseTo(expectedBurstHue, -1);
+    const hueCallsAfterBurst = await page.evaluate(() =>
+      (window as unknown as { __getHueRectCalls: () => number }).__getHueRectCalls(),
+    );
+    expect(hueCallsAfterBurst).toBe(1);
+
+    await page.evaluate(
+      ({ clientX, clientY }) => {
+        const pointerId = (
+          window as unknown as { __getLastPointerId: () => number }
+        ).__getLastPointerId();
+        window.dispatchEvent(
+          new PointerEvent('pointermove', { clientX, clientY, pointerId, bubbles: true }),
+        );
+        window.dispatchEvent(
+          new PointerEvent('pointerup', { clientX, clientY, pointerId, bubbles: true }),
+        );
+      },
+      { clientX: hueBox.x + hueBox.width * 0.5, clientY: hueBox.y + hueBox.height / 2 },
+    );
+
+    await expect(hueThumb).toHaveAttribute('data-state', 'idle');
+    await expect
+      .poll(async () => Number(await hueThumb.getAttribute('aria-valuenow')))
+      .toBeCloseTo(180, -1);
+
+    const countsAfterHue = await page.evaluate(() =>
+      (
+        window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+      ).__getDragListenerCounts(),
+    );
+    expect(countsAfterHue).toEqual(areaBaseline);
+
+    await page.mouse.up();
+
+    // Closing the popover with Escape mid-drag cancels drag and cleans up all listeners
+    await page.mouse.move(
+      Math.round(areaBox.x + areaBox.width * 0.3),
+      Math.round(areaBox.y + areaBox.height * 0.6),
+    );
+    await page.mouse.down();
+    await expect(area).toHaveAttribute('data-state', 'dragging');
+
+    await page.keyboard.press('Escape');
+    await expect(area).toBeHidden();
+    await expect(area).toHaveAttribute('data-state', 'idle');
+
+    await expect(async () => {
+      const countsAfterEscape = await page.evaluate(() =>
+        (
+          window as unknown as { __getDragListenerCounts: () => Record<string, number> }
+        ).__getDragListenerCounts(),
+      );
+      expect(countsAfterEscape).toEqual(preOpenBaseline);
+    }).toPass();
+
+    await page.mouse.up();
   });
 });

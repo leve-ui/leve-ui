@@ -1,10 +1,10 @@
 import { $, component$, type PropsOf, Slot, useContext } from '@builder.io/qwik';
-import { dataAttr } from '@leve-ui/utils';
+import { dataAttr, readPointerDragGeometry } from '@leve-ui/utils';
 import { sliderContextId } from './slider-context';
 import {
   clampThumbValue,
   findNearestThumbIndex,
-  getValueFromPointer,
+  getValueFromGeometry,
   startSliderDrag,
 } from './slider-utils';
 
@@ -36,10 +36,11 @@ export const SliderTrack = component$<SliderTrackProps>((props) => {
     const orientation = context.orientation.value;
     const currentValues = context.values.value;
 
-    const rawValue = getValueFromPointer(
+    const geometry = readPointerDragGeometry(element);
+    const rawValue = getValueFromGeometry(
       event.clientX,
       event.clientY,
-      element,
+      geometry,
       orientation,
       min,
       max,
@@ -55,10 +56,11 @@ export const SliderTrack = component$<SliderTrackProps>((props) => {
       minSteps,
     );
 
+    let initialUpdate: Promise<void> | null = null;
     if (nextValue !== currentValues[thumbIndex]) {
       const nextValues = [...currentValues];
       nextValues[thumbIndex] = nextValue;
-      await context.setValues$(nextValues);
+      initialUpdate = Promise.resolve(context.setValues$(nextValues));
     }
 
     const thumbEl = context.rootRef.value?.querySelector<HTMLElement>(
@@ -66,8 +68,14 @@ export const SliderTrack = component$<SliderTrackProps>((props) => {
     );
     thumbEl?.focus();
 
+    const ownerEl =
+      context.rootRef.value ?? element.closest<HTMLElement>('[data-leve-slider]') ?? element;
+
     startSliderDrag({
+      ownerEl,
       trackEl: element,
+      initialGeometry: geometry,
+      pointerId: typeof event.pointerId === 'number' ? event.pointerId : undefined,
       thumbIndex,
       orientation,
       min,
@@ -76,9 +84,16 @@ export const SliderTrack = component$<SliderTrackProps>((props) => {
       minStepsBetweenThumbs: minSteps,
       valuesSignal: context.values,
       activeThumbSignal: context.activeThumb,
+      activeDragOwnerSignal: context.activeDragOwner,
+      initialThumbValue: nextValue,
+      initialUpdate,
       onUpdate$: context.setValues$,
       onCommit$: context.commit$,
     });
+
+    if (initialUpdate) {
+      await initialUpdate;
+    }
   });
 
   return (

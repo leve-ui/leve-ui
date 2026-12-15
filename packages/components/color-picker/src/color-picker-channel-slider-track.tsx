@@ -1,6 +1,6 @@
 import { $, component$, type PropsOf, Slot, useContext } from '@builder.io/qwik';
-import { dataAttr, withCssVars } from '@leve-ui/utils';
-import { getPointerPercent1D, startChannelDrag } from './color-drag';
+import { dataAttr, readPointerDragGeometry, withCssVars } from '@leve-ui/utils';
+import { getPointerPercent1DFromGeometry, startChannelDrag } from './color-drag';
 import { colorPickerChannelSliderContextId, colorPickerContextId } from './color-picker-context';
 import { getChannelBackground, getChannelRange, snapChannelValue } from './color-utils';
 
@@ -42,19 +42,33 @@ export const ColorPickerChannelSliderTrack = component$<ColorPickerChannelSlider
       const curOrientation = slider.orientation.value;
       const curSpace = slider.colorSpace.value;
       const range = getChannelRange(curChannel);
-      const percent = getPointerPercent1D(event.clientX, event.clientY, element, curOrientation);
+      const geometry = readPointerDragGeometry(element);
+      const percent = getPointerPercent1DFromGeometry(
+        event.clientX,
+        event.clientY,
+        geometry,
+        curOrientation,
+      );
       const raw = range.min + percent * (range.max - range.min);
       const nextVal = snapChannelValue(raw, range.min, range.max, slider.step.value);
 
-      await context.setChannel$(curChannel, nextVal, curSpace);
+      const initialUpdate = Promise.resolve(context.setChannel$(curChannel, nextVal, curSpace));
 
       const thumbEl = element
         .closest('[data-leve-color-picker-channel-slider]')
         ?.querySelector<HTMLElement>('[data-leve-color-picker-channel-slider-thumb]');
       thumbEl?.focus();
 
+      const ownerEl =
+        context.rootRef.value ??
+        element.closest<HTMLElement>('[data-leve-color-picker]') ??
+        element;
+
       startChannelDrag({
+        ownerEl,
         trackEl: element,
+        initialGeometry: geometry,
+        pointerId: typeof event.pointerId === 'number' ? event.pointerId : undefined,
         controlId: slider.sliderId,
         channel: curChannel,
         colorSpace: curSpace,
@@ -62,9 +76,13 @@ export const ColorPickerChannelSliderTrack = component$<ColorPickerChannelSlider
         step: slider.step.value,
         initialValue: nextVal,
         activeControlSignal: context.activeControl,
+        activeDragOwnerSignal: context.activeDragOwner,
+        initialUpdate,
         onUpdate$: context.setChannel$,
         onCommit$: context.commit$,
       });
+
+      await initialUpdate;
     });
 
     return (

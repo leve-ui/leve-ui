@@ -3,6 +3,8 @@
  * for the NumberInput component.
  */
 
+import { getDecimalPlaces } from '@leve-ui/utils';
+
 interface LocaleNumberParts {
   group: string;
   decimal: string;
@@ -167,19 +169,6 @@ export function parseNumber(
   }
 
   return Object.is(parsed, -0) ? 0 : parsed;
-}
-
-/**
- * Returns the number of decimal places in a finite number, accounting for scientific notation.
- */
-export function getDecimalPlaces(value: number): number {
-  if (!Number.isFinite(value)) return 0;
-  const str = String(value).toLowerCase();
-  const [coeff, expStr] = str.split('e');
-  const dotIndex = coeff.indexOf('.');
-  const fracDigits = dotIndex === -1 ? 0 : coeff.length - dotIndex - 1;
-  const exp = expStr ? Number.parseInt(expStr, 10) : 0;
-  return Math.max(0, fracDigits - exp);
 }
 
 /**

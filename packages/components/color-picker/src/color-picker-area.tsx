@@ -9,8 +9,8 @@ import {
   useId,
   useSignal,
 } from '@builder.io/qwik';
-import { dataAttr, valueToPercent, withCssVars } from '@leve-ui/utils';
-import { getPointerPercent2D, startAreaDrag } from './color-drag';
+import { dataAttr, readPointerDragGeometry, valueToPercent, withCssVars } from '@leve-ui/utils';
+import { getPointerPercent2DFromGeometry, startAreaDrag } from './color-drag';
 import { colorPickerAreaContextId, colorPickerContextId } from './color-picker-context';
 import {
   type ColorChannel,
@@ -110,7 +110,8 @@ export const ColorPickerArea = component$<ColorPickerAreaProps>(
       const curSpace = colorSpace.value;
       const curXRange = getChannelRange(curX);
       const curYRange = getChannelRange(curY);
-      const { x, y } = getPointerPercent2D(event.clientX, event.clientY, element);
+      const geometry = readPointerDragGeometry(element);
+      const { x, y } = getPointerPercent2DFromGeometry(event.clientX, event.clientY, geometry);
 
       const nextX = snapChannelValue(
         curXRange.min + x * (curXRange.max - curXRange.min),
@@ -125,13 +126,23 @@ export const ColorPickerArea = component$<ColorPickerAreaProps>(
         yStep.value,
       );
 
-      await context.setAreaChannels$(curX, nextX, curY, nextY, curSpace);
+      const initialUpdate = Promise.resolve(
+        context.setAreaChannels$(curX, nextX, curY, nextY, curSpace),
+      );
 
       const thumbEl = element.querySelector<HTMLElement>('[data-leve-color-picker-area-thumb]');
       thumbEl?.focus();
 
+      const ownerEl =
+        context.rootRef.value ??
+        element.closest<HTMLElement>('[data-leve-color-picker]') ??
+        element;
+
       startAreaDrag({
+        ownerEl,
         areaEl: element,
+        initialGeometry: geometry,
+        pointerId: typeof event.pointerId === 'number' ? event.pointerId : undefined,
         controlId: areaId,
         xChannel: curX,
         yChannel: curY,
@@ -141,9 +152,13 @@ export const ColorPickerArea = component$<ColorPickerAreaProps>(
         initialX: nextX,
         initialY: nextY,
         activeControlSignal: context.activeControl,
+        activeDragOwnerSignal: context.activeDragOwner,
+        initialUpdate,
         onUpdate$: context.setAreaChannels$,
         onCommit$: context.commit$,
       });
+
+      await initialUpdate;
     });
 
     const isDragging = context.activeControl.value === areaId;
