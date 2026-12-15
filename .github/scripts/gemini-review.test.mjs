@@ -16,6 +16,8 @@ import {
   MAX_COMMENTS_CHARS,
   MAX_FILE_CHARS,
   MAX_FILES_TO_FETCH,
+  MAX_TOTAL_FILES_CHARS,
+  parseDiffFilePath,
   readTrustedRepoFile,
   wrapUntrusted,
 } from './gemini-review.mjs';
@@ -169,6 +171,19 @@ describe('filterDiff', () => {
     const result = filterDiff(rawDiff);
     assert.deepEqual([...result.symlinkFiles], ['link.ts']);
   });
+
+  it('decodes git-quoted non-ASCII paths and classifies symlink additions', () => {
+    const quotedSection = [
+      'diff --git "a/\\346\\227\\245\\346\\234\\254\\350\\252\\236.ts" "b/\\346\\227\\245\\346\\234\\254\\350\\252\\236.ts"',
+      'new file mode 120000',
+      'index 0000000..1234567',
+    ].join('\n');
+
+    assert.equal(parseDiffFilePath(quotedSection), '日本語.ts');
+    const result = filterDiff(quotedSection);
+    assert.deepEqual([...result.addedFiles], ['日本語.ts']);
+    assert.deepEqual([...result.symlinkFiles], ['日本語.ts']);
+  });
 });
 
 describe('isSafeRepoPath', () => {
@@ -307,6 +322,38 @@ describe('fetchChangedFilesContent', () => {
       },
     );
     assert.equal(count, MAX_FILES_TO_FETCH);
+  });
+
+  it('stops fetching once MAX_TOTAL_FILES_CHARS budget is reached', () => {
+    const files = Array.from({ length: 10 }, (_, i) => ({
+      path: `packages/core/src/big-${i}.ts`,
+      changeType: 'MODIFIED',
+    }));
+    const chunkSize = MAX_FILE_CHARS;
+    const minFilesToFillBudget = Math.ceil(MAX_TOTAL_FILES_CHARS / chunkSize);
+    let count = 0;
+
+    fetchChangedFilesContent(
+      {
+        repo: 'leve-ui/leve-ui',
+        headSha: 'c'.repeat(40),
+        files,
+        addedFiles: new Set(),
+        deletedFiles: new Set(),
+        symlinkFiles: new Set(),
+      },
+      () => {
+        count += 1;
+        return {
+          type: 'file',
+          size: chunkSize,
+          encoding: 'base64',
+          content: Buffer.from('a'.repeat(chunkSize)).toString('base64'),
+        };
+      },
+    );
+
+    assert.equal(count, minFilesToFillBudget);
   });
 });
 

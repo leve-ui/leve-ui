@@ -69,7 +69,8 @@ jobs:
           fi
 
           if [ "$EVENT_NAME" = "issue_comment" ]; then
-            if ! printf '%s\n' "$COMMENT_BODY" | grep -qE '^[[:space:]]*/review[[:space:]]*$'; then
+            # Matches jobs.review.if standalone line rule while enforcing exact lowercase '/review'.
+            if ! printf '%s\n' "$COMMENT_BODY" | tr -d '\r' | grep -qxF '/review'; then
               echo "run_review=false" >> "$GITHUB_OUTPUT"
               echo "Skipping review: comment does not contain a standalone /review command."
               exit 0

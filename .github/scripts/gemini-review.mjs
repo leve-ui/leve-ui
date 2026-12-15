@@ -55,6 +55,50 @@ function runGh(args) {
   });
 }
 
+const GIT_ESCAPES = {
+  a: 0x07,
+  b: 0x08,
+  t: 0x09,
+  n: 0x0a,
+  v: 0x0b,
+  f: 0x0c,
+  r: 0x0d,
+  '"': 0x22,
+  '\\': 0x5c,
+};
+
+function unescapeGitPath(raw) {
+  const bytes = [];
+  for (let i = 0; i < raw.length; i++) {
+    if (raw[i] === '\\' && i + 1 < raw.length) {
+      const next = raw[i + 1];
+      if (/^[0-7]{3}/.test(raw.slice(i + 1, i + 4))) {
+        bytes.push(Number.parseInt(raw.slice(i + 1, i + 4), 8));
+        i += 3;
+        continue;
+      }
+      if (Object.hasOwn(GIT_ESCAPES, next)) {
+        bytes.push(GIT_ESCAPES[next]);
+        i += 1;
+        continue;
+      }
+      i += 1;
+      bytes.push(...Buffer.from(next, 'utf8'));
+      continue;
+    }
+    bytes.push(...Buffer.from(raw[i], 'utf8'));
+  }
+  return Buffer.from(bytes).toString('utf8');
+}
+
+export function parseDiffFilePath(section) {
+  const match = section.match(
+    /^diff --git (?:"a\/(?:[^"\\]|\\.)+"|a\/[^\r\n]+?) (?:"b\/((?:[^"\\]|\\.)+)"|b\/([^\r\n]+?))\r?$/m,
+  );
+  if (!match) return '';
+  return match[1] !== undefined ? unescapeGitPath(match[1]) : (match[2] ?? '');
+}
+
 export function readTrustedRepoFile(relPath, rootDir = process.cwd()) {
   if (!isSafeRepoPath(relPath)) return '';
   const resolvedRoot = realpathSync(rootDir);
@@ -81,8 +125,7 @@ export function filterDiff(rawDiff) {
 
   for (const section of sections) {
     if (!section.trim()) continue;
-    const match = section.match(/^diff --git a\/(.+?) b\/(.+?)$/m);
-    const filePath = match ? match[2] : '';
+    const filePath = parseDiffFilePath(section);
     if (filePath && isIgnored(filePath)) continue;
     if (filePath) {
       if (/^new file mode /m.test(section)) {
@@ -201,7 +244,7 @@ export function fetchChangedFilesContent(
   let fetchedCount = 0;
 
   for (const filePath of sortedPaths) {
-    if (fetchedCount >= MAX_FILES_TO_FETCH) break;
+    if (fetchedCount >= MAX_FILES_TO_FETCH || totalChars >= MAX_TOTAL_FILES_CHARS) break;
     if (!isSafeRepoPath(filePath)) continue;
     if (isIgnored(filePath) || skipPaths.has(filePath) || !FULL_CONTENT_EXT.test(filePath)) {
       continue;
@@ -211,7 +254,9 @@ export function fetchChangedFilesContent(
     let entry;
     try {
       entry = fetchFile({ repo, filePath, headSha });
-    } catch {
+    } catch (error) {
+      const detail = error instanceof Error ? error.message.split('\n')[0] : String(error);
+      console.warn(`Warning: failed to fetch "${filePath}" at ${headSha}: ${detail}`);
       continue;
     }
 
@@ -255,7 +300,7 @@ function readReferencedAdrs(text) {
     if (chunks.length >= MAX_ADR_FILES) break;
     const fileName = adrEntries.find((name) => name.startsWith(`${id}-`));
     if (!fileName) continue;
-    const filePath = join('adr', fileName);
+    const filePath = `adr/${fileName}`;
     const content = readTrustedRepoFile(filePath).trim();
     if (!content) continue;
     if (totalChars + content.length > MAX_ADR_CHARS) break;
@@ -395,6 +440,14 @@ async function main() {
 
   if (!apiKey || !repo || !prNumber) {
     console.error('Missing required env vars: GEMINI_API_KEY, REPO, PR_NUMBER');
+    process.exit(1);
+  }
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
+    console.error(`Invalid REPO: "${repo}"`);
+    process.exit(1);
+  }
+  if (!/^[1-9]\d*$/.test(prNumber)) {
+    console.error(`Invalid PR_NUMBER: "${prNumber}"`);
     process.exit(1);
   }
 

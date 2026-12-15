@@ -122,6 +122,8 @@ jobs:
           restore-keys: |
             turbo-${{ runner.os }}-${{ github.job }}-
       - run: pnpm test
+      - name: Run CI script unit tests
+        run: node --test .github/scripts/*.test.mjs
       # Restored caches keep growing; drop entries not rewritten for a week.
       - name: Prune old Turborepo cache entries
         run: find .turbo/cache -type f -mtime +7 -delete 2>/dev/null || true

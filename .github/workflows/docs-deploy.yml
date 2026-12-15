@@ -19,6 +19,12 @@ on:
       - ".github/workflows/cloudflare-pages-deploy.yml"
   # Called by release.yml after packages are published to update production docs (adr/0039).
   workflow_call:
+    inputs:
+      deploy_branch:
+        description: "Target Cloudflare Pages branch name (defaults to 'main' for production releases)"
+        required: false
+        type: string
+        default: "main"
     secrets:
       CLOUDFLARE_API_TOKEN:
         required: true
@@ -52,8 +58,10 @@ jobs:
       project_name: leve-ui-docs
       comment_marker: "<!-- docs-preview -->"
       concurrency_prefix: docs-deploy
-      # workflow_call from release.yml updates production (main) even when triggered from a release/* hotfix branch (adr/0044).
-      deploy_branch: ${{ github.event_name == 'workflow_call' && 'main' || github.head_ref || github.ref_name }}
+      # release.yml invokes this via workflow_call from a push event (main or release/*);
+      # GitHub preserves github.event_name == 'push', so use inputs.deploy_branch (default 'main')
+      # whenever this workflow is not triggered directly by pull_request or workflow_dispatch (adr/0044).
+      deploy_branch: ${{ (github.event_name != 'pull_request' && github.event_name != 'workflow_dispatch') && (inputs.deploy_branch || 'main') || github.head_ref || github.ref_name }}
       deploy_sha: ${{ github.event.pull_request.head.sha || github.sha }}
       pr_number: ${{ github.event_name == 'pull_request' && format('{0}', github.event.pull_request.number) || (github.event_name == 'workflow_dispatch' && inputs.pr_number) || '' }}
       is_preview: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.pr_number != '') }}

@@ -66,7 +66,7 @@ jobs:
     name: Build ${{ inputs.site_name }}
     runs-on: ubuntu-latest
     concurrency:
-      group: ${{ inputs.concurrency_prefix }}-build-${{ inputs.pr_number || github.ref }}
+      group: ${{ inputs.concurrency_prefix }}-build-${{ inputs.pr_number || inputs.deploy_branch }}
       cancel-in-progress: ${{ inputs.is_preview }}
     permissions: {}
     steps:
@@ -92,7 +92,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     concurrency:
-      group: ${{ inputs.concurrency_prefix }}-${{ inputs.pr_number || github.ref }}
+      group: ${{ inputs.concurrency_prefix }}-${{ inputs.pr_number || inputs.deploy_branch }}
       cancel-in-progress: ${{ inputs.is_preview }}
     permissions:
       contents: read
@@ -115,17 +115,22 @@ jobs:
           fi
 
           case "$DEPLOY_BRANCH" in
-            -*|/*|*/|*..*|*//*)
+            .|-*|/*|*/|*..*|*//*)
               echo "::error::Unsafe DEPLOY_BRANCH format: '$DEPLOY_BRANCH'"
               exit 1
               ;;
           esac
 
           if [ "$IS_PREVIEW" = "true" ] || [ -n "$PR_NUMBER" ]; then
-            if [ "$DEPLOY_BRANCH" = "main" ]; then
+            if [ "${DEPLOY_BRANCH,,}" = "main" ]; then
               echo "::error::Refusing to deploy a PR preview to the production branch 'main'."
               exit 1
             fi
+          fi
+
+          if [ "$IS_PREVIEW" = "true" ] && [ -z "$PR_NUMBER" ]; then
+            echo "::error::PR_NUMBER is required when is_preview is true."
+            exit 1
           fi
 
           if ! [[ "$DEPLOY_SHA" =~ ^[0-9a-fA-F]{40}$ ]]; then
