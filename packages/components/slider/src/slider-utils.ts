@@ -1,35 +1,14 @@
 import type { QRL, Signal } from '@builder.io/qwik';
-import { clamp } from '@leve-ui/utils';
-
-export function getDecimalPlaces(num: number): number {
-  const str = String(num);
-  if (str.includes('e-')) {
-    const [base, exp] = str.split('e-');
-    const baseDecimals = base.includes('.') ? base.split('.')[1].length : 0;
-    return baseDecimals + Number(exp);
-  }
-  const parts = str.split('.');
-  return parts[1] ? parts[1].length : 0;
-}
-
-export function roundToPrecision(value: number, step: number): number {
-  const decimals = getDecimalPlaces(step);
-  if (decimals === 0) return Math.round(value);
-  const factor = 10 ** decimals;
-  return Math.round(value * factor) / factor;
-}
-
-export function snapToStep(raw: number, min: number, max: number, step: number): number {
-  const safeStep = step > 0 ? step : 1;
-  const clamped = clamp(raw, min, max);
-  const steps = Math.round((clamped - min) / safeStep);
-  const snapped = roundToPrecision(min + steps * safeStep, safeStep);
-  if (snapped > max) {
-    const maxSteps = Math.floor((max - min) / safeStep);
-    return roundToPrecision(min + maxSteps * safeStep, safeStep);
-  }
-  return Math.max(min, snapped);
-}
+import {
+  clamp,
+  getDecimalPlaces,
+  type PointerDragGeometry,
+  readPointerDragGeometry,
+  roundToDecimals,
+  snapToStep,
+  startPointerDrag,
+  stopPointerDrag,
+} from '@leve-ui/utils';
 
 export function getThumbBounds(
   values: number[],
@@ -39,11 +18,18 @@ export function getThumbBounds(
   step: number,
   minStepsBetweenThumbs: number,
 ): { min: number; max: number } {
-  const minGap = Math.max(0, minStepsBetweenThumbs) * (step > 0 ? step : 1);
+  const safeStep = step > 0 && Number.isFinite(step) ? step : 1;
+  const minGap = Math.max(0, minStepsBetweenThumbs) * safeStep;
   const prev = index > 0 ? values[index - 1] : undefined;
   const next = index < values.length - 1 ? values[index + 1] : undefined;
-  const lower = prev !== undefined ? Math.max(min, roundToPrecision(prev + minGap, step)) : min;
-  const upper = next !== undefined ? Math.min(max, roundToPrecision(next - minGap, step)) : max;
+  const decimals = Math.max(
+    getDecimalPlaces(safeStep),
+    getDecimalPlaces(min),
+    prev !== undefined ? getDecimalPlaces(prev) : 0,
+    next !== undefined ? getDecimalPlaces(next) : 0,
+  );
+  const lower = prev !== undefined ? Math.max(min, roundToDecimals(prev + minGap, decimals)) : min;
+  const upper = next !== undefined ? Math.min(max, roundToDecimals(next - minGap, decimals)) : max;
   return { min: lower, max: Math.max(lower, upper) };
 }
 
@@ -61,11 +47,30 @@ export function clampThumbValue(
   return clamp(snapped, bounds.min, bounds.max);
 }
 
-export function getDirection(el: HTMLElement): 'ltr' | 'rtl' {
-  if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
-    return window.getComputedStyle(el).direction === 'rtl' ? 'rtl' : 'ltr';
+/** Converts pointer coordinates and cached track geometry into a raw `[min, max]` slider value. */
+export function getValueFromGeometry(
+  clientX: number,
+  clientY: number,
+  geometry: PointerDragGeometry,
+  orientation: 'horizontal' | 'vertical',
+  min: number,
+  max: number,
+): number {
+  const { rect, direction } = geometry;
+  let percent = 0;
+  if (orientation === 'vertical') {
+    percent = rect.height > 0 ? (rect.bottom - clientY) / rect.height : 0;
+  } else {
+    const isRtl = direction === 'rtl';
+    percent =
+      rect.width > 0
+        ? isRtl
+          ? (rect.right - clientX) / rect.width
+          : (clientX - rect.left) / rect.width
+        : 0;
   }
-  return el.closest('[dir]')?.getAttribute('dir') === 'rtl' ? 'rtl' : 'ltr';
+  const clampedPercent = clamp(percent, 0, 1);
+  return min + clampedPercent * (max - min);
 }
 
 export function getValueFromPointer(
@@ -76,21 +81,14 @@ export function getValueFromPointer(
   min: number,
   max: number,
 ): number {
-  const rect = trackEl.getBoundingClientRect();
-  let percent = 0;
-  if (orientation === 'vertical') {
-    percent = rect.height > 0 ? (rect.bottom - clientY) / rect.height : 0;
-  } else {
-    const isRtl = getDirection(trackEl) === 'rtl';
-    percent =
-      rect.width > 0
-        ? isRtl
-          ? (rect.right - clientX) / rect.width
-          : (clientX - rect.left) / rect.width
-        : 0;
-  }
-  const clampedPercent = clamp(percent, 0, 1);
-  return min + clampedPercent * (max - min);
+  return getValueFromGeometry(
+    clientX,
+    clientY,
+    readPointerDragGeometry(trackEl),
+    orientation,
+    min,
+    max,
+  );
 }
 
 export function findNearestThumbIndex(values: number[], targetValue: number): number {
@@ -111,17 +109,11 @@ export function findNearestThumbIndex(values: number[], targetValue: number): nu
   return nearestIndex;
 }
 
-let activeDragCleanup: (() => void) | null = null;
-
-export function cleanupActiveSliderDrag(): void {
-  if (activeDragCleanup) {
-    activeDragCleanup();
-    activeDragCleanup = null;
-  }
-}
-
 export interface StartSliderDragOptions {
+  ownerEl: HTMLElement;
   trackEl: HTMLElement;
+  initialGeometry?: PointerDragGeometry;
+  pointerId?: number;
   thumbIndex: number;
   orientation: 'horizontal' | 'vertical';
   min: number;
@@ -130,15 +122,19 @@ export interface StartSliderDragOptions {
   minStepsBetweenThumbs: number;
   valuesSignal: Signal<number[]>;
   activeThumbSignal: Signal<number | null>;
+  activeDragOwnerSignal?: Signal<HTMLElement | undefined>;
+  initialThumbValue?: number;
+  initialUpdate?: Promise<void> | null;
   onUpdate$: QRL<(nextValues: number[]) => void>;
   onCommit$: QRL<(finalValues: number[]) => void>;
 }
 
-export function startSliderDrag(options: StartSliderDragOptions): void {
-  cleanupActiveSliderDrag();
-
+export function startSliderDrag(options: StartSliderDragOptions): () => void {
   const {
+    ownerEl,
     trackEl,
+    initialGeometry,
+    pointerId,
     thumbIndex,
     orientation,
     min,
@@ -147,48 +143,96 @@ export function startSliderDrag(options: StartSliderDragOptions): void {
     minStepsBetweenThumbs,
     valuesSignal,
     activeThumbSignal,
+    activeDragOwnerSignal,
+    initialThumbValue,
+    initialUpdate,
     onUpdate$,
     onCommit$,
   } = options;
 
-  activeThumbSignal.value = thumbIndex;
-
-  function handlePointerMove(event: PointerEvent) {
-    const raw = getValueFromPointer(event.clientX, event.clientY, trackEl, orientation, min, max);
-    const current = valuesSignal.value;
-    const nextVal = clampThumbValue(
-      raw,
-      current,
-      thumbIndex,
-      min,
-      max,
-      step,
-      minStepsBetweenThumbs,
-    );
-    if (nextVal !== current[thumbIndex]) {
-      const nextValues = [...current];
-      nextValues[thumbIndex] = nextVal;
-      void onUpdate$(nextValues);
-    }
+  if (activeDragOwnerSignal?.value && activeDragOwnerSignal.value !== ownerEl) {
+    stopPointerDrag(activeDragOwnerSignal.value);
   }
 
-  function finishDrag() {
-    cleanup();
-    activeThumbSignal.value = null;
-    void onCommit$(valuesSignal.value);
-  }
+  let lastThumbValue = initialThumbValue ?? valuesSignal.value[thumbIndex];
+  let pendingUpdate: Promise<void> | null = initialUpdate
+    ? Promise.resolve(initialUpdate).then(
+        () => undefined,
+        () => undefined,
+      )
+    : null;
 
-  function cleanup() {
-    window.removeEventListener('pointermove', handlePointerMove);
-    window.removeEventListener('pointerup', finishDrag);
-    window.removeEventListener('pointercancel', finishDrag);
-    if (activeDragCleanup === cleanup) {
-      activeDragCleanup = null;
-    }
-  }
+  const stop = startPointerDrag(ownerEl, {
+    measureEl: trackEl,
+    initialGeometry,
+    pointerId,
+    onStart() {
+      if (activeDragOwnerSignal) {
+        activeDragOwnerSignal.value = ownerEl;
+      }
+      activeThumbSignal.value = thumbIndex;
+    },
+    onMove(point, geometry) {
+      const raw = getValueFromGeometry(
+        point.clientX,
+        point.clientY,
+        geometry,
+        orientation,
+        min,
+        max,
+      );
+      const current = [...valuesSignal.value];
+      if (lastThumbValue !== undefined && thumbIndex < current.length) {
+        current[thumbIndex] = lastThumbValue;
+      }
+      const nextVal = clampThumbValue(
+        raw,
+        current,
+        thumbIndex,
+        min,
+        max,
+        step,
+        minStepsBetweenThumbs,
+      );
+      if (nextVal !== lastThumbValue) {
+        const nextValues = [...valuesSignal.value];
+        nextValues[thumbIndex] = nextVal;
+        lastThumbValue = nextVal;
+        const nextPromise = Promise.resolve(onUpdate$(nextValues)).then(
+          () => undefined,
+          () => undefined,
+        );
+        pendingUpdate = pendingUpdate
+          ? Promise.all([pendingUpdate, nextPromise]).then(() => undefined)
+          : nextPromise;
+      }
+    },
+    onEnd(reason) {
+      activeThumbSignal.value = null;
+      if (activeDragOwnerSignal) {
+        activeDragOwnerSignal.value = undefined;
+      }
+      if (reason !== 'pointerup') return;
+      void (async () => {
+        if (pendingUpdate) {
+          await pendingUpdate;
+        }
+        try {
+          await onCommit$(valuesSignal.value);
+        } catch {
+          // Ignore consumer callback errors to prevent unhandled rejections in window listeners.
+        }
+      })();
+    },
+    onCancel() {
+      if (activeDragOwnerSignal && activeDragOwnerSignal.value === ownerEl) {
+        activeDragOwnerSignal.value = undefined;
+      }
+      if (activeThumbSignal.value !== null) {
+        activeThumbSignal.value = null;
+      }
+    },
+  });
 
-  activeDragCleanup = cleanup;
-  window.addEventListener('pointermove', handlePointerMove);
-  window.addEventListener('pointerup', finishDrag);
-  window.addEventListener('pointercancel', finishDrag);
+  return stop;
 }

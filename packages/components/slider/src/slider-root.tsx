@@ -1,6 +1,7 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   type QRL,
   type Signal,
@@ -10,10 +11,9 @@ import {
   useSignal,
   useTask$,
 } from '@builder.io/qwik';
-import { dataAttr } from '@leve-ui/utils';
+import { dataAttr, stopPointerDrag } from '@leve-ui/utils';
 import { useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils/qwik';
 import { type SliderIds, sliderContextId } from './slider-context';
-import { cleanupActiveSliderDrag } from './slider-utils';
 
 export type SliderRootProps = PropsOf<'div'> & {
   /** Overrides the element IDs of the parts. Inside a Field, the Field's IDs are used instead. */
@@ -105,6 +105,7 @@ export const SliderRoot = component$<SliderRootProps>((props) => {
     readOnly: _readOnly,
     required: _required,
     invalid: _invalid,
+    ref: propRef,
     ...restProps
   } = props;
 
@@ -135,12 +136,39 @@ export const SliderRoot = component$<SliderRootProps>((props) => {
   const invalidSignal = useComputed$(() => control.value.invalid);
 
   const activeThumb = useSignal<number | null>(null);
-  const rootRef = useSignal<HTMLElement>();
+  const isDragging = useComputed$(() => activeThumb.value !== null);
+  const internalRootRef = useSignal<HTMLElement>();
+  const isSignalRef = typeof propRef === 'object' && propRef !== null && 'value' in propRef;
+  const rootRef = isSignalRef ? (propRef as Signal<HTMLElement | undefined>) : internalRootRef;
+  const activeDragOwner = useSignal<HTMLElement>();
   const trackRef = useSignal<HTMLElement>();
 
-  useTask$(({ cleanup }) => {
+  useTask$(({ track, cleanup }) => {
+    const dragging = track(() => isDragging.value);
+    const blocked = track(() => disabledSignal.value || readOnlySignal.value);
+    // Use runtime getPlatform().isServer (not build-time isServer) so SSR skips cleanup
+    // while both browsers and Vitest createDOM() register unmount cleanup.
+    if (getPlatform().isServer || !dragging) return;
+    const ownerEl = activeDragOwner.value ?? rootRef.value;
+    if (blocked) {
+      if (ownerEl) {
+        stopPointerDrag(ownerEl);
+      }
+      activeDragOwner.value = undefined;
+      if (activeThumb.value !== null) {
+        activeThumb.value = null;
+      }
+      return;
+    }
     cleanup(() => {
-      cleanupActiveSliderDrag();
+      const currentOwner = activeDragOwner.value ?? ownerEl ?? rootRef.value;
+      if (currentOwner) {
+        stopPointerDrag(currentOwner);
+      }
+      activeDragOwner.value = undefined;
+      if (activeThumb.value !== null) {
+        activeThumb.value = null;
+      }
     });
   });
 
@@ -167,6 +195,7 @@ export const SliderRoot = component$<SliderRootProps>((props) => {
     required: requiredSignal,
     invalid: invalidSignal,
     activeThumb,
+    activeDragOwner,
     rootRef,
     trackRef,
     setValues$,
@@ -174,15 +203,20 @@ export const SliderRoot = component$<SliderRootProps>((props) => {
     reset$,
   });
 
-  const isDragging = activeThumb.value !== null;
-
   return (
     <div
       {...restProps}
-      ref={rootRef}
+      ref={
+        typeof propRef === 'function'
+          ? (el: HTMLDivElement) => {
+              internalRootRef.value = el;
+              propRef(el);
+            }
+          : rootRef
+      }
       data-leve-slider=""
       data-orientation={orientationSignal.value}
-      data-state={isDragging ? 'dragging' : 'idle'}
+      data-state={isDragging.value ? 'dragging' : 'idle'}
       data-disabled={dataAttr(disabledSignal.value)}
       data-readonly={dataAttr(readOnlySignal.value)}
       data-invalid={dataAttr(invalidSignal.value)}

@@ -22,6 +22,7 @@ export interface SliderContext {
   required: ReadonlySignal<boolean>;
   invalid: ReadonlySignal<boolean>;
   activeThumb: Signal<number | null>;
+  activeDragOwner: Signal<HTMLElement | undefined>;
   rootRef: Signal<HTMLElement | undefined>;
   trackRef: Signal<HTMLElement | undefined>;
   setValues$: QRL<(nextValues: number[]) => void>;

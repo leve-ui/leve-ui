@@ -1,7 +1,7 @@
 import { $, component$, type PropsOf, Slot, sync$, useContext } from '@builder.io/qwik';
-import { dataAttr, valueToPercent, withCssVars } from '@leve-ui/utils';
+import { dataAttr, getElementDirection, valueToPercent, withCssVars } from '@leve-ui/utils';
 import { sliderContextId } from './slider-context';
-import { clampThumbValue, getDirection, getThumbBounds, startSliderDrag } from './slider-utils';
+import { clampThumbValue, getThumbBounds, startSliderDrag } from './slider-utils';
 
 export type SliderThumbProps = PropsOf<'span'> & {
   /**
@@ -67,10 +67,15 @@ export const SliderThumb = component$<SliderThumbProps>((props) => {
       context.rootRef.value?.querySelector<HTMLElement>('[data-leve-slider-track]');
     if (!trackEl) return;
 
+    const ownerEl =
+      context.rootRef.value ?? trackEl.closest<HTMLElement>('[data-leve-slider]') ?? trackEl;
+
     element.focus();
 
     startSliderDrag({
+      ownerEl,
       trackEl,
+      pointerId: typeof event.pointerId === 'number' ? event.pointerId : undefined,
       thumbIndex: index,
       orientation: context.orientation.value,
       min: context.min.value,
@@ -79,6 +84,7 @@ export const SliderThumb = component$<SliderThumbProps>((props) => {
       minStepsBetweenThumbs: context.minStepsBetweenThumbs.value,
       valuesSignal: context.values,
       activeThumbSignal: context.activeThumb,
+      activeDragOwnerSignal: context.activeDragOwner,
       onUpdate$: context.setValues$,
       onCommit$: context.commit$,
     });
@@ -94,7 +100,7 @@ export const SliderThumb = component$<SliderThumbProps>((props) => {
     const curStep = context.step.value;
     const curLargeStep = context.largeStep.value;
     const curMinSteps = context.minStepsBetweenThumbs.value;
-    const isRtl = getDirection(element) === 'rtl';
+    const isRtl = getElementDirection(element) === 'rtl';
     const thumbBounds = getThumbBounds(currentValues, index, curMin, curMax, curStep, curMinSteps);
 
     let target: number | undefined;

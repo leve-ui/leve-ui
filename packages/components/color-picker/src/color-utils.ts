@@ -1,4 +1,4 @@
-import { clamp } from '@leve-ui/utils';
+import { clamp, snapToStep } from '@leve-ui/utils';
 
 /** Supported string serialization formats for `ColorPicker`. */
 export type ColorFormat = 'hex' | 'rgb' | 'hsl' | 'hsb';
@@ -94,35 +94,9 @@ export function getChannelLabel(channel: ColorInputChannel): string {
   return CHANNEL_LABELS[channel];
 }
 
-function getDecimalPlaces(num: number): number {
-  const str = String(num);
-  if (str.includes('e-')) {
-    const [base, exp] = str.split('e-');
-    const baseDecimals = base.includes('.') ? base.split('.')[1].length : 0;
-    return baseDecimals + Number(exp);
-  }
-  const parts = str.split('.');
-  return parts[1] ? parts[1].length : 0;
-}
-
-function roundToPrecision(value: number, step: number): number {
-  const decimals = getDecimalPlaces(step);
-  if (decimals === 0) return Math.round(value);
-  const factor = 10 ** decimals;
-  return Math.round(value * factor) / factor;
-}
-
 /** Clamps and snaps a raw numeric value to the channel step precision. */
 export function snapChannelValue(raw: number, min: number, max: number, step: number): number {
-  const safeStep = step > 0 ? step : 1;
-  const clamped = clamp(raw, min, max);
-  const steps = Math.round((clamped - min) / safeStep);
-  const snapped = roundToPrecision(min + steps * safeStep, safeStep);
-  if (snapped > max) {
-    const maxSteps = Math.floor((max - min) / safeStep);
-    return roundToPrecision(min + maxSteps * safeStep, safeStep);
-  }
-  return Math.max(min, snapped);
+  return snapToStep(raw, min, max, step);
 }
 
 function roundAlpha(alpha: number): number {

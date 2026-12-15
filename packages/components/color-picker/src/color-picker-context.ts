@@ -36,6 +36,8 @@ export interface ColorPickerContext {
   required: ReadonlySignal<boolean>;
   invalid: ReadonlySignal<boolean>;
   activeControl: Signal<string | null>;
+  activeDragOwner: Signal<HTMLElement | undefined>;
+  rootRef: Signal<HTMLElement | undefined>;
   inputSyncCounter: Signal<number>;
   setOpen$: QRL<(open: boolean) => Promise<void>>;
   setFormat$: QRL<(format: ColorFormat) => Promise<void>>;
