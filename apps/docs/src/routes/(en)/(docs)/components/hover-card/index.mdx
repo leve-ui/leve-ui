@@ -32,7 +32,7 @@ import { HoverCard } from '@leve-ui/hover-card'; // or '@leve-ui/core'
 
 | Part | Element | Description |
 | --- | --- | --- |
-| `HoverCard.Root` | `<span>` | Wraps the parts and holds the open state. An inline element, so it fits in text. |
+| `HoverCard.Root` | `<div>` | Wraps the parts and holds the open state. Style it with `display: inline` to place it inline with text (avoid placing it inside `<p>`, since `HoverCard.Content` renders a `<div>`). |
 | `HoverCard.Trigger` | `<a>` | The link that shows the card. Use `as` to render another element or a router link component. |
 | `HoverCard.Content` | `<div>` | The card, a `popover="manual"` element in the top layer. |
 | `HoverCard.Arrow` | `<span>` | Optional. An arrow pointing at the Trigger, drawn with CSS. |

@@ -1,5 +1,6 @@
 import { $, component$, type PropsOf, Slot, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
+import { installBrowserTimers } from '@leve-ui/vite-config/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { Menu } from './index';
 
@@ -426,34 +427,41 @@ describe('Menu', () => {
     expect(sub?.getAttribute('data-state')).toBe('closed');
   });
 
-  it('ContextTrigger のマルチタッチで前のタイマーを破棄し、アンマウント時に保留中のタイマーをクリアする', async () => {
-    vi.useFakeTimers();
-    const fakeSetTimeout = globalThis.setTimeout;
-    const fakeClearTimeout = globalThis.clearTimeout;
-    const handles = new Map<number, ReturnType<typeof setTimeout>>();
-    const clearedIds: number[] = [];
-    let nextId = 1;
-    const setTimer = ((fn: (...args: unknown[]) => void, delay?: number, ...args: unknown[]) => {
-      const id = nextId++;
-      const handle = fakeSetTimeout(() => {
-        handles.delete(id);
-        fn(...args);
-      }, delay);
-      handles.set(id, handle);
-      return id;
-    }) as unknown as typeof setTimeout;
-    const clearTimer = ((id?: number) => {
-      if (typeof id !== 'number') return;
-      clearedIds.push(id);
-      const handle = handles.get(id);
-      if (handle !== undefined) {
-        handles.delete(id);
-        fakeClearTimeout(handle);
-      }
-    }) as unknown as typeof clearTimeout;
-    vi.stubGlobal('setTimeout', setTimer);
-    vi.stubGlobal('clearTimeout', clearTimer);
-    vi.stubGlobal('window', { setTimeout: setTimer, clearTimeout: clearTimer });
+  it('Content / SubContent の ArrowLeft / ArrowRight でページスクロールを抑止する', async () => {
+    const contentPrevented: boolean[] = [];
+    const subContentPrevented: boolean[] = [];
+    const { screen, render, userEvent } = await createDOM();
+    await render(
+      <Menu.Root defaultOpen>
+        <Menu.Trigger>File</Menu.Trigger>
+        <Menu.Content onKeyDown$={(event) => contentPrevented.push(event.defaultPrevented)}>
+          <Menu.Sub defaultOpen>
+            <Menu.SubTrigger>Share</Menu.SubTrigger>
+            <Menu.SubContent
+              onKeyDown$={(event) => subContentPrevented.push(event.defaultPrevented)}
+            >
+              <Menu.Item>Email</Menu.Item>
+            </Menu.SubContent>
+          </Menu.Sub>
+        </Menu.Content>
+      </Menu.Root>,
+    );
+
+    const content = query(screen, 'content');
+    const subContent = query(screen, 'sub-content');
+    if (!content || !subContent) throw new Error('Expected content and subContent');
+
+    await userEvent(content, 'keydown', { key: 'ArrowRight', target: content });
+    await userEvent(content, 'keydown', { key: 'ArrowLeft', target: content });
+    expect(contentPrevented).toEqual([true, true]);
+
+    await userEvent(subContent, 'keydown', { key: 'ArrowLeft', target: subContent });
+    await userEvent(subContent, 'keydown', { key: 'ArrowRight', target: subContent });
+    expect(subContentPrevented).toEqual([true, true]);
+  });
+
+  it('ContextTrigger のマルチタッチで前のタイマーを破棄して非プライマリ指では再開せず、アンマウント時に保留中のタイマーをクリアする', async () => {
+    const timers = installBrowserTimers(vi);
     try {
       const Host = component$(() => {
         const mounted = useSignal(true);
@@ -482,28 +490,45 @@ describe('Menu', () => {
 
       await userEvent(area, 'pointerdown', {
         pointerType: 'touch',
+        isPrimary: true,
         clientX: 10,
         clientY: 20,
         target: area,
       });
+      expect(timers.scheduledIds).toEqual([1]);
+
+      // Secondary touch cancels the first pending timer without starting a new long press
       await userEvent(area, 'pointerdown', {
         pointerType: 'touch',
+        isPrimary: false,
         clientX: 30,
         clientY: 40,
         target: area,
       });
-      // Second touch cancels the first pending long-press timer (both eagerly and via useTask$ cleanup)
-      expect(new Set(clearedIds)).toEqual(new Set([1]));
+      expect(new Set(timers.clearedIds)).toEqual(new Set([1]));
+      expect(timers.scheduledIds).toEqual([1]);
+
+      vi.advanceTimersByTime(1000);
+      await userEvent(area, 'noop');
+      expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
+
+      // Primary touch followed by unmount clears the pending timer cleanly
+      await userEvent(area, 'pointerdown', {
+        pointerType: 'touch',
+        isPrimary: true,
+        clientX: 15,
+        clientY: 25,
+        target: area,
+      });
+      expect(timers.scheduledIds).toEqual([1, 2]);
 
       await userEvent('.unmount', 'click');
-      // Unmounting clears the second pending timer
-      expect(new Set(clearedIds)).toEqual(new Set([1, 2]));
+      expect(new Set(timers.clearedIds)).toEqual(new Set([1, 2]));
 
       vi.advanceTimersByTime(1000);
       expect(query(screen, 'context-trigger')).toBeFalsy();
     } finally {
-      vi.unstubAllGlobals();
-      vi.useRealTimers();
+      timers.cleanup();
     }
   });
 });

@@ -9,9 +9,10 @@ const setup = async (page: Page) => {
 };
 
 test.describe('Hover Card', () => {
-  test('Content は div 要素で描画される', async ({ page }) => {
+  test('Root と Content は div 要素で描画される', async ({ page }) => {
     const { trigger, card } = await setup(page);
 
+    await expect(page.locator('[data-leve-hover-card]')).toHaveJSProperty('tagName', 'DIV');
     await trigger.focus();
     await expect(card).toBeVisible();
     await expect(card).toHaveJSProperty('tagName', 'DIV');

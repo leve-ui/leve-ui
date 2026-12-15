@@ -60,13 +60,3 @@ export interface MenuSubContext {
 }
 
 export const menuSubContextId = createContextId<MenuSubContext>('leve-ui.menu-sub');
-
-/** Returns whether the element's resolved text direction is right-to-left. */
-export function isRtl(element: HTMLElement): boolean {
-  const win = element.ownerDocument?.defaultView ?? (typeof window !== 'undefined' ? window : null);
-  if (win && typeof win.getComputedStyle === 'function') {
-    const dir = win.getComputedStyle(element).direction;
-    if (dir === 'rtl' || dir === 'ltr') return dir === 'rtl';
-  }
-  return element.closest('[dir]')?.getAttribute('dir')?.toLowerCase() === 'rtl';
-}

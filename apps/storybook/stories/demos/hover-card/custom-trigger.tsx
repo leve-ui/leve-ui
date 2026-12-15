@@ -40,7 +40,7 @@ export default component$(() => {
   return (
     <div class="hover-card-custom-trigger">
       Reviewed by{' '}
-      <HoverCard.Root>
+      <HoverCard.Root class="hover-card-custom-trigger-root">
         <HoverCard.Trigger
           as={ClientLink}
           href="/users/ada"
@@ -53,18 +53,16 @@ export default component$(() => {
         </HoverCard.Trigger>
         {/* A preview only: the profile page has the same information */}
         <HoverCard.Content sideOffset={8} class="hover-card-custom-trigger-content">
-          <span class="hover-card-custom-trigger-avatar" aria-hidden="true">
+          <div class="hover-card-custom-trigger-avatar" aria-hidden="true">
             AL
-          </span>
-          <span class="hover-card-custom-trigger-body">
-            <span class="hover-card-custom-trigger-name">Ada Lovelace</span>
-            <span class="hover-card-custom-trigger-bio">
-              Writes the first programs. Joined in 1843.
-            </span>
+          </div>
+          <div class="hover-card-custom-trigger-body">
+            <p class="hover-card-custom-trigger-name">Ada Lovelace</p>
+            <p class="hover-card-custom-trigger-bio">Writes the first programs. Joined in 1843.</p>
             <a href="#ada" class="hover-card-custom-trigger-link">
               View profile
             </a>
-          </span>
+          </div>
           <HoverCard.Arrow class="hover-card-custom-trigger-arrow" />
         </HoverCard.Content>
       </HoverCard.Root>{' '}

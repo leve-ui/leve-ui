@@ -21,7 +21,7 @@ export {
   type DismissableLayerOptions,
   type DismissReason,
 } from './dismissable-layer';
-export { getElementByIdInContainer } from './dom';
+export { getDirection, getElementByIdInContainer, isRtl } from './dom';
 export { isBrowser } from './env';
 export {
   applyFloating,

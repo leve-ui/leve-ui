@@ -1,6 +1,6 @@
 import { $, component$, type PropsOf, Slot, useContext } from '@builder.io/qwik';
-import { dataAttr } from '@leve-ui/utils';
-import { isRtl, menuSubContextId } from './menu-context';
+import { dataAttr, isRtl } from '@leve-ui/utils';
+import { menuSubContextId } from './menu-context';
 
 export type MenuSubTriggerProps = PropsOf<'div'> & {
   /**
@@ -15,7 +15,7 @@ export type MenuSubTriggerProps = PropsOf<'div'> & {
 /**
  * サブメニューを開く項目です。`<div role="menuitem" aria-haspopup="menu">` を描画します。
  *
- * →、Enter、Space で開いて最初の項目にフォーカスします。ポインタを載せると、フォーカスはそのままで開きます。
+ * →（RTL では ←）、Enter、Space で開いて最初の項目にフォーカスします。ポインタを載せると、フォーカスはそのままで開きます。
  */
 export const MenuSubTrigger = component$<MenuSubTriggerProps>(
   ({ disabled, textValue, onClick$, onKeyDown$, onPointerMove$, ...props }) => {

@@ -5,6 +5,10 @@
   color: light-dark(#0f172a, #ffffff);
 }
 
+.hover-card-custom-trigger-root {
+  display: inline;
+}
+
 .hover-card-custom-trigger-trigger,
 .hover-card-custom-trigger-link {
   border-radius: 4px;

@@ -5,6 +5,10 @@
   color: light-dark(#0f172a, #ffffff);
 }
 
+.hover-card-default-root {
+  display: inline;
+}
+
 .hover-card-default-trigger,
 .hover-card-default-link {
   border-radius: 4px;

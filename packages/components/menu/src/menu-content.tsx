@@ -136,7 +136,9 @@ export const MenuContent = component$<MenuContentProps>(
 
     // Arrow keys, Home / End and Space would scroll the page; Enter on <a> or keys on disabled items are handled by the item
     const preventScroll$ = sync$((event: KeyboardEvent) => {
-      if (['ArrowUp', 'ArrowDown', 'Home', 'End', ' '].includes(event.key)) {
+      if (
+        ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', ' '].includes(event.key)
+      ) {
         event.preventDefault();
         return;
       }

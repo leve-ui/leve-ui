@@ -301,6 +301,68 @@ describe('openPopoverElement', () => {
     expect(setOpenSpy).toHaveBeenCalledWith(false);
   });
 
+  it('resets triggerPressed when pointer is released off-trigger and detaches document listeners on cleanup', async () => {
+    const { trigger, outside, popover } = makePopoverHost();
+    const open = makeSignal(true);
+    const setOpenSpy = vi.fn((next: boolean) => {
+      open.value = next;
+    });
+
+    const cleanup = openPopoverElement(popover, {
+      open,
+      setOpen$: setOpenSpy as unknown as QRL<(open: boolean) => unknown>,
+      trigger,
+      floating: { side: 'bottom', align: 'start', cssVarPrefix: '--leve-test' },
+      moveFocus: true,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup);
+
+    const pointerDown = doc.createEvent('Event');
+    pointerDown.initEvent('pointerdown', true, true);
+    trigger.dispatchEvent(pointerDown);
+
+    // Release on an unrelated outside element after dragging off the trigger
+    const pointerUp = doc.createEvent('Event');
+    pointerUp.initEvent('pointerup', true, true);
+    outside.dispatchEvent(pointerUp);
+
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    currentActiveElement = doc.body;
+    const focusOut = doc.createEvent('Event');
+    focusOut.initEvent('focusout', true, false);
+    popover.dispatchEvent(focusOut);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    expect(setOpenSpy).toHaveBeenCalledWith(false);
+
+    // If closed while pointer is still down, cleanup must detach document pointerup/pointercancel listeners
+    const removeSpy = vi.spyOn(doc, 'removeEventListener');
+    open.value = true;
+    const cleanup2 = openPopoverElement(popover, {
+      open,
+      setOpen$: setOpenSpy as unknown as QRL<(open: boolean) => unknown>,
+      trigger,
+      floating: { side: 'bottom', align: 'start', cssVarPrefix: '--leve-test' },
+      moveFocus: true,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup2);
+
+    const downAgain = doc.createEvent('Event');
+    downAgain.initEvent('pointerdown', true, true);
+    trigger.dispatchEvent(downAgain);
+
+    cleanup2();
+    const removedTypes = removeSpy.mock.calls.map(([type]) => type);
+    expect(removedTypes).toContain('pointerup');
+    expect(removedTypes).toContain('pointercancel');
+    removeSpy.mockRestore();
+  });
+
   it('clears pending 0ms timers in cleanup so delayed focusout does not fire after close', async () => {
     const { trigger, popover } = makePopoverHost();
     const open = makeSignal(true);
@@ -320,9 +382,13 @@ describe('openPopoverElement', () => {
     });
     cleanups.push(cleanup);
 
+    const pointerDown = doc.createEvent('Event');
+    pointerDown.initEvent('pointerdown', true, true);
+    trigger.dispatchEvent(pointerDown);
+
     const pointerUp = doc.createEvent('Event');
     pointerUp.initEvent('pointerup', true, true);
-    trigger.dispatchEvent(pointerUp);
+    doc.dispatchEvent(pointerUp);
 
     currentActiveElement = doc.body;
     const focusOut = doc.createEvent('Event');
@@ -331,12 +397,13 @@ describe('openPopoverElement', () => {
 
     cleanup();
     expect(clearTimeoutSpy).toHaveBeenCalledTimes(2);
+    clearTimeoutSpy.mockRestore();
 
     await new Promise((resolve) => setTimeout(resolve, 10));
     expect(setOpenSpy).not.toHaveBeenCalled();
   });
 
-  it('removes floating inline positioning styles, CSS vars, and data-side/data-align on cleanup', () => {
+  it('removes floating inline positioning styles, CSS vars, and data-side/data-align after hidePopover', () => {
     const { trigger, popover } = makePopoverHost();
     const arrow = doc.createElement('span');
     arrow.setAttribute('data-leve-test-arrow', '');
@@ -359,6 +426,19 @@ describe('openPopoverElement', () => {
     });
     cleanups.push(cleanup);
 
+    let snapshotAtHidePopover: { position: string; side: string | null } | null = null;
+    const origHidePopover = popover.hidePopover.bind(popover);
+    Object.defineProperty(popover, 'hidePopover', {
+      value: () => {
+        snapshotAtHidePopover = {
+          position: popover.style.getPropertyValue('position'),
+          side: popover.getAttribute('data-side'),
+        };
+        origHidePopover();
+      },
+      configurable: true,
+    });
+
     expect(popover.getAttribute('data-side')).toBe('bottom');
     expect(popover.getAttribute('data-align')).toBe('start');
     expect(popover.style.getPropertyValue('left')).toBe('12px');
@@ -368,6 +448,7 @@ describe('openPopoverElement', () => {
 
     cleanup();
 
+    expect(snapshotAtHidePopover).toEqual({ position: 'fixed', side: 'bottom' });
     for (const prop of [
       'position',
       'left',

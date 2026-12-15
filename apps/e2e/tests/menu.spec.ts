@@ -267,11 +267,18 @@ test.describe('Menu（サブメニュー）', () => {
     await expect(page.getByRole('menu', { name: 'File' })).toBeHidden();
   });
 
-  test('RTL では ← で開き、→ で閉じて SubTrigger に戻る', async ({ page }) => {
-    const { share, sub, item } = await setup(page);
+  test('RTL では ← で左側に開き、→ で閉じて SubTrigger に戻る', async ({ page }) => {
+    await gotoStory(page, 'components-menu--submenu');
     await page.evaluate(() => {
       document.documentElement.dir = 'rtl';
     });
+    const trigger = page.getByRole('button', { name: 'File' });
+    await expect(trigger).toBeVisible({ timeout: 15_000 });
+    const share = page.getByRole('menuitem', { name: 'Share' });
+    const sub = page.getByRole('menu', { name: 'Share' });
+    const item = (name: string) => page.getByRole('menuitem', { name });
+    await trigger.click();
+    await expect(item('New file')).toBeFocused();
 
     await page.keyboard.press('ArrowDown');
     await expect(share).toBeFocused();
@@ -280,6 +287,7 @@ test.describe('Menu（サブメニュー）', () => {
 
     await page.keyboard.press('ArrowLeft');
     await expect(sub).toBeVisible();
+    await expect(sub).toHaveAttribute('data-side', 'left');
     await expect(item('Copy link')).toBeFocused();
 
     await page.keyboard.press('ArrowLeft');

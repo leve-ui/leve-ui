@@ -81,6 +81,7 @@ export const TooltipRoot = component$<TooltipRootProps>(
     });
     const show$ = $(async (immediate: boolean) => {
       await cancel$();
+      if (open.value) return;
       if (immediate) {
         await setOpen$(true);
         return;
@@ -92,10 +93,12 @@ export const TooltipRoot = component$<TooltipRootProps>(
     });
     const hide$ = $(async (immediate: boolean) => {
       await cancel$();
+      if (!open.value) return;
       if (immediate) {
         await setOpen$(false);
         return;
       }
+      if (pointerOnTrigger.value || pointerOnContent.value || focused.value) return;
       timer.value = window.setTimeout(() => {
         timer.value = undefined;
         if (!(pointerOnTrigger.value || pointerOnContent.value) && !focused.value) setOpen$(false);

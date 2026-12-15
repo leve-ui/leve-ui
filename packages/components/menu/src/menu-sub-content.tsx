@@ -14,15 +14,16 @@ import {
   type FloatingSide,
   getEdgeMenuItem,
   getElementByIdInContainer,
+  isRtl,
   moveMenuFocus,
   openPopoverElement,
 } from '@leve-ui/utils';
-import { isRtl, menuContextId, menuSubContextId } from './menu-context';
+import { menuContextId, menuSubContextId } from './menu-context';
 
 export type MenuSubContentProps = PropsOf<'div'> & {
   /**
    * The side of the SubTrigger to place the submenu on. It flips when there is no room.
-   * @default 'right'
+   * @default 'right' (or 'left' in RTL)
    */
   side?: FloatingSide;
   /**
@@ -61,7 +62,7 @@ export type MenuSubContentProps = PropsOf<'div'> & {
  * サブメニュー本体です。`role="menu"` と `popover="manual"` を出力し、SubTrigger の横に置きます。
  *
  * - キー操作は親のメニューと同じです（↑ / ↓、Home / End、文字キー）。
- * - ← と Escape でサブメニューだけを閉じ、SubTrigger にフォーカスを戻します。
+ * - ←（RTL では →）と Escape でサブメニューだけを閉じ、SubTrigger にフォーカスを戻します。
  * - 項目を選ぶと、親のメニューごと閉じます。サブメニューと親のメニューの外を押すと、両方とも閉じます。
  */
 export const MenuSubContent = component$<MenuSubContentProps>(
@@ -81,7 +82,7 @@ export const MenuSubContent = component$<MenuSubContentProps>(
     const ref = useSignal<HTMLElement>();
     const always = useComputed$(() => true);
     const floating = useComputed$(() => ({
-      side: side ?? 'right',
+      side,
       align: align ?? 'start',
       sideOffset: sideOffset ?? 0,
       alignOffset: alignOffset ?? 0,
@@ -98,6 +99,7 @@ export const MenuSubContent = component$<MenuSubContentProps>(
         const element = ref.value;
         if (!element || !open) return;
         const focusOnOpen = sub.focusOnOpen.value;
+        const resolvedSide: FloatingSide = options.side ?? (isRtl(element) ? 'left' : 'right');
         cleanup(
           openPopoverElement(element, {
             open: sub.open,
@@ -105,6 +107,7 @@ export const MenuSubContent = component$<MenuSubContentProps>(
             trigger: getElementByIdInContainer(element, sub.ids.trigger),
             floating: {
               ...options,
+              side: resolvedSide,
               cssVarPrefix: '--leve-menu-sub',
               arrowSelector: '[data-leve-menu-arrow]',
             },
@@ -125,7 +128,9 @@ export const MenuSubContent = component$<MenuSubContentProps>(
 
     // Arrow keys, Home / End and Space would scroll the page; Enter on <a> or keys on disabled items are handled by the item
     const preventScroll$ = sync$((event: KeyboardEvent) => {
-      if (['ArrowUp', 'ArrowDown', 'Home', 'End', ' '].includes(event.key)) {
+      if (
+        ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', ' '].includes(event.key)
+      ) {
         event.preventDefault();
         return;
       }

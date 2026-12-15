@@ -135,11 +135,18 @@ export function openPopoverElement(
       focusOutTimer = null;
     }
   }
+  function detachPointerEndListeners() {
+    document.removeEventListener('pointerup', onTriggerPointerUp, true);
+    document.removeEventListener('pointercancel', onTriggerPointerCancel, true);
+  }
   function onTriggerPointerDown() {
     clearTriggerPressTimer();
     triggerPressed = true;
+    document.addEventListener('pointerup', onTriggerPointerUp, true);
+    document.addEventListener('pointercancel', onTriggerPointerCancel, true);
   }
   function onTriggerPointerUp() {
+    detachPointerEndListeners();
     clearTriggerPressTimer();
     triggerPressTimer = setTimeout(() => {
       triggerPressTimer = null;
@@ -147,6 +154,7 @@ export function openPopoverElement(
     }, 0);
   }
   function onTriggerPointerCancel() {
+    detachPointerEndListeners();
     clearTriggerPressTimer();
     triggerPressed = false;
   }
@@ -163,17 +171,14 @@ export function openPopoverElement(
   }
   element.addEventListener('focusout', onFocusOut);
   options.trigger?.addEventListener('pointerdown', onTriggerPointerDown);
-  options.trigger?.addEventListener('pointerup', onTriggerPointerUp);
-  options.trigger?.addEventListener('pointercancel', onTriggerPointerCancel);
 
   return function cleanup() {
     closed = true;
     clearTriggerPressTimer();
     clearFocusOutTimer();
+    detachPointerEndListeners();
     element.removeEventListener('focusout', onFocusOut);
     options.trigger?.removeEventListener('pointerdown', onTriggerPointerDown);
-    options.trigger?.removeEventListener('pointerup', onTriggerPointerUp);
-    options.trigger?.removeEventListener('pointercancel', onTriggerPointerCancel);
     layer.destroy();
     stopFloating();
     // Return focus only when it was inside, not after the user moved on to the page
@@ -181,28 +186,33 @@ export function openPopoverElement(
     restore =
       !dismissedOutside &&
       (active === null || active === document.body || element.contains(active));
-    const prefix = floatingOptions.cssVarPrefix;
-    for (const prop of FLOATING_INLINE_PROPS) {
-      element.style.removeProperty(prop);
-    }
-    for (const suffix of ['anchor-width', 'anchor-height', 'available-width', 'available-height']) {
-      element.style.removeProperty(`${prefix}-${suffix}`);
-    }
-    element.removeAttribute('data-side');
-    element.removeAttribute('data-align');
-    const arrowEl =
-      (arrowSelector ? element.querySelector<HTMLElement>(arrowSelector) : null) ?? arrow;
-    if (arrowEl) {
-      for (const prop of ARROW_INLINE_PROPS) {
-        arrowEl.style.removeProperty(prop);
-      }
-      arrowEl.removeAttribute('data-side');
-    }
     try {
       if (element.matches(':popover-open')) element.hidePopover();
     } catch {
       // Already removed from the document
     } finally {
+      const prefix = floatingOptions.cssVarPrefix;
+      for (const prop of FLOATING_INLINE_PROPS) {
+        element.style.removeProperty(prop);
+      }
+      for (const suffix of [
+        'anchor-width',
+        'anchor-height',
+        'available-width',
+        'available-height',
+      ]) {
+        element.style.removeProperty(`${prefix}-${suffix}`);
+      }
+      element.removeAttribute('data-side');
+      element.removeAttribute('data-align');
+      const arrowEl =
+        (arrowSelector ? element.querySelector<HTMLElement>(arrowSelector) : null) ?? arrow;
+      if (arrowEl) {
+        for (const prop of ARROW_INLINE_PROPS) {
+          arrowEl.style.removeProperty(prop);
+        }
+        arrowEl.removeAttribute('data-side');
+      }
       focusScope?.destroy();
     }
   };

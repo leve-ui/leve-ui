@@ -1,5 +1,6 @@
 import { $, component$, type PropsOf, Slot, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
+import { installBrowserTimers } from '@leve-ui/vite-config/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { Tooltip } from './index';
 
@@ -7,47 +8,6 @@ function query(screen: HTMLElement, part: string) {
   return screen.querySelector<HTMLElement>(
     part ? `[data-leve-tooltip-${part}]` : '[data-leve-tooltip]',
   );
-}
-
-function installBrowserTimers() {
-  vi.useFakeTimers();
-  const fakeSetTimeout = globalThis.setTimeout;
-  const fakeClearTimeout = globalThis.clearTimeout;
-  const handles = new Map<number, ReturnType<typeof setTimeout>>();
-  const clearedIds: number[] = [];
-  let nextId = 1;
-
-  const setTimer = ((fn: (...args: unknown[]) => void, delay?: number, ...args: unknown[]) => {
-    const id = nextId++;
-    const handle = fakeSetTimeout(() => {
-      handles.delete(id);
-      fn(...args);
-    }, delay);
-    handles.set(id, handle);
-    return id;
-  }) as unknown as typeof setTimeout;
-
-  const clearTimer = ((id?: number) => {
-    if (typeof id !== 'number') return;
-    clearedIds.push(id);
-    const handle = handles.get(id);
-    if (handle !== undefined) {
-      handles.delete(id);
-      fakeClearTimeout(handle);
-    }
-  }) as unknown as typeof clearTimeout;
-
-  vi.stubGlobal('setTimeout', setTimer);
-  vi.stubGlobal('clearTimeout', clearTimer);
-  vi.stubGlobal('window', { setTimeout: setTimer, clearTimeout: clearTimer });
-
-  return {
-    clearedIds,
-    cleanup() {
-      vi.unstubAllGlobals();
-      vi.useRealTimers();
-    },
-  };
 }
 
 describe('Tooltip', () => {
@@ -243,7 +203,7 @@ describe('Tooltip', () => {
   });
 
   it('フォーカス中の Trigger からポインタが離れても閉じず、blur で閉じる', async () => {
-    const timers = installBrowserTimers();
+    const timers = installBrowserTimers(vi);
     try {
       const { screen, render, userEvent } = await createDOM();
       await render(
@@ -259,6 +219,7 @@ describe('Tooltip', () => {
       await userEvent('[data-leve-tooltip-trigger]', 'pointerenter', { pointerType: 'mouse' });
       await userEvent('[data-leve-tooltip-trigger]', 'pointerleave', { pointerType: 'mouse' });
 
+      expect(timers.scheduledIds).toEqual([]);
       vi.advanceTimersByTime(500);
       await userEvent('[data-leve-tooltip]', 'noop');
       expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
@@ -270,8 +231,40 @@ describe('Tooltip', () => {
     }
   });
 
+  it('ポインタ押下経由のフォーカスではツールチップを開かず、キーボードフォーカスでは開く', async () => {
+    const timers = installBrowserTimers(vi);
+    try {
+      const { screen, render, userEvent } = await createDOM();
+      await render(
+        <Tooltip.Root openDelay={500} closeDelay={100}>
+          <Tooltip.Trigger>Save</Tooltip.Trigger>
+          <Tooltip.Content>Save document</Tooltip.Content>
+        </Tooltip.Root>,
+      );
+
+      await userEvent('[data-leve-tooltip-trigger]', 'pointerdown', { pointerType: 'mouse' });
+      await userEvent('[data-leve-tooltip-trigger]', 'focus');
+      await userEvent('[data-leve-tooltip-trigger]', 'pointerup', { pointerType: 'mouse' });
+      await userEvent('[data-leve-tooltip-trigger]', 'pointerleave', { pointerType: 'mouse' });
+
+      expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
+      expect(timers.scheduledIds).toEqual([]);
+
+      await userEvent('[data-leve-tooltip-trigger]', 'blur');
+      await userEvent('[data-leve-tooltip-trigger]', 'focus');
+      expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+
+      await userEvent('[data-leve-tooltip-trigger]', 'pointerleave', { pointerType: 'mouse' });
+      vi.advanceTimersByTime(500);
+      await userEvent('[data-leve-tooltip]', 'noop');
+      expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+    } finally {
+      timers.cleanup();
+    }
+  });
+
   it('openDelay タイマー待機中にアンマウントするとタイマーがクリアされる', async () => {
-    const timers = installBrowserTimers();
+    const timers = installBrowserTimers(vi);
     const openChanges: boolean[] = [];
     try {
       const Host = component$(() => {

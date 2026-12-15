@@ -1,5 +1,6 @@
 import { $, component$, type PropsOf, Slot, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
+import { installBrowserTimers } from '@leve-ui/vite-config/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { HoverCard } from './index';
 
@@ -22,7 +23,7 @@ describe('HoverCard', () => {
       </HoverCard.Root>,
     );
 
-    expect(query(screen, '')?.tagName).toBe('SPAN');
+    expect(query(screen, '')?.tagName).toBe('DIV');
     expect(query(screen, 'trigger')?.tagName).toBe('A');
     expect(query(screen, 'trigger')?.getAttribute('href')).toBe('#ada');
     expect(query(screen, 'content')?.hasAttribute('role')).toBe(false);
@@ -177,33 +178,7 @@ describe('HoverCard', () => {
   });
 
   it('openDelay タイマー待機中にアンマウントするとタイマーがクリアされる', async () => {
-    vi.useFakeTimers();
-    const fakeSetTimeout = globalThis.setTimeout;
-    const fakeClearTimeout = globalThis.clearTimeout;
-    const handles = new Map<number, ReturnType<typeof setTimeout>>();
-    const clearedIds: number[] = [];
-    let nextId = 1;
-    const setTimer = ((fn: (...args: unknown[]) => void, delay?: number, ...args: unknown[]) => {
-      const id = nextId++;
-      const handle = fakeSetTimeout(() => {
-        handles.delete(id);
-        fn(...args);
-      }, delay);
-      handles.set(id, handle);
-      return id;
-    }) as unknown as typeof setTimeout;
-    const clearTimer = ((id?: number) => {
-      if (typeof id !== 'number') return;
-      clearedIds.push(id);
-      const handle = handles.get(id);
-      if (handle !== undefined) {
-        handles.delete(id);
-        fakeClearTimeout(handle);
-      }
-    }) as unknown as typeof clearTimeout;
-    vi.stubGlobal('setTimeout', setTimer);
-    vi.stubGlobal('clearTimeout', clearTimer);
-    vi.stubGlobal('window', { setTimeout: setTimer, clearTimeout: clearTimer });
+    const timers = installBrowserTimers(vi);
     const openChanges: boolean[] = [];
     try {
       const Host = component$(() => {
@@ -229,14 +204,13 @@ describe('HoverCard', () => {
       await userEvent('[data-leve-hover-card-trigger]', 'pointerenter', { pointerType: 'mouse' });
       await userEvent('.unmount', 'click');
 
-      expect(clearedIds.length).toBeGreaterThanOrEqual(1);
+      expect(timers.clearedIds.length).toBeGreaterThanOrEqual(1);
       expect(query(screen, '')).toBeFalsy();
 
       vi.advanceTimersByTime(1000);
       expect(openChanges).toEqual([]);
     } finally {
-      vi.unstubAllGlobals();
-      vi.useRealTimers();
+      timers.cleanup();
     }
   });
 });

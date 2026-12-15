@@ -71,6 +71,7 @@ test.describe('Tooltip', () => {
   });
 
   test('フォーカス中はポインタが離れても閉じず、blur で閉じる', async ({ page }) => {
+    await page.clock.install();
     const { trigger, tooltip } = await setup(page);
 
     await trigger.focus();
@@ -79,17 +80,34 @@ test.describe('Tooltip', () => {
 
     await trigger.hover();
     await page.mouse.move(5, 5);
-    await page.waitForTimeout(500);
+    await page.clock.runFor(500);
     await expect(tooltip).toBeVisible();
     await expect(trigger).toBeFocused();
 
     await tooltip.hover();
     await page.mouse.move(5, 5);
-    await page.waitForTimeout(500);
+    await page.clock.runFor(500);
     await expect(tooltip).toBeVisible();
 
     await trigger.blur();
     await expect(tooltip).toBeHidden();
+  });
+
+  test('ポインタクリックのフォーカスではツールチップを開いたままにせず、以降のキーボードフォーカスで開く', async ({
+    page,
+  }) => {
+    await page.clock.install();
+    const { trigger, tooltip } = await setup(page);
+
+    await trigger.click();
+    await page.mouse.move(5, 5);
+    await page.clock.runFor(500);
+    await expect(tooltip).toBeHidden();
+
+    await trigger.blur();
+    await trigger.focus();
+    await expect(trigger).toBeFocused();
+    await expect(tooltip).toBeVisible();
   });
 
   test('as にカスタムリンクコンポーネントを渡しても属性とキーボード操作が機能する', async ({

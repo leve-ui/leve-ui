@@ -108,7 +108,7 @@ export const MenuContextTrigger = component$<MenuContextTriggerProps>(
         longPress.value = null;
       }
       longPressed.value = false;
-      if (disabled || event.pointerType !== 'touch') return;
+      if (disabled || event.pointerType !== 'touch' || event.isPrimary === false) return;
       if (isInMenu(event.target)) return;
       const { clientX: x, clientY: y } = event;
       const timer = window.setTimeout(() => {

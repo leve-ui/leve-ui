@@ -206,7 +206,36 @@ describe('Toast', () => {
         );
       });
 
-      // Case 1: unmount while nested requestAnimationFrame is pending
+      // Case 0: unmount while outer requestAnimationFrame is pending
+      const dom0 = await createDOM();
+      await dom0.render(
+        <Toast.Provider>
+          <Host />
+        </Toast.Provider>,
+      );
+      await dom0.userEvent('.add-item', 'click');
+      const toastEl0 = query(dom0.screen, '');
+      if (!toastEl0) throw new Error('Expected toast element');
+      Object.defineProperty(toastEl0, 'getAnimations', {
+        value: () => [{ finished: Promise.resolve() }],
+        configurable: true,
+      });
+
+      await dom0.userEvent('[data-leve-toast-close]', 'click');
+      expect(rafQueue).toHaveLength(1);
+      const outerId = rafQueue[0].id;
+
+      await dom0.userEvent('.unmount-list', 'click');
+      expect(cancelSpy).toHaveBeenCalledWith(outerId);
+      flushRafQueue(rafQueue);
+      expect(rafQueue).toHaveLength(0);
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(dom0.screen.querySelector('.toast-count')?.textContent).toBe('1');
+
+      rafQueue.length = 0;
+      cancelSpy.mockClear();
+
+      // Case 1: unmount while inner requestAnimationFrame is pending
       const dom1 = await createDOM();
       await dom1.render(
         <Toast.Provider>
@@ -233,6 +262,9 @@ describe('Toast', () => {
       flushRafQueue(rafQueue);
       await new Promise((resolve) => setTimeout(resolve, 10));
       expect(dom1.screen.querySelector('.toast-count')?.textContent).toBe('1');
+
+      rafQueue.length = 0;
+      cancelSpy.mockClear();
 
       // Case 2: unmount while Promise.allSettled(...).then(remove$) is pending
       const dom2 = await createDOM();

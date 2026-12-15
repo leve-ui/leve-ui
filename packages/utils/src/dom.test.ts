@@ -1,6 +1,6 @@
 import { createDOM } from '@builder.io/qwik/testing';
 import { describe, expect, it } from 'vitest';
-import { getElementByIdInContainer } from './dom';
+import { getDirection, getElementByIdInContainer, isRtl } from './dom';
 
 const { screen } = await createDOM();
 const doc = screen.ownerDocument as unknown as Document;
@@ -28,5 +28,60 @@ describe('getElementByIdInContainer', () => {
     expect(getElementByIdInContainer(from, 'a"b')?.textContent).toBe('x');
     expect(getElementByIdInContainer(from, 'missing')).toBeNull();
     page.remove();
+  });
+});
+
+describe('getDirection / isRtl', () => {
+  it('既定は ltr を返し、祖先 [dir]（大文字小文字不問と入れ子の上書き）を解決する', () => {
+    const page = doc.createElement('div');
+    page.innerHTML = `
+      <div class="plain"><span class="plain-child"></span></div>
+      <div dir="rtl">
+        <span class="rtl-child"></span>
+        <div dir="ltr"><span class="nested-ltr"></span></div>
+      </div>
+      <div dir="RTL"><span class="upper-rtl"></span></div>
+    `;
+    doc.body.appendChild(page);
+    try {
+      const plain = page.querySelector('.plain-child');
+      const rtlChild = page.querySelector('.rtl-child');
+      const nestedLtr = page.querySelector('.nested-ltr');
+      const upperRtl = page.querySelector('.upper-rtl');
+      if (!plain || !rtlChild || !nestedLtr || !upperRtl) throw new Error('Expected elements');
+
+      expect(getDirection(plain)).toBe('ltr');
+      expect(isRtl(plain)).toBe(false);
+      expect(getDirection(rtlChild)).toBe('rtl');
+      expect(isRtl(rtlChild)).toBe(true);
+      expect(getDirection(nestedLtr)).toBe('ltr');
+      expect(isRtl(nestedLtr)).toBe(false);
+      expect(getDirection(upperRtl)).toBe('rtl');
+      expect(isRtl(upperRtl)).toBe(true);
+    } finally {
+      page.remove();
+    }
+  });
+
+  it('window.getComputedStyle が使えるときは [dir] より優先して参照する', () => {
+    const page = doc.createElement('div');
+    page.innerHTML = `<div dir="ltr"><span class="target"></span></div>`;
+    doc.body.appendChild(page);
+    const target = page.querySelector('.target');
+    if (!target) throw new Error('Expected element');
+    const win = doc.defaultView as unknown as { getComputedStyle?: typeof window.getComputedStyle };
+    const origGetComputedStyle = win.getComputedStyle;
+    win.getComputedStyle = () => ({ direction: 'rtl' }) as CSSStyleDeclaration;
+    try {
+      expect(getDirection(target)).toBe('rtl');
+      expect(isRtl(target)).toBe(true);
+    } finally {
+      if (origGetComputedStyle) {
+        win.getComputedStyle = origGetComputedStyle;
+      } else {
+        delete win.getComputedStyle;
+      }
+      page.remove();
+    }
   });
 });
