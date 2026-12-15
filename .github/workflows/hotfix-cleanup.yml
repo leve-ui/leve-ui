@@ -18,27 +18,22 @@ jobs:
       github.repository == 'leve-ui/leve-ui' &&
       github.event.pull_request.merged == true &&
       github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'chore/sync-') &&
       github.event.pull_request.body != null &&
       contains(github.event.pull_request.body, '<!-- hotfix-source-branch: release/')
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    permissions: {}
     steps:
-      - name: Generate GitHub App token
-        id: app-token
-        uses: actions/create-github-app-token@v2
-        with:
-          app-id: ${{ secrets.LEVE_BOT_APP_ID }}
-          private-key: ${{ secrets.LEVE_BOT_PRIVATE_KEY }}
-
-      - name: Delete release branch
+      - name: Validate hotfix marker
+        id: validate
         uses: actions/github-script@v8
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
         with:
-          github-token: ${{ steps.app-token.outputs.token }}
           script: |
             const body = process.env.PR_BODY || '';
+            const headRef = (process.env.PR_HEAD_REF || '').trim();
             const match = body.match(/<!--\s*hotfix-source-branch:\s*(release\/[A-Za-z0-9._/-]+)\s*-->/);
             if (!match) {
               core.info('No valid hotfix-source-branch marker found; skipping cleanup.');
@@ -57,6 +52,39 @@ jobs:
               name.split('/').some((part) => !part || part.startsWith('.'))
             ) {
               core.setFailed(`Unsafe hotfix branch name in marker: ${branch}`);
+              return;
+            }
+
+            const expectedSyncBranch = `chore/sync-${name.replaceAll('/', '-')}`;
+            if (!headRef.startsWith('chore/sync-') || headRef !== expectedSyncBranch) {
+              core.setFailed(
+                `PR head branch "${headRef}" does not match expected sync branch "${expectedSyncBranch}" for marker "${branch}".`,
+              );
+              return;
+            }
+
+            core.setOutput('branch', branch);
+
+      - name: Generate GitHub App token
+        id: app-token
+        if: steps.validate.outputs.branch != ''
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.LEVE_BOT_APP_ID }}
+          private-key: ${{ secrets.LEVE_BOT_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Delete release branch
+        if: steps.validate.outputs.branch != ''
+        uses: actions/github-script@v8
+        env:
+          TARGET_BRANCH: ${{ steps.validate.outputs.branch }}
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          script: |
+            const branch = (process.env.TARGET_BRANCH || '').trim();
+            if (!branch) {
+              core.setFailed('Missing validated target release branch.');
               return;
             }
 
