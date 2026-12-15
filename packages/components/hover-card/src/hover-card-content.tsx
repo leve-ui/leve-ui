@@ -16,7 +16,7 @@ import {
 } from '@leve-ui/utils';
 import { hoverCardContextId } from './hover-card-context';
 
-export type HoverCardContentProps = PropsOf<'span'> & {
+export type HoverCardContentProps = PropsOf<'div'> & {
   /**
    * The side of the Trigger to place the card on. It flips when there is no room.
    * @default 'bottom'
@@ -55,7 +55,7 @@ export type HoverCardContentProps = PropsOf<'span'> & {
 };
 
 /**
- * ホバーカード本体（リンク先のプレビュー）です。文中（`<p>` の中）にも置けるよう `<span>` を描画します。
+ * ホバーカード本体（リンク先のプレビュー）です。ブロック要素も含められるよう `<div>` を描画します。
  * `popover="manual"` で最前面（top layer）に出します。
  *
  * - 補足のプレビューなので `role` は付けず、Trigger とも ARIA で関連付けません。フォーカスも移しません。
@@ -128,7 +128,7 @@ export const HoverCardContent = component$<HoverCardContentProps>(
     });
 
     return (
-      <span
+      <div
         {...props}
         ref={ref}
         id={context.ids.content}
@@ -139,7 +139,7 @@ export const HoverCardContent = component$<HoverCardContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
-      </span>
+      </div>
     );
   },
 );

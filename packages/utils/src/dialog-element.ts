@@ -110,9 +110,14 @@ export function openDialogElement(
     // Do not take focus back from the page when a non-modal dialog closes from outside
     const active = document.activeElement;
     restore = modal || active === document.body || active === null || dialog.contains(active);
-    if (modal && dialog.open) dialog.close();
-    if (!modal && dialog.matches(':popover-open')) dialog.hidePopover();
-    focusScope.destroy();
-    unlockScroll?.();
+    try {
+      if (modal && dialog.open) dialog.close();
+      if (!modal && dialog.matches(':popover-open')) dialog.hidePopover();
+    } catch {
+      // Already removed from the document
+    } finally {
+      focusScope.destroy();
+      unlockScroll?.();
+    }
   };
 }

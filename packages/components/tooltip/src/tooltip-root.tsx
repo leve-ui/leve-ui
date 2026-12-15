@@ -8,6 +8,7 @@ import {
   useContextProvider,
   useId,
   useSignal,
+  useTask$,
 } from '@builder.io/qwik';
 import { useControllableState } from '@leve-ui/utils/qwik';
 import { type TooltipIds, tooltipContextId } from './tooltip-context';
@@ -68,30 +69,39 @@ export const TooltipRoot = component$<TooltipRootProps>(
     const timer = useSignal<number | undefined>();
     const pointerOnTrigger = useSignal(false);
     const pointerOnContent = useSignal(false);
+    const focused = useSignal(false);
+    useTask$(({ track, cleanup }) => {
+      const id = track(() => timer.value);
+      if (id === undefined) return;
+      cleanup(() => clearTimeout(id));
+    });
     const cancel$ = $(() => {
       if (timer.value !== undefined) clearTimeout(timer.value);
       timer.value = undefined;
     });
     const show$ = $(async (immediate: boolean) => {
       await cancel$();
+      if (open.value) return;
       if (immediate) {
         await setOpen$(true);
         return;
       }
       timer.value = window.setTimeout(() => {
         timer.value = undefined;
-        if (pointerOnTrigger.value || pointerOnContent.value) setOpen$(true);
+        if (pointerOnTrigger.value || pointerOnContent.value || focused.value) setOpen$(true);
       }, openDelay ?? 700);
     });
     const hide$ = $(async (immediate: boolean) => {
       await cancel$();
+      if (!open.value) return;
       if (immediate) {
         await setOpen$(false);
         return;
       }
+      if (pointerOnTrigger.value || pointerOnContent.value || focused.value) return;
       timer.value = window.setTimeout(() => {
         timer.value = undefined;
-        if (!(pointerOnTrigger.value || pointerOnContent.value)) setOpen$(false);
+        if (!(pointerOnTrigger.value || pointerOnContent.value) && !focused.value) setOpen$(false);
       }, closeDelay ?? 300);
     });
 
@@ -104,6 +114,7 @@ export const TooltipRoot = component$<TooltipRootProps>(
       cancel$,
       pointerOnTrigger,
       pointerOnContent,
+      focused,
     });
 
     return (

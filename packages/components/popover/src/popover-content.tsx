@@ -131,16 +131,16 @@ export const PopoverContent = component$<PopoverContentProps>(
 
     return (
       <div
-        tabIndex={-1}
         {...props}
         ref={ref}
         id={context.ids.content}
+        tabIndex={props.tabIndex ?? -1}
         role="dialog"
         popover="manual"
         aria-labelledby={
           props['aria-labelledby'] ?? (props['aria-label'] ? undefined : context.ids.title)
         }
-        aria-describedby={context.ids.description}
+        aria-describedby={props['aria-describedby'] ?? context.ids.description}
         data-leve-popover-content=""
         data-state={context.open.value ? 'open' : 'closed'}
       >

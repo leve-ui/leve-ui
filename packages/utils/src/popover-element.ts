@@ -3,6 +3,9 @@ import { createDismissableLayer } from './dismissable-layer';
 import { type FloatingAnchor, type FloatingOptions, startFloating } from './floating';
 import { createFocusScope } from './focus-scope';
 
+const FLOATING_INLINE_PROPS = ['position', 'left', 'top', 'right', 'bottom', 'margin'] as const;
+const ARROW_INLINE_PROPS = ['position', 'top', 'right', 'bottom', 'left'] as const;
+
 /** `openPopoverElement` のオプション。 */
 export interface PopoverElementOptions {
   /** 開閉状態。閉じる操作のときに `setOpen$(false)` を呼ぶ */
@@ -118,17 +121,48 @@ export function openPopoverElement(
   // WebKit also does not focus a button on click: pressing the Trigger moves focus to the body
   // too, and the Trigger then toggles the popover itself.
   let triggerPressed = false;
+  let triggerPressTimer: ReturnType<typeof setTimeout> | null = null;
+  let focusOutTimer: ReturnType<typeof setTimeout> | null = null;
+  function clearTriggerPressTimer() {
+    if (triggerPressTimer !== null) {
+      clearTimeout(triggerPressTimer);
+      triggerPressTimer = null;
+    }
+  }
+  function clearFocusOutTimer() {
+    if (focusOutTimer !== null) {
+      clearTimeout(focusOutTimer);
+      focusOutTimer = null;
+    }
+  }
+  function detachPointerEndListeners() {
+    document.removeEventListener('pointerup', onTriggerPointerUp, true);
+    document.removeEventListener('pointercancel', onTriggerPointerCancel, true);
+  }
   function onTriggerPointerDown() {
+    clearTriggerPressTimer();
     triggerPressed = true;
+    document.addEventListener('pointerup', onTriggerPointerUp, true);
+    document.addEventListener('pointercancel', onTriggerPointerCancel, true);
   }
   function onTriggerPointerUp() {
-    setTimeout(() => {
+    detachPointerEndListeners();
+    clearTriggerPressTimer();
+    triggerPressTimer = setTimeout(() => {
+      triggerPressTimer = null;
       triggerPressed = false;
     }, 0);
   }
+  function onTriggerPointerCancel() {
+    detachPointerEndListeners();
+    clearTriggerPressTimer();
+    triggerPressed = false;
+  }
   function onFocusOut(event: FocusEvent) {
     if (!options.moveFocus || options.trapFocus || event.relatedTarget) return;
-    setTimeout(() => {
+    clearFocusOutTimer();
+    focusOutTimer = setTimeout(() => {
+      focusOutTimer = null;
       // Already closed: the menu may have been opened again in the meantime (e.g. a context menu)
       if (triggerPressed || closed) return;
       const active = document.activeElement;
@@ -137,13 +171,14 @@ export function openPopoverElement(
   }
   element.addEventListener('focusout', onFocusOut);
   options.trigger?.addEventListener('pointerdown', onTriggerPointerDown);
-  options.trigger?.addEventListener('pointerup', onTriggerPointerUp);
 
   return function cleanup() {
     closed = true;
+    clearTriggerPressTimer();
+    clearFocusOutTimer();
+    detachPointerEndListeners();
     element.removeEventListener('focusout', onFocusOut);
     options.trigger?.removeEventListener('pointerdown', onTriggerPointerDown);
-    options.trigger?.removeEventListener('pointerup', onTriggerPointerUp);
     layer.destroy();
     stopFloating();
     // Return focus only when it was inside, not after the user moved on to the page
@@ -155,7 +190,30 @@ export function openPopoverElement(
       if (element.matches(':popover-open')) element.hidePopover();
     } catch {
       // Already removed from the document
+    } finally {
+      const prefix = floatingOptions.cssVarPrefix;
+      for (const prop of FLOATING_INLINE_PROPS) {
+        element.style.removeProperty(prop);
+      }
+      for (const suffix of [
+        'anchor-width',
+        'anchor-height',
+        'available-width',
+        'available-height',
+      ]) {
+        element.style.removeProperty(`${prefix}-${suffix}`);
+      }
+      element.removeAttribute('data-side');
+      element.removeAttribute('data-align');
+      const arrowEl =
+        (arrowSelector ? element.querySelector<HTMLElement>(arrowSelector) : null) ?? arrow;
+      if (arrowEl) {
+        for (const prop of ARROW_INLINE_PROPS) {
+          arrowEl.style.removeProperty(prop);
+        }
+        arrowEl.removeAttribute('data-side');
+      }
+      focusScope?.destroy();
     }
-    focusScope?.destroy();
   };
 }

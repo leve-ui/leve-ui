@@ -1,8 +1,9 @@
 import { $, component$, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ScrollArea, type ScrollAreaEdge } from './index';
 import {
+  cleanupScrollAreaRuntime,
   computeAxisMetrics,
   computeDragScroll,
   computeEdgeState,
@@ -128,10 +129,32 @@ function mockBoundingRect(
   });
 }
 
+const activeScreens: HTMLElement[] = [];
+
+function cleanupTrackedDOMs() {
+  while (activeScreens.length > 0) {
+    const screen = activeScreens.pop();
+    if (!screen) continue;
+    for (const root of Array.from(
+      screen.querySelectorAll<HTMLElement>('[data-leve-scroll-area]'),
+    )) {
+      cleanupScrollAreaRuntime(root);
+    }
+  }
+}
+
+async function createScrollAreaDOM() {
+  cleanupTrackedDOMs();
+  const dom = await createDOM();
+  activeScreens.push(dom.screen);
+  return dom;
+}
+
 describe('ScrollArea', () => {
+  afterEach(cleanupTrackedDOMs);
   it('renders all parts with data-leve-scroll-area* attributes and forwards arbitrary props', async () => {
     const clicked = { count: 0 };
-    const { screen, render, userEvent } = await createDOM();
+    const { screen, render, userEvent } = await createScrollAreaDOM();
 
     await render(
       <ScrollArea.Root class="custom-root" data-testid="sa-root" type="always">
@@ -199,7 +222,7 @@ describe('ScrollArea', () => {
   it('sets tabindex="0" on Viewport only when overflowing and preserves explicit tabIndex', async () => {
     const ro = installMockResizeObserver();
     try {
-      const { screen, render, userEvent } = await createDOM();
+      const { screen, render, userEvent } = await createScrollAreaDOM();
       await render(
         <ScrollArea.Root type="auto">
           <ScrollArea.Viewport>
@@ -229,7 +252,7 @@ describe('ScrollArea', () => {
       expect(scrollbar?.getAttribute('data-state')).toBe('visible');
       expect(scrollbar?.getAttribute('style')).toContain('--leve-scroll-area-thumb-height:25px');
 
-      const explicit = await createDOM();
+      const explicit = await createScrollAreaDOM();
       await explicit.render(
         <ScrollArea.Root>
           <ScrollArea.Viewport tabIndex={-1}>
@@ -250,7 +273,7 @@ describe('ScrollArea', () => {
     const ro = installMockResizeObserver();
     try {
       // Hover mode
-      const hoverDom = await createDOM();
+      const hoverDom = await createScrollAreaDOM();
       await hoverDom.render(
         <ScrollArea.Root type="hover" scrollHideDelay={300}>
           <ScrollArea.Viewport>
@@ -292,7 +315,7 @@ describe('ScrollArea', () => {
       expect(hoverBar?.getAttribute('data-state')).toBe('hidden');
 
       // Scroll mode
-      const scrollDom = await createDOM();
+      const scrollDom = await createScrollAreaDOM();
       await scrollDom.render(
         <ScrollArea.Root type="scroll" scrollHideDelay={400}>
           <ScrollArea.Viewport>
@@ -350,7 +373,7 @@ describe('ScrollArea', () => {
   it('shows Corner and exposes corner dimensions only when both axes overflow in auto mode', async () => {
     const ro = installMockResizeObserver();
     try {
-      const { screen, render, userEvent } = await createDOM();
+      const { screen, render, userEvent } = await createScrollAreaDOM();
       await render(
         <ScrollArea.Root type="auto">
           <ScrollArea.Viewport>
@@ -440,7 +463,7 @@ describe('ScrollArea', () => {
         );
       });
 
-      const { screen, render, userEvent } = await createDOM();
+      const { screen, render, userEvent } = await createScrollAreaDOM();
       await render(<DynamicDemo />);
 
       const root = screen.querySelector('[data-leve-scroll-area]');
@@ -517,7 +540,7 @@ describe('ScrollArea', () => {
     const ro = installMockResizeObserver();
     try {
       const log = { edges: [] as ScrollAreaEdge[] };
-      const { screen, render, userEvent } = await createDOM();
+      const { screen, render, userEvent } = await createScrollAreaDOM();
 
       await render(
         <ScrollArea.Root
@@ -593,7 +616,7 @@ describe('ScrollArea', () => {
     try {
       // Vertical track click jump followed by native scroll at same position
       const trackLog = { edges: [] as ScrollAreaEdge[] };
-      const trackDom = await createDOM();
+      const trackDom = await createScrollAreaDOM();
       await trackDom.render(
         <ScrollArea.Root
           type="auto"
@@ -639,7 +662,7 @@ describe('ScrollArea', () => {
 
       // Horizontal LTR 'end' and 'start'
       const ltrLog = { edges: [] as ScrollAreaEdge[] };
-      const ltrDom = await createDOM();
+      const ltrDom = await createScrollAreaDOM();
       await ltrDom.render(
         <ScrollArea.Root
           type="auto"
@@ -677,7 +700,7 @@ describe('ScrollArea', () => {
 
       // Horizontal RTL 'end' and 'start' with negative scrollLeft
       const rtlLog = { edges: [] as ScrollAreaEdge[] };
-      const rtlDom = await createDOM();
+      const rtlDom = await createScrollAreaDOM();
       await rtlDom.render(
         <div dir="rtl">
           <ScrollArea.Root
@@ -724,7 +747,7 @@ describe('ScrollArea', () => {
     try {
       const outerLog = { edges: [] as ScrollAreaEdge[] };
       const innerLog = { edges: [] as ScrollAreaEdge[] };
-      const { screen, render, userEvent } = await createDOM();
+      const { screen, render, userEvent } = await createScrollAreaDOM();
 
       await render(
         <ScrollArea.Root

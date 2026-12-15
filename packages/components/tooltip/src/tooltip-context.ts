@@ -21,6 +21,8 @@ export interface TooltipContext {
    */
   pointerOnTrigger: Signal<boolean>;
   pointerOnContent: Signal<boolean>;
+  /** Whether the Trigger has focus. Pending opens and closes check it when they fire. */
+  focused: Signal<boolean>;
 }
 
 export const tooltipContextId = createContextId<TooltipContext>('leve-ui.tooltip');

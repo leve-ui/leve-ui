@@ -141,7 +141,7 @@ export const ToastRoot = component$<ToastRootProps>(
 
     // biome-ignore lint/correctness/noQwikUseVisibleTask: removing the toast waits for its exit animation in the DOM
     useVisibleTask$(
-      ({ track }) => {
+      ({ track, cleanup }) => {
         const open = track(() => toast.open);
         const element = ref.value;
         if (open) return;
@@ -149,13 +149,31 @@ export const ToastRoot = component$<ToastRootProps>(
           context.remove$(id);
           return;
         }
+        let cancelled = false;
+        let outerFrame: number | undefined;
+        let innerFrame: number | undefined;
         // Wait a frame so the closed styles have started their transitions or animations
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
+        outerFrame = requestAnimationFrame(() => {
+          outerFrame = undefined;
+          if (cancelled) return;
+          innerFrame = requestAnimationFrame(() => {
+            innerFrame = undefined;
+            if (cancelled) return;
             Promise.allSettled(
               element.getAnimations({ subtree: true }).map((animation) => animation.finished),
-            ).then(() => context.remove$(id));
+            ).then(() => {
+              if (!cancelled) context.remove$(id);
+            });
           });
+        });
+        cleanup(() => {
+          cancelled = true;
+          if (outerFrame !== undefined && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(outerFrame);
+          }
+          if (innerFrame !== undefined && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(innerFrame);
+          }
         });
       },
       { strategy: 'document-ready' },

@@ -69,9 +69,12 @@ export const DialogContent = component$<DialogContentProps>(
         {...props}
         ref={ref}
         id={context.ids.content}
+        tabIndex={props.tabIndex ?? -1}
         aria-modal="true"
-        aria-labelledby={context.ids.title}
-        aria-describedby={context.ids.description}
+        aria-labelledby={
+          props['aria-labelledby'] ?? (props['aria-label'] ? undefined : context.ids.title)
+        }
+        aria-describedby={props['aria-describedby'] ?? context.ids.description}
         data-leve-dialog-content=""
         data-state={context.open.value ? 'open' : 'closed'}
       >

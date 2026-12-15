@@ -53,9 +53,36 @@ describe('Drawer', () => {
     expect(trigger?.getAttribute('aria-haspopup')).toBe('dialog');
     expect(trigger?.getAttribute('aria-expanded')).toBe('false');
     expect(trigger?.getAttribute('aria-controls')).toBe(content?.id);
+    expect(content?.getAttribute('tabindex')).toBe('-1');
     expect(content?.hasAttribute('aria-modal')).toBe(false);
     expect(content?.getAttribute('aria-labelledby')).toBe(title?.id);
     expect(content?.getAttribute('aria-describedby')).toBe(description?.id);
+  });
+
+  it('Content の aria-label / aria-labelledby / aria-describedby / tabIndex を維持する', async () => {
+    const { screen, render } = await createDOM();
+    await render(
+      <>
+        <Drawer.Root>
+          <Drawer.Content aria-label="Custom drawer" aria-describedby="custom-desc" tabIndex={0}>
+            <Drawer.Title>Ignored title</Drawer.Title>
+            <Drawer.Description>Ignored description</Drawer.Description>
+          </Drawer.Content>
+        </Drawer.Root>
+        <Drawer.Root>
+          <Drawer.Content aria-labelledby="custom-label">
+            <Drawer.Title>Ignored title</Drawer.Title>
+          </Drawer.Content>
+        </Drawer.Root>
+      </>,
+    );
+
+    const [first, second] = screen.querySelectorAll('[data-leve-drawer-content]');
+    expect(first.getAttribute('aria-label')).toBe('Custom drawer');
+    expect(first.hasAttribute('aria-labelledby')).toBe(false);
+    expect(first.getAttribute('aria-describedby')).toBe('custom-desc');
+    expect(first.getAttribute('tabindex')).toBe('0');
+    expect(second.getAttribute('aria-labelledby')).toBe('custom-label');
   });
 
   it('閉じた状態では data-state="closed" で、<dialog> に open 属性が付かない', async () => {

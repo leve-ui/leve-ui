@@ -1,4 +1,13 @@
-import { $, component$, type PropsOf, Slot, sync$, useContext, useSignal } from '@builder.io/qwik';
+import {
+  $,
+  component$,
+  type PropsOf,
+  Slot,
+  sync$,
+  useContext,
+  useSignal,
+  useTask$,
+} from '@builder.io/qwik';
 import { dataAttr } from '@leve-ui/utils';
 import { menuContextId } from './menu-context';
 
@@ -46,6 +55,12 @@ export const MenuContextTrigger = component$<MenuContextTriggerProps>(
     const longPress = useSignal<{ timer: number; x: number; y: number } | null>(null);
     const longPressed = useSignal(false);
 
+    useTask$(({ track, cleanup }) => {
+      const timer = track(() => longPress.value?.timer);
+      if (timer === undefined) return;
+      cleanup(() => clearTimeout(timer));
+    });
+
     const openAt$ = $((x: number, y: number, keyboard: boolean) => {
       context.initialFocus.value = 'first';
       context.point.value = { x, y, keyboard };
@@ -88,8 +103,12 @@ export const MenuContextTrigger = component$<MenuContextTriggerProps>(
     });
 
     const pointerDown$ = $((event: PointerEvent) => {
+      if (longPress.value) {
+        clearTimeout(longPress.value.timer);
+        longPress.value = null;
+      }
       longPressed.value = false;
-      if (disabled || event.pointerType !== 'touch') return;
+      if (disabled || event.pointerType !== 'touch' || event.isPrimary === false) return;
       if (isInMenu(event.target)) return;
       const { clientX: x, clientY: y } = event;
       const timer = window.setTimeout(() => {

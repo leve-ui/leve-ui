@@ -59,17 +59,32 @@ describe('Popover', () => {
     expect(content?.hasAttribute('aria-modal')).toBe(false);
   });
 
-  it('Content に aria-label を渡すと aria-labelledby を出力しない', async () => {
+  it('Content に aria-label / aria-labelledby / aria-describedby / tabIndex を渡すと上書きせず維持する', async () => {
     const { screen, render } = await createDOM();
     await render(
-      <Popover.Root>
-        <Popover.Content aria-label="Filters">Content</Popover.Content>
-      </Popover.Root>,
+      <>
+        <Popover.Root>
+          <Popover.Content aria-label="Filters" aria-describedby="custom-desc" tabIndex={0}>
+            <Popover.Description>Ignored description</Popover.Description>
+            Content
+          </Popover.Content>
+        </Popover.Root>
+        <Popover.Root>
+          <Popover.Content aria-labelledby="custom-label">
+            <Popover.Title>Ignored title</Popover.Title>
+            Content
+          </Popover.Content>
+        </Popover.Root>
+      </>,
     );
 
-    const content = query(screen, 'content');
-    expect(content?.getAttribute('aria-label')).toBe('Filters');
-    expect(content?.hasAttribute('aria-labelledby')).toBe(false);
+    const [first, second] = screen.querySelectorAll('[data-leve-popover-content]');
+    expect(first.getAttribute('aria-label')).toBe('Filters');
+    expect(first.hasAttribute('aria-labelledby')).toBe(false);
+    expect(first.getAttribute('aria-describedby')).toBe('custom-desc');
+    expect(first.getAttribute('tabindex')).toBe('0');
+    expect(second.getAttribute('aria-labelledby')).toBe('custom-label');
+    expect(second.getAttribute('tabindex')).toBe('-1');
   });
 
   it('Trigger で開閉し、Close で閉じる', async () => {

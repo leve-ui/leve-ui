@@ -53,9 +53,36 @@ describe('Dialog', () => {
     expect(trigger?.getAttribute('aria-haspopup')).toBe('dialog');
     expect(trigger?.getAttribute('aria-expanded')).toBe('false');
     expect(trigger?.getAttribute('aria-controls')).toBe(content?.id);
+    expect(content?.getAttribute('tabindex')).toBe('-1');
     expect(content?.getAttribute('aria-modal')).toBe('true');
     expect(content?.getAttribute('aria-labelledby')).toBe(title?.id);
     expect(content?.getAttribute('aria-describedby')).toBe(description?.id);
+  });
+
+  it('Content の aria-label / aria-labelledby / aria-describedby / tabIndex を維持する', async () => {
+    const { screen, render } = await createDOM();
+    await render(
+      <>
+        <Dialog.Root>
+          <Dialog.Content aria-label="Custom dialog" aria-describedby="custom-desc" tabIndex={0}>
+            <Dialog.Title>Ignored title</Dialog.Title>
+            <Dialog.Description>Ignored description</Dialog.Description>
+          </Dialog.Content>
+        </Dialog.Root>
+        <Dialog.Root>
+          <Dialog.Content aria-labelledby="custom-label">
+            <Dialog.Title>Ignored title</Dialog.Title>
+          </Dialog.Content>
+        </Dialog.Root>
+      </>,
+    );
+
+    const [first, second] = screen.querySelectorAll('[data-leve-dialog-content]');
+    expect(first.getAttribute('aria-label')).toBe('Custom dialog');
+    expect(first.hasAttribute('aria-labelledby')).toBe(false);
+    expect(first.getAttribute('aria-describedby')).toBe('custom-desc');
+    expect(first.getAttribute('tabindex')).toBe('0');
+    expect(second.getAttribute('aria-labelledby')).toBe('custom-label');
   });
 
   it('閉じた状態では data-state="closed" で、<dialog> に open 属性が付かない', async () => {

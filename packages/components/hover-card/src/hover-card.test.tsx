@@ -1,6 +1,7 @@
 import { $, component$, type PropsOf, Slot, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
-import { describe, expect, it } from 'vitest';
+import { installBrowserTimers } from '@leve-ui/vite-config/testing';
+import { describe, expect, it, vi } from 'vitest';
 import { HoverCard } from './index';
 
 function query(screen: HTMLElement, part: string) {
@@ -22,12 +23,12 @@ describe('HoverCard', () => {
       </HoverCard.Root>,
     );
 
-    expect(query(screen, '')?.tagName).toBe('SPAN');
+    expect(query(screen, '')?.tagName).toBe('DIV');
     expect(query(screen, 'trigger')?.tagName).toBe('A');
     expect(query(screen, 'trigger')?.getAttribute('href')).toBe('#ada');
     expect(query(screen, 'content')?.hasAttribute('role')).toBe(false);
     expect(query(screen, 'content')?.getAttribute('popover')).toBe('manual');
-    expect(query(screen, 'content')?.tagName).toBe('SPAN');
+    expect(query(screen, 'content')?.tagName).toBe('DIV');
     expect(query(screen, 'arrow')?.tagName).toBe('SPAN');
     expect(query(screen, 'arrow')?.getAttribute('aria-hidden')).toBe('true');
     expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
@@ -158,5 +159,58 @@ describe('HoverCard', () => {
     await userEvent('[data-leve-hover-card-trigger]', 'click');
     expect(trigger?.getAttribute('data-internal-clicks')).toBe('1');
     expect(trigger?.textContent).toBe('@ada (1)');
+  });
+
+  it('Content 内にブロック要素を配置できる', async () => {
+    const { screen, render } = await createDOM();
+    await render(
+      <HoverCard.Root>
+        <HoverCard.Trigger href="#ada">@ada</HoverCard.Trigger>
+        <HoverCard.Content>
+          <p class="bio">Ada Lovelace</p>
+        </HoverCard.Content>
+      </HoverCard.Root>,
+    );
+
+    const content = query(screen, 'content');
+    expect(content?.tagName).toBe('DIV');
+    expect(content?.querySelector('p.bio')?.textContent).toBe('Ada Lovelace');
+  });
+
+  it('openDelay タイマー待機中にアンマウントするとタイマーがクリアされる', async () => {
+    const timers = installBrowserTimers(vi);
+    const openChanges: boolean[] = [];
+    try {
+      const Host = component$(() => {
+        const mounted = useSignal(true);
+        return (
+          <>
+            <button type="button" class="unmount" onClick$={() => (mounted.value = false)}>
+              Unmount
+            </button>
+            {mounted.value && (
+              <HoverCard.Root openDelay={500} onOpenChange$={(open) => openChanges.push(open)}>
+                <HoverCard.Trigger href="#ada">@ada</HoverCard.Trigger>
+                <HoverCard.Content>Ada Lovelace</HoverCard.Content>
+              </HoverCard.Root>
+            )}
+          </>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<Host />);
+
+      await userEvent('[data-leve-hover-card-trigger]', 'pointerenter', { pointerType: 'mouse' });
+      await userEvent('.unmount', 'click');
+
+      expect(timers.clearedIds.length).toBeGreaterThanOrEqual(1);
+      expect(query(screen, '')).toBeFalsy();
+
+      vi.advanceTimersByTime(1000);
+      expect(openChanges).toEqual([]);
+    } finally {
+      timers.cleanup();
+    }
   });
 });

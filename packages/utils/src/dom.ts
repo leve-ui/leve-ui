@@ -20,3 +20,22 @@ export function getElementByIdInContainer<T extends HTMLElement = HTMLElement>(
   }
   return from.ownerDocument.getElementById(id) as T | null;
 }
+
+/**
+ * Returns the resolved writing direction (`'ltr'` or `'rtl'`) for an element,
+ * checking `getComputedStyle(element).direction` when available and falling back to
+ * the nearest ancestor `[dir]` attribute.
+ */
+export function getDirection(element: Element): 'ltr' | 'rtl' {
+  const win = element.ownerDocument?.defaultView ?? (typeof window !== 'undefined' ? window : null);
+  if (win && typeof win.getComputedStyle === 'function') {
+    const dir = win.getComputedStyle(element).direction;
+    if (dir === 'rtl' || dir === 'ltr') return dir;
+  }
+  return element.closest('[dir]')?.getAttribute('dir')?.toLowerCase() === 'rtl' ? 'rtl' : 'ltr';
+}
+
+/** Returns whether an element's resolved writing direction is right-to-left. */
+export function isRtl(element: Element): boolean {
+  return getDirection(element) === 'rtl';
+}

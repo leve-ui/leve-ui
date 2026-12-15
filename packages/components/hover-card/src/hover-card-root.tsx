@@ -8,11 +8,12 @@ import {
   useContextProvider,
   useId,
   useSignal,
+  useTask$,
 } from '@builder.io/qwik';
 import { useControllableState } from '@leve-ui/utils/qwik';
 import { type HoverCardIds, hoverCardContextId } from './hover-card-context';
 
-export type HoverCardRootProps = PropsOf<'span'> & {
+export type HoverCardRootProps = PropsOf<'div'> & {
   /** Overrides the element IDs of the parts. */
   ids?: Partial<HoverCardIds>;
   /**
@@ -37,11 +38,13 @@ export type HoverCardRootProps = PropsOf<'span'> & {
 };
 
 /**
- * ホバーカード（リンク先のプレビュー）のルート要素です。インライン要素の `<span>` を描画します。
+ * ホバーカード（リンク先のプレビュー）のルート要素です。`<div>` を描画します。
  *
  * 該当する APG パターンはありません。Trigger のリンクにポインタを載せるかフォーカスすると
  * `openDelay` 後に表示し、離れる（`closeDelay` 後）かフォーカスが外れる、または Escape で隠します。
  * ポインタを Content に移す間は閉じません（WCAG 1.4.13）。
+ * `HoverCard.Content` も `<div>` を描画するため、文章内に置く場合は `display: inline` などで
+ * スタイルし、`<p>` の中には配置しないでください。
  */
 export const HoverCardRoot = component$<HoverCardRootProps>(
   ({
@@ -69,12 +72,18 @@ export const HoverCardRoot = component$<HoverCardRootProps>(
     const pointerOnTrigger = useSignal(false);
     const pointerOnContent = useSignal(false);
     const focused = useSignal(false);
+    useTask$(({ track, cleanup }) => {
+      const id = track(() => timer.value);
+      if (id === undefined) return;
+      cleanup(() => clearTimeout(id));
+    });
     const cancel$ = $(() => {
       if (timer.value !== undefined) clearTimeout(timer.value);
       timer.value = undefined;
     });
     const show$ = $(async (immediate: boolean) => {
       await cancel$();
+      if (open.value) return;
       if (immediate) {
         await setOpen$(true);
         return;
@@ -86,10 +95,12 @@ export const HoverCardRoot = component$<HoverCardRootProps>(
     });
     const hide$ = $(async (immediate: boolean) => {
       await cancel$();
+      if (!open.value) return;
       if (immediate) {
         await setOpen$(false);
         return;
       }
+      if (pointerOnTrigger.value || pointerOnContent.value || focused.value) return;
       timer.value = window.setTimeout(() => {
         timer.value = undefined;
         if (!(pointerOnTrigger.value || pointerOnContent.value) && !focused.value) setOpen$(false);
@@ -109,9 +120,9 @@ export const HoverCardRoot = component$<HoverCardRootProps>(
     });
 
     return (
-      <span {...props} data-leve-hover-card="" data-state={open.value ? 'open' : 'closed'}>
+      <div {...props} data-leve-hover-card="" data-state={open.value ? 'open' : 'closed'}>
         <Slot />
-      </span>
+      </div>
     );
   },
 );
