@@ -414,6 +414,7 @@ test.describe('Menu（コンテキストメニュー）', () => {
   });
 
   test('タッチの長押しで、その位置に開く。動かすと取り消す', async ({ page }) => {
+    await page.clock.install();
     const { area, menu, item } = await setup(page);
     const box = await area.boundingBox();
     if (!box) throw new Error('The area is not visible');
@@ -423,11 +424,12 @@ test.describe('Menu（コンテキストメニュー）', () => {
     // Moving more than 10px cancels the long press
     await area.dispatchEvent('pointerdown', touch);
     await area.dispatchEvent('pointermove', { ...touch, clientX: point.x + 20 });
-    await page.waitForTimeout(1000);
+    await page.clock.runFor(1000);
     await expect(menu).toBeHidden();
     await area.dispatchEvent('pointerup', touch);
 
     await area.dispatchEvent('pointerdown', touch);
+    await page.clock.runFor(750);
     await expect(menu).toBeVisible();
     await expect(item('Back')).toBeFocused();
     await expectAt(menu, point);

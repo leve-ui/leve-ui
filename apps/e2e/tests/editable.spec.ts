@@ -148,4 +148,38 @@ test.describe('Editable', () => {
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(preview).not.toHaveAttribute('data-invalid', '');
   });
+
+  test('resets committed value and exits edit mode on native form reset', async ({ page }) => {
+    await gotoStory(page, 'components-editable--with-form');
+
+    const preview = page.locator('[data-leve-editable-preview]');
+    const input = page.getByRole('textbox', { name: 'Project title' });
+    const output = page.locator('output');
+
+    await expect(preview).toHaveText('Initial title');
+
+    await page.getByRole('button', { name: 'Edit' }).click();
+    await expect(input).toBeVisible();
+    await input.fill('Updated title');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(preview).toHaveText('Updated title');
+
+    await page.getByRole('button', { name: 'Submit' }).click();
+    await expect(output).toHaveText('Submitted: Updated title');
+
+    await page.getByRole('button', { name: 'Reset' }).click();
+    await expect(preview).toHaveText('Initial title');
+
+    await page.getByRole('button', { name: 'Submit' }).click();
+    await expect(output).toHaveText('Submitted: Initial title');
+
+    await page.getByRole('button', { name: 'Edit' }).click();
+    await expect(input).toBeVisible();
+    await expect(input).toHaveValue('Initial title');
+    await input.fill('Unsaved draft');
+    await page.getByRole('button', { name: 'Reset' }).click();
+
+    await expect(input).toBeHidden();
+    await expect(preview).toHaveText('Initial title');
+  });
 });
