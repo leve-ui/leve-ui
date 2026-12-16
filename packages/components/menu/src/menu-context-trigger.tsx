@@ -29,6 +29,53 @@ function isInMenu(target: EventTarget | null) {
   return Boolean((target as Element | null)?.closest?.('[role="menu"]'));
 }
 
+type LongPressSyncState = {
+  active: boolean;
+  seq: number;
+  x: number;
+  y: number;
+};
+
+type LongPressElement = HTMLElement & {
+  leveLongPress?: LongPressSyncState;
+};
+
+// Keep sync$ handlers self-contained so no module-scope symbols are captured.
+const syncPointerDown$ = sync$((event: PointerEvent, element: HTMLElement) => {
+  const el = element as LongPressElement;
+  const prevSeq = el.leveLongPress?.seq ?? 0;
+  if (
+    element.hasAttribute('data-disabled') ||
+    event.pointerType !== 'touch' ||
+    event.isPrimary === false ||
+    (event.target as Element | null)?.closest?.('[role="menu"]')
+  ) {
+    el.leveLongPress = { active: false, seq: prevSeq + 1, x: 0, y: 0 };
+    return;
+  }
+  el.leveLongPress = {
+    active: true,
+    seq: prevSeq + 1,
+    x: event.clientX,
+    y: event.clientY,
+  };
+});
+
+const syncPointerMove$ = sync$((event: PointerEvent, element: HTMLElement) => {
+  const state = (element as LongPressElement).leveLongPress;
+  if (!state?.active) return;
+  if (Math.hypot(event.clientX - state.x, event.clientY - state.y) > 10) {
+    state.active = false;
+  }
+});
+
+const syncPointerEnd$ = sync$((_event: PointerEvent, element: HTMLElement) => {
+  const state = (element as LongPressElement).leveLongPress;
+  if (state) {
+    state.active = false;
+  }
+});
+
 /**
  * コンテキストメニューを開く領域です。`Menu.Trigger` の代わりに `Menu.Root` の中に置きます。
  *
@@ -52,7 +99,7 @@ export const MenuContextTrigger = component$<MenuContextTriggerProps>(
     ...props
   }) => {
     const context = useContext(menuContextId);
-    const longPress = useSignal<{ timer: number; x: number; y: number } | null>(null);
+    const longPress = useSignal<{ timer: number; x: number; y: number; seq?: number } | null>(null);
     const longPressed = useSignal(false);
 
     useTask$(({ track, cleanup }) => {
@@ -97,12 +144,23 @@ export const MenuContextTrigger = component$<MenuContextTriggerProps>(
       return openAt$(rect.left, rect.bottom, true);
     });
 
-    const cancelLongPress$ = $(() => {
+    const cancelLongPress$ = $((_event: PointerEvent, element: HTMLElement) => {
+      const latest = (element as LongPressElement).leveLongPress;
+      // Ignore a delayed pointerup/pointercancel QRL if a newer long press is already active.
+      if (
+        latest?.active &&
+        longPress.value?.seq !== undefined &&
+        longPress.value.seq === latest.seq
+      ) {
+        return;
+      }
       if (longPress.value) clearTimeout(longPress.value.timer);
       longPress.value = null;
     });
 
-    const pointerDown$ = $((event: PointerEvent) => {
+    const pointerDown$ = $((event: PointerEvent, element: HTMLElement) => {
+      const syncState = (element as LongPressElement).leveLongPress;
+      if (syncState?.active && longPress.value?.seq === syncState.seq) return;
       if (longPress.value) {
         clearTimeout(longPress.value.timer);
         longPress.value = null;
@@ -110,20 +168,40 @@ export const MenuContextTrigger = component$<MenuContextTriggerProps>(
       longPressed.value = false;
       if (disabled || event.pointerType !== 'touch' || event.isPrimary === false) return;
       if (isInMenu(event.target)) return;
-      const { clientX: x, clientY: y } = event;
+      if (syncState && !syncState.active) return;
+      const seq = syncState?.seq;
+      const x = syncState ? syncState.x : event.clientX;
+      const y = syncState ? syncState.y : event.clientY;
       const timer = window.setTimeout(() => {
+        const latest = (element as LongPressElement).leveLongPress;
+        if (latest && (!latest.active || (seq !== undefined && latest.seq !== seq))) {
+          if (longPress.value?.seq === seq) {
+            longPress.value = null;
+          }
+          return;
+        }
         longPress.value = null;
         longPressed.value = true;
         openAt$(x, y, false);
       }, LONG_PRESS_DELAY);
-      longPress.value = { timer, x, y };
+      longPress.value = { timer, x, y, seq };
     });
 
-    const pointerMove$ = $((event: PointerEvent) => {
+    const pointerMove$ = $((event: PointerEvent, element: HTMLElement) => {
       const start = longPress.value;
       if (!start) return;
-      const distance = Math.hypot(event.clientX - start.x, event.clientY - start.y);
-      if (distance > LONG_PRESS_TOLERANCE) return cancelLongPress$();
+      const latest = (element as LongPressElement).leveLongPress;
+      if (latest) {
+        if (!latest.active || (start.seq !== undefined && latest.seq !== start.seq)) {
+          clearTimeout(start.timer);
+          longPress.value = null;
+        }
+        return;
+      }
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > LONG_PRESS_TOLERANCE) {
+        clearTimeout(start.timer);
+        longPress.value = null;
+      }
     });
 
     return (
@@ -131,10 +209,10 @@ export const MenuContextTrigger = component$<MenuContextTriggerProps>(
         {...props}
         onContextMenu$={[preventDefault$, contextMenu$, onContextMenu$]}
         onKeyDown$={[preventDefault$, keyDown$, onKeyDown$]}
-        onPointerDown$={[pointerDown$, onPointerDown$]}
-        onPointerMove$={[pointerMove$, onPointerMove$]}
-        onPointerUp$={[cancelLongPress$, onPointerUp$]}
-        onPointerCancel$={[cancelLongPress$, onPointerCancel$]}
+        onPointerDown$={[syncPointerDown$, pointerDown$, onPointerDown$]}
+        onPointerMove$={[syncPointerMove$, pointerMove$, onPointerMove$]}
+        onPointerUp$={[syncPointerEnd$, cancelLongPress$, onPointerUp$]}
+        onPointerCancel$={[syncPointerEnd$, cancelLongPress$, onPointerCancel$]}
         data-leve-menu-context-trigger=""
         data-state={context.open.value ? 'open' : 'closed'}
         data-disabled={dataAttr(disabled)}
