@@ -31,6 +31,8 @@ export interface ToolbarContext {
   items: ToolbarItemRegistration[];
   /** 最後にフォーカスされた項目の ID（Tab で戻ったときのタブストップ） */
   activeId: Signal<string | null>;
+  /** 現在のタブストップ項目の ID（Root で 1 度だけ計算） */
+  tabStopId?: Signal<string | null>;
 }
 
 /** Toolbar の状態を共有するための Context ID。 */
@@ -58,15 +60,164 @@ export interface ToolbarItemState {
 export function sortToolbarItems(
   el: Element | null | undefined,
   items: ToolbarItemRegistration[],
-): void {
+): boolean {
   const root = el?.closest('[data-leve-toolbar]');
-  if (root && items.length > 1) {
-    const order = Array.from(root.querySelectorAll('[data-leve-toolbar-item]'))
-      .filter((node) => node.closest('[data-leve-toolbar]') === root)
-      .map((node) => node.getAttribute('data-leve-toolbar-item'));
-    const rank = new Map(order.map((value, index) => [value, index]));
-    items.sort((a, b) => (rank.get(a.id) ?? order.length) - (rank.get(b.id) ?? order.length));
+  if (!root || items.length <= 1) return false;
+  const order = Array.from(root.querySelectorAll('[data-leve-toolbar-item]'))
+    .filter((node) => node.closest('[data-leve-toolbar]') === root)
+    .map((node) => node.getAttribute('data-leve-toolbar-item'));
+  const rank = new Map(order.map((value, index) => [value, index]));
+  let isSorted = true;
+  let prev = -1;
+  for (const item of items) {
+    const current = rank.get(item.id) ?? order.length;
+    if (current < prev) {
+      isSorted = false;
+      break;
+    }
+    prev = current;
   }
+  if (!isSorted) {
+    items.sort((a, b) => (rank.get(a.id) ?? order.length) - (rank.get(b.id) ?? order.length));
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Computes which toolbar item ID should hold `tabIndex={0}`.
+ */
+export function computeToolbarTabStop(
+  items: readonly ToolbarItemRegistration[],
+  active: string | null,
+): string | null {
+  let firstEnabled: string | null = null;
+  for (const item of items) {
+    if (!item.disabled) {
+      if (active !== null && item.id === active) {
+        return active;
+      }
+      if (firstEnabled === null) {
+        firstEnabled = item.id;
+      }
+    }
+  }
+  return firstEnabled;
+}
+
+/**
+ * Recomputes `toolbar.tabStopId` from registered items and active focus state.
+ * Exported so Qwik can extract the `useTask$` QRL.
+ */
+export function syncToolbarTabStop(toolbar: ToolbarContext): void {
+  if (!toolbar.tabStopId) return;
+  const next = computeToolbarTabStop(toolbar.items, toolbar.activeId.value);
+  if (toolbar.tabStopId.value !== next) {
+    toolbar.tabStopId.value = next;
+  }
+}
+
+/**
+ * Incrementally updates `toolbar.tabStopId` when a toolbar item is appended during registration.
+ * Exported so Qwik can extract the `useTask$` QRL.
+ */
+export function onToolbarItemRegistered(
+  toolbar: ToolbarContext,
+  id: string,
+  isDisabled: boolean,
+): void {
+  if (!toolbar.tabStopId || isDisabled) return;
+  const active = toolbar.activeId.value;
+  if (active !== null && id === active) {
+    if (toolbar.tabStopId.value !== id) {
+      toolbar.tabStopId.value = id;
+    }
+    return;
+  }
+  if (toolbar.tabStopId.value === null) {
+    toolbar.tabStopId.value = id;
+  }
+}
+
+const MAX_MICROTASK_RETRIES = 4;
+const MAX_ZERO_TIMEOUT_RETRIES = 6;
+const MAX_FRAME_TIMEOUT_RETRIES = 20;
+
+interface PendingToolbarSort {
+  toolbar: ToolbarContext;
+  el: Element | null | undefined;
+  fallback?: () => Element | null | undefined;
+  attempt: number;
+  timer?: ReturnType<typeof setTimeout>;
+  queued: boolean;
+}
+
+const pendingToolbarSorts = new WeakMap<ToolbarItemRegistration[], PendingToolbarSort>();
+
+function flushToolbarSort(entry: PendingToolbarSort): void {
+  entry.queued = false;
+  entry.timer = undefined;
+  if (pendingToolbarSorts.get(entry.toolbar.items) !== entry) return;
+
+  const candidate = entry.el?.closest('[data-leve-toolbar]') ? entry.el : entry.fallback?.();
+  if (!candidate?.closest('[data-leve-toolbar]')) {
+    const attempt = entry.attempt;
+    entry.attempt = attempt + 1;
+    if (attempt < MAX_MICROTASK_RETRIES) {
+      entry.queued = true;
+      queueMicrotask(() => flushToolbarSort(entry));
+      return;
+    }
+    if (attempt < MAX_MICROTASK_RETRIES + MAX_ZERO_TIMEOUT_RETRIES) {
+      entry.timer = setTimeout(() => flushToolbarSort(entry), 0);
+      return;
+    }
+    if (attempt < MAX_MICROTASK_RETRIES + MAX_ZERO_TIMEOUT_RETRIES + MAX_FRAME_TIMEOUT_RETRIES) {
+      entry.timer = setTimeout(() => flushToolbarSort(entry), 16);
+      return;
+    }
+    pendingToolbarSorts.delete(entry.toolbar.items);
+    return;
+  }
+  pendingToolbarSorts.delete(entry.toolbar.items);
+  if (sortToolbarItems(candidate, entry.toolbar.items)) {
+    syncToolbarTabStop(entry.toolbar);
+  }
+}
+
+/**
+ * Coalesces DOM-order sorting for a Toolbar root across async chunk loads and DOM commit.
+ * Exported so Qwik can extract the `useTask$` QRL.
+ */
+export function scheduleSortToolbarItems(
+  toolbar: ToolbarContext,
+  el: Element | null | undefined,
+  fallback?: () => Element | null | undefined,
+): void {
+  const existing = pendingToolbarSorts.get(toolbar.items);
+  if (existing) {
+    if (el?.closest('[data-leve-toolbar]')) {
+      if (!existing.el && !existing.fallback) {
+        existing.el = el;
+      }
+    } else if (fallback) {
+      existing.el = undefined;
+      existing.fallback = fallback;
+    }
+    existing.attempt = 0;
+    if (existing.timer !== undefined) {
+      clearTimeout(existing.timer);
+      existing.timer = undefined;
+    }
+    if (!existing.queued) {
+      existing.queued = true;
+      queueMicrotask(() => flushToolbarSort(existing));
+    }
+    return;
+  }
+  const entry: PendingToolbarSort = { toolbar, el, fallback, attempt: 0, queued: true };
+  pendingToolbarSorts.set(toolbar.items, entry);
+  queueMicrotask(() => flushToolbarSort(entry));
 }
 
 /**
@@ -88,34 +239,58 @@ export const useToolbarItem = (
   const toolbar = useContext(toolbarContextId, null);
   const id = useId();
 
-  useTask$(({ track, cleanup }) => {
+  useTask$(({ cleanup }) => {
     if (!toolbar) return;
-    const isDisabled = track(() => disabled.value);
-    const element = track(() => ref?.value);
+    const isDisabled = disabled.value;
     const existing = toolbar.items.find((item) => item.id === id);
-    if (existing) existing.disabled = isDisabled;
-    else toolbar.items.push({ id, disabled: isDisabled });
-
-    if (element) {
-      sortToolbarItems(element, toolbar.items);
-    } else if (!getPlatform().isServer) {
-      queueMicrotask(() => {
-        if (typeof document === 'undefined') return;
-        sortToolbarItems(document.querySelector(`[data-leve-toolbar-item="${id}"]`), toolbar.items);
-      });
+    if (existing) {
+      existing.disabled = isDisabled;
+      syncToolbarTabStop(toolbar);
+    } else {
+      toolbar.items.push({ id, disabled: isDisabled });
+      onToolbarItemRegistered(toolbar, id, isDisabled);
     }
 
     if (!getPlatform().isServer) {
+      scheduleSortToolbarItems(
+        toolbar,
+        ref?.value,
+        () =>
+          ref?.value ??
+          (typeof document === 'undefined'
+            ? null
+            : document.querySelector(`[data-leve-toolbar-item="${id}"]`)),
+      );
       cleanup(() => {
         const index = toolbar.items.findIndex((item) => item.id === id);
-        if (index !== -1) toolbar.items.splice(index, 1);
+        if (index !== -1) {
+          toolbar.items.splice(index, 1);
+          if (toolbar.tabStopId?.value === id) {
+            syncToolbarTabStop(toolbar);
+          }
+        }
       });
+    }
+  });
+
+  useTask$(({ track }) => {
+    if (!toolbar) return;
+    const isDisabled = track(() => disabled.value);
+    const existing = toolbar.items.find((item) => item.id === id);
+    if (existing && existing.disabled !== isDisabled) {
+      existing.disabled = isDisabled;
+      if (!isDisabled || toolbar.tabStopId?.value === id) {
+        syncToolbarTabStop(toolbar);
+      }
     }
   });
 
   const tabIndex = useComputed$(() => {
     if (!toolbar) return undefined;
     if (disabled.value) return -1;
+    if (toolbar.tabStopId) {
+      return toolbar.tabStopId.value === id ? 0 : -1;
+    }
     const active = toolbar.activeId.value;
     const activeEnabled =
       active !== null && toolbar.items.some((item) => item.id === active && !item.disabled);

@@ -21,14 +21,13 @@ export const ToolbarButton = component$<ToolbarButtonProps>(
     const disabled = useComputed$(() => Boolean(props.disabled));
     const disabledAttr = useComputed$(() => dataAttr(disabled.value));
     const item = useToolbarItem(disabled);
-    const tabIndex = useComputed$(() => item.tabIndex.value);
     const Element = Component as 'button';
 
     return (
       <Element
         type={Component === 'button' ? (type ?? 'button') : type}
         {...props}
-        tabIndex={tabIndex.value}
+        tabIndex={item.tabIndex.value}
         onFocus$={[item.onFocus$, onFocus$]}
         data-leve-toolbar-button=""
         data-leve-toolbar-item={item.itemId}

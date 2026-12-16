@@ -10,11 +10,11 @@ import {
 import {
   type FloatingAlign,
   type FloatingSide,
-  getCollectionItems,
   getElementByIdInContainer,
+  itemId,
   openPopoverElement,
 } from '@leve-ui/utils';
-import { getSelectTrigger, ITEM_SELECTOR, selectContextId } from './select-context';
+import { getSelectTrigger, selectContextId } from './select-context';
 
 export type SelectContentProps = PropsOf<'div'> & {
   /**
@@ -97,15 +97,16 @@ export const SelectContent = component$<SelectContentProps>(
     useVisibleTask$(({ track }) => {
       const open = track(() => context.open.value);
       const highlighted = track(() => context.highlighted.value);
+      if (!open || highlighted === null) return;
       const list = ref.value && getElementByIdInContainer(ref.value, context.ids.list);
-      if (!list || !open) return;
-      const items = getCollectionItems(list, ITEM_SELECTOR);
-      const item = items.find((element) => element.getAttribute('data-value') === highlighted);
-      if (highlighted !== null && !item) {
+      if (!list) return;
+      const candidate = getElementByIdInContainer(list, itemId(context.ids.list, highlighted));
+      const item = candidate && list.contains(candidate) ? candidate : null;
+      if (!item) {
         context.highlighted.value = null;
         return;
       }
-      item?.scrollIntoView?.({ block: 'nearest' });
+      item.scrollIntoView?.({ block: 'nearest' });
     });
 
     return (

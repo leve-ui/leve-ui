@@ -482,4 +482,83 @@ describe('Calendar', () => {
       pendingJulyResolvers.length = 0;
     }
   });
+
+  it('previews hovered range endpoints without setting aria-selected and clears on pointerleave', async () => {
+    const { screen, render, userEvent } = await createDOM();
+    await render(<TestCalendar selectionMode="range" defaultFocusedDate="2026-06-10" />);
+
+    await userEvent('[data-leve-calendar-cell-trigger][data-date="2026-06-10"]', 'click');
+    await userEvent('[data-leve-calendar-cell-trigger][data-date="2026-06-13"]', 'pointerenter');
+
+    const cell10 = screen.querySelector('[data-leve-calendar-cell][data-date="2026-06-10"]');
+    const cell12 = screen.querySelector('[data-leve-calendar-cell][data-date="2026-06-12"]');
+    const cell13 = screen.querySelector('[data-leve-calendar-cell][data-date="2026-06-13"]');
+    const trigger12 = screen.querySelector(
+      '[data-leve-calendar-cell-trigger][data-date="2026-06-12"]',
+    );
+
+    expect(cell10?.hasAttribute('data-range-start')).toBe(true);
+    expect(cell12?.hasAttribute('data-in-range')).toBe(true);
+    expect(cell13?.hasAttribute('data-range-end')).toBe(true);
+    expect(trigger12?.hasAttribute('data-in-range')).toBe(true);
+    expect(cell12?.getAttribute('aria-selected')).toBeNull();
+    expect(cell13?.getAttribute('aria-selected')).toBeNull();
+
+    await userEvent('[data-leve-calendar-grid]', 'pointerleave');
+    expect(cell12?.hasAttribute('data-in-range')).toBe(false);
+    expect(cell13?.hasAttribute('data-range-end')).toBe(false);
+    expect(cell10?.hasAttribute('data-range-start')).toBe(true);
+  });
+
+  it('updates out-of-bounds disabled state when min/max change dynamically and marks invalid dates disabled', async () => {
+    const DynamicBounds = component$(() => {
+      const min = useSignal('2026-06-05');
+      const max = useSignal('2026-06-25');
+      return (
+        <div>
+          <button
+            type="button"
+            data-narrow=""
+            onClick$={() => {
+              min.value = '2026-06-12';
+              max.value = '2026-06-18';
+            }}
+          >
+            Narrow
+          </button>
+          <Calendar.Root defaultFocusedDate="2026-06-15" min={min.value} max={max.value}>
+            <MonthGrid />
+            <table>
+              <tbody>
+                <tr>
+                  <Calendar.Cell date="invalid-date">
+                    <Calendar.CellTrigger>Bad</Calendar.CellTrigger>
+                  </Calendar.Cell>
+                </tr>
+              </tbody>
+            </table>
+          </Calendar.Root>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<DynamicBounds />);
+
+    const cell10 = screen.querySelector('[data-leve-calendar-cell][data-date="2026-06-10"]');
+    const cell20 = screen.querySelector('[data-leve-calendar-cell][data-date="2026-06-20"]');
+    const badCell = screen.querySelector('[data-leve-calendar-cell][data-date="invalid-date"]');
+
+    expect(cell10?.hasAttribute('data-disabled')).toBe(false);
+    expect(cell20?.hasAttribute('data-disabled')).toBe(false);
+    expect(badCell?.hasAttribute('data-disabled')).toBe(true);
+    expect(badCell?.getAttribute('aria-disabled')).toBe('true');
+
+    await userEvent('[data-narrow]', 'click');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(cell10?.hasAttribute('data-disabled')).toBe(true);
+    expect(cell10?.getAttribute('aria-disabled')).toBe('true');
+    expect(cell20?.hasAttribute('data-disabled')).toBe(true);
+    expect(cell20?.getAttribute('aria-disabled')).toBe('true');
+  });
 });

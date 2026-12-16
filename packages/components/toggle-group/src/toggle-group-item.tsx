@@ -13,7 +13,11 @@ import {
 } from '@builder.io/qwik';
 import { dataAttr, moveRovingFocus } from '@leve-ui/utils';
 import { useToolbarItem } from '@leve-ui/utils/qwik';
-import { toggleGroupContextId } from './toggle-group-context';
+import {
+  onToggleGroupItemRegistered,
+  syncToggleGroupTabStop,
+  toggleGroupContextId,
+} from './toggle-group-context';
 
 export type ToggleGroupItemProps = Omit<PropsOf<'button'>, 'value'> & {
   /** The value of this item. */
@@ -64,87 +68,42 @@ export const ToggleGroupItem = component$<ToggleGroupItemProps>((props) => {
   const isPressedSignal = useComputed$(() => context.value.value.includes(props.value));
 
   useTask$(({ track, cleanup }) => {
-    const disabled = track(() => isDisabledSignal.value);
     const val = track(() => props.value);
+    const disabled = isDisabledSignal.value;
     const existing = context.items.find((t) => t.value === val);
     if (existing) {
       existing.disabled = disabled;
+      syncToggleGroupTabStop(context);
     } else {
       context.items.push({ value: val, disabled });
+      onToggleGroupItemRegistered(context, val, disabled);
     }
     if (!getPlatform().isServer) {
       cleanup(() => {
         const index = context.items.findIndex((t) => t.value === val);
         if (index !== -1) {
           context.items.splice(index, 1);
+          syncToggleGroupTabStop(context);
         }
       });
+    }
+  });
+
+  useTask$(({ track }) => {
+    const disabled = track(() => isDisabledSignal.value);
+    const existing = context.items.find((t) => t.value === props.value);
+    if (existing && existing.disabled !== disabled) {
+      existing.disabled = disabled;
+      if (!disabled || context.tabStopValue.value === props.value) {
+        syncToggleGroupTabStop(context);
+      }
     }
   });
 
   const tabIndexSignal = useComputed$(() => {
     if (!context.rovingFocus.value) return undefined;
     if (isDisabledSignal.value) return -1;
-
-    // 1. If focusedValue is set to an enabled registered item:
-    const focused = context.focusedValue.value;
-    if (focused !== null) {
-      const isFocusedEnabled = context.items.some(
-        (item) => item.value === focused && !item.disabled,
-      );
-      if (isFocusedEnabled) {
-        return focused === props.value ? 0 : -1;
-      }
-    }
-
-    // 2. If this item is pressed and enabled:
-    if (isPressedSignal.value) {
-      const earlierPressed = context.items.find(
-        (item) => !item.disabled && context.value.value.includes(item.value),
-      );
-      if (earlierPressed && earlierPressed.value !== props.value) {
-        return -1;
-      }
-      return 0;
-    }
-
-    // 3. This item is not pressed.
-    // If another registered item is enabled and pressed, this item cannot be the tab stop.
-    const hasOtherEnabledPressed = context.items.some(
-      (item) => !item.disabled && context.value.value.includes(item.value),
-    );
-    if (hasOtherEnabledPressed) {
-      return -1;
-    }
-
-    // 4. Check if all pressed values in context.value are known to be disabled.
-    const allPressedKnownDisabled =
-      context.value.value.length > 0 &&
-      context.value.value.every((val) => {
-        const item = context.items.find((i) => i.value === val);
-        return item ? item.disabled : false;
-      });
-
-    // If context.value is empty, or all pressed items are known to be disabled:
-    if (context.value.value.length === 0 || allPressedKnownDisabled) {
-      const firstEnabled = context.items.find((item) => !item.disabled)?.value ?? props.value;
-      return firstEnabled === props.value ? 0 : -1;
-    }
-
-    // 5. If there are pressed values that are not registered in context.items yet:
-    const matchingRegistered = context.items.some((item) =>
-      context.value.value.includes(item.value),
-    );
-    if (!matchingRegistered) {
-      const currentIndex = context.items.findIndex((item) => item.value === props.value);
-      const hasItemsAfter = currentIndex !== -1 && currentIndex < context.items.length - 1;
-      if (hasItemsAfter) {
-        const firstEnabled = context.items.find((item) => !item.disabled)?.value ?? props.value;
-        return firstEnabled === props.value ? 0 : -1;
-      }
-    }
-
-    return -1;
+    return context.tabStopValue.value === props.value ? 0 : -1;
   });
 
   // Inside a Toolbar, the item joins the toolbar's roving tabindex

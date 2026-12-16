@@ -9,10 +9,15 @@ import {
   useContextProvider,
   useSignal,
   useStore,
+  useTask$,
 } from '@builder.io/qwik';
 import { dataAttr } from '@leve-ui/utils';
 import { useControllableState, useInheritedDisabled, useToolbarContext } from '@leve-ui/utils/qwik';
-import { type ToggleGroupItemRegistration, toggleGroupContextId } from './toggle-group-context';
+import {
+  computeToggleGroupTabStop,
+  type ToggleGroupItemRegistration,
+  toggleGroupContextId,
+} from './toggle-group-context';
 
 export type ToggleGroupRootProps = PropsOf<'div'> & {
   /**
@@ -120,6 +125,24 @@ export const ToggleGroupRoot = component$<ToggleGroupRootProps>((props) => {
 
   const focusedValue = useSignal<string | null>(null);
   const items = useStore<ToggleGroupItemRegistration[]>([]);
+  const tabStopValue = useSignal<string | null>(null);
+
+  useTask$(({ track }) => {
+    const rovingFocus = track(() => rovingFocusSignal.value);
+    const disabled = track(() => disabledSignal.value);
+    const focused = track(() => focusedValue.value);
+    const pressed = track(() => valueSignal.value);
+
+    const next =
+      items.length === 0
+        ? rovingFocus && !disabled
+          ? (focused ?? pressed[0] ?? null)
+          : null
+        : computeToggleGroupTabStop(items, rovingFocus, disabled, focused, pressed);
+    if (tabStopValue.value !== next) {
+      tabStopValue.value = next;
+    }
+  });
 
   useContextProvider(toggleGroupContextId, {
     value: valueSignal,
@@ -129,6 +152,7 @@ export const ToggleGroupRoot = component$<ToggleGroupRootProps>((props) => {
     orientation: orientationSignal,
     loop: loopSignal,
     rovingFocus: rovingFocusSignal,
+    tabStopValue,
     items,
     focusedValue,
   });

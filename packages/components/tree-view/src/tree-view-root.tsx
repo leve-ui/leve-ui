@@ -10,16 +10,18 @@ import {
   useContextProvider,
   useSignal,
   useStore,
+  useTask$,
 } from '@builder.io/qwik';
-import { dataAttr, isItemDisabled } from '@leve-ui/utils';
+import { dataAttr, getCollectionItems, isItemDisabled } from '@leve-ui/utils';
 import { useControllableState } from '@leve-ui/utils/qwik';
 import {
+  computeTreeViewTabStop,
   focusTreeItem,
   GROUP_SELECTOR,
   getDirectChildGroup,
   getDirectChildItems,
-  getVisibleTreeItems,
   ITEM_SELECTOR,
+  isTreeItemVisible,
   moveTreeRovingFocus,
   moveTreeTypeaheadFocus,
   ROOT_SELECTOR,
@@ -125,6 +127,23 @@ export const TreeViewRoot = component$<TreeViewRootProps>((props) => {
   const disabledSignal = useComputed$(() => Boolean(props.disabled));
   const focusedValue = useSignal<string | null>(null);
   const items = useStore<TreeViewItemRegistration[]>([]);
+  const tabStopValue = useSignal<string | null>(null);
+
+  useTask$(({ track }) => {
+    const disabled = track(() => disabledSignal.value);
+    const focused = track(() => focusedValue.value);
+    const selected = track(() => selectedValues.value);
+
+    const next =
+      items.length === 0
+        ? disabled
+          ? null
+          : (focused ?? selected[0] ?? null)
+        : computeTreeViewTabStop(items, focused, selected, disabled);
+    if (tabStopValue.value !== next) {
+      tabStopValue.value = next;
+    }
+  });
 
   const selectItem$ = $(async (itemValue: string) => {
     if (disabledSignal.value) return;
@@ -177,6 +196,7 @@ export const TreeViewRoot = component$<TreeViewRootProps>((props) => {
     multiple: multipleSignal,
     disabled: disabledSignal,
     focusedValue,
+    tabStopValue,
     items,
     selectItem$,
     toggleExpanded$,
@@ -207,15 +227,15 @@ export const TreeViewRoot = component$<TreeViewRootProps>((props) => {
     const itemValue = item.getAttribute('data-value');
     if (itemValue === null) return;
 
-    const visibleItems = getVisibleTreeItems(root);
-
     switch (event.key) {
       case 'ArrowDown':
       case 'ArrowUp':
       case 'Home':
       case 'End': {
         resetTreeTypeahead(root);
-        moveTreeRovingFocus(event, root, visibleItems, item, focusedValue);
+        const allItems = getCollectionItems(root, ITEM_SELECTOR, ROOT_SELECTOR);
+        const visibleItems = allItems.filter((el) => isTreeItemVisible(el, root));
+        moveTreeRovingFocus(event, root, visibleItems, item, focusedValue, allItems);
         return;
       }
 
@@ -272,9 +292,7 @@ export const TreeViewRoot = component$<TreeViewRootProps>((props) => {
           `${GROUP_SELECTOR}, ${ROOT_SELECTOR}`,
         );
         if (!container || !root.contains(container)) return;
-        const siblings = Array.from(container.querySelectorAll<HTMLElement>(ITEM_SELECTOR)).filter(
-          (el) => el.closest(`${GROUP_SELECTOR}, ${ROOT_SELECTOR}`) === container,
-        );
+        const siblings = getDirectChildItems(container);
         const toExpand = siblings
           .filter((el) => el.getAttribute('aria-expanded') === 'false' && !isItemDisabled(el))
           .map((el) => el.getAttribute('data-value'))
@@ -284,7 +302,7 @@ export const TreeViewRoot = component$<TreeViewRootProps>((props) => {
       }
 
       default: {
-        moveTreeTypeaheadFocus(event, root, visibleItems, item, focusedValue);
+        moveTreeTypeaheadFocus(event, root, item, focusedValue);
       }
     }
   });

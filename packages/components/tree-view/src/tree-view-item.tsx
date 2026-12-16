@@ -1,6 +1,7 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   type Signal,
   Slot,
@@ -10,13 +11,14 @@ import {
   useSignal,
   useTask$,
 } from '@builder.io/qwik';
-import { isServer } from '@builder.io/qwik/build';
 import { dataAttr } from '@leve-ui/utils';
 import {
-  isTreeItemAvailable,
+  onTreeViewItemAvailabilityChanged,
+  onTreeViewItemRegistered,
   ROOT_SELECTOR,
+  scheduleSortTreeViewItems,
   setTreeTabStop,
-  sortTreeViewItems,
+  syncTreeViewTabStop,
   treeViewContextId,
   treeViewGroupContextId,
   treeViewItemContextId,
@@ -89,98 +91,49 @@ export const TreeViewItem = component$<TreeViewItemProps>((props) => {
   );
 
   useTask$(({ track, cleanup }) => {
-    const disabled = track(() => isDisabledSignal.value);
-    const visible = track(() => isVisibleSignal.value);
     const val = track(() => props.value);
-    const element = track(() => itemRef.value);
+    const disabled = isDisabledSignal.value;
+    const visible = isVisibleSignal.value;
 
     const existing = rootContext.items.find((item) => item.value === val);
     if (existing) {
       existing.disabled = disabled;
       existing.visible = visible;
+      syncTreeViewTabStop(rootContext);
     } else {
       rootContext.items.push({ value: val, disabled, visible });
-    }
-
-    if (element) {
-      sortTreeViewItems(element, rootContext.items);
-    } else if (!isServer) {
-      queueMicrotask(() => {
-        sortTreeViewItems(itemRef.value, rootContext.items);
-      });
+      onTreeViewItemRegistered(rootContext, val, visible && !disabled);
     }
 
     // Keep SSR-rendered item registrations intact until client unmount (same pattern as Tabs/Toolbar)
-    if (!isServer) {
+    if (!getPlatform().isServer) {
+      scheduleSortTreeViewItems(rootContext, itemRef.value, () => itemRef.value);
       cleanup(() => {
         const index = rootContext.items.findIndex((item) => item.value === val);
         if (index !== -1) {
           rootContext.items.splice(index, 1);
+          syncTreeViewTabStop(rootContext);
         }
       });
     }
   });
 
+  useTask$(({ track }) => {
+    const disabled = track(() => isDisabledSignal.value);
+    const visible = track(() => isVisibleSignal.value);
+    const val = props.value;
+
+    const existing = rootContext.items.find((item) => item.value === val);
+    if (existing && (existing.disabled !== disabled || existing.visible !== visible)) {
+      existing.disabled = disabled;
+      existing.visible = visible;
+      onTreeViewItemAvailabilityChanged(rootContext, val, visible && !disabled);
+    }
+  });
+
   const tabIndexSignal = useComputed$(() => {
     if (isDisabledSignal.value || !isVisibleSignal.value) return -1;
-
-    // 1. If focusedValue points to a visible, enabled registered item, it holds the tab stop
-    const focused = rootContext.focusedValue.value;
-    if (focused !== null) {
-      const isFocusedAvailable = rootContext.items.some(
-        (item) => item.value === focused && isTreeItemAvailable(item),
-      );
-      if (isFocusedAvailable) {
-        return focused === props.value ? 0 : -1;
-      }
-    }
-
-    const selected = rootContext.selectedValues.value;
-
-    // 2. If this item is selected, visible, and enabled, pick the first such item
-    if (isSelectedSignal.value) {
-      const earlierSelected = rootContext.items.find(
-        (item) => isTreeItemAvailable(item) && selected.includes(item.value),
-      );
-      if (earlierSelected && earlierSelected.value !== props.value) {
-        return -1;
-      }
-      return 0;
-    }
-
-    // 3. Another registered item is selected, visible, and enabled
-    const hasOtherAvailableSelected = rootContext.items.some(
-      (item) => isTreeItemAvailable(item) && selected.includes(item.value),
-    );
-    if (hasOtherAvailableSelected) {
-      return -1;
-    }
-
-    // 4. Fall back to the first visible enabled item when nothing is selected or all selected items are unavailable
-    const allSelectedKnownUnavailable =
-      selected.length > 0 &&
-      selected.every((val) => {
-        const registered = rootContext.items.find((item) => item.value === val);
-        return registered ? !isTreeItemAvailable(registered) : false;
-      });
-
-    if (selected.length === 0 || allSelectedKnownUnavailable) {
-      const firstAvailable = rootContext.items.find(isTreeItemAvailable)?.value ?? props.value;
-      return firstAvailable === props.value ? 0 : -1;
-    }
-
-    // 5. Handle selected values not registered yet during initial SSR
-    const matchingRegistered = rootContext.items.some((item) => selected.includes(item.value));
-    if (!matchingRegistered) {
-      const currentIndex = rootContext.items.findIndex((item) => item.value === props.value);
-      const hasItemsAfter = currentIndex !== -1 && currentIndex < rootContext.items.length - 1;
-      if (hasItemsAfter) {
-        const firstAvailable = rootContext.items.find(isTreeItemAvailable)?.value ?? props.value;
-        return firstAvailable === props.value ? 0 : -1;
-      }
-    }
-
-    return -1;
+    return rootContext.tabStopValue.value === props.value ? 0 : -1;
   });
 
   useContextProvider(treeViewItemContextId, {
@@ -195,6 +148,7 @@ export const TreeViewItem = component$<TreeViewItemProps>((props) => {
 
   const handleFocus$ = $((_event: FocusEvent, element: HTMLLIElement) => {
     if (isDisabledSignal.value || element.ownerDocument.activeElement !== element) return;
+    if (rootContext.focusedValue.value === props.value && element.tabIndex === 0) return;
     rootContext.focusedValue.value = props.value;
     const root = element.closest(ROOT_SELECTOR);
     if (root) {

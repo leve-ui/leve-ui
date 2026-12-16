@@ -1,6 +1,7 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   type QRL,
   type Signal,
@@ -8,11 +9,14 @@ import {
   useComputed$,
   useContextProvider,
   useId,
+  useSignal,
   useStore,
+  useTask$,
 } from '@builder.io/qwik';
 import { dataAttr } from '@leve-ui/utils';
 import { useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils/qwik';
 import {
+  computeRadioGroupTabStop,
   type RadioGroupIds,
   type RadioGroupItemRegistration,
   radioGroupContextId,
@@ -114,6 +118,22 @@ export const RadioGroupRoot = component$<RadioGroupRootProps>((props) => {
   });
 
   const items = useStore<RadioGroupItemRegistration[]>([]);
+  const tabStopValue = useSignal<string | null>(null);
+
+  useTask$(({ track }) => {
+    const selectedValue = track(() => value.value);
+    const disabled = track(() => disabledSignal.value);
+
+    const next =
+      items.length === 0
+        ? disabled
+          ? null
+          : selectedValue
+        : computeRadioGroupTabStop(items, selectedValue, disabled, !getPlatform().isServer);
+    if (tabStopValue.value !== next) {
+      tabStopValue.value = next;
+    }
+  });
 
   useContextProvider(radioGroupContextId, {
     ids,
@@ -124,6 +144,7 @@ export const RadioGroupRoot = component$<RadioGroupRootProps>((props) => {
     required: requiredSignal,
     orientation: orientationSignal,
     loop: loopSignal,
+    tabStopValue,
     items,
   });
 

@@ -18,6 +18,19 @@ export interface CalendarIds {
   grid: string;
 }
 
+/** Resolved range highlight bounds shared across `Calendar.Cell` instances. */
+export interface CalendarRangeBounds {
+  start: string | null;
+  end: string | null;
+  isPreview: boolean;
+}
+
+/** Normalized committed range endpoints in range selection mode. */
+export interface CalendarCommittedRange {
+  start: string | null;
+  end: string | null;
+}
+
 /** Internal context shared across `Calendar` parts. */
 export interface CalendarContext {
   ids: CalendarIds;
@@ -28,9 +41,13 @@ export interface CalendarContext {
   visibleMonth: ReadonlySignal<string>;
   today: ReadonlySignal<string | null>;
   hoveredDate: Signal<string | null>;
-  unavailableDates: ReadonlySignal<string[]>;
+  unavailableDates: ReadonlySignal<Set<string>>;
   min: ReadonlySignal<string | undefined>;
   max: ReadonlySignal<string | undefined>;
+  parsedMin: ReadonlySignal<string | null>;
+  parsedMax: ReadonlySignal<string | null>;
+  rangeBounds: ReadonlySignal<CalendarRangeBounds>;
+  committedRange: ReadonlySignal<CalendarCommittedRange>;
   locale: ReadonlySignal<string>;
   weekStartsOn: ReadonlySignal<Weekday | undefined>;
   fixedWeeks: ReadonlySignal<boolean>;
@@ -53,16 +70,16 @@ export const calendarContextId = createContextId<CalendarContext>('leve-ui.calen
 
 /** State shared between `Calendar.Cell` and its child `Calendar.CellTrigger`. */
 export interface CalendarCellContext {
-  date: ReadonlySignal<string>;
-  outsideMonth: ReadonlySignal<boolean>;
-  selected: ReadonlySignal<boolean>;
-  today: ReadonlySignal<boolean>;
-  disabled: ReadonlySignal<boolean>;
-  unavailable: ReadonlySignal<boolean>;
-  inRange: ReadonlySignal<boolean>;
-  rangeStart: ReadonlySignal<boolean>;
-  rangeEnd: ReadonlySignal<boolean>;
-  focused: ReadonlySignal<boolean>;
+  date: string;
+  outsideMonth: boolean;
+  selected: boolean;
+  today: boolean;
+  disabled: boolean;
+  unavailable: boolean;
+  inRange: boolean;
+  rangeStart: boolean;
+  rangeEnd: boolean;
+  focused: boolean;
 }
 
 /** Context ID for `Calendar.Cell`. */

@@ -1,5 +1,5 @@
 import { createContextId, type QRL, type ReadonlySignal, type Signal } from '@builder.io/qwik';
-import { getCollectionItems, getElementByIdInContainer } from '@leve-ui/utils';
+import { getElementByIdInContainer, itemId } from '@leve-ui/utils';
 
 export interface SelectIds {
   label: string;
@@ -81,7 +81,6 @@ export function resolveSelectedText(
   if (!anchor || value === null) return '';
   const list = getElementByIdInContainer(anchor, listId);
   if (!list) return '';
-  const items = getCollectionItems(list, ITEM_SELECTOR);
-  const matched = items.find((element) => element.getAttribute('data-value') === value);
-  return matched ? getItemText(matched) : '';
+  const matched = getElementByIdInContainer(list, itemId(listId, value));
+  return matched && list.contains(matched) ? getItemText(matched) : '';
 }

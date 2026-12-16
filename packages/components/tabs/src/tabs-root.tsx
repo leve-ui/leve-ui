@@ -8,10 +8,12 @@ import {
   useComputed$,
   useContextProvider,
   useId,
+  useSignal,
   useStore,
+  useTask$,
 } from '@builder.io/qwik';
 import { useControllableState } from '@leve-ui/utils/qwik';
-import { type TriggerItem, tabsContextId } from './tabs-context';
+import { computeTabsTabStop, type TriggerItem, tabsContextId } from './tabs-context';
 
 export type TabsRootProps = PropsOf<'div'> & {
   /**
@@ -81,6 +83,15 @@ export const TabsRoot = component$<TabsRootProps>((allProps) => {
   const orientationSignal = useComputed$(() => allProps.orientation ?? 'horizontal');
   const activationModeSignal = useComputed$(() => allProps.activationMode ?? 'automatic');
   const loopSignal = useComputed$(() => allProps.loop ?? true);
+  const tabStopValue = useSignal<string | null>(null);
+
+  useTask$(({ track }) => {
+    const selected = track(() => selectedVal.value);
+    const next = computeTabsTabStop(triggers, selected);
+    if (tabStopValue.value !== next) {
+      tabStopValue.value = next;
+    }
+  });
 
   useContextProvider(tabsContextId, {
     baseId,
@@ -89,6 +100,7 @@ export const TabsRoot = component$<TabsRootProps>((allProps) => {
     orientation: orientationSignal,
     activationMode: activationModeSignal,
     loop: loopSignal,
+    tabStopValue,
     triggers,
   });
 
