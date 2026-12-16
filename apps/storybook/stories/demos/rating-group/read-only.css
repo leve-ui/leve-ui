@@ -14,6 +14,11 @@
   color: light-dark(#cbd5e1, #ffffff3d);
 }
 
+.rating-group-read-only-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
 .rating-group-read-only-item[data-state="checked"] {
   color: #009dfd;
 }
@@ -25,9 +30,4 @@
 .rating-group-read-only-item:focus-visible {
   outline: 2px solid #009dfd;
   outline-offset: 2px;
-}
-
-.rating-group-read-only-icon {
-  width: 1.5rem;
-  height: 1.5rem;
 }

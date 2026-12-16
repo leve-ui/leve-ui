@@ -1,0 +1,133 @@
+.hover-card-controlled {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  color: light-dark(#0f172a, #ffffff);
+}
+
+.hover-card-controlled-root {
+  display: inline;
+}
+
+.hover-card-controlled-trigger,
+.hover-card-controlled-link {
+  border-radius: 4px;
+  color: light-dark(#006ce9, #4cb8ff);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.hover-card-controlled-trigger:hover,
+.hover-card-controlled-link:hover {
+  text-decoration: underline;
+}
+
+.hover-card-controlled-button {
+  padding: 6px 12px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.hover-card-controlled-button:hover {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.hover-card-controlled-trigger:focus-visible,
+.hover-card-controlled-link:focus-visible,
+.hover-card-controlled-button:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.hover-card-controlled-status {
+  font-size: 14px;
+  color: light-dark(#475569, #c9ddf0);
+}
+
+/* The Content is a popover in the top layer; the library sets its position */
+.hover-card-controlled-content {
+  gap: 12px;
+  box-sizing: border-box;
+  width: 280px;
+  padding: 14px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  font-family: inherit;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.18);
+  overflow: visible;
+}
+
+/* Set display only while open: it would override the hidden state of the popover */
+.hover-card-controlled-content:popover-open {
+  display: flex;
+  transition: opacity 150ms ease;
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.hover-card-controlled-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background: #009dfd;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hover-card-controlled-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hover-card-controlled-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hover-card-controlled-bio {
+  margin: 2px 0 8px;
+  font-size: 13px;
+  color: light-dark(#475569, #c9ddf0);
+}
+
+.hover-card-controlled-link {
+  font-size: 13px;
+}
+
+/* A rotated square on the edge facing the Trigger */
+.hover-card-controlled-arrow {
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border: inherit;
+  rotate: 45deg;
+}
+
+.hover-card-controlled-arrow[data-side="bottom"] {
+  margin-top: -6px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.hover-card-controlled-arrow[data-side="top"] {
+  margin-bottom: -6px;
+  border-left: none;
+  border-top: none;
+}

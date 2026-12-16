@@ -15,13 +15,13 @@ export default component$(() => {
         <Menu.Content sideOffset={4} class="menu-checkable-content">
           <Menu.CheckboxItem bind:checked={grid} class="menu-checkable-item">
             <Menu.ItemIndicator class="menu-checkable-indicator">
-              <LuCheck class="menu-checkable-icon" />
+              <LuCheck class="menu-checkable-icon" aria-hidden="true" />
             </Menu.ItemIndicator>
             Show grid
           </Menu.CheckboxItem>
           <Menu.CheckboxItem class="menu-checkable-item">
             <Menu.ItemIndicator class="menu-checkable-indicator">
-              <LuCheck class="menu-checkable-icon" />
+              <LuCheck class="menu-checkable-icon" aria-hidden="true" />
             </Menu.ItemIndicator>
             Show rulers
           </Menu.CheckboxItem>
@@ -32,7 +32,7 @@ export default component$(() => {
               {['50', '100', '200'].map((value) => (
                 <Menu.RadioItem key={value} value={value} class="menu-checkable-item">
                   <Menu.ItemIndicator class="menu-checkable-indicator">
-                    <LuDot class="menu-checkable-icon" />
+                    <LuDot class="menu-checkable-icon" aria-hidden="true" />
                   </Menu.ItemIndicator>
                   {value}%
                 </Menu.RadioItem>

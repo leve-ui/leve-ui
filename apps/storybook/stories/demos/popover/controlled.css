@@ -1,0 +1,128 @@
+.popover-controlled {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: inherit;
+}
+
+.popover-controlled-trigger,
+.popover-controlled-button {
+  padding: 8px 14px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: light-dark(#0f172a, #ffffff);
+  cursor: pointer;
+}
+
+.popover-controlled-trigger:hover,
+.popover-controlled-button:hover {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.popover-controlled-status {
+  font-size: 14px;
+  color: light-dark(#475569, #c9ddf0);
+}
+
+/* The Content is a popover in the top layer; the library sets its position */
+.popover-controlled-content {
+  box-sizing: border-box;
+  width: 260px;
+  padding: 16px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #1b2045);
+  color: light-dark(#0f172a, #ffffff);
+  font-family: inherit;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.18);
+  overflow: visible;
+}
+
+.popover-controlled-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.popover-controlled-description {
+  margin: 4px 0 12px;
+  font-size: 13px;
+  color: light-dark(#475569, #c9ddf0);
+}
+
+.popover-controlled-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.popover-controlled-apply {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  background: #009dfd;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.popover-controlled-apply:hover {
+  background: #006ce9;
+}
+
+.popover-controlled-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  padding: 4px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: light-dark(#475569, #c9ddf0);
+  cursor: pointer;
+}
+
+.popover-controlled-close:hover {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.popover-controlled-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* A rotated square half outside the edge facing the Trigger */
+.popover-controlled-arrow {
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border: inherit;
+  rotate: 45deg;
+}
+
+.popover-controlled-arrow[data-side="bottom"] {
+  margin-top: -6px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.popover-controlled-arrow[data-side="top"] {
+  margin-bottom: -6px;
+  border-left: none;
+  border-top: none;
+}
+
+.popover-controlled-trigger:focus-visible,
+.popover-controlled-button:focus-visible,
+.popover-controlled-content:focus-visible,
+.popover-controlled-apply:focus-visible,
+.popover-controlled-close:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}

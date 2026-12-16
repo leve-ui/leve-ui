@@ -17,6 +17,11 @@
     transform 0.15s ease;
 }
 
+.rating-group-default-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
 .rating-group-default-item[data-state="checked"] {
   color: #009dfd;
 }
@@ -32,9 +37,4 @@
 .rating-group-default-item:focus-visible {
   outline: 2px solid #009dfd;
   outline-offset: 2px;
-}
-
-.rating-group-default-icon {
-  width: 1.5rem;
-  height: 1.5rem;
 }
