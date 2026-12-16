@@ -175,6 +175,7 @@ export const EditableRoot = component$<EditableRootProps>((props) => {
 
   const rootRef = useSignal<HTMLDivElement>();
   const pendingFocus = useSignal<'input' | 'restore' | null>(null);
+  const editEpoch = useSignal(0);
 
   // biome-ignore lint/correctness/noQwikUseVisibleTask: Focus and text selection must run after Qwik updates `hidden` attributes in the DOM.
   useVisibleTask$(
@@ -224,6 +225,7 @@ export const EditableRoot = component$<EditableRootProps>((props) => {
 
   const startEdit$ = $(async () => {
     if (disabledSignal.value || readOnlySignal.value) return;
+    editEpoch.value += 1;
     draftValue.value = value.value;
     pendingFocus.value = 'input';
     await setIsEditing$(true);
@@ -231,9 +233,12 @@ export const EditableRoot = component$<EditableRootProps>((props) => {
 
   const commit$ = $(async (restoreFocus = false) => {
     if (disabledSignal.value || readOnlySignal.value) return;
+    const epoch = editEpoch.value;
     const nextValue = draftValue.value;
     await setValue$(nextValue);
+    if (editEpoch.value !== epoch) return;
     await onValueCommit$?.(nextValue);
+    if (editEpoch.value !== epoch) return;
     if (restoreFocus) {
       pendingFocus.value = 'restore';
     }
@@ -241,6 +246,7 @@ export const EditableRoot = component$<EditableRootProps>((props) => {
   });
 
   const cancel$ = $(async (restoreFocus = false) => {
+    editEpoch.value += 1;
     draftValue.value = value.value;
     await onValueRevert$?.(value.value);
     if (restoreFocus) {
@@ -250,6 +256,7 @@ export const EditableRoot = component$<EditableRootProps>((props) => {
   });
 
   const resetForm$ = $(async () => {
+    editEpoch.value += 1;
     pendingFocus.value = null;
     await resetValue$();
     await resetEdit$();
