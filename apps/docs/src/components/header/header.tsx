@@ -1,9 +1,15 @@
-import { $, component$, useSignal } from '@builder.io/qwik';
+import { $, component$, useSignal, useVisibleTask$ } from '@builder.io/qwik';
 import { Link, useLocation } from '@builder.io/qwik-city';
-import { Drawer, Menu } from '@leve-ui/core';
+import { Drawer, Menu, Separator, Toggle } from '@leve-ui/core';
 import { css, cx } from 'styled-system/css';
 import { normalizePath } from '../../docs-nav';
-import { LOCALE_NAMES, LOCALE_STORAGE_KEY, LOCALES, localizeHref } from '../../i18n/locales';
+import {
+  isLocale,
+  LOCALE_NAMES,
+  LOCALE_STORAGE_KEY,
+  LOCALES,
+  localizeHref,
+} from '../../i18n/locales';
 import { t } from '../../i18n/translate';
 import { useLocale } from '../../i18n/use-locale';
 import { DocsNavList } from '../docs/sidebar';
@@ -97,24 +103,44 @@ const Logo = component$(() => {
 
 const ThemeToggle = component$<{ class?: string }>((props) => {
   const locale = useLocale();
-  const toggleTheme$ = $(() => {
+  const isDark = useSignal(false);
+  const synced = useSignal(false);
+
+  // Sync aria-pressed with the initial theme set by the inline script in <head>
+  useVisibleTask$(
+    () => {
+      if (!synced.value) {
+        isDark.value = document.documentElement.classList.contains('dark');
+        synced.value = true;
+      }
+    },
+    { strategy: 'document-idle' },
+  );
+
+  const applyTheme$ = $((nextPressed: boolean) => {
     const root = document.documentElement;
-    const dark = !root.classList.contains('dark');
+    const dark = synced.value ? nextPressed : !root.classList.contains('dark');
+    synced.value = true;
+    isDark.value = dark;
     root.classList.toggle('dark', dark);
     root.setAttribute('data-theme', dark ? 'dark' : 'light');
-    localStorage.setItem('theme', dark ? 'dark' : 'light');
+    try {
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors (e.g., private browsing or disabled storage)
+    }
   });
 
   return (
-    <button
-      type="button"
+    <Toggle.Root
+      bind:pressed={isDark}
+      onPressedChange$={applyTheme$}
       aria-label={t(locale, 'Toggle color theme')}
-      onClick$={toggleTheme$}
       class={cx(iconButtonStyles, props.class)}
     >
       <LuMoon aria-hidden="true" class={css({ _dark: { display: 'none' } })} />
       <LuSun aria-hidden="true" class={css({ display: 'none', _dark: { display: 'block' } })} />
-    </button>
+    </Toggle.Root>
   );
 });
 
@@ -177,39 +203,62 @@ const LanguageSwitcher = component$(() => {
           boxShadow: '0 10px 25px -5px rgb(15 23 42 / 0.14)',
         })}
       >
-        {LOCALES.map((l) => (
-          <Menu.Item
-            key={l}
-            lang={l}
-            onSelect$={() => {
-              localStorage.setItem(LOCALE_STORAGE_KEY, l);
-              if (l === locale) return;
-              const path = normalizePath(loc.url.pathname);
-              window.location.assign(localizeHref(path, l) + loc.url.hash);
-            }}
-            class={css({
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '2',
-              px: '2.5',
-              py: '1.5',
-              borderRadius: 'md',
-              fontSize: '13px',
-              fontWeight: l === locale ? '600' : '400',
-              color: l === locale ? 'accent-text' : 'fg-default',
-              cursor: 'pointer',
-              outline: 'none',
-              '&[data-highlighted]': {
-                bg: 'bg-muted',
-              },
-              '& svg': { w: '3.5', h: '3.5' },
-            })}
-          >
-            <span>{LOCALE_NAMES[l]}</span>
-            {l === locale && <LuCheck aria-hidden="true" />}
-          </Menu.Item>
-        ))}
+        <Menu.RadioGroup
+          aria-label={t(locale, 'Language')}
+          defaultValue={locale}
+          onValueChange$={(nextLocale) => {
+            if (!isLocale(nextLocale)) return;
+            try {
+              localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
+            } catch {
+              // Ignore storage errors (e.g., private browsing or disabled storage)
+            }
+            if (nextLocale === locale) return;
+            const path = normalizePath(loc.url.pathname).replace(/^\/+/, '/');
+            window.location.assign(localizeHref(path, nextLocale) + loc.url.hash);
+          }}
+        >
+          {LOCALES.map((l) => (
+            <Menu.RadioItem
+              key={l}
+              value={l}
+              lang={l}
+              class={css({
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '2',
+                px: '2.5',
+                py: '1.5',
+                borderRadius: 'md',
+                fontSize: '13px',
+                fontWeight: '400',
+                color: 'fg-default',
+                cursor: 'pointer',
+                outline: 'none',
+                _focus: {
+                  bg: 'bg-muted',
+                },
+                '&[data-state="checked"]': {
+                  fontWeight: '600',
+                  color: 'accent-text',
+                },
+                '& svg': { w: '3.5', h: '3.5' },
+              })}
+            >
+              <span>{LOCALE_NAMES[l]}</span>
+              <Menu.ItemIndicator
+                class={css({
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  '&[hidden]': { display: 'none' },
+                })}
+              >
+                <LuCheck aria-hidden="true" />
+              </Menu.ItemIndicator>
+            </Menu.RadioItem>
+          ))}
+        </Menu.RadioGroup>
       </Menu.Content>
     </Menu.Root>
   );
@@ -293,7 +342,7 @@ export const Header = component$(() => {
         justifyContent: 'space-between',
         gap: '4',
         bg: 'bg-canvas',
-        borderBottom: '1px solid {colors.border-default}',
+        borderBlockEnd: '1px solid {colors.border-default}',
       })}
     >
       <div class={css({ display: 'flex', alignItems: 'center', gap: { base: '3', md: '8' } })}>
@@ -334,8 +383,9 @@ export const Header = component$(() => {
 
         <LanguageSwitcher />
 
-        <div
-          aria-hidden="true"
+        <Separator.Root
+          decorative
+          orientation="vertical"
           class={css({
             display: { base: 'none', md: 'block' },
             w: '1px',
@@ -348,7 +398,7 @@ export const Header = component$(() => {
           <a
             href={GITHUB_URL}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             aria-label={t(locale, 'GitHub repository')}
             class={cx(iconButtonStyles, css({ display: { base: 'none', md: 'inline-flex' } }))}
           >
@@ -357,7 +407,7 @@ export const Header = component$(() => {
           <a
             href={NPM_URL}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             aria-label={t(locale, 'npm package')}
             class={cx(iconButtonStyles, css({ display: { base: 'none', md: 'inline-flex' } }))}
           >
@@ -366,7 +416,7 @@ export const Header = component$(() => {
           <a
             href={STORYBOOK_URL}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             aria-label="Storybook"
             class={cx(iconButtonStyles, css({ display: { base: 'none', md: 'inline-flex' } }))}
           >
@@ -375,7 +425,7 @@ export const Header = component$(() => {
           <a
             href={X_URL}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             aria-label="X (@leve_ui)"
             class={cx(iconButtonStyles, css({ display: { base: 'none', md: 'inline-flex' } }))}
           >
