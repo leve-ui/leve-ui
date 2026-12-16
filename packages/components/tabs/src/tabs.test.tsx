@@ -1,7 +1,18 @@
 import { $, component$, type PropsOf, Slot, useSignal } from '@builder.io/qwik';
+import { renderToString } from '@builder.io/qwik/server';
 import { createDOM } from '@builder.io/qwik/testing';
 import { describe, expect, it } from 'vitest';
 import { Tabs } from './index';
+
+function getTabIndicesFromSsrHtml(
+  html: string,
+): Array<{ value: string | null; tabIndex: string | null }> {
+  const buttons = html.match(/<button\b[^>]*data-leve-tabs-trigger[^>]*>/g) ?? [];
+  return buttons.map((tag) => ({
+    value: tag.match(/\bvalue="([^"]*)"/)?.[1] ?? null,
+    tabIndex: tag.match(/\btabindex="([^"]*)"/i)?.[1] ?? null,
+  }));
+}
 
 describe('Tabs', () => {
   it('全パーツが正しい要素と属性で描画される', async () => {
@@ -594,6 +605,7 @@ describe('Tabs', () => {
 
     const { screen, render, userEvent } = await createDOM();
     await render(<Parent />);
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     // 最初は tab1-renamed は未登録なので fallback で先頭（tab1）がタブストップ
     const triggersBefore = screen.querySelectorAll('[data-leve-tabs-trigger]');
@@ -622,6 +634,8 @@ describe('Tabs', () => {
         <Tabs.Content value="tab2">Panel 2</Tabs.Content>
       </Tabs.Root>,
     );
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     const triggers = screen.querySelectorAll('[data-leve-tabs-trigger]');
     expect(triggers[0]?.getAttribute('tabindex')).toBe('0');
@@ -784,5 +798,113 @@ describe('Tabs', () => {
     expect(first?.getAttribute('aria-selected')).toBe('false');
     expect(first?.getAttribute('data-state')).toBe('inactive');
     expect(first?.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('renders tabIndex="0" only on the selected tab in SSR when a non-first tab is selected', async () => {
+    const ssrOptions = {
+      containerTagName: 'div' as const,
+      symbolMapper: (symbolName: string): [string, string] => [symbolName, 'test.js'],
+    };
+
+    const { html: htmlMid } = await renderToString(
+      <Tabs.Root defaultValue="tab2">
+        <Tabs.List>
+          <Tabs.Trigger value="tab1">Tab 1</Tabs.Trigger>
+          <Tabs.Trigger value="tab2">Tab 2</Tabs.Trigger>
+          <Tabs.Trigger value="tab3">Tab 3</Tabs.Trigger>
+        </Tabs.List>
+        <Tabs.Content value="tab1">Panel 1</Tabs.Content>
+        <Tabs.Content value="tab2">Panel 2</Tabs.Content>
+        <Tabs.Content value="tab3">Panel 3</Tabs.Content>
+      </Tabs.Root>,
+      ssrOptions,
+    );
+    expect(getTabIndicesFromSsrHtml(htmlMid)).toEqual([
+      { value: 'tab1', tabIndex: '-1' },
+      { value: 'tab2', tabIndex: '0' },
+      { value: 'tab3', tabIndex: '-1' },
+    ]);
+
+    const { html: htmlLastWithDisabledFirst } = await renderToString(
+      <Tabs.Root defaultValue="tab3">
+        <Tabs.List>
+          <Tabs.Trigger value="tab1" disabled>
+            Tab 1
+          </Tabs.Trigger>
+          <Tabs.Trigger value="tab2">Tab 2</Tabs.Trigger>
+          <Tabs.Trigger value="tab3">Tab 3</Tabs.Trigger>
+        </Tabs.List>
+        <Tabs.Content value="tab1">Panel 1</Tabs.Content>
+        <Tabs.Content value="tab2">Panel 2</Tabs.Content>
+        <Tabs.Content value="tab3">Panel 3</Tabs.Content>
+      </Tabs.Root>,
+      ssrOptions,
+    );
+    expect(getTabIndicesFromSsrHtml(htmlLastWithDisabledFirst)).toEqual([
+      { value: 'tab1', tabIndex: '-1' },
+      { value: 'tab2', tabIndex: '-1' },
+      { value: 'tab3', tabIndex: '0' },
+    ]);
+
+    const { html: htmlLast } = await renderToString(
+      <Tabs.Root defaultValue="tab3">
+        <Tabs.List>
+          <Tabs.Trigger value="tab1">Tab 1</Tabs.Trigger>
+          <Tabs.Trigger value="tab2">Tab 2</Tabs.Trigger>
+          <Tabs.Trigger value="tab3">Tab 3</Tabs.Trigger>
+        </Tabs.List>
+        <Tabs.Content value="tab1">Panel 1</Tabs.Content>
+        <Tabs.Content value="tab2">Panel 2</Tabs.Content>
+        <Tabs.Content value="tab3">Panel 3</Tabs.Content>
+      </Tabs.Root>,
+      ssrOptions,
+    );
+    expect(getTabIndicesFromSsrHtml(htmlLast)).toEqual([
+      { value: 'tab1', tabIndex: '-1' },
+      { value: 'tab2', tabIndex: '-1' },
+      { value: 'tab3', tabIndex: '0' },
+    ]);
+  });
+
+  it('非先頭の選択中 Trigger が disabled の場合、最初の有効な Trigger が tabIndex=0 になる', async () => {
+    const { screen, render } = await createDOM();
+    await render(
+      <Tabs.Root defaultValue="tab2">
+        <Tabs.List>
+          <Tabs.Trigger value="tab1">Tab 1</Tabs.Trigger>
+          <Tabs.Trigger value="tab2" disabled>
+            Tab 2
+          </Tabs.Trigger>
+          <Tabs.Trigger value="tab3">Tab 3</Tabs.Trigger>
+        </Tabs.List>
+        <Tabs.Content value="tab1">Panel 1</Tabs.Content>
+        <Tabs.Content value="tab2">Panel 2</Tabs.Content>
+        <Tabs.Content value="tab3">Panel 3</Tabs.Content>
+      </Tabs.Root>,
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const triggers = screen.querySelectorAll('[data-leve-tabs-trigger]');
+    expect(triggers[0]?.getAttribute('tabindex')).toBe('0');
+    expect(triggers[1]?.getAttribute('tabindex')).toBe('-1');
+    expect(triggers[2]?.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('単一 Trigger のみで存在しない defaultValue が指定された場合も tabIndex=0 にフォールバックする', async () => {
+    const { screen, render } = await createDOM();
+    await render(
+      <Tabs.Root defaultValue="nonexistent">
+        <Tabs.List>
+          <Tabs.Trigger value="tab1">Tab 1</Tabs.Trigger>
+        </Tabs.List>
+        <Tabs.Content value="tab1">Panel 1</Tabs.Content>
+      </Tabs.Root>,
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const triggers = screen.querySelectorAll('[data-leve-tabs-trigger]');
+    expect(triggers[0]?.getAttribute('tabindex')).toBe('0');
   });
 });

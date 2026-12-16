@@ -1,4 +1,10 @@
-import { createContextId, type QRL, type ReadonlySignal, type Signal } from '@builder.io/qwik';
+import {
+  createContextId,
+  getPlatform,
+  type QRL,
+  type ReadonlySignal,
+  type Signal,
+} from '@builder.io/qwik';
 import { itemId } from '@leve-ui/utils';
 
 export interface TriggerItem {
@@ -50,6 +56,19 @@ export function syncTabsTabStop(context: TabsContext): void {
   }
 }
 
+const pendingTabsSyncs = new WeakSet<TriggerItem[]>();
+
+function flushTabsTabStopSync(context: TabsContext): void {
+  pendingTabsSyncs.delete(context.triggers);
+  syncTabsTabStop(context);
+}
+
+function scheduleSyncTabsTabStop(context: TabsContext): void {
+  if (pendingTabsSyncs.has(context.triggers)) return;
+  pendingTabsSyncs.add(context.triggers);
+  queueMicrotask(() => flushTabsTabStopSync(context));
+}
+
 /**
  * Incrementally updates `context.tabStopValue` when a tab trigger is appended during registration.
  */
@@ -58,16 +77,39 @@ export function onTabsTriggerRegistered(
   val: string,
   disabled: boolean,
 ): void {
-  if (disabled) return;
   const selected = context.selectedVal.value;
-  if (selected !== null && val === selected) {
-    if (context.tabStopValue.value !== val) {
+  if (selected === null) {
+    if (!disabled && context.tabStopValue.value === null) {
       context.tabStopValue.value = val;
     }
     return;
   }
-  if (context.tabStopValue.value === null) {
+
+  if (val === selected) {
+    if (!disabled) {
+      if (context.tabStopValue.value !== val) {
+        context.tabStopValue.value = val;
+      }
+      return;
+    }
+    if (context.tabStopValue.value === val || context.tabStopValue.value === null) {
+      syncTabsTabStop(context);
+    }
+    return;
+  }
+
+  if (disabled) return;
+
+  const current = context.tabStopValue.value;
+  if (current === null) {
+    // The selected tab was already registered as disabled (leaving tabStopValue null).
     context.tabStopValue.value = val;
+    return;
+  }
+
+  if (!getPlatform().isServer && current === selected) {
+    // Wait until sibling triggers finish registering before falling back when `selected` is missing.
+    scheduleSyncTabsTabStop(context);
   }
 }
 

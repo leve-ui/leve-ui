@@ -87,7 +87,7 @@ export const TabsRoot = component$<TabsRootProps>((allProps) => {
 
   useTask$(({ track }) => {
     const selected = track(() => selectedVal.value);
-    const next = computeTabsTabStop(triggers, selected);
+    const next = triggers.length === 0 ? selected : computeTabsTabStop(triggers, selected);
     if (tabStopValue.value !== next) {
       tabStopValue.value = next;
     }
