@@ -243,4 +243,41 @@ test.describe('RadioGroup', () => {
     await submit.click();
     await expect(page.getByTestId('submitted-value')).toHaveText('Submitted: monthly');
   });
+
+  test('選択中や先頭の Item を動的に削除しても Tab で残りの Item にフォーカスできる', async ({
+    page,
+  }) => {
+    await gotoStory(page, 'components-radiogroup--dynamic-items', { focusGuards: true });
+    const before = page.getByRole('button', { name: 'Before' });
+    await expect(before).toBeVisible({ timeout: 15_000 });
+
+    await before.focus();
+    await pressTab(page);
+    await expect(page.getByRole('radio', { name: 'Free' })).toBeFocused();
+    await expect(page.getByRole('radio', { name: 'Free' })).toBeChecked();
+
+    // Unmount checked/first item Free -> Starter becomes the tab stop
+    await page.getByRole('button', { name: 'Remove Free' }).click();
+    await expect(page.getByRole('radio', { name: 'Free' })).toHaveCount(0);
+
+    await before.focus();
+    await pressTab(page);
+    const starter = page.getByRole('radio', { name: 'Starter' });
+    await expect(starter).toBeFocused();
+    await expect(starter).toHaveAttribute('tabindex', '0');
+
+    // Select Pro via ArrowDown, then unmount Pro -> sole remaining Starter stays reachable by Tab
+    await page.keyboard.press('ArrowDown');
+    const pro = page.getByRole('radio', { name: 'Pro' });
+    await expect(pro).toBeFocused();
+    await expect(pro).toBeChecked();
+
+    await page.getByRole('button', { name: 'Remove Pro' }).click();
+    await expect(page.getByRole('radio', { name: 'Pro' })).toHaveCount(0);
+
+    await before.focus();
+    await pressTab(page);
+    await expect(starter).toBeFocused();
+    await expect(starter).toHaveAttribute('tabindex', '0');
+  });
 });

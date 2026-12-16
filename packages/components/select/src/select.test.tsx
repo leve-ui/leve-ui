@@ -484,4 +484,82 @@ describe('Select', () => {
     expect(query(screen, 'value')?.textContent).toBe('Apple');
     expect(items(screen)[0].getAttribute('aria-selected')).toBe('true');
   });
+
+  it('inherits Root disabled on Select.Item and suppresses highlight when disabled', async () => {
+    const DynamicDisabled = component$(() => {
+      const rootDisabled = useSignal(false);
+      const itemDisabled = useSignal(false);
+      return (
+        <>
+          <Select.Root disabled={rootDisabled.value}>
+            <Select.Trigger>
+              <Select.Value placeholder="Choose" />
+            </Select.Trigger>
+            <Select.Content>
+              <Select.List>
+                <Select.Item value="apple" disabled={itemDisabled.value}>
+                  <Select.ItemText>Apple</Select.ItemText>
+                </Select.Item>
+                <Select.Item value="cherry">
+                  <Select.ItemText>Cherry</Select.ItemText>
+                </Select.Item>
+              </Select.List>
+            </Select.Content>
+          </Select.Root>
+          <button
+            type="button"
+            class="disable-item"
+            onClick$={() => {
+              itemDisabled.value = true;
+            }}
+          >
+            Disable item
+          </button>
+          <button
+            type="button"
+            class="disable-root"
+            onClick$={() => {
+              rootDisabled.value = true;
+            }}
+          >
+            Disable root
+          </button>
+        </>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<DynamicDisabled />);
+
+    // Open and highlight Apple
+    await userEvent('[data-leve-select-trigger]', 'click');
+    expect(items(screen)[0].hasAttribute('data-highlighted')).toBe(true);
+
+    // Dynamically disabling the highlighted item clears data-highlighted
+    await userEvent('.disable-item', 'click');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await userEvent(screen, 'noop');
+    expect(items(screen)[0].getAttribute('aria-disabled')).toBe('true');
+    expect(items(screen)[0].hasAttribute('data-disabled')).toBe(true);
+    expect(items(screen)[0].hasAttribute('data-highlighted')).toBe(false);
+
+    // Highlight Cherry, then dynamically disable Root -> Cherry inherits disabled and loses highlight
+    await userEvent('[data-value="cherry"]', 'pointermove');
+    expect(items(screen)[1].hasAttribute('data-highlighted')).toBe(true);
+    await userEvent('.disable-root', 'click');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await userEvent(screen, 'noop');
+
+    for (const item of items(screen)) {
+      expect(item.getAttribute('aria-disabled')).toBe('true');
+      expect(item.hasAttribute('data-disabled')).toBe(true);
+      expect(item.hasAttribute('data-highlighted')).toBe(false);
+    }
+
+    // Hovering or clicking inherited-disabled items does not highlight or select them
+    await userEvent('[data-value="cherry"]', 'pointermove');
+    await userEvent('[data-value="cherry"]', 'click');
+    expect(items(screen)[1].hasAttribute('data-highlighted')).toBe(false);
+    expect(items(screen)[1].getAttribute('aria-selected')).toBe('false');
+  });
 });

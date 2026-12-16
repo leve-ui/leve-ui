@@ -11,6 +11,9 @@ import disabledTriggerCss from './demos/tabs/disabled-trigger.css?raw';
 import ManualDemo from './demos/tabs/manual';
 import manualSource from './demos/tabs/manual?raw';
 import manualCss from './demos/tabs/manual.css?raw';
+import SpecialValuesDemo from './demos/tabs/special-values';
+import specialValuesSource from './demos/tabs/special-values?raw';
+import specialValuesCss from './demos/tabs/special-values.css?raw';
 import VerticalDemo from './demos/tabs/vertical';
 import verticalSource from './demos/tabs/vertical?raw';
 import verticalCss from './demos/tabs/vertical.css?raw';
@@ -56,5 +59,14 @@ export const Controlled: Story = {
   render: () => <ControlledDemo />,
   parameters: {
     docs: { source: { code: demoSource(controlledSource, controlledCss, 'controlled.css') } },
+  },
+};
+
+export const SpecialValues: Story = {
+  render: () => <SpecialValuesDemo />,
+  parameters: {
+    docs: {
+      source: { code: demoSource(specialValuesSource, specialValuesCss, 'special-values.css') },
+    },
   },
 };

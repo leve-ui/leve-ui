@@ -173,7 +173,7 @@ Set `allowCustomValue={false}` on `TagsInput.Root` with `autoHighlight` on `Comb
 
 ## Accessibility
 
-Tags Input uses native `<label>` and `<input>` elements inside a `role="group"` container with `aria-labelledby`, `aria-describedby`, `aria-invalid`, and `aria-disabled`, plus live-region announcements when tags are added, updated, removed, or cleared.
+Tags Input uses native `<label>` and `<input>` elements (with `aria-invalid` on `TagsInput.Input` when invalid) inside a `role="group"` container with `aria-labelledby`, `aria-describedby`, and `aria-disabled` (plus `data-readonly` and `data-invalid` hooks), and live-region announcements when tags are added, updated, removed, or cleared.
 
 ### Keyboard Interactions
 

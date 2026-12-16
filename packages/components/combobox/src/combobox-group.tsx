@@ -15,7 +15,7 @@ export const ComboboxGroup = component$<ComboboxGroupProps>((props) => {
     <div
       {...props}
       role="group"
-      aria-labelledby={props['aria-label'] ? undefined : labelId}
+      aria-labelledby={props['aria-labelledby'] ?? (props['aria-label'] ? undefined : labelId)}
       data-leve-combobox-group=""
     >
       <Slot />

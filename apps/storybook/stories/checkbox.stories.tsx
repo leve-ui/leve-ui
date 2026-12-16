@@ -11,6 +11,9 @@ import disabledCss from './demos/checkbox/disabled.css?raw';
 import GroupDemo from './demos/checkbox/group';
 import groupSource from './demos/checkbox/group?raw';
 import groupCss from './demos/checkbox/group.css?raw';
+import GroupStatesDemo from './demos/checkbox/group-states';
+import groupStatesSource from './demos/checkbox/group-states?raw';
+import groupStatesCss from './demos/checkbox/group-states.css?raw';
 import IndeterminateDemo from './demos/checkbox/indeterminate';
 import indeterminateSource from './demos/checkbox/indeterminate?raw';
 import indeterminateCss from './demos/checkbox/indeterminate.css?raw';
@@ -74,5 +77,14 @@ export const Group: Story = {
   render: () => <GroupDemo />,
   parameters: {
     docs: { source: { code: demoSource(groupSource, groupCss, 'group.css') } },
+  },
+};
+
+export const GroupStates: Story = {
+  render: () => <GroupStatesDemo />,
+  parameters: {
+    docs: {
+      source: { code: demoSource(groupStatesSource, groupStatesCss, 'group-states.css') },
+    },
   },
 };

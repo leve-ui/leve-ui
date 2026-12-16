@@ -251,18 +251,21 @@ test.describe('DateInput', () => {
     const group = page.getByRole('group', { name: 'June 2026 booking' });
     const month = page.getByRole('spinbutton', { name: 'Month' });
 
-    await expect(group).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(group).not.toHaveAttribute('aria-invalid');
     await expect(group).not.toHaveAttribute('data-invalid');
 
     await month.focus();
     await page.keyboard.press('ArrowUp');
     await expect(month).toHaveText('07');
-    await expect(group).toHaveAttribute('aria-invalid', 'true');
+    await expect(group).not.toHaveAttribute('aria-invalid');
     await expect(group).toHaveAttribute('data-invalid', '');
+    await expect(month).toHaveAttribute('aria-invalid', 'true');
 
     await page.keyboard.press('ArrowDown');
     await expect(month).toHaveText('06');
-    await expect(group).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(group).not.toHaveAttribute('aria-invalid');
+    await expect(group).not.toHaveAttribute('data-invalid');
+    await expect(month).not.toHaveAttribute('aria-invalid');
   });
 
   test('clicking Label focuses the first segment in Field', async ({ page }) => {
@@ -301,8 +304,11 @@ test.describe('DateInput', () => {
     await expect(disabledMonth).not.toHaveAttribute('contenteditable', 'true');
 
     await gotoStory(page, 'components-dateinput--read-only');
+    const roGroup = page.getByRole('group');
     const roMonth = page.getByRole('spinbutton', { name: 'Month' });
     const roDay = page.getByRole('spinbutton', { name: 'Day' });
+    await expect(roGroup).toHaveAttribute('data-readonly', '');
+    await expect(roGroup).not.toHaveAttribute('aria-readonly');
     await expect(roMonth).toHaveAttribute('aria-readonly', 'true');
     await expect(roMonth).not.toHaveAttribute('contenteditable', 'true');
     await roMonth.focus();
