@@ -17,7 +17,7 @@
     "typecheck": "pnpm props && pnpm i18n && pnpm search:index && panda codegen && tsc --noEmit",
     "preview": "qwik build preview && vite preview",
     "qwik": "qwik",
-    "test": "node --test scripts/"
+    "test": "node --test \"scripts/**/*.test.ts\""
   },
   "devDependencies": {
     "@builder.io/qwik": "1.20.4",
