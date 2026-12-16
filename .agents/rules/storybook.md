@@ -70,7 +70,8 @@ demo は docs サイトのライト／ダークの両テーマに置かれ、利
 
 | 用途 | 値 |
 | --- | --- |
-| アクセント（checked・選択中・押下中・フォーカス） | `#009dfd`（hover は `#006ce9`） |
+| アクセント（checked・選択中・押下中・フォーカス） | `#009dfd`（hover は `#006ce9`、ドラッグ中などのリングは `rgb(0 157 253 / 0.2)`） |
+| アクセントの薄い背景（押下中の Toggle・選択カード・Avatar の地など） | `light-dark(#daf0ff, #009dfd26)` |
 | アクセントの文字（リンクなど） | `light-dark(#006ce9, #4cb8ff)` |
 | 背景（コントロール・パネル） | `light-dark(#ffffff, #1b2045)` |
 | 控えめな背景（hover・補助のパネル） | `light-dark(#f1f5f9, #ffffff14)` |
@@ -78,7 +79,7 @@ demo は docs サイトのライト／ダークの両テーマに置かれ、利
 | 枠線・オフのスイッチ | `light-dark(#cbd5e1, #ffffff3d)` |
 | 文字 | `light-dark(#0f172a, #ffffff)` |
 | 補足の文字 | `light-dark(#475569, #c9ddf0)` |
-| エラー | `light-dark(#dc2626, #f87171)`（背景は `light-dark(#fef2f2, #f871711f)`） |
+| エラー | `light-dark(#dc2626, #f87171)`（背景は `light-dark(#fef2f2, #f871711f)`、枠線は `light-dark(#fecaca, #f8717166)`） |
 | 成功 | `light-dark(#16a34a, #4ade80)` |
 | アクセントの上の文字・スイッチのつまみ | `#ffffff` |
 | 角丸 | パネル・ボタンは `6px`、チェックボックスなどの小さいコントロールは `4px`、丸いものは `9999px` |
