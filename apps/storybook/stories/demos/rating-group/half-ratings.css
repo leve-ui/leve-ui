@@ -22,14 +22,6 @@
   color: light-dark(#cbd5e1, #ffffff3d);
 }
 
-.rating-group-half-ratings-item[data-state="checked"] {
-  color: #009dfd;
-}
-
-.rating-group-half-ratings-item[data-state="checked"] .rating-group-half-ratings-star {
-  fill: #009dfd;
-}
-
 .rating-group-half-ratings-star,
 .rating-group-half-ratings-half {
   width: 1.5rem;
@@ -41,6 +33,14 @@
   inset: 0.25rem;
   display: none;
   color: #009dfd;
+  fill: #009dfd;
+}
+
+.rating-group-half-ratings-item[data-state="checked"] {
+  color: #009dfd;
+}
+
+.rating-group-half-ratings-item[data-state="checked"] .rating-group-half-ratings-star {
   fill: #009dfd;
 }
 

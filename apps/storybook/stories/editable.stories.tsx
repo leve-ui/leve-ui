@@ -20,6 +20,9 @@ import readOnlyCss from './demos/editable/read-only.css?raw';
 import WithFieldDemo from './demos/editable/with-field';
 import withFieldSource from './demos/editable/with-field?raw';
 import withFieldCss from './demos/editable/with-field.css?raw';
+import WithFormDemo from './demos/editable/with-form';
+import withFormSource from './demos/editable/with-form?raw';
+import withFormCss from './demos/editable/with-form.css?raw';
 import { demoSource } from './source';
 
 const meta: Meta = {
@@ -76,5 +79,12 @@ export const WithField: Story = {
   render: () => <WithFieldDemo />,
   parameters: {
     docs: { source: { code: demoSource(withFieldSource, withFieldCss, 'with-field.css') } },
+  },
+};
+
+export const WithForm: Story = {
+  render: () => <WithFormDemo />,
+  parameters: {
+    docs: { source: { code: demoSource(withFormSource, withFormCss, 'with-form.css') } },
   },
 };

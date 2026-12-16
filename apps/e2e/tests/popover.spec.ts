@@ -67,8 +67,8 @@ test.describe('Popover', () => {
     await close.focus();
     await pressTab(page);
     await expect(popover).toBeHidden();
-    // Chromium moves focus to the element after the Trigger; WebKit moves it to the body
-    if (browserName === 'chromium') {
+    // Chromium and Firefox move focus to the element after the Trigger; WebKit moves it to the body
+    if (browserName !== 'webkit') {
       await expect(page.getByRole('button', { name: 'After' })).toBeFocused();
     }
   });
@@ -142,6 +142,41 @@ test.describe('Popover', () => {
     });
     expect(closedStyles.popover.every((v) => v === '')).toBe(true);
     expect(closedStyles.arrow.every((v) => v === '')).toBe(true);
+  });
+
+  test('bind:open で外部から開閉し、コードから閉じたとき Trigger にフォーカスが戻る', async ({
+    page,
+  }) => {
+    await gotoStory(page, 'components-popover--controlled');
+    const trigger = page.getByRole('button', { name: 'Settings' });
+    const openOutside = page.getByRole('button', { name: 'Open from outside' });
+    const popover = page.locator('[data-leve-popover-content]');
+    const status = page.locator('.popover-controlled-status');
+
+    await expect(trigger).toBeVisible({ timeout: 15_000 });
+    await expect(popover).toBeHidden();
+    await expect(status).toHaveText('State: closed');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    await openOutside.click();
+    await expect(popover).toBeVisible();
+    await expect(status).toHaveText('State: open');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+    await popover.getByRole('button', { name: 'Apply' }).click();
+    await expect(popover).toBeHidden();
+    await expect(status).toHaveText('State: closed');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await expect(popover).toBeVisible();
+    await expect(status).toHaveText('State: open');
+
+    await page.keyboard.press('Escape');
+    await expect(popover).toBeHidden();
+    await expect(status).toHaveText('State: closed');
+    await expect(trigger).toBeFocused();
   });
 });
 

@@ -1,4 +1,7 @@
 import type { Meta, StoryObj } from 'storybook-framework-qwik';
+import ControlledDemo from './demos/hover-card/controlled';
+import controlledSource from './demos/hover-card/controlled?raw';
+import controlledCss from './demos/hover-card/controlled.css?raw';
 import CustomTriggerDemo from './demos/hover-card/custom-trigger';
 import customTriggerSource from './demos/hover-card/custom-trigger?raw';
 import customTriggerCss from './demos/hover-card/custom-trigger.css?raw';
@@ -27,5 +30,12 @@ export const CustomTrigger: Story = {
     docs: {
       source: { code: demoSource(customTriggerSource, customTriggerCss, 'custom-trigger.css') },
     },
+  },
+};
+
+export const Controlled: Story = {
+  render: () => <ControlledDemo />,
+  parameters: {
+    docs: { source: { code: demoSource(controlledSource, controlledCss, 'controlled.css') } },
   },
 };

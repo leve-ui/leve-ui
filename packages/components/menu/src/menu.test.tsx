@@ -531,4 +531,83 @@ describe('Menu', () => {
       timers.cleanup();
     }
   });
+
+  it('ContextTrigger のタッチ移動（10px 超）でロングプレスをキャンセルし、古い pointerup では新しいロングプレスを取り消さない', async () => {
+    const timers = installBrowserTimers(vi);
+    try {
+      const { screen, render, userEvent } = await createDOM();
+      await render(
+        <Menu.Root>
+          <Menu.ContextTrigger>Area</Menu.ContextTrigger>
+          <Menu.Content>
+            <Menu.Item>Cut</Menu.Item>
+          </Menu.Content>
+        </Menu.Root>,
+      );
+
+      const area = query(screen, 'context-trigger');
+      if (!area) throw new Error('Expected context trigger');
+
+      // Moving beyond tolerance cancels the pending long press
+      await userEvent(area, 'pointerdown', {
+        pointerType: 'touch',
+        isPrimary: true,
+        clientX: 100,
+        clientY: 100,
+        target: area,
+      });
+      expect(timers.scheduledIds).toEqual([1]);
+
+      await userEvent(area, 'pointermove', {
+        pointerType: 'touch',
+        isPrimary: true,
+        clientX: 120,
+        clientY: 100,
+        target: area,
+      });
+      expect(new Set(timers.clearedIds)).toEqual(new Set([1]));
+
+      vi.advanceTimersByTime(1000);
+      await userEvent(area, 'noop');
+      expect(area.getAttribute('data-state')).toBe('closed');
+
+      // Rapid second press after a release whose cancelLongPress$ resolves late
+      await userEvent(area, 'pointerup', { pointerType: 'touch', target: area });
+      await userEvent(area, 'pointerdown', {
+        pointerType: 'touch',
+        isPrimary: true,
+        clientX: 100,
+        clientY: 100,
+        target: area,
+      });
+      expect(timers.scheduledIds).toEqual([1, 2]);
+
+      // Keep leveLongPress.active true while dispatching the stale pointerup so only
+      // cancelLongPress$ observes the already-started newer active press sequence.
+      const triggerEl = area as HTMLElement & {
+        leveLongPress?: { active: boolean; seq: number; x: number; y: number };
+      };
+      const seq = triggerEl.leveLongPress?.seq ?? 0;
+      triggerEl.leveLongPress = {
+        get active() {
+          return true;
+        },
+        set active(_next: boolean) {
+          // Stale pointerup QRL runs without mutating the newer press's sync state
+        },
+        seq,
+        x: 100,
+        y: 100,
+      };
+
+      await userEvent(area, 'pointerup', { pointerType: 'touch', target: area });
+      expect(new Set(timers.clearedIds)).toEqual(new Set([1]));
+
+      vi.advanceTimersByTime(1000);
+      await userEvent(area, 'noop');
+      expect(area.getAttribute('data-state')).toBe('open');
+    } finally {
+      timers.cleanup();
+    }
+  });
 });

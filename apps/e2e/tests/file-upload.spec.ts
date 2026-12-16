@@ -137,4 +137,78 @@ test.describe('FileUpload', () => {
     await expect(trigger).toBeDisabled();
     await expect(input).toBeDisabled();
   });
+
+  test('accepts files dropped onto Dropzone and toggles dragging state', async ({ page }) => {
+    await gotoStory(page, 'components-fileupload--default');
+
+    const dropzone = page.locator('[data-leve-file-upload-dropzone]');
+    await expect(dropzone).toBeVisible({ timeout: 15_000 });
+
+    const dataTransfer = await page.evaluateHandle(() => {
+      const dt = new DataTransfer();
+      dt.items.add(new File(['dropped content'], 'dropped.txt', { type: 'text/plain' }));
+      return dt;
+    });
+
+    try {
+      await dropzone.dispatchEvent('dragenter', { dataTransfer });
+      await expect(dropzone).toHaveAttribute('data-state', 'dragging');
+      await expect(dropzone).toHaveAttribute('data-dragging', '');
+
+      await dropzone.dispatchEvent('dragleave', { dataTransfer });
+      await expect(dropzone).toHaveAttribute('data-state', 'idle');
+      await expect(dropzone).not.toHaveAttribute('data-dragging');
+
+      await dropzone.dispatchEvent('dragenter', { dataTransfer });
+      await expect(dropzone).toHaveAttribute('data-state', 'dragging');
+      await dropzone.dispatchEvent('dragover', { dataTransfer });
+      await dropzone.dispatchEvent('drop', { dataTransfer });
+    } finally {
+      await dataTransfer.dispose();
+    }
+
+    await expect(dropzone).toHaveAttribute('data-state', 'idle');
+    await expect(dropzone).not.toHaveAttribute('data-dragging');
+
+    const itemGroup = page.locator('[data-leve-file-upload-item-group]');
+    await expect(itemGroup.getByText('dropped.txt', { exact: true })).toBeVisible();
+    await expect(itemGroup.getByText('15 B', { exact: true })).toBeVisible();
+  });
+
+  test('integrates with Field label, description, required, and accept constraints', async ({
+    page,
+  }) => {
+    await gotoStory(page, 'components-fileupload--with-field');
+
+    const label = page.locator('[data-leve-field-label]');
+    const description = page.locator('[data-leve-field-description]');
+    const trigger = page.getByRole('button', { name: 'Browse files' });
+    const input = page.locator('[data-leve-file-upload-hidden-input]');
+
+    await expect(trigger).toBeVisible({ timeout: 15_000 });
+    const inputId = await input.getAttribute('id');
+    const descriptionId = await description.getAttribute('id');
+    expect(inputId).toBeTruthy();
+    expect(descriptionId).toBeTruthy();
+    await expect(label).toHaveAttribute('for', inputId ?? '');
+    await expect(input).toHaveAttribute('aria-describedby', new RegExp(descriptionId ?? ''));
+    await expect(trigger).toHaveAccessibleDescription('Accepted format: PDF.');
+    await expect(input).toHaveAttribute('required', '');
+    await expect(input).toHaveAttribute('accept', '.pdf');
+
+    await input.setInputFiles({
+      name: 'notes.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('not a pdf'),
+    });
+    const itemGroup = page.locator('[data-leve-file-upload-item-group]');
+    await expect(itemGroup).toBeHidden();
+
+    await input.setInputFiles({
+      name: 'resume.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4'),
+    });
+    await expect(itemGroup.getByText('resume.pdf', { exact: true })).toBeVisible();
+  });
 });

@@ -360,4 +360,59 @@ describe('Editable', () => {
       screen.querySelector('[data-leve-editable-edit-trigger]')?.classList.contains('my-edit'),
     ).toBe(true);
   });
+
+  it('skips blur-commit when focus moves to a reset control of the same form', async () => {
+    const { screen, render, userEvent } = await createDOM();
+
+    const Demo = component$(() => {
+      const commitLog = useSignal<string[]>([]);
+      const handleCommit$ = $((val: string) => {
+        commitLog.value = [...commitLog.value, val];
+      });
+
+      return (
+        <div>
+          <form>
+            <Editable.Root defaultValue="Initial" onValueCommit$={handleCommit$}>
+              <Editable.Area>
+                <Editable.Preview />
+                <Editable.Input />
+              </Editable.Area>
+              <Editable.Control>
+                <Editable.EditTrigger>Edit</Editable.EditTrigger>
+              </Editable.Control>
+            </Editable.Root>
+            <button type="reset">Reset</button>
+          </form>
+          <button type="button" data-testid="outside">
+            Outside
+          </button>
+          <span data-testid="commit-log">{JSON.stringify(commitLog.value)}</span>
+        </div>
+      );
+    });
+
+    await render(<Demo />);
+    await userEvent('[data-leve-editable-edit-trigger]', 'click');
+
+    const input = screen.querySelector('[data-leve-editable-input]') as HTMLInputElement;
+    input.value = 'Unsaved';
+    await userEvent('[data-leve-editable-input]', 'input');
+
+    const resetButton = screen.querySelector('button[type="reset"]') as HTMLButtonElement;
+    await userEvent('[data-leve-editable-input]', 'blur', { relatedTarget: resetButton });
+
+    expect(screen.querySelector('[data-leve-editable]')?.getAttribute('data-state')).toBe('edit');
+    expect(screen.querySelector('[data-leve-editable-preview]')?.textContent).toBe('Initial');
+    expect(screen.querySelector('[data-testid="commit-log"]')?.textContent).toBe('[]');
+
+    const outsideButton = screen.querySelector('[data-testid="outside"]') as HTMLButtonElement;
+    await userEvent('[data-leve-editable-input]', 'blur', { relatedTarget: outsideButton });
+
+    expect(screen.querySelector('[data-leve-editable]')?.getAttribute('data-state')).toBe(
+      'preview',
+    );
+    expect(screen.querySelector('[data-leve-editable-preview]')?.textContent).toBe('Unsaved');
+    expect(screen.querySelector('[data-testid="commit-log"]')?.textContent).toBe('["Unsaved"]');
+  });
 });

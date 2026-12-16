@@ -7,12 +7,26 @@ import {
   useContext,
   useSignal,
 } from '@builder.io/qwik';
-import { dataAttr } from '@leve-ui/utils';
+import { dataAttr, getElementByIdInContainer } from '@leve-ui/utils';
 import { useFormReset } from '@leve-ui/utils/qwik';
 import { editableContextId } from './editable-context';
 
 export type EditableInputProps = Omit<PropsOf<'input'>, 'children'> &
   Pick<PropsOf<'textarea'>, 'rows' | 'cols' | 'wrap'>;
+
+function resolveOwnerForm(
+  element: HTMLInputElement | HTMLTextAreaElement | HTMLButtonElement,
+): HTMLFormElement | null {
+  if (element.form) return element.form;
+  const formId = element.getAttribute('form');
+  if (formId) {
+    const target = getElementByIdInContainer(element, formId);
+    if (target?.tagName === 'FORM') {
+      return target as HTMLFormElement;
+    }
+  }
+  return element.closest('form');
+}
 
 /**
  * Native `<input>` (or `<textarea>` when `multiline` is true) shown in edit mode.
@@ -68,6 +82,17 @@ export const EditableInput = component$<EditableInputProps>((props) => {
       );
       if (actionTrigger && actionTrigger.closest('[data-leve-editable]') === rootEl) {
         return;
+      }
+    }
+    if (related) {
+      const ownerForm = resolveOwnerForm(el);
+      if (ownerForm) {
+        const resetControl = related.closest<HTMLButtonElement | HTMLInputElement>(
+          'button[type="reset"], input[type="reset"]',
+        );
+        if (resetControl && resolveOwnerForm(resetControl) === ownerForm) {
+          return;
+        }
       }
     }
 

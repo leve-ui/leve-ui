@@ -108,6 +108,7 @@ test.describe('Listbox (Default)', () => {
   test('タイプアヘッドで一致する有効項目へハイライトが移動し、無効項目はスキップされる', async ({
     page,
   }) => {
+    await page.clock.install();
     const { listbox, expectHighlighted } = await setupDefault(page);
 
     await listbox.focus();
@@ -119,8 +120,8 @@ test.describe('Listbox (Default)', () => {
     await page.keyboard.type('a');
     await expectHighlighted('Apple');
 
-    // Wait for the 500ms typeahead buffer to reset before typing 'b'
-    await page.waitForTimeout(550);
+    // Advance past the 500ms typeahead buffer timeout before typing 'b'
+    await page.clock.runFor(550);
 
     // Typing 'b' highlights Banana; typing 'b' again skips disabled Blueberry to Blackberry
     await page.keyboard.type('b');
