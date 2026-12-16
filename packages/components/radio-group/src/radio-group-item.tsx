@@ -1,6 +1,7 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   type Signal,
   Slot,
@@ -31,7 +32,7 @@ export type RadioGroupItemProps = PropsOf<'button'> & {
  * ロービングタブインデックスにより矢印キーでの移動と自動選択を処理します。
  */
 export const RadioGroupItem = component$<RadioGroupItemProps>((props) => {
-  const { value, onClick$, onKeyDown$, ...restProps } = props;
+  const { value: _value, onClick$, onKeyDown$, ...restProps } = props;
   const context = useContext(radioGroupContextId);
   const internalRef = useSignal<HTMLButtonElement>();
   const buttonRef = (props.ref as Signal<HTMLButtonElement | undefined> | undefined) ?? internalRef;
@@ -39,24 +40,25 @@ export const RadioGroupItem = component$<RadioGroupItemProps>((props) => {
   const isDisabledSignal = useComputed$(
     () => Boolean(props.disabled) || Boolean(context.disabled.value),
   );
-  const isCheckedSignal = useComputed$(() => context.value.value === value);
+  const isCheckedSignal = useComputed$(() => context.value.value === props.value);
 
-  useTask$(({ track }) => {
+  useTask$(({ track, cleanup }) => {
+    const val = track(() => props.value);
     track(() => props.disabled);
     track(() => context.disabled.value);
     track(() => isDisabledSignal.value);
-    track(() => buttonRef.value);
+    const button = track(() => buttonRef.value);
 
     const disabled = Boolean(props.disabled) || Boolean(context.disabled.value);
-    const existing = context.items.find((item) => item.value === value);
+    const existing = context.items.find((item) => item.value === val);
     if (!existing) {
-      context.items.push({ value, disabled });
+      context.items.push({ value: val, disabled });
     } else {
       existing.disabled = disabled;
     }
 
     // Keeps the items in document order, looking only at the items of this group
-    const root = buttonRef.value?.closest('[data-leve-radio-group]');
+    const root = button?.closest('[data-leve-radio-group]');
     if (root && context.items.length > 1) {
       const order = Array.from(root.querySelectorAll('[data-leve-radio-group-item]'))
         .filter((el) => el.closest('[data-leve-radio-group]') === root)
@@ -66,6 +68,18 @@ export const RadioGroupItem = component$<RadioGroupItemProps>((props) => {
       context.items.sort(
         (a, b) => (rank.get(a.value) ?? order.length) - (rank.get(b.value) ?? order.length),
       );
+    }
+
+    // Qwik 1.x SSR runs task cleanups on container pause before serialization,
+    // which would empty context.items. Register cleanup only on the client,
+    // using runtime getPlatform().isServer so Vitest createDOM also runs it.
+    if (!getPlatform().isServer) {
+      cleanup(() => {
+        const index = context.items.findIndex((item) => item.value === val);
+        if (index !== -1) {
+          context.items.splice(index, 1);
+        }
+      });
     }
   });
 
@@ -83,7 +97,7 @@ export const RadioGroupItem = component$<RadioGroupItemProps>((props) => {
     const selectedValue = context.value.value;
 
     // 1. If this item is the selected item, it gets 0 (since it is enabled).
-    if (selectedValue === value) {
+    if (selectedValue === props.value) {
       return 0;
     }
 
@@ -104,18 +118,18 @@ export const RadioGroupItem = component$<RadioGroupItemProps>((props) => {
 
     // 4. If selectedValue is null, or known to be disabled:
     if (selectedValue === null || isSelectedDisabled) {
-      const firstEnabled = context.items.find((item) => !item.disabled)?.value ?? value;
-      return firstEnabled === value ? 0 : -1;
+      const firstEnabled = context.items.find((item) => !item.disabled)?.value ?? props.value;
+      return firstEnabled === props.value ? 0 : -1;
     }
 
-    // 5. If selectedValue is not registered in context.items yet:
+    // 5. If selectedValue is not registered in context.items yet (or was unmounted on client):
     const matchingRegistered = context.items.some((item) => item.value === selectedValue);
     if (!matchingRegistered) {
-      const currentIndex = context.items.findIndex((item) => item.value === value);
+      const currentIndex = context.items.findIndex((item) => item.value === props.value);
       const hasItemsAfter = currentIndex !== -1 && currentIndex < context.items.length - 1;
-      if (hasItemsAfter) {
-        const firstEnabled = context.items.find((item) => !item.disabled)?.value ?? value;
-        return firstEnabled === value ? 0 : -1;
+      if (hasItemsAfter || buttonRef.value) {
+        const firstEnabled = context.items.find((item) => !item.disabled)?.value ?? props.value;
+        return firstEnabled === props.value ? 0 : -1;
       }
     }
 
@@ -168,7 +182,7 @@ export const RadioGroupItem = component$<RadioGroupItemProps>((props) => {
 
   const internalClick$ = $(async () => {
     if (isDisabled) return;
-    await context.select$(value);
+    await context.select$(props.value);
   });
 
   return (
@@ -179,7 +193,7 @@ export const RadioGroupItem = component$<RadioGroupItemProps>((props) => {
       type="button"
       role="radio"
       aria-checked={isChecked ? 'true' : 'false'}
-      value={value}
+      value={props.value}
       tabIndex={tabIndexSignal.value}
       disabled={isDisabled}
       onClick$={[internalClick$, onClick$]}

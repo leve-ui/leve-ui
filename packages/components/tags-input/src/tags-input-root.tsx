@@ -388,7 +388,6 @@ export const TagsInputRoot = component$<TagsInputRootProps>((props) => {
       role="group"
       aria-labelledby={ariaLabelledby}
       aria-describedby={describedBySignal.value}
-      aria-invalid={invalidSignal.value ? 'true' : undefined}
       aria-disabled={disabledSignal.value ? 'true' : undefined}
       onKeyDown$={[syncRootKeyDown$, onKeyDown$]}
       onPaste$={[syncRootPaste$, onPaste$]}

@@ -1,4 +1,12 @@
-import { $, type Component, component$, type PropsOf, Slot, useContext } from '@builder.io/qwik';
+import {
+  $,
+  type Component,
+  component$,
+  type PropsOf,
+  Slot,
+  useComputed$,
+  useContext,
+} from '@builder.io/qwik';
 import { dataAttr } from '@leve-ui/utils';
 import { tagsInputContextId } from './tags-input-context';
 
@@ -19,7 +27,12 @@ export const TagsInputControl = component$<TagsInputControlProps>((props) => {
   const { as, onClick$, ...restProps } = props;
   const Element = (as ?? 'div') as Component<Record<string, unknown>>;
   const context = useContext(tagsInputContextId);
-  const state = context.tags.value.length > 0 ? 'has-tags' : 'empty';
+  // Qwik 1.x compiles string-tag polymorphic `<Element>` props into `immutableProps`,
+  // so dynamic attributes must be derived via `useComputed$` to update reactively.
+  const state = useComputed$(() => (context.tags.value.length > 0 ? 'has-tags' : 'empty'));
+  const disabledAttr = useComputed$(() => dataAttr(context.disabled.value));
+  const readOnlyAttr = useComputed$(() => dataAttr(context.readOnly.value));
+  const invalidAttr = useComputed$(() => dataAttr(context.invalid.value));
 
   const handleClick$ = $(async (event: MouseEvent) => {
     const target = event.target as HTMLElement | null;
@@ -35,10 +48,10 @@ export const TagsInputControl = component$<TagsInputControlProps>((props) => {
       id={props.id ?? context.ids.control}
       onClick$={[handleClick$, onClick$]}
       data-leve-tags-input-control=""
-      data-state={state}
-      data-disabled={dataAttr(context.disabled.value)}
-      data-readonly={dataAttr(context.readOnly.value)}
-      data-invalid={dataAttr(context.invalid.value)}
+      data-state={state.value}
+      data-disabled={disabledAttr.value}
+      data-readonly={readOnlyAttr.value}
+      data-invalid={invalidAttr.value}
     >
       <Slot />
     </Element>

@@ -893,4 +893,157 @@ describe('RadioGroup', () => {
       expect(itemA.getAttribute('aria-checked')).toBe('true');
     });
   });
+
+  describe('unmount cleanup and dynamic items', () => {
+    it('選択中の Item をアンマウントすると残りの最初の有効な Item に tabIndex="0" が移る', async () => {
+      const Parent = component$(() => {
+        const options = useSignal(['a', 'b', 'c']);
+        return (
+          <>
+            <RadioGroup.Root defaultValue="a">
+              {options.value.map((opt) => (
+                <RadioGroup.Item key={opt} value={opt}>
+                  {opt}
+                </RadioGroup.Item>
+              ))}
+            </RadioGroup.Root>
+            <button
+              type="button"
+              id="remove-a"
+              onClick$={() => {
+                options.value = options.value.filter((v) => v !== 'a');
+              }}
+            >
+              Remove A
+            </button>
+            <button
+              type="button"
+              id="remove-c"
+              onClick$={() => {
+                options.value = options.value.filter((v) => v !== 'c');
+              }}
+            >
+              Remove C
+            </button>
+          </>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<Parent />);
+
+      const initialItems = screen.querySelectorAll('[data-leve-radio-group-item]');
+      expect(initialItems[0]?.getAttribute('tabindex')).toBe('0');
+      expect(initialItems[1]?.getAttribute('tabindex')).toBe('-1');
+      expect(initialItems[2]?.getAttribute('tabindex')).toBe('-1');
+
+      await userEvent('#remove-a', 'click');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await userEvent(screen, 'noop');
+
+      const remainingAfterA = screen.querySelectorAll('[data-leve-radio-group-item]');
+      expect(remainingAfterA).toHaveLength(2);
+      expect(remainingAfterA[0]?.getAttribute('value')).toBe('b');
+      expect(remainingAfterA[0]?.getAttribute('tabindex')).toBe('0');
+      expect(remainingAfterA[1]?.getAttribute('value')).toBe('c');
+      expect(remainingAfterA[1]?.getAttribute('tabindex')).toBe('-1');
+
+      // Removing c leaves only b (checked item 'a' is gone); sole remaining item keeps tabIndex="0"
+      await userEvent('#remove-c', 'click');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await userEvent(screen, 'noop');
+
+      const singleRemaining = screen.querySelectorAll('[data-leve-radio-group-item]');
+      expect(singleRemaining).toHaveLength(1);
+      expect(singleRemaining[0]?.getAttribute('value')).toBe('b');
+      expect(singleRemaining[0]?.getAttribute('tabindex')).toBe('0');
+    });
+
+    it('未選択時に先頭の Item をアンマウントすると次の有効な Item が tabIndex="0" になる', async () => {
+      const Parent = component$(() => {
+        const options = useSignal(['a', 'b', 'c']);
+        return (
+          <>
+            <RadioGroup.Root>
+              {options.value.map((opt) => (
+                <RadioGroup.Item key={opt} value={opt}>
+                  {opt}
+                </RadioGroup.Item>
+              ))}
+            </RadioGroup.Root>
+            <button
+              type="button"
+              id="remove-first"
+              onClick$={() => {
+                options.value = options.value.slice(1);
+              }}
+            >
+              Remove First
+            </button>
+          </>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<Parent />);
+
+      const initialItems = screen.querySelectorAll('[data-leve-radio-group-item]');
+      expect(initialItems[0]?.getAttribute('tabindex')).toBe('0');
+      expect(initialItems[1]?.getAttribute('tabindex')).toBe('-1');
+      expect(initialItems[2]?.getAttribute('tabindex')).toBe('-1');
+
+      await userEvent('#remove-first', 'click');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await userEvent(screen, 'noop');
+
+      const remaining = screen.querySelectorAll('[data-leve-radio-group-item]');
+      expect(remaining).toHaveLength(2);
+      expect(remaining[0]?.getAttribute('value')).toBe('b');
+      expect(remaining[0]?.getAttribute('tabindex')).toBe('0');
+      expect(remaining[1]?.getAttribute('value')).toBe('c');
+      expect(remaining[1]?.getAttribute('tabindex')).toBe('-1');
+    });
+
+    it('Item の disabled を false -> true -> false と切り替えても DOM 順と tabIndex="0" が復元される', async () => {
+      const Parent = component$(() => {
+        const disableA = useSignal(false);
+        return (
+          <>
+            <RadioGroup.Root>
+              <RadioGroup.Item value="a" disabled={disableA.value}>
+                A
+              </RadioGroup.Item>
+              <RadioGroup.Item value="b">B</RadioGroup.Item>
+            </RadioGroup.Root>
+            <button
+              type="button"
+              id="toggle-a"
+              onClick$={() => {
+                disableA.value = !disableA.value;
+              }}
+            >
+              Toggle A
+            </button>
+          </>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<Parent />);
+
+      await userEvent('#toggle-a', 'click');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await userEvent(screen, 'noop');
+      let items = screen.querySelectorAll('[data-leve-radio-group-item]');
+      expect(items[0]?.getAttribute('tabindex')).toBe('-1');
+      expect(items[1]?.getAttribute('tabindex')).toBe('0');
+
+      await userEvent('#toggle-a', 'click');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await userEvent(screen, 'noop');
+      items = screen.querySelectorAll('[data-leve-radio-group-item]');
+      expect(items[0]?.getAttribute('tabindex')).toBe('0');
+      expect(items[1]?.getAttribute('tabindex')).toBe('-1');
+    });
+  });
 });

@@ -1,0 +1,82 @@
+.checkbox-group-states-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  font-family: inherit;
+}
+
+.checkbox-group-states-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 6px;
+}
+
+.checkbox-group-states-group[data-invalid] {
+  border-color: light-dark(#dc2626, #f87171);
+  background: light-dark(#fef2f2, #f871711f);
+}
+
+.checkbox-group-states-group[data-readonly] {
+  background: light-dark(#f1f5f9, #ffffff14);
+}
+
+.checkbox-group-states-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.checkbox-group-states-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid light-dark(#cbd5e1, #ffffff3d);
+  border-radius: 4px;
+  background: light-dark(#ffffff, #1b2045);
+  cursor: pointer;
+}
+
+.checkbox-group-states-control[data-invalid] {
+  border-color: light-dark(#dc2626, #f87171);
+}
+
+.checkbox-group-states-control[data-readonly] {
+  cursor: default;
+}
+
+.checkbox-group-states-control[data-state="checked"] {
+  background: #009dfd;
+  border-color: #009dfd;
+}
+
+.checkbox-group-states-control:focus-visible {
+  outline: 2px solid #009dfd;
+  outline-offset: 2px;
+}
+
+.checkbox-group-states-indicator {
+  display: none;
+  color: #ffffff;
+}
+
+.checkbox-group-states-indicator[data-state="checked"] {
+  display: inline-flex;
+}
+
+.checkbox-group-states-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.checkbox-group-states-label {
+  font-size: 14px;
+  color: light-dark(#0f172a, #ffffff);
+  cursor: pointer;
+}

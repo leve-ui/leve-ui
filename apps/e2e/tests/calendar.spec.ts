@@ -281,4 +281,36 @@ test.describe('Calendar', () => {
       'true',
     );
   });
+
+  test('ignores stale async isDateUnavailable$ results on rapid month navigation', async ({
+    page,
+  }) => {
+    await gotoStory(page, 'components-calendar--async-unavailable-dates');
+
+    const grid = page.locator('[data-leve-calendar-grid]');
+    await expect(grid).toBeVisible({ timeout: 15_000 });
+    await expect(
+      grid.locator('[data-leve-calendar-cell-trigger][data-date="2026-06-16"]'),
+    ).toHaveAttribute('aria-disabled', 'true');
+
+    // Navigate rapidly June -> July (async 400ms delay) -> August
+    const nextButton = page.getByRole('button', { name: 'Next month' });
+    await nextButton.click();
+    await nextButton.click();
+
+    await expect(page.locator('[data-leve-calendar-heading]')).toHaveText('August 2026');
+    const aug20 = grid.locator('[data-leve-calendar-cell-trigger][data-date="2026-08-20"]');
+    await expect(aug20).toHaveAttribute('aria-disabled', 'true');
+    await expect(aug20).toHaveAttribute('data-unavailable', '');
+
+    // Wait past July's 400ms fetch so stale results would arrive if not cancelled
+    await page.waitForTimeout(550);
+    await expect(aug20).toHaveAttribute('aria-disabled', 'true');
+    await expect(aug20).toHaveAttribute('data-unavailable', '');
+
+    await aug20.click({ force: true });
+    await expect(
+      grid.locator('[data-leve-calendar-cell][data-date="2026-08-20"]'),
+    ).not.toHaveAttribute('aria-selected', 'true');
+  });
 });

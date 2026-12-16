@@ -158,7 +158,7 @@ Use `DateInput.HiddenInput` to submit the ISO date string in a `<form>`, partici
 
 Implements a `role="group"` container of `role="spinbutton"` segments following the [WAI-ARIA APG Spinbutton pattern](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/).
 
-- `DateInput.Root` sets `role="group"`, `aria-labelledby`, `aria-describedby`, `aria-disabled`, `aria-readonly`, and `aria-invalid`.
+- `DateInput.Root` sets `role="group"`, `aria-labelledby`, `aria-describedby`, and `aria-disabled` (with `data-readonly` and `data-invalid` hooks; each `DateInput.Segment` emits `aria-readonly` and `aria-invalid`).
 - Provide an accessible name via `DateInput.Label` (including inside `Field.Root`), `aria-label`, or `aria-labelledby`.
 - Each `DateInput.Segment` outputs `role="spinbutton"`, `inputMode="numeric"`, localized `aria-label`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, and `aria-valuetext` (`"Empty"` when empty, localized month name for `month`, zero-padded value otherwise).
 - `DateInput.Literal` and `DateInput.HiddenInput` are hidden from assistive technologies with `aria-hidden="true"`.

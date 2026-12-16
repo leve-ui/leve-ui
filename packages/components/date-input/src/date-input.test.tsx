@@ -379,7 +379,7 @@ describe('DateInput', () => {
     // Move month to July (2026-07-15 > max 2026-06-30)
     await userEvent('[data-type="month"]', 'keydown', { key: 'ArrowUp' });
     expect(month?.textContent).toBe('07');
-    expect(root?.getAttribute('aria-invalid')).toBe('true');
+    expect(root?.getAttribute('aria-invalid')).toBeNull();
     expect(root?.getAttribute('data-invalid')).toBe('');
     expect(month?.getAttribute('aria-invalid')).toBe('true');
     expect(month?.getAttribute('data-invalid')).toBe('');
@@ -388,6 +388,7 @@ describe('DateInput', () => {
     await userEvent('[data-type="month"]', 'keydown', { key: 'ArrowDown' });
     expect(root?.getAttribute('aria-invalid')).toBeNull();
     expect(root?.getAttribute('data-invalid')).toBeNull();
+    expect(month?.getAttribute('aria-invalid')).toBeNull();
   });
 
   it('warns in dev and treats invalid ISO date props as null / undefined', async () => {
@@ -443,8 +444,8 @@ describe('DateInput', () => {
     expect(root?.getAttribute('aria-describedby')).toContain(desc?.id);
     expect(root?.getAttribute('aria-describedby')).toContain(error?.id);
     expect(root?.getAttribute('aria-disabled')).toBe('true');
-    expect(root?.getAttribute('aria-readonly')).toBe('true');
-    expect(root?.getAttribute('aria-invalid')).toBe('true');
+    expect(root?.getAttribute('aria-readonly')).toBeNull();
+    expect(root?.getAttribute('aria-invalid')).toBeNull();
     expect(root?.getAttribute('data-disabled')).toBe('');
     expect(root?.getAttribute('data-readonly')).toBe('');
     expect(root?.getAttribute('data-invalid')).toBe('');

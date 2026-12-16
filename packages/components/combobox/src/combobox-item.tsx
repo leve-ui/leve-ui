@@ -27,48 +27,56 @@ export type ComboboxItemProps = PropsOf<'div'> & {
  *
  * ポインタを載せると強調し、クリックで選びます。押しても Input のフォーカスを保ちます。
  */
-export const ComboboxItem = component$<ComboboxItemProps>(
-  ({ value, disabled, textValue, onClick$, onPointerMove$, ...props }) => {
-    const context = useContext(comboboxContextId);
-    const selected = useComputed$(() => context.value.value === value);
-    const highlighted = useComputed$(() => context.highlighted.value === value);
-    const isDisabled = useComputed$(() => Boolean(disabled));
-    useContextProvider(comboboxItemContextId, {
-      value,
-      selected,
-      highlighted,
-      disabled: isDisabled,
-    });
+export const ComboboxItem = component$<ComboboxItemProps>((props) => {
+  const {
+    value: _value,
+    disabled: _disabled,
+    textValue: _textValue,
+    onClick$,
+    onPointerMove$,
+    ...restProps
+  } = props;
+  const context = useContext(comboboxContextId);
+  const isDisabled = useComputed$(() => Boolean(props.disabled) || context.disabled.value);
+  const selected = useComputed$(() => context.value.value === props.value);
+  const highlighted = useComputed$(
+    () => !isDisabled.value && context.highlighted.value === props.value,
+  );
+  useContextProvider(comboboxItemContextId, {
+    value: props.value,
+    selected,
+    highlighted,
+    disabled: isDisabled,
+  });
 
-    const highlight$ = $(() => {
-      if (!isDisabled.value && !highlighted.value) context.highlighted.value = value;
-    });
-    const select$ = $((_event: Event, element: HTMLElement) => {
-      if (isDisabled.value) return;
-      return context.select$(value, getItemText(element));
-    });
+  const highlight$ = $(() => {
+    if (!isDisabled.value && !highlighted.value) context.highlighted.value = props.value;
+  });
+  const select$ = $((_event: Event, element: HTMLElement) => {
+    if (isDisabled.value) return;
+    return context.select$(props.value, getItemText(element));
+  });
 
-    return (
-      // biome-ignore lint/a11y/useFocusableInteractive: focus stays in the input; the option is highlighted with aria-activedescendant (adr/0035)
-      <div
-        {...props}
-        id={itemId(context.ids.list, value)}
-        role="option"
-        aria-selected={selected.value ? 'true' : 'false'}
-        aria-disabled={isDisabled.value ? 'true' : undefined}
-        // Keeps focus in the input
-        preventdefault:mousedown
-        onPointerMove$={[highlight$, onPointerMove$]}
-        onClick$={[select$, onClick$]}
-        data-leve-combobox-item=""
-        data-value={value}
-        data-text-value={textValue}
-        data-state={selected.value ? 'checked' : 'unchecked'}
-        data-highlighted={dataAttr(highlighted.value)}
-        data-disabled={dataAttr(isDisabled.value)}
-      >
-        <Slot />
-      </div>
-    );
-  },
-);
+  return (
+    // biome-ignore lint/a11y/useFocusableInteractive: focus stays in the input; the option is highlighted with aria-activedescendant (adr/0035)
+    <div
+      {...restProps}
+      id={itemId(context.ids.list, props.value)}
+      role="option"
+      aria-selected={selected.value ? 'true' : 'false'}
+      aria-disabled={isDisabled.value ? 'true' : undefined}
+      // Keeps focus in the input
+      preventdefault:mousedown
+      onPointerMove$={[highlight$, onPointerMove$]}
+      onClick$={[select$, onClick$]}
+      data-leve-combobox-item=""
+      data-value={props.value}
+      data-text-value={props.textValue}
+      data-state={selected.value ? 'checked' : 'unchecked'}
+      data-highlighted={dataAttr(highlighted.value)}
+      data-disabled={dataAttr(isDisabled.value)}
+    >
+      <Slot />
+    </div>
+  );
+});

@@ -63,11 +63,11 @@ export const Footer = component$(() => {
         <a
           href="https://github.com/leve-ui/leve-ui"
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           aria-label={t(locale, 'GitHub repository')}
           class={githubLinkStyles}
         >
-          <LuGithub />
+          <LuGithub aria-hidden="true" />
         </a>
       </div>
     </footer>

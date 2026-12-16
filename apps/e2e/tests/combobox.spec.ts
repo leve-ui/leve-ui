@@ -225,6 +225,84 @@ test.describe('Combobox', () => {
     await expect(listbox).toBeVisible();
     await expect(page.getByRole('option')).toHaveCount(8);
   });
+
+  test('無効な項目はポインタでも強調されず、クリックでも選ばれない', async ({ page }) => {
+    const { input, listbox, option, expectHighlighted } = await setup(page);
+
+    await input.focus();
+    await page.keyboard.press('ArrowDown');
+    await expectHighlighted('Apple');
+
+    await option('Lemon').hover();
+    await expect(option('Lemon')).not.toHaveAttribute('data-highlighted');
+    await expectHighlighted('Apple');
+
+    await option('Lemon').click({ force: true });
+    await expect(listbox).toBeVisible();
+    await expect(page.getByText('Selected: none')).toBeVisible();
+  });
+});
+
+test.describe('Combobox（disabled）', () => {
+  test('Root disabled で Input と Trigger が無効になり、Item も disabled を継承して強調されない', async ({
+    page,
+  }) => {
+    await gotoStory(page, 'components-combobox--disabled');
+    const input = page.getByRole('combobox', { name: 'Plan' });
+    const trigger = page.getByRole('button', { name: 'Show plans' });
+    await expect(input).toBeVisible({ timeout: 15_000 });
+    await expect(input).toBeDisabled();
+    await expect(trigger).toBeDisabled();
+    await expect(input).toHaveValue('Starter');
+
+    await trigger.click({ force: true });
+    await expect(page.getByRole('listbox')).toBeHidden();
+
+    const items = page.locator('[data-leve-combobox-item]');
+    await expect(items).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      await expect(items.nth(i)).toHaveAttribute('aria-disabled', 'true');
+      await expect(items.nth(i)).toHaveAttribute('data-disabled', '');
+      await expect(items.nth(i)).not.toHaveAttribute('data-highlighted');
+    }
+  });
+});
+
+test.describe('Combobox（form reset）', () => {
+  test('フォームの Reset で Input と HiddenInput が初期値に戻り送信値も同期される', async ({
+    page,
+  }) => {
+    await gotoStory(page, 'components-combobox--with-form');
+    const input = page.getByRole('combobox', { name: 'Favorite fruit' });
+    const hiddenInput = page.locator('[data-leve-combobox-hidden-input]');
+    const submit = page.getByRole('button', { name: 'Submit' });
+    const reset = page.getByRole('button', { name: 'Reset' });
+    const output = page.locator('output');
+
+    await expect(input).toBeVisible({ timeout: 15_000 });
+    await expect(input).toHaveValue('Apple');
+    await expect(hiddenInput).toHaveValue('apple');
+
+    // Resetting without changes still preserves the initial input text and hidden value
+    await reset.click();
+    await expect(input).toHaveValue('Apple');
+    await expect(hiddenInput).toHaveValue('apple');
+
+    await input.click();
+    await page.getByRole('option', { name: 'Cherry', exact: true }).click();
+    await expect(input).toHaveValue('Cherry');
+    await expect(hiddenInput).toHaveValue('cherry');
+
+    await submit.click();
+    await expect(output).toHaveText('{"fruit":"cherry"}');
+
+    await reset.click();
+    await expect(input).toHaveValue('Apple');
+    await expect(hiddenInput).toHaveValue('apple');
+
+    await submit.click();
+    await expect(output).toHaveText('{"fruit":"apple"}');
+  });
 });
 
 test.describe('Combobox（グループと autoHighlight）', () => {

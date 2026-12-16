@@ -168,7 +168,7 @@ The hidden input follows the checked, `required` and `disabled` states, and inhe
 Complies with the [Checkbox WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/).
 
 - Name the checkbox with `Checkbox.Label`, `Field.Label`, or `aria-label` / `aria-labelledby` on `Checkbox.Control`. Name a `Checkbox.Group` with `aria-label` or `aria-labelledby`.
-- `Checkbox.Group` renders `role="group"`, `aria-describedby` (inside a Field), `aria-invalid`, `aria-disabled`, and `aria-readonly`.
+- `Checkbox.Group` renders `role="group"`, `aria-describedby` (inside a Field), and `aria-disabled` (with `data-readonly` and `data-invalid` styling hooks, while descendant `Checkbox.Control` elements emit `aria-readonly` and `aria-invalid`).
 - `Checkbox.Control` renders `role="checkbox"` and `aria-checked` (`"true"`, `"false"` or `"mixed"`), `aria-required` when required, `aria-readonly` when read-only, and `aria-invalid` when invalid. Outside a `Checkbox.Group`, inside a Field it also renders `aria-describedby`.
 - Do not change the label text with the state. The state is conveyed by `aria-checked`.
 - `Checkbox.Indicator` and `Checkbox.HiddenInput` are hidden from assistive technologies with `aria-hidden="true"`.
