@@ -92,6 +92,23 @@ export type ComboboxRootProps = PropsOf<'div'> & {
   openOnClick?: boolean;
 };
 
+function syncInputElementValue(
+  input: HTMLInputElement | null,
+  text: string,
+  writtenText: Signal<{ text: string } | null>,
+): void {
+  if (input) {
+    if (input.value !== text) {
+      input.value = text;
+    }
+    // Clear pending fallback write so a delayed useVisibleTask$ cannot overwrite
+    // keystrokes typed right after programmatic updates (e.g. Enter selection).
+    writtenText.value = null;
+  } else {
+    writtenText.value = { text };
+  }
+}
+
 /**
  * コンボボックス（入力して候補から選ぶ）のルート要素です。状態を持ち、Context を提供します。
  *
@@ -100,8 +117,8 @@ export type ComboboxRootProps = PropsOf<'div'> & {
  * `bind:inputValue` で行います。Content は `popover="manual"` で最前面に出し（`adr/0029`）、
  * Floating UI で Control の下に置きます（`adr/0030`）。
  */
-export const ComboboxRoot = component$<ComboboxRootProps>(
-  ({
+export const ComboboxRoot = component$<ComboboxRootProps>((props) => {
+  const {
     ids: propIds,
     defaultValue,
     'bind:value': bindValue,
@@ -118,141 +135,151 @@ export const ComboboxRoot = component$<ComboboxRootProps>(
     autoHighlight: _autoHighlight,
     selectionBehavior: _selectionBehavior,
     openOnClick: _openOnClick,
-    ...props
-  }) => {
-    const [value, setValue$] = useControllableState<string | null>({
-      value: bindValue,
-      defaultValue: defaultValue ?? null,
-      onChange$: onValueChange$,
-    });
-    const inputValueReason = useSignal<ComboboxInputValueChangeReason>('input');
-    const [inputValue, setInputValueState$] = useControllableState<string>({
-      value: bindInputValue,
-      defaultValue: defaultInputValue ?? '',
-      onChange$: $((next: string) =>
-        onInputValueChange$?.(next, { reason: inputValueReason.value }),
-      ),
-    });
-    const [open, setOpenState$] = useControllableState<boolean>({
-      value: bindOpen,
-      defaultValue: defaultOpen ?? false,
-      onChange$: onOpenChange$,
-    });
-    const root = useSignal<HTMLElement>();
-    const highlighted = useSignal<string | null>(null);
-    const selectedText = useSignal(defaultValue ? (defaultInputValue ?? '') : '');
+    ...restProps
+  } = props;
+  const [value, setValue$, resetValue$] = useControllableState<string | null>({
+    value: bindValue,
+    defaultValue: defaultValue ?? null,
+    onChange$: onValueChange$,
+  });
+  const inputValueReason = useSignal<ComboboxInputValueChangeReason>('input');
+  const [inputValue, setInputValueState$, resetInputValue$] = useControllableState<string>({
+    value: bindInputValue,
+    defaultValue: defaultInputValue ?? '',
+    onChange$: $((next: string) => onInputValueChange$?.(next, { reason: inputValueReason.value })),
+  });
+  const [open, setOpenState$] = useControllableState<boolean>({
+    value: bindOpen,
+    defaultValue: defaultOpen ?? false,
+    onChange$: onOpenChange$,
+  });
+  const root = useSignal<HTMLElement>();
+  const highlighted = useSignal<string | null>(null);
+  const initialSelectedText = useSignal(defaultValue ? (defaultInputValue ?? '') : '');
+  const selectedText = useSignal(initialSelectedText.value);
 
-    const field = useFieldContext();
-    const inheritedDisabled = useInheritedDisabled();
-    const disabled = useComputed$(() => Boolean(_disabled) || inheritedDisabled.value);
-    const required = useComputed$(() => Boolean(_required) || Boolean(field?.required.value));
-    const loop = useComputed$(() => Boolean(_loop));
-    const autoHighlight = useComputed$(() => Boolean(_autoHighlight));
-    const selectionBehavior = useComputed$<ComboboxSelectionBehavior>(
-      () => _selectionBehavior ?? 'replace',
-    );
-    const openOnClick = useComputed$(() => Boolean(_openOnClick));
+  const field = useFieldContext();
+  const inheritedDisabled = useInheritedDisabled();
+  const disabled = useComputed$(() => Boolean(props.disabled) || inheritedDisabled.value);
+  const required = useComputed$(() => Boolean(props.required) || Boolean(field?.required.value));
+  const loop = useComputed$(() => Boolean(props.loop));
+  const autoHighlight = useComputed$(() => Boolean(props.autoHighlight));
+  const selectionBehavior = useComputed$<ComboboxSelectionBehavior>(
+    () => props.selectionBehavior ?? 'replace',
+  );
+  const openOnClick = useComputed$(() => Boolean(props.openOnClick));
 
-    const base = useId();
-    const ids: ComboboxIds = {
-      label: field?.ids.label ?? propIds?.label ?? `${base}-label`,
-      control: propIds?.control ?? `${base}-control`,
-      input: field?.ids.control ?? propIds?.input ?? `${base}-input`,
-      trigger: propIds?.trigger ?? `${base}-trigger`,
-      list: propIds?.list ?? `${base}-list`,
-    };
+  const base = useId();
+  const ids: ComboboxIds = {
+    label: field?.ids.label ?? propIds?.label ?? `${base}-label`,
+    control: propIds?.control ?? `${base}-control`,
+    input: field?.ids.control ?? propIds?.input ?? `${base}-input`,
+    trigger: propIds?.trigger ?? `${base}-trigger`,
+    list: propIds?.list ?? `${base}-list`,
+  };
 
-    const setOpen$ = $(async (next: boolean, highlight: ComboboxHighlight = null) => {
-      if (next && disabled.value) return;
-      if (next && highlight) {
-        // The items are in the DOM while the listbox is closed, so the highlight can be set now
-        const list = root.value && getElementByIdInContainer(root.value, ids.list);
-        const items = list ? getCollectionItems(list, ITEM_SELECTOR) : [];
-        const item =
-          highlight === 'selected'
-            ? (items.find((element) => element.getAttribute('data-value') === value.value) ?? null)
-            : getAdjacentItem(items, null, highlight);
-        highlighted.value = item?.getAttribute('data-value') ?? null;
+  const setOpen$ = $(async (next: boolean, highlight: ComboboxHighlight = null) => {
+    if (next && disabled.value) return;
+    if (next && highlight) {
+      // The items are in the DOM while the listbox is closed, so the highlight can be set now
+      const list = root.value && getElementByIdInContainer(root.value, ids.list);
+      const items = list ? getCollectionItems(list, ITEM_SELECTOR) : [];
+      const item =
+        highlight === 'selected'
+          ? (items.find((element) => element.getAttribute('data-value') === value.value) ?? null)
+          : getAdjacentItem(items, null, highlight);
+      highlighted.value = item?.getAttribute('data-value') ?? null;
+    }
+    if (!next) highlighted.value = null;
+    if (open.value !== next) await setOpenState$(next);
+  });
+  const writtenText = useSignal<{ text: string } | null>(null);
+  const setInputValue$ = $(async (text: string, reason: ComboboxInputValueChangeReason) => {
+    // The calls from typing may finish out of order while their code loads: read the element, so
+    // the last one to finish never sets an older text
+    const input = getComboboxInput(root.value, ids.input);
+    const typed = reason === 'input';
+    const next = typed && input ? input.value : text;
+    if (!typed) {
+      syncInputElementValue(input, next, writtenText);
+    } else if (writtenText.value !== null) {
+      writtenText.value = null;
+    }
+    inputValueReason.value = reason;
+    if (inputValue.value !== next) await setInputValueState$(next);
+  });
+  const select$ = $(async (next: string, text: string) => {
+    const behavior = selectionBehavior.value;
+    if (behavior === 'clear') {
+      selectedText.value = '';
+      if (bindValue) {
+        await setValue$(next);
+      } else {
+        await onValueChange$?.(next);
       }
-      if (!next) highlighted.value = null;
-      if (open.value !== next) await setOpenState$(next);
-    });
-    const writtenText = useSignal<{ text: string } | null>(null);
-    const setInputValue$ = $(async (text: string, reason: ComboboxInputValueChangeReason) => {
-      // The calls from typing may finish out of order while their code loads: read the element, so
-      // the last one to finish never sets an older text
-      const input = getComboboxInput(root.value, ids.input);
-      const typed = reason === 'input';
-      const next = typed && input ? input.value : text;
-      if (!typed) {
-        writtenText.value = { text: next };
-        if (input && input.value !== next) {
-          input.value = next;
-        }
-      }
-      inputValueReason.value = reason;
-      if (inputValue.value !== next) await setInputValueState$(next);
-    });
-    const select$ = $(async (next: string, text: string) => {
-      const behavior = selectionBehavior.value;
-      if (behavior === 'clear') {
-        selectedText.value = '';
-        if (bindValue) {
-          await setValue$(next);
-        } else {
-          await onValueChange$?.(next);
-        }
-        await setInputValue$('', 'select');
-        await setOpen$(false);
-        return;
-      }
-      if (behavior === 'preserve') {
-        selectedText.value = text;
-        if (value.value !== next) await setValue$(next);
-        await setOpen$(false);
-        return;
-      }
+      await setInputValue$('', 'select');
+      await setOpen$(false);
+      return;
+    }
+    if (behavior === 'preserve') {
       selectedText.value = text;
       if (value.value !== next) await setValue$(next);
-      await setInputValue$(text, 'select');
       await setOpen$(false);
-    });
-    const clear$ = $(async () => {
-      selectedText.value = '';
-      if (value.value !== null) await setValue$(null);
-      await setInputValue$('', 'clear');
-    });
+      return;
+    }
+    selectedText.value = text;
+    if (value.value !== next) await setValue$(next);
+    await setInputValue$(text, 'select');
+    await setOpen$(false);
+  });
+  const clear$ = $(async () => {
+    selectedText.value = '';
+    if (value.value !== null) await setValue$(null);
+    await setInputValue$('', 'clear');
+  });
+  const reset$ = $(async () => {
+    highlighted.value = null;
+    if (bindValue === undefined) {
+      selectedText.value = initialSelectedText.value;
+    }
+    await resetValue$();
+    inputValueReason.value = 'clear';
+    await resetInputValue$();
+    const nextText = inputValue.value;
+    const input = getComboboxInput(root.value, ids.input);
+    syncInputElementValue(input, nextText, writtenText);
+  });
 
-    useContextProvider(comboboxContextId, {
-      ids,
-      open,
-      value,
-      inputValue,
-      highlighted,
-      selectedText,
-      selectionBehavior,
-      disabled,
-      required,
-      loop,
-      autoHighlight,
-      openOnClick,
-      setOpen$,
-      setInputValue$,
-      writtenText,
-      select$,
-      clear$,
-    });
+  useContextProvider(comboboxContextId, {
+    ids,
+    open,
+    value,
+    inputValue,
+    highlighted,
+    selectedText,
+    selectionBehavior,
+    disabled,
+    required,
+    loop,
+    autoHighlight,
+    openOnClick,
+    setOpen$,
+    setInputValue$,
+    writtenText,
+    select$,
+    clear$,
+    reset$,
+  });
 
-    return (
-      <div
-        {...props}
-        ref={root}
-        data-leve-combobox=""
-        data-state={open.value ? 'open' : 'closed'}
-        data-disabled={dataAttr(disabled.value)}
-      >
-        <Slot />
-      </div>
-    );
-  },
-);
+  return (
+    <div
+      {...restProps}
+      ref={root}
+      data-leve-combobox=""
+      data-state={open.value ? 'open' : 'closed'}
+      data-disabled={dataAttr(disabled.value)}
+    >
+      <Slot />
+    </div>
+  );
+});

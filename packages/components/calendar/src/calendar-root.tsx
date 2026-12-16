@@ -1,6 +1,7 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   type QRL,
   type Signal,
@@ -196,6 +197,7 @@ export const CalendarRoot = component$<CalendarRootProps>(
     const todaySignal = useSignal<string | null>(null);
     const hoveredDate = useSignal<string | null>(null);
     const unavailableDates = useSignal<string[]>([]);
+    const unavailableInitialized = useSignal(false);
     const focusRequestCounter = useSignal(0);
     const userInteracted = useSignal(false);
 
@@ -214,7 +216,11 @@ export const CalendarRoot = component$<CalendarRootProps>(
     });
 
     // Evaluate async/sync isDateUnavailable$ for all rendered days across visible months
-    useTask$(({ track }) => {
+    useTask$(({ track, cleanup }) => {
+      let cancelled = false;
+      cleanup(() => {
+        cancelled = true;
+      });
       const startMonth = track(() => visibleMonth.value);
       const months = track(() => numberOfMonths.value);
       const currentLocale = track(() => locale.value);
@@ -222,6 +228,7 @@ export const CalendarRoot = component$<CalendarRootProps>(
       const currentFixedWeeks = track(() => fixedWeeks.value);
       const check$ = bridge?.isDateUnavailable$ ?? propIsDateUnavailable$;
       if (!check$) {
+        unavailableInitialized.value = true;
         if (unavailableDates.value.length > 0) {
           unavailableDates.value = [];
         }
@@ -244,9 +251,19 @@ export const CalendarRoot = component$<CalendarRootProps>(
       }
 
       const candidates = Array.from(uniqueDates);
-      return Promise.all(candidates.map((date) => check$(date))).then((results) => {
+      const pending = Promise.all(candidates.map((date) => check$(date))).then((results) => {
+        if (cancelled) return;
         unavailableDates.value = candidates.filter((_, index) => Boolean(results[index]));
       });
+
+      // Await during SSR and initial render so initial unavailable dates are ready immediately,
+      // but keep subsequent client month navigations non-blocking so rapid navigation cancels
+      // stale in-flight fetches via cleanup().
+      const shouldAwait = getPlatform().isServer || !unavailableInitialized.value;
+      unavailableInitialized.value = true;
+      if (shouldAwait) {
+        return pending;
+      }
     });
 
     // Compute "today" on the client only so SSR output stays deterministic (adr/0036)

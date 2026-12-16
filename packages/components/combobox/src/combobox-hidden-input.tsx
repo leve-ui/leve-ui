@@ -1,7 +1,11 @@
-import { component$, type PropsOf, useContext } from '@builder.io/qwik';
+import { $, component$, type PropsOf, type Signal, useContext, useSignal } from '@builder.io/qwik';
+import { useFormReset } from '@leve-ui/utils/qwik';
 import { comboboxContextId } from './combobox-context';
 
-export type ComboboxHiddenInputProps = PropsOf<'input'>;
+export type ComboboxHiddenInputProps = PropsOf<'input'> & {
+  /** The `id` of the form element to associate the input with. */
+  form?: string;
+};
 
 /**
  * フォーム送信用の隠し入力欄です（`adr/0026`）。選択中の項目の `value` を送ります。
@@ -9,10 +13,23 @@ export type ComboboxHiddenInputProps = PropsOf<'input'>;
  */
 export const ComboboxHiddenInput = component$<ComboboxHiddenInputProps>((props) => {
   const context = useContext(comboboxContextId);
+  const internalRef = useSignal<HTMLInputElement>();
+  const inputRef = (props.ref as Signal<HTMLInputElement | undefined> | undefined) ?? internalRef;
+
+  useFormReset(
+    inputRef,
+    $(async () => {
+      await context.reset$();
+      if (inputRef.value) {
+        inputRef.value.value = context.value.value ?? '';
+      }
+    }),
+  );
 
   return (
     <input
       {...props}
+      ref={inputRef}
       type="text"
       value={context.value.value ?? ''}
       required={context.required.value}

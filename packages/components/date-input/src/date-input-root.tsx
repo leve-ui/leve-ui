@@ -281,7 +281,6 @@ export const DateInputRoot = component$<DateInputRootProps>((props) => {
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: DateInput.Root uses <div role="group"> per specification rather than <fieldset>
-    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: DateInput.Root exposes aria-readonly on the group container alongside descendant spinbutton segments
     <div
       {...restProps}
       ref={rootRef}
@@ -290,8 +289,6 @@ export const DateInputRoot = component$<DateInputRootProps>((props) => {
       aria-labelledby={ariaLabelledby}
       aria-describedby={control.value.describedBy}
       aria-disabled={disabledSignal.value ? 'true' : undefined}
-      aria-readonly={readOnlySignal.value ? 'true' : undefined}
-      aria-invalid={invalidSignal.value ? 'true' : undefined}
       onMouseDown$={[syncMouseDown$, restProps.onMouseDown$]}
       data-leve-date-input=""
       data-state={stateSignal.value}

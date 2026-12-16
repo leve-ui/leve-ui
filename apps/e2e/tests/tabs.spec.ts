@@ -209,4 +209,50 @@ test.describe('Tabs', () => {
     await expect(secondTab).toHaveAttribute('aria-selected', 'false');
     await expect(page.getByRole('tabpanel')).toHaveText(/Configure application preferences/);
   });
+
+  test('空白・ハイフン違いや非 ASCII の value でも ID が衝突せず各パネルが切り替わる', async ({
+    page,
+  }) => {
+    await gotoStory(page, 'components-tabs--special-values');
+
+    const tabs = page.getByRole('tab');
+    await expect(tabs).toHaveCount(4, { timeout: 15_000 });
+    const panels = page.locator('[data-leve-tabs-content]');
+    await expect(panels).toHaveCount(4);
+
+    const tabIds: string[] = [];
+    const panelIds: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      const tabId = await tabs.nth(i).getAttribute('id');
+      const controlsId = await tabs.nth(i).getAttribute('aria-controls');
+      const panelId = await panels.nth(i).getAttribute('id');
+      const labelledBy = await panels.nth(i).getAttribute('aria-labelledby');
+      expect(tabId).toBeTruthy();
+      expect(panelId).toBeTruthy();
+      expect(controlsId).toBe(panelId);
+      expect(labelledBy).toBe(tabId);
+      tabIds.push(tabId as string);
+      panelIds.push(panelId as string);
+    }
+
+    expect(new Set(tabIds).size).toBe(4);
+    expect(new Set(panelIds).size).toBe(4);
+
+    const expected = [
+      { name: 'Space (a b)', panel: 'Panel for a b' },
+      { name: 'Hyphen (a-b)', panel: 'Panel for a-b' },
+      { name: 'Japanese (日本語)', panel: 'Panel for 日本語' },
+      { name: 'Chinese (中国語)', panel: 'Panel for 中国語' },
+    ];
+
+    for (const item of expected) {
+      await page.getByRole('tab', { name: item.name }).click();
+      await expect(page.getByRole('tabpanel', { name: item.name })).toHaveText(item.panel);
+    }
+
+    await page.getByRole('tab', { name: 'Space (a b)' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('tab', { name: 'Hyphen (a-b)' })).toBeFocused();
+    await expect(page.getByRole('tabpanel', { name: 'Hyphen (a-b)' })).toHaveText('Panel for a-b');
+  });
 });

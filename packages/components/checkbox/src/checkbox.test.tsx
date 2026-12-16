@@ -966,7 +966,7 @@ describe('Checkbox', () => {
       const readonlyRoot = screen.querySelector('[data-root="readonly-a"]');
       const readonlyControl = screen.querySelector('[data-test="readonly-a"]');
       const readonlyLabel = screen.querySelector('[data-label="readonly-a"]');
-      expect(readonlyGroup?.getAttribute('aria-readonly')).toBe('true');
+      expect(readonlyGroup?.getAttribute('aria-readonly')).toBeNull();
       expect(readonlyGroup?.hasAttribute('data-readonly')).toBe(true);
       expect(readonlyRoot?.hasAttribute('data-readonly')).toBe(true);
       expect(readonlyControl?.getAttribute('aria-readonly')).toBe('true');
@@ -980,7 +980,7 @@ describe('Checkbox', () => {
       const invalidRoot = screen.querySelector('[data-root="invalid-a"]');
       const invalidControl = screen.querySelector('[data-test="invalid-a"]');
       const invalidLabel = screen.querySelector('[data-label="invalid-a"]');
-      expect(invalidGroup?.getAttribute('aria-invalid')).toBe('true');
+      expect(invalidGroup?.getAttribute('aria-invalid')).toBeNull();
       expect(invalidGroup?.hasAttribute('data-invalid')).toBe(true);
       expect(invalidRoot?.hasAttribute('data-invalid')).toBe(true);
       expect(invalidControl?.getAttribute('aria-invalid')).toBe('true');
@@ -1061,8 +1061,10 @@ describe('Checkbox', () => {
       const controlB = screen.querySelector('[data-test="b"]');
 
       expect(group?.getAttribute('aria-describedby')).toBe(`${desc?.id} ${err?.id}`);
-      expect(group?.getAttribute('aria-invalid')).toBe('true');
-      expect(group?.getAttribute('aria-readonly')).toBe('true');
+      expect(group?.getAttribute('aria-invalid')).toBeNull();
+      expect(group?.getAttribute('aria-readonly')).toBeNull();
+      expect(group?.hasAttribute('data-invalid')).toBe(true);
+      expect(group?.hasAttribute('data-readonly')).toBe(true);
 
       expect(controlA?.id).toBeTruthy();
       expect(controlB?.id).toBeTruthy();

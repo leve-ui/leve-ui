@@ -154,12 +154,35 @@ test.describe('TagsInput', () => {
     await expect(disabledInput).toBeDisabled();
 
     await gotoStory(page, 'components-tagsinput--read-only');
+    const roGroup = page.getByRole('group');
     const readOnlyInput = page.getByRole('textbox', { name: 'Tags (read-only)' });
+    await expect(roGroup).toHaveAttribute('data-readonly', '');
+    await expect(roGroup).not.toHaveAttribute('aria-readonly');
     await expect(readOnlyInput).not.toBeDisabled();
     await expect(readOnlyInput).toHaveAttribute('readonly', '');
     await readOnlyInput.focus();
     await expect(readOnlyInput).toBeFocused();
     await expect(page.locator('[data-leve-tags-input-item]')).toHaveCount(2);
+  });
+
+  test('marks input invalid without setting aria-invalid on role="group"', async ({ page }) => {
+    await gotoStory(page, 'components-tagsinput--with-field');
+
+    const group = page.getByRole('group');
+    const control = page.locator('[data-leve-tags-input-control]');
+    const input = page.getByRole('textbox', { name: /Skills/ });
+    await expect(group).not.toHaveAttribute('aria-invalid');
+    await expect(input).not.toHaveAttribute('aria-invalid');
+
+    await page.locator('[data-leve-tags-input-item-delete-trigger]').first().click();
+    await expect(group).toHaveAttribute('data-state', 'empty');
+    await expect(group).toHaveAttribute('data-invalid', '');
+    await expect(group).not.toHaveAttribute('aria-invalid');
+    await expect(control).toHaveAttribute('data-state', 'empty');
+    await expect(control).toHaveAttribute('data-invalid', '');
+    await expect(input).toHaveAttribute('data-state', 'empty');
+    await expect(input).toHaveAttribute('data-invalid', '');
+    await expect(input).toHaveAttribute('aria-invalid', 'true');
   });
 
   test('submits FormData and resets tags on form reset', async ({ page }) => {

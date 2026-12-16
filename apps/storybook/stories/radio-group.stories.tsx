@@ -14,6 +14,9 @@ import disabledCss from './demos/radio-group/disabled.css?raw';
 import DisabledItemDemo from './demos/radio-group/disabled-item';
 import disabledItemSource from './demos/radio-group/disabled-item?raw';
 import disabledItemCss from './demos/radio-group/disabled-item.css?raw';
+import DynamicItemsDemo from './demos/radio-group/dynamic-items';
+import dynamicItemsSource from './demos/radio-group/dynamic-items?raw';
+import dynamicItemsCss from './demos/radio-group/dynamic-items.css?raw';
 import HorizontalDemo from './demos/radio-group/horizontal';
 import horizontalSource from './demos/radio-group/horizontal?raw';
 import horizontalCss from './demos/radio-group/horizontal.css?raw';
@@ -88,5 +91,14 @@ export const Controlled: Story = {
   render: () => <ControlledDemo />,
   parameters: {
     docs: { source: { code: demoSource(controlledSource, controlledCss, 'controlled.css') } },
+  },
+};
+
+export const DynamicItems: Story = {
+  render: () => <DynamicItemsDemo />,
+  parameters: {
+    docs: {
+      source: { code: demoSource(dynamicItemsSource, dynamicItemsCss, 'dynamic-items.css') },
+    },
   },
 };

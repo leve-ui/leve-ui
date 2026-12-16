@@ -381,4 +381,294 @@ describe('Combobox', () => {
     await userEvent('[data-leve-combobox-clear-trigger]', 'click');
     expect((query(screen, 'input') as HTMLInputElement).value).toBe('');
   });
+
+  it('Root disabled を Item が継承し、無効な Item の data-highlighted を抑止・解除する', async () => {
+    const DynamicDisabled = component$(() => {
+      const rootDisabled = useSignal(false);
+      const itemDisabled = useSignal(false);
+      return (
+        <>
+          <Combobox.Root disabled={rootDisabled.value}>
+            <Combobox.Input />
+            <Combobox.Trigger>▼</Combobox.Trigger>
+            <Combobox.Content>
+              <Combobox.List>
+                <Combobox.Item value="apple" disabled={itemDisabled.value}>
+                  Apple
+                </Combobox.Item>
+                <Combobox.Item value="cherry">Cherry</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Content>
+          </Combobox.Root>
+          <button
+            type="button"
+            class="disable-item"
+            onClick$={() => {
+              itemDisabled.value = true;
+            }}
+          >
+            Disable item
+          </button>
+          <button
+            type="button"
+            class="disable-root"
+            onClick$={() => {
+              rootDisabled.value = true;
+            }}
+          >
+            Disable root
+          </button>
+        </>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<DynamicDisabled />);
+
+    // Open and highlight Apple
+    await userEvent('[data-leve-combobox-trigger]', 'click');
+    await userEvent('[data-value="apple"]', 'pointermove');
+    expect(items(screen)[0].hasAttribute('data-highlighted')).toBe(true);
+
+    // Dynamically disabling the item immediately clears data-highlighted
+    await userEvent('.disable-item', 'click');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await userEvent(screen, 'noop');
+    expect(items(screen)[0].getAttribute('aria-disabled')).toBe('true');
+    expect(items(screen)[0].hasAttribute('data-disabled')).toBe(true);
+    expect(items(screen)[0].hasAttribute('data-highlighted')).toBe(false);
+
+    // Highlight Cherry, then dynamically disable Root -> Cherry inherits disabled and loses highlight
+    await userEvent('[data-value="cherry"]', 'pointermove');
+    expect(items(screen)[1].hasAttribute('data-highlighted')).toBe(true);
+    await userEvent('.disable-root', 'click');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await userEvent(screen, 'noop');
+
+    for (const item of items(screen)) {
+      expect(item.getAttribute('aria-disabled')).toBe('true');
+      expect(item.hasAttribute('data-disabled')).toBe(true);
+      expect(item.hasAttribute('data-highlighted')).toBe(false);
+    }
+
+    // Hovering or clicking inherited-disabled items does not highlight or select them
+    await userEvent('[data-value="cherry"]', 'pointermove');
+    await userEvent('[data-value="cherry"]', 'click');
+    expect(items(screen)[1].hasAttribute('data-highlighted')).toBe(false);
+    expect(items(screen)[1].getAttribute('aria-selected')).toBe('false');
+  });
+
+  it('Combobox.Group が aria-labelledby の明示指定と aria-label を尊重する', async () => {
+    const { screen, render } = await createDOM();
+    await render(
+      <>
+        <span id="custom-group-id">Custom Heading</span>
+        <Combobox.Root>
+          <Combobox.Input />
+          <Combobox.Content>
+            <Combobox.List>
+              <Combobox.Group class="custom-labelledby" aria-labelledby="custom-group-id">
+                <Combobox.GroupLabel>Ignored Label</Combobox.GroupLabel>
+                <Combobox.Item value="a">A</Combobox.Item>
+              </Combobox.Group>
+              <Combobox.Group class="aria-label-only" aria-label="Direct Group Label">
+                <Combobox.Item value="b">B</Combobox.Item>
+              </Combobox.Group>
+              <Combobox.Group class="default-group">
+                <Combobox.GroupLabel class="default-group-label">Default Label</Combobox.GroupLabel>
+                <Combobox.Item value="c">C</Combobox.Item>
+              </Combobox.Group>
+            </Combobox.List>
+          </Combobox.Content>
+        </Combobox.Root>
+      </>,
+    );
+
+    const customLabelledby = screen.querySelector('.custom-labelledby');
+    const ariaLabelOnly = screen.querySelector('.aria-label-only');
+    const defaultGroup = screen.querySelector('.default-group');
+    const defaultGroupLabel = screen.querySelector('.default-group-label');
+
+    expect(customLabelledby?.getAttribute('aria-labelledby')).toBe('custom-group-id');
+    expect(ariaLabelOnly?.getAttribute('aria-label')).toBe('Direct Group Label');
+    expect(ariaLabelOnly?.hasAttribute('aria-labelledby')).toBe(false);
+    expect(defaultGroup?.getAttribute('aria-labelledby')).toBe(defaultGroupLabel?.id);
+  });
+
+  describe('form reset', () => {
+    async function dispatchReset(
+      form: HTMLFormElement,
+      screen: HTMLElement,
+      userEvent: Awaited<ReturnType<typeof createDOM>>['userEvent'],
+    ) {
+      const event = form.ownerDocument.createEvent('Event');
+      event.initEvent('reset', true, true);
+      form.dispatchEvent(event);
+      await new Promise<void>((resolve) => setTimeout(resolve, 25));
+      await userEvent(screen, 'noop');
+    }
+
+    it('form reset で defaultValue ありの非制御 Combobox が初期値と入力文字に戻りコールバックが呼ばれる', async () => {
+      const ResetWithDefault = component$(() => {
+        const valueLog = useSignal<(string | null)[]>([]);
+        const inputLog = useSignal<string[]>([]);
+        return (
+          <div>
+            <form id="combobox-reset-default-form">
+              <Combobox.Root
+                defaultValue="apple"
+                defaultInputValue="Apple"
+                onValueChange$={(next) => {
+                  valueLog.value = [...valueLog.value, next];
+                }}
+                onInputValueChange$={(next, { reason }) => {
+                  inputLog.value = [...inputLog.value, `${reason}:${next}`];
+                }}
+              >
+                <Combobox.Input />
+                <Combobox.Trigger>▼</Combobox.Trigger>
+                <Combobox.HiddenInput name="fruit" />
+                <Combobox.Content>
+                  <Combobox.List>
+                    <Combobox.Item value="apple">Apple</Combobox.Item>
+                    <Combobox.Item value="cherry">Cherry</Combobox.Item>
+                  </Combobox.List>
+                </Combobox.Content>
+              </Combobox.Root>
+            </form>
+            <output class="val-log">{JSON.stringify(valueLog.value)}</output>
+            <output class="input-log">{JSON.stringify(inputLog.value)}</output>
+          </div>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<ResetWithDefault />);
+
+      const input = query(screen, 'input') as HTMLInputElement;
+      const hidden = query(screen, 'hidden-input') as HTMLInputElement;
+      const form = screen.querySelector('#combobox-reset-default-form') as HTMLFormElement;
+
+      expect(input.value).toBe('Apple');
+      expect(hidden.value).toBe('apple');
+
+      await userEvent('[data-leve-combobox-trigger]', 'click');
+      await userEvent('[data-value="cherry"]', 'click');
+      expect(input.value).toBe('Cherry');
+      expect(hidden.value).toBe('cherry');
+
+      // Simulate native browser form reset clearing inputs without value attributes
+      input.value = '';
+      await dispatchReset(form, screen, userEvent);
+
+      expect(hidden.value).toBe('apple');
+      expect(input.value).toBe('Apple');
+      expect(items(screen)[0].getAttribute('aria-selected')).toBe('true');
+      expect(screen.querySelector('.val-log')?.textContent).toBe('["cherry","apple"]');
+      expect(screen.querySelector('.input-log')?.textContent).toBe(
+        '["select:Cherry","clear:Apple"]',
+      );
+    });
+
+    it('defaultValue なしの非制御 Combobox は form reset で空に戻る', async () => {
+      const { screen, render, userEvent } = await createDOM();
+      await render(
+        <form id="combobox-reset-empty-form">
+          <Fruits />
+        </form>,
+      );
+
+      const input = query(screen, 'input') as HTMLInputElement;
+      const hidden = query(screen, 'hidden-input') as HTMLInputElement;
+      const form = screen.querySelector('#combobox-reset-empty-form') as HTMLFormElement;
+
+      await userEvent('[data-leve-combobox-trigger]', 'click');
+      await userEvent('[data-value="cherry"]', 'click');
+      expect(input.value).toBe('Cherry');
+      expect(hidden.value).toBe('cherry');
+
+      await dispatchReset(form, screen, userEvent);
+
+      expect(input.value).toBe('');
+      expect(hidden.value).toBe('');
+      expect(items(screen)[2].getAttribute('aria-selected')).toBe('false');
+    });
+
+    it('制御モードでは form reset で値が維持され、Input と HiddenInput が再同期される', async () => {
+      const ControlledReset = component$(() => {
+        const value = useSignal<string | null>('apple');
+        const inputValue = useSignal('Apple');
+        return (
+          <form id="combobox-reset-controlled-form">
+            <Combobox.Root bind:value={value} bind:inputValue={inputValue}>
+              <Combobox.Input />
+              <Combobox.HiddenInput name="fruit" />
+              <Combobox.Content>
+                <Combobox.List>
+                  <Combobox.Item value="apple">Apple</Combobox.Item>
+                  <Combobox.Item value="cherry">Cherry</Combobox.Item>
+                </Combobox.List>
+              </Combobox.Content>
+            </Combobox.Root>
+          </form>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<ControlledReset />);
+
+      const input = query(screen, 'input') as HTMLInputElement;
+      const hidden = query(screen, 'hidden-input') as HTMLInputElement;
+      const form = screen.querySelector('#combobox-reset-controlled-form') as HTMLFormElement;
+
+      input.value = '';
+      hidden.value = '';
+      await dispatchReset(form, screen, userEvent);
+
+      expect(input.value).toBe('Apple');
+      expect(hidden.value).toBe('apple');
+      expect(items(screen)[0].getAttribute('aria-selected')).toBe('true');
+    });
+
+    it('form 属性で外部 form と関連付けた場合と preventDefault() されたリセットを正しく扱う', async () => {
+      const { screen, render, userEvent } = await createDOM();
+      await render(
+        <div>
+          <form id="external-combobox-form" />
+          <Combobox.Root defaultValue="apple" defaultInputValue="Apple">
+            <Combobox.Input />
+            <Combobox.Trigger>▼</Combobox.Trigger>
+            <Combobox.HiddenInput name="ext" form="external-combobox-form" />
+            <Combobox.Content>
+              <Combobox.List>
+                <Combobox.Item value="apple">Apple</Combobox.Item>
+                <Combobox.Item value="cherry">Cherry</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Content>
+          </Combobox.Root>
+        </div>,
+      );
+
+      const input = query(screen, 'input') as HTMLInputElement;
+      const hidden = query(screen, 'hidden-input') as HTMLInputElement;
+      const form = screen.querySelector('#external-combobox-form') as HTMLFormElement;
+
+      await userEvent('[data-leve-combobox-trigger]', 'click');
+      await userEvent('[data-value="cherry"]', 'click');
+      expect(hidden.value).toBe('cherry');
+
+      let shouldPrevent = true;
+      form.addEventListener('reset', (event) => {
+        if (shouldPrevent) event.preventDefault();
+      });
+      await dispatchReset(form, screen, userEvent);
+      expect(hidden.value).toBe('cherry');
+      expect(input.value).toBe('Cherry');
+
+      shouldPrevent = false;
+      await dispatchReset(form, screen, userEvent);
+      expect(hidden.value).toBe('apple');
+      expect(input.value).toBe('Apple');
+    });
+  });
 });

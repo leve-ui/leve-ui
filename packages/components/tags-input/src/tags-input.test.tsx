@@ -241,7 +241,8 @@ describe('TagsInput', () => {
     const hidden = screen.querySelector('[data-leve-tags-input-hidden-input]') as HTMLInputElement;
 
     expect(root?.getAttribute('aria-labelledby')).toBe(fieldLabel?.id);
-    expect(root?.getAttribute('aria-invalid')).toBe('true');
+    expect(root?.getAttribute('aria-invalid')).toBeNull();
+    expect(root?.getAttribute('aria-readonly')).toBeNull();
     expect(root?.getAttribute('aria-disabled')).toBe('true');
     expect(root?.hasAttribute('data-disabled')).toBe(true);
     expect(root?.hasAttribute('data-invalid')).toBe(true);
@@ -250,9 +251,28 @@ describe('TagsInput', () => {
     expect(describedBy).toContain(fieldDesc?.id ?? '');
     expect(describedBy).toContain(fieldErr?.id ?? '');
     expect(input.disabled).toBe(true);
+    expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(input.getAttribute('aria-required')).toBe('true');
     expect(hidden.required).toBe(true);
     expect(hidden.disabled).toBe(true);
+
+    // Verify readOnly omits aria-readonly on role="group" while keeping data-readonly and input.readOnly
+    const { screen: roScreen, render: renderRo } = await createDOM();
+    await renderRo(
+      <Field.Root readOnly>
+        <Field.Label>Skills</Field.Label>
+        <TagsInput.Root defaultValue={['css']}>
+          <TagsInput.Control>
+            <TagsInput.Input />
+          </TagsInput.Control>
+        </TagsInput.Root>
+      </Field.Root>,
+    );
+    const roRoot = roScreen.querySelector('[data-leve-tags-input]');
+    const roInput = roScreen.querySelector('[data-leve-tags-input-input]') as HTMLInputElement;
+    expect(roRoot?.getAttribute('aria-readonly')).toBeNull();
+    expect(roRoot?.hasAttribute('data-readonly')).toBe(true);
+    expect(roInput.readOnly).toBe(true);
   });
 
   it('passes through custom props without overwriting required attributes', async () => {
@@ -449,5 +469,71 @@ describe('TagsInput', () => {
     await userEvent(input, 'keydown', { key: 'Enter', __leveComboboxHandled: true });
 
     expect(screen.querySelectorAll('[data-leve-tags-input-item]').length).toBe(0);
+  });
+
+  it('updates Control and Input state/invalid attributes reactively inside a dynamic Field', async () => {
+    const { screen, render, userEvent } = await createDOM();
+
+    const DynamicFieldExample = component$(() => {
+      const tags = useSignal<string[]>(['accessibility']);
+
+      return (
+        <Field.Root invalid={tags.value.length === 0} required hasDescription>
+          <Field.Label>Skills</Field.Label>
+          <TagsInput.Root bind:value={tags}>
+            <TagsInput.Control>
+              {tags.value.map((tag, index) => (
+                <TagsInput.Item key={`${tag}-${index}`} index={index} value={tag}>
+                  <TagsInput.ItemPreview>
+                    <TagsInput.ItemText>{tag}</TagsInput.ItemText>
+                    <TagsInput.ItemDeleteTrigger>×</TagsInput.ItemDeleteTrigger>
+                  </TagsInput.ItemPreview>
+                </TagsInput.Item>
+              ))}
+              <TagsInput.Input />
+            </TagsInput.Control>
+          </TagsInput.Root>
+          <Field.Description>Add your skills</Field.Description>
+          <Field.ErrorMessage>Please enter at least one skill.</Field.ErrorMessage>
+        </Field.Root>
+      );
+    });
+
+    await render(<DynamicFieldExample />);
+
+    const root = screen.querySelector('[data-leve-tags-input]');
+    const control = screen.querySelector('[data-leve-tags-input-control]');
+    const input = screen.querySelector('[data-leve-tags-input-input]') as HTMLInputElement;
+
+    expect(root?.getAttribute('data-state')).toBe('has-tags');
+    expect(root?.hasAttribute('data-invalid')).toBe(false);
+    expect(control?.getAttribute('data-state')).toBe('has-tags');
+    expect(control?.hasAttribute('data-invalid')).toBe(false);
+    expect(input.getAttribute('data-state')).toBe('has-tags');
+    expect(input.hasAttribute('data-invalid')).toBe(false);
+    expect(input.getAttribute('aria-invalid')).toBeNull();
+
+    await userEvent('[data-leve-tags-input-item-delete-trigger]', 'click');
+
+    expect(root?.getAttribute('data-state')).toBe('empty');
+    expect(root?.hasAttribute('data-invalid')).toBe(true);
+    expect(root?.getAttribute('aria-invalid')).toBeNull();
+    expect(control?.getAttribute('data-state')).toBe('empty');
+    expect(control?.hasAttribute('data-invalid')).toBe(true);
+    expect(input.getAttribute('data-state')).toBe('empty');
+    expect(input.hasAttribute('data-invalid')).toBe(true);
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+
+    input.value = 'qwik';
+    await userEvent(input, 'input');
+    await userEvent(input, 'keydown', { key: 'Enter' });
+
+    expect(root?.getAttribute('data-state')).toBe('has-tags');
+    expect(root?.hasAttribute('data-invalid')).toBe(false);
+    expect(control?.getAttribute('data-state')).toBe('has-tags');
+    expect(control?.hasAttribute('data-invalid')).toBe(false);
+    expect(input.getAttribute('data-state')).toBe('has-tags');
+    expect(input.hasAttribute('data-invalid')).toBe(false);
+    expect(input.getAttribute('aria-invalid')).toBeNull();
   });
 });

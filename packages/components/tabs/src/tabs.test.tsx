@@ -402,10 +402,52 @@ describe('Tabs', () => {
     const triggerId = trigger?.getAttribute('id');
     const contentId = content?.getAttribute('id');
 
-    expect(triggerId).toContain('-trigger-tab---1-with-space-');
-    expect(contentId).toContain('-content-tab---1-with-space-');
+    expect(triggerId).toContain('-trigger-item-tab_20__2f__20_1_20_with_20_space_21_');
+    expect(contentId).toContain('-content-item-tab_20__2f__20_1_20_with_20_space_21_');
     expect(trigger?.getAttribute('aria-controls')).toBe(contentId);
     expect(content?.getAttribute('aria-labelledby')).toBe(triggerId);
+  });
+
+  it('空白・ハイフン違い（"a b" vs "a-b"）や非 ASCII の value でも ID が衝突しない（adr/0035）', async () => {
+    const values = ['a b', 'a-b', '日本語', '中国語', '英語'];
+    const { screen, render, userEvent } = await createDOM();
+    await render(
+      <Tabs.Root defaultValue="a b">
+        <Tabs.List aria-label="Collision check">
+          {values.map((val) => (
+            <Tabs.Trigger key={val} value={val}>
+              {val}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
+        {values.map((val) => (
+          <Tabs.Content key={val} value={val}>
+            Panel:{val}
+          </Tabs.Content>
+        ))}
+      </Tabs.Root>,
+    );
+
+    const triggers = Array.from(screen.querySelectorAll('[data-leve-tabs-trigger]'));
+    const contents = Array.from(screen.querySelectorAll('[data-leve-tabs-content]'));
+    const triggerIds = triggers.map((el) => el.getAttribute('id'));
+    const contentIds = contents.map((el) => el.getAttribute('id'));
+
+    expect(new Set(triggerIds).size).toBe(values.length);
+    expect(new Set(contentIds).size).toBe(values.length);
+
+    for (let i = 0; i < values.length; i++) {
+      expect(triggers[i]?.getAttribute('aria-controls')).toBe(contentIds[i]);
+      expect(contents[i]?.getAttribute('aria-labelledby')).toBe(triggerIds[i]);
+    }
+
+    for (let i = 0; i < values.length; i++) {
+      await userEvent(triggers[i] as Element, 'click');
+      for (let j = 0; j < values.length; j++) {
+        expect(contents[j]?.hasAttribute('hidden')).toBe(i !== j);
+        expect(triggers[j]?.getAttribute('aria-selected')).toBe(i === j ? 'true' : 'false');
+      }
+    }
   });
 
   it('各パーツに任意の props（class, aria-label など）が渡る', async () => {

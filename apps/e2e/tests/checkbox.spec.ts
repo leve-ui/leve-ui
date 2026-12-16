@@ -190,6 +190,31 @@ test.describe('Checkbox', () => {
       await expect(svelte).toBeChecked();
       await expect(status).toHaveText('Selected: react, svelte');
     });
+
+    test('invalid / readOnly 時に group へ不正な ARIA 属性を付けず配下の Control に反映する', async ({
+      page,
+    }) => {
+      await gotoStory(page, 'components-checkbox--group-states');
+
+      const invalidGroup = page.getByRole('group', { name: 'Required choices' });
+      const readOnlyGroup = page.getByRole('group', { name: 'Locked preferences' });
+      await expect(invalidGroup).toBeVisible({ timeout: 15_000 });
+
+      await expect(invalidGroup).toHaveAttribute('data-invalid', '');
+      await expect(invalidGroup).not.toHaveAttribute('aria-invalid');
+      await expect(invalidGroup.getByRole('checkbox', { name: 'Agree to terms' })).toHaveAttribute(
+        'aria-invalid',
+        'true',
+      );
+
+      await expect(readOnlyGroup).toHaveAttribute('data-readonly', '');
+      await expect(readOnlyGroup).not.toHaveAttribute('aria-readonly');
+      const emailAlerts = readOnlyGroup.getByRole('checkbox', { name: 'Email alerts' });
+      await expect(emailAlerts).toHaveAttribute('aria-readonly', 'true');
+      await expect(emailAlerts).toBeChecked();
+      await emailAlerts.click();
+      await expect(emailAlerts).toBeChecked();
+    });
   });
 
   test('Docs ページで別ストーリーの Label をクリックしても先頭の Default が切り替わらない（#271）', async ({

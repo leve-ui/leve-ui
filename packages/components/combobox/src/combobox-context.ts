@@ -58,6 +58,8 @@ export interface ComboboxContext {
   select$: QRL<(value: string, text: string) => Promise<void>>;
   /** Clears the value and the input */
   clear$: QRL<() => Promise<void>>;
+  /** Resets uncontrolled value and input text to their defaults (called on form reset) */
+  reset$: QRL<() => Promise<void>>;
 }
 
 export const comboboxContextId = createContextId<ComboboxContext>('leve-ui.combobox');

@@ -1,4 +1,7 @@
 import type { Meta, StoryObj } from 'storybook-framework-qwik';
+import AsyncUnavailableDatesDemo from './demos/calendar/async-unavailable-dates';
+import asyncUnavailableDatesSource from './demos/calendar/async-unavailable-dates?raw';
+import asyncUnavailableDatesCss from './demos/calendar/async-unavailable-dates.css?raw';
 import ControlledDemo from './demos/calendar/controlled';
 import controlledSource from './demos/calendar/controlled?raw';
 import controlledCss from './demos/calendar/controlled.css?raw';
@@ -71,6 +74,21 @@ export const UnavailableDates: Story = {
     docs: {
       source: {
         code: demoSource(unavailableDatesSource, unavailableDatesCss, 'unavailable-dates.css'),
+      },
+    },
+  },
+};
+
+export const AsyncUnavailableDates: Story = {
+  render: () => <AsyncUnavailableDatesDemo />,
+  parameters: {
+    docs: {
+      source: {
+        code: demoSource(
+          asyncUnavailableDatesSource,
+          asyncUnavailableDatesCss,
+          'async-unavailable-dates.css',
+        ),
       },
     },
   },

@@ -104,15 +104,12 @@ export const CheckboxGroup = component$<CheckboxGroupProps>((props) => {
   });
 
   return (
-    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Checkbox.Group exposes aria-readonly on the group container alongside descendant controls
     // biome-ignore lint/a11y/useSemanticElements: Checkbox.Group renders <div role="group"> as a headless wrapper
     <div
       {...restProps}
       role="group"
       aria-describedby={control.value.describedBy}
-      aria-invalid={invalidSignal.value ? 'true' : undefined}
       aria-disabled={disabledSignal.value ? 'true' : undefined}
-      aria-readonly={readOnlySignal.value ? 'true' : undefined}
       data-leve-checkbox-group=""
       data-disabled={dataAttr(disabledSignal.value)}
       data-readonly={dataAttr(readOnlySignal.value)}

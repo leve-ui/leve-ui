@@ -225,6 +225,18 @@ test.describe('Select', () => {
     await page.keyboard.press('b');
     await expectHighlighted('Blueberry');
   });
+
+  test('無効な項目はポインタでも強調されない', async ({ page }) => {
+    const { trigger, option, expectHighlighted } = await setup(page);
+
+    await trigger.focus();
+    await page.keyboard.press('ArrowDown');
+    await expectHighlighted('Apple');
+
+    await option('Lemon').hover();
+    await expect(option('Lemon')).not.toHaveAttribute('data-highlighted');
+    await expectHighlighted('Apple');
+  });
 });
 
 test.describe('Select（グループと loop）', () => {
@@ -260,6 +272,14 @@ test.describe('Select（disabled）', () => {
 
     await trigger.click({ force: true });
     await expect(page.getByRole('listbox')).toBeHidden();
+
+    const items = page.locator('[data-leve-select-item]');
+    await expect(items).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      await expect(items.nth(i)).toHaveAttribute('aria-disabled', 'true');
+      await expect(items.nth(i)).toHaveAttribute('data-disabled', '');
+      await expect(items.nth(i)).not.toHaveAttribute('data-highlighted');
+    }
   });
 });
 

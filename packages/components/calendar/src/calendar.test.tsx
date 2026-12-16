@@ -107,6 +107,8 @@ const TestCalendar = component$<{
   );
 });
 
+const pendingJulyResolvers: ((unavailable: boolean) => void)[] = [];
+
 describe('Calendar', () => {
   it('renders all parts with data-leve-* attributes and APG roles/aria', async () => {
     const { screen, render } = await createDOM();
@@ -403,5 +405,81 @@ describe('Calendar', () => {
     await userEvent(screen, 'noop');
     expect(screen.querySelector('[data-footer-text]')?.textContent).toBe('Selected: 2026-06-15');
     expect(screen.querySelector('[data-leve-calendar-heading]')?.textContent).toBe('June 2026');
+  });
+
+  it('ignores stale async isDateUnavailable$ results when navigating months rapidly', async () => {
+    pendingJulyResolvers.length = 0;
+
+    const AsyncRaceCalendar = component$(() => {
+      const isDateUnavailable$ = $((date: string) => {
+        if (date === '2026-06-16') return true;
+        if (date === '2026-07-10') return true;
+        if (date === '2026-07-15') {
+          return new Promise<boolean>((resolve) => {
+            pendingJulyResolvers.push(resolve);
+          });
+        }
+        if (date === '2026-08-20') return true;
+        return false;
+      });
+
+      return (
+        <Calendar.Root defaultFocusedDate="2026-06-15" isDateUnavailable$={isDateUnavailable$}>
+          <Calendar.Header>
+            <Calendar.NextTrigger aria-label="Next month">›</Calendar.NextTrigger>
+          </Calendar.Header>
+          <MonthGrid />
+        </Calendar.Root>
+      );
+    });
+
+    try {
+      const { screen, render, userEvent } = await createDOM();
+      await render(<AsyncRaceCalendar />);
+
+      expect(
+        screen
+          .querySelector('[data-leve-calendar-cell-trigger][data-date="2026-06-16"]')
+          ?.getAttribute('aria-disabled'),
+      ).toBe('true');
+
+      // Move June -> July (2026-07-15 fetch stays pending), then immediately July -> August
+      await userEvent('[data-leve-calendar-next-trigger]', 'click');
+      await userEvent('[data-leve-calendar-next-trigger]', 'click');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await userEvent(screen, 'noop');
+
+      expect(screen.querySelector('[data-leve-calendar-heading]')?.textContent).toBe('August 2026');
+      expect(
+        screen
+          .querySelector('[data-leve-calendar-cell-trigger][data-date="2026-08-20"]')
+          ?.getAttribute('aria-disabled'),
+      ).toBe('true');
+      expect(
+        screen
+          .querySelector('[data-leve-calendar-cell-trigger][data-date="2026-08-20"]')
+          ?.hasAttribute('data-unavailable'),
+      ).toBe(true);
+
+      // Resolve stale July promise after August has already settled
+      expect(pendingJulyResolvers).toHaveLength(1);
+      pendingJulyResolvers[0]?.(true);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await userEvent(screen, 'noop');
+
+      // Stale July response must NOT overwrite August unavailable state
+      expect(
+        screen
+          .querySelector('[data-leve-calendar-cell-trigger][data-date="2026-08-20"]')
+          ?.getAttribute('aria-disabled'),
+      ).toBe('true');
+      expect(
+        screen
+          .querySelector('[data-leve-calendar-cell-trigger][data-date="2026-08-20"]')
+          ?.hasAttribute('data-unavailable'),
+      ).toBe(true);
+    } finally {
+      pendingJulyResolvers.length = 0;
+    }
   });
 });
