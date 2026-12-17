@@ -26,6 +26,7 @@ export {
 } from './fieldset';
 export { getOwnerForm, useFormReset } from './form-reset';
 export {
+  computeToolbarTabStop,
   type ToolbarContext,
   type ToolbarItemRegistration,
   type ToolbarItemState,

@@ -2,7 +2,7 @@ import { $, component$, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
 import { Field } from '@leve-ui/field';
 import { Fieldset } from '@leve-ui/fieldset';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { NumberInput } from './index';
 import { clampNumber, formatNumber, parseNumber, stepNumber } from './number-format';
 
@@ -51,6 +51,57 @@ describe('number-format', () => {
     expect(clampNumber(-5, 0, 10)).toBe(0);
     expect(clampNumber(15, 0, 10)).toBe(10);
     expect(clampNumber(15, undefined, undefined)).toBe(15);
+  });
+
+  it('caches Intl.NumberFormat and locale parts with bounded LRU eviction', () => {
+    const OriginalNumberFormat = Intl.NumberFormat;
+    const spy = vi.spyOn(Intl, 'NumberFormat').mockImplementation(function (
+      this: unknown,
+      ...args: ConstructorParameters<typeof Intl.NumberFormat>
+    ) {
+      return new OriginalNumberFormat(...args);
+    } as unknown as typeof Intl.NumberFormat);
+
+    try {
+      const optsA: Intl.NumberFormatOptions = {
+        style: 'currency',
+        currency: 'JPY',
+        minimumFractionDigits: 0,
+      };
+      const optsB: Intl.NumberFormatOptions = {
+        minimumFractionDigits: 0,
+        currency: 'JPY',
+        style: 'currency',
+      };
+
+      expect(formatNumber(1200, 'ja-JP', optsA)).toBe('￥1,200');
+      expect(formatNumber(2400, 'ja-JP', optsB)).toBe('￥2,400');
+      // Only 1 formatter constructed despite multiple calls and different property order
+      expect(spy).toHaveBeenCalledTimes(1);
+
+      expect(parseNumber('￥1,200', 'ja-JP', optsA)).toBe(1200);
+      expect(parseNumber('￥2,400', 'ja-JP', optsB)).toBe(2400);
+      // parseNumber adds only the digitFormatter once; subsequent calls hit both caches
+      expect(spy).toHaveBeenCalledTimes(2);
+
+      // Exceed MAX_CACHE_SIZE (64) to verify oldest formatter entry is evicted
+      spy.mockClear();
+      for (let i = 0; i < 70; i++) {
+        formatNumber(1, 'en-US', {
+          minimumFractionDigits: i % 10,
+          maximumFractionDigits: 10 + Math.floor(i / 10),
+        });
+      }
+      expect(spy).toHaveBeenCalledTimes(70);
+
+      spy.mockClear();
+      // Key 0 was evicted; formatting with it reconstructs once, then hits cache again
+      formatNumber(1, 'en-US', { minimumFractionDigits: 0, maximumFractionDigits: 10 });
+      formatNumber(2, 'en-US', { minimumFractionDigits: 0, maximumFractionDigits: 10 });
+      expect(spy).toHaveBeenCalledTimes(1);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
 
@@ -333,5 +384,44 @@ describe('NumberInput', () => {
     expect(input?.getAttribute('aria-label')).toBe('Custom');
     expect(inc?.classList.contains('custom-inc')).toBe(true);
     expect(inc?.getAttribute('aria-label')).toBe('Add one');
+  });
+
+  it('reuses cached Intl.NumberFormat instances across repeated ArrowUp steps', async () => {
+    const OriginalNumberFormat = Intl.NumberFormat;
+    const spy = vi.spyOn(Intl, 'NumberFormat').mockImplementation(function (
+      this: unknown,
+      ...args: ConstructorParameters<typeof Intl.NumberFormat>
+    ) {
+      return new OriginalNumberFormat(...args);
+    } as unknown as typeof Intl.NumberFormat);
+
+    try {
+      const { screen, render, userEvent } = await createDOM();
+      await render(
+        <NumberInput.Root
+          defaultValue={1000}
+          locale="en-GB"
+          formatOptions={{ style: 'currency', currency: 'GBP' }}
+        >
+          <NumberInput.Input aria-label="Amount" />
+        </NumberInput.Root>,
+      );
+
+      const input = screen.querySelector('[data-leve-number-input-input]') as HTMLInputElement;
+      const callsAfterRender = spy.mock.calls.length;
+      expect(callsAfterRender).toBe(1);
+
+      await userEvent(input, 'keydown', { key: 'ArrowUp' });
+      const callsAfterFirstStep = spy.mock.calls.length;
+      // First parse creates digitFormatter once (currency formatter already cached from render)
+      expect(callsAfterFirstStep).toBe(2);
+
+      await userEvent(input, 'keydown', { key: 'ArrowUp' });
+      await userEvent(input, 'keydown', { key: 'ArrowUp' });
+      expect(spy.mock.calls.length).toBe(callsAfterFirstStep);
+      expect(input.getAttribute('aria-valuenow')).toBe('1003');
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

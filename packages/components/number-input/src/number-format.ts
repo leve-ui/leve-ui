@@ -15,16 +15,62 @@ interface LocaleNumberParts {
 }
 
 const ASCII_DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+const MAX_CACHE_SIZE = 64;
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const numberFormatCache = new Map<string, Intl.NumberFormat>();
+const localePartsCache = new Map<string, LocaleNumberParts>();
+
+function getFormatCacheKey(locale: string, options?: Intl.NumberFormatOptions): string {
+  if (!options) return locale;
+  const entries = Object.entries(options)
+    .filter(([, value]) => value !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  if (entries.length === 0) return locale;
+  return `${locale}|${JSON.stringify(entries)}`;
+}
+
+function getCached<V>(cache: Map<string, V>, key: string): V | undefined {
+  const cached = cache.get(key);
+  if (cached !== undefined) {
+    cache.delete(key);
+    cache.set(key, cached);
+  }
+  return cached;
+}
+
+function setCached<V>(cache: Map<string, V>, key: string, value: V): void {
+  if (cache.has(key)) {
+    cache.delete(key);
+  } else if (cache.size >= MAX_CACHE_SIZE) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey !== undefined) {
+      cache.delete(oldestKey);
+    }
+  }
+  cache.set(key, value);
+}
+
+function getNumberFormatter(
+  locale: string,
+  formatOptions?: Intl.NumberFormatOptions,
+): Intl.NumberFormat {
+  const key = getFormatCacheKey(locale, formatOptions);
+  const cached = getCached(numberFormatCache, key);
+  if (cached) return cached;
+  const formatter = new Intl.NumberFormat(locale, formatOptions);
+  setCached(numberFormatCache, key, formatter);
+  return formatter;
 }
 
 function getLocaleNumberParts(
   locale: string,
   formatOptions?: Intl.NumberFormatOptions,
 ): LocaleNumberParts {
-  const formatter = new Intl.NumberFormat(locale, formatOptions);
+  const key = getFormatCacheKey(locale, formatOptions);
+  const cached = getCached(localePartsCache, key);
+  if (cached) return cached;
+
+  const formatter = getNumberFormatter(locale, formatOptions);
   const sampleParts = [
     ...formatter.formatToParts(-1234567.89),
     ...formatter.formatToParts(1234567.89),
@@ -66,7 +112,7 @@ function getLocaleNumberParts(
   }
 
   // Build localized-digit -> ASCII-digit map (e.g. Arabic-Indic or Devanagari digits)
-  const digitFormatter = new Intl.NumberFormat(locale, {
+  const digitFormatter = getNumberFormatter(locale, {
     numberingSystem: formatOptions?.numberingSystem,
     useGrouping: false,
     maximumFractionDigits: 0,
@@ -82,7 +128,9 @@ function getLocaleNumberParts(
   // Sort longest affixes first so multi-char units/currencies strip cleanly
   const affixes = Array.from(affixSet).sort((a, b) => b.length - a.length);
 
-  return { group, decimal, minusSign, plusSign, affixes, digitMap };
+  const parts: LocaleNumberParts = { group, decimal, minusSign, plusSign, affixes, digitMap };
+  setCached(localePartsCache, key, parts);
+  return parts;
 }
 
 /**
@@ -97,7 +145,7 @@ export function formatNumber(
   if (value === null || Number.isNaN(value) || !Number.isFinite(value)) {
     return '';
   }
-  return new Intl.NumberFormat(locale, formatOptions).format(value);
+  return getNumberFormatter(locale, formatOptions).format(value);
 }
 
 /**
@@ -137,7 +185,7 @@ export function parseNumber(
 
   // Strip currency, percent, unit, and literal affixes
   for (const affix of affixes) {
-    text = text.replace(new RegExp(escapeRegExp(affix), 'g'), '');
+    text = text.split(affix).join('');
   }
 
   // Strip all whitespace (regular spaces, NBSP \u00A0, NNBSP \u202F, etc.)

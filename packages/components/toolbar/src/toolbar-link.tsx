@@ -19,13 +19,12 @@ export const ToolbarLink = component$<ToolbarLinkProps>(
   ({ as: Component = 'a', onFocus$, ...props }) => {
     const disabled = useComputed$(() => false);
     const item = useToolbarItem(disabled);
-    const tabIndex = useComputed$(() => item.tabIndex.value);
     const Element = Component as 'a';
 
     return (
       <Element
         {...props}
-        tabIndex={tabIndex.value}
+        tabIndex={item.tabIndex.value}
         onFocus$={[item.onFocus$, onFocus$]}
         data-leve-toolbar-link=""
         data-leve-toolbar-item={item.itemId}

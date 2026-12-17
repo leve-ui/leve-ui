@@ -11,7 +11,13 @@ import {
   useTask$,
 } from '@builder.io/qwik';
 import { dataAttr, moveRovingFocus } from '@leve-ui/utils';
-import { getContentId, getTriggerId, tabsContextId } from './tabs-context';
+import {
+  getContentId,
+  getTriggerId,
+  onTabsTriggerRegistered,
+  syncTabsTabStop,
+  tabsContextId,
+} from './tabs-context';
 
 export type TabsTriggerProps = Omit<PropsOf<'button'>, 'value'> & {
   /**
@@ -60,13 +66,15 @@ export const TabsTrigger = component$<TabsTriggerProps>((props) => {
   const isHostElement = typeof Component === 'string';
 
   useTask$(({ track, cleanup }) => {
-    const disabled = track(() => Boolean(props.disabled));
     const val = track(() => props.value);
+    const disabled = Boolean(props.disabled);
     const existing = context.triggers.find((t) => t.value === val);
     if (existing) {
       existing.disabled = disabled;
+      syncTabsTabStop(context);
     } else {
       context.triggers.push({ value: val, disabled });
+      onTabsTriggerRegistered(context, val, disabled);
     }
     // Qwik 1.x の SSR ではシリアライズ前にコンテナの pause で各タスクの cleanup が実行され
     // registry が空になってしまうため、cleanup はクライアントでのみ登録する（SSR 描画された Trigger の登録を維持する）。
@@ -77,20 +85,29 @@ export const TabsTrigger = component$<TabsTriggerProps>((props) => {
         const index = context.triggers.findIndex((t) => t.value === val);
         if (index !== -1) {
           context.triggers.splice(index, 1);
+          if (context.tabStopValue.value === val) {
+            syncTabsTabStop(context);
+          }
         }
       });
     }
   });
 
-  const isSelected = useComputed$(() => context.selectedVal.value === props.value);
-  const tabIndex = useComputed$(() => {
-    const selectedTrigger = context.triggers.find(
-      (t) => t.value === context.selectedVal.value && !t.disabled,
-    );
-    const tabStopValue = selectedTrigger?.value ?? context.triggers.find((t) => !t.disabled)?.value;
-    const isTabStop = tabStopValue === props.value && !props.disabled;
-    return isTabStop ? 0 : -1;
+  useTask$(({ track }) => {
+    const disabled = track(() => Boolean(props.disabled));
+    const existing = context.triggers.find((t) => t.value === props.value);
+    if (existing && existing.disabled !== disabled) {
+      existing.disabled = disabled;
+      if (!disabled || context.tabStopValue.value === props.value) {
+        syncTabsTabStop(context);
+      }
+    }
   });
+
+  const isSelected = useComputed$(() => context.selectedVal.value === props.value);
+  const tabIndex = useComputed$(() =>
+    !props.disabled && context.tabStopValue.value === props.value ? 0 : -1,
+  );
   const triggerId = useComputed$(() => getTriggerId(context.baseId, props.value));
   const contentId = useComputed$(() => getContentId(context.baseId, props.value));
   const triggerValue = useComputed$(() => props.value);

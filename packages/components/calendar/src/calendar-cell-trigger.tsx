@@ -20,7 +20,7 @@ export const CalendarCellTrigger = component$<CalendarCellTriggerProps>(
     const cell = useContext(calendarCellContextId);
 
     const handleClick$ = $(async () => {
-      await calendar.selectDate$(cell.date.value);
+      await calendar.selectDate$(cell.date);
     });
 
     const markFocusSync$ = sync$((_event: FocusEvent, element: HTMLElement) => {
@@ -34,28 +34,32 @@ export const CalendarCellTrigger = component$<CalendarCellTriggerProps>(
       // Ignore stale async focus callbacks after focus moved or a navigation keydown superseded it
       if (element.ownerDocument.activeElement !== element) return;
       const grid = element.closest('[data-leve-calendar-grid]') as GridWithFocusStamp | null;
-      if (grid && grid.__leveFocusDate !== cell.date.value) return;
-      if (!cell.outsideMonth.value && calendar.focusedDate.value !== cell.date.value) {
-        await calendar.focusDate$(cell.date.value, false);
+      if (grid && grid.__leveFocusDate !== cell.date) return;
+      if (!cell.outsideMonth && calendar.focusedDate.value !== cell.date) {
+        await calendar.focusDate$(cell.date, false);
       }
       if (
         calendar.selectionMode.value === 'range' &&
         calendar.rangeValue.value.start !== null &&
         calendar.rangeValue.value.end === null
       ) {
-        calendar.hoveredDate.value = cell.date.value;
+        calendar.hoveredDate.value = cell.date;
       }
     });
 
     const handlePointerEnter$ = $(() => {
-      if (calendar.selectionMode.value === 'range') {
-        calendar.hoveredDate.value = cell.date.value;
+      if (
+        calendar.selectionMode.value === 'range' &&
+        calendar.rangeValue.value.start !== null &&
+        calendar.rangeValue.value.end === null
+      ) {
+        calendar.hoveredDate.value = cell.date;
       }
     });
 
-    const fullLabel = formatFullDateLabel(cell.date.value, calendar.locale.value);
-    const isAriaDisabled = cell.disabled.value || cell.unavailable.value;
-    const isTabStop = cell.focused.value && !cell.outsideMonth.value && !calendar.disabled.value;
+    const fullLabel = formatFullDateLabel(cell.date, calendar.locale.value);
+    const isAriaDisabled = cell.disabled || cell.unavailable;
+    const isTabStop = cell.focused && !cell.outsideMonth && !calendar.disabled.value;
 
     return (
       <button
@@ -64,23 +68,23 @@ export const CalendarCellTrigger = component$<CalendarCellTriggerProps>(
         tabIndex={isTabStop ? 0 : -1}
         disabled={calendar.disabled.value}
         aria-label={props['aria-label'] ?? fullLabel}
-        aria-current={cell.today.value ? 'date' : undefined}
+        aria-current={cell.today ? 'date' : undefined}
         aria-disabled={isAriaDisabled ? 'true' : undefined}
         onClick$={[handleClick$, onClick$]}
         onFocus$={[markFocusSync$, handleFocus$, onFocus$]}
         onPointerEnter$={[handlePointerEnter$, onPointerEnter$]}
         data-leve-calendar-cell-trigger=""
-        data-date={cell.date.value}
-        data-state={cell.selected.value ? 'selected' : 'unselected'}
-        data-selected={dataAttr(cell.selected.value)}
-        data-today={dataAttr(cell.today.value)}
-        data-outside-month={dataAttr(cell.outsideMonth.value)}
-        data-disabled={dataAttr(cell.disabled.value)}
-        data-unavailable={dataAttr(cell.unavailable.value)}
-        data-in-range={dataAttr(cell.inRange.value)}
-        data-range-start={dataAttr(cell.rangeStart.value)}
-        data-range-end={dataAttr(cell.rangeEnd.value)}
-        data-focused={dataAttr(cell.focused.value)}
+        data-date={cell.date}
+        data-state={cell.selected ? 'selected' : 'unselected'}
+        data-selected={dataAttr(cell.selected)}
+        data-today={dataAttr(cell.today)}
+        data-outside-month={dataAttr(cell.outsideMonth)}
+        data-disabled={dataAttr(cell.disabled)}
+        data-unavailable={dataAttr(cell.unavailable)}
+        data-in-range={dataAttr(cell.inRange)}
+        data-range-start={dataAttr(cell.rangeStart)}
+        data-range-end={dataAttr(cell.rangeEnd)}
+        data-focused={dataAttr(cell.focused)}
       >
         <Slot />
       </button>

@@ -13,6 +13,7 @@ import {
   getAdjacentItem,
   getCollectionItems,
   getElementByIdInContainer,
+  itemId,
   openPopoverElement,
 } from '@leve-ui/utils';
 import { comboboxContextId, getComboboxInput, ITEM_SELECTOR } from './combobox-context';
@@ -106,9 +107,13 @@ export const ComboboxContent = component$<ComboboxContentProps>(
       const highlighted = track(() => context.highlighted.value);
       const list = ref.value && getElementByIdInContainer(ref.value, context.ids.list);
       if (!list || !open) return;
-      const items = getCollectionItems(list, ITEM_SELECTOR);
-      const item = items.find((element) => element.getAttribute('data-value') === highlighted);
+      const candidate =
+        highlighted !== null
+          ? getElementByIdInContainer(list, itemId(context.ids.list, highlighted))
+          : null;
+      const item = candidate && list.contains(candidate) ? candidate : null;
       if (context.autoHighlight.value && context.inputValue.value !== '' && !item) {
+        const items = getCollectionItems(list, ITEM_SELECTOR);
         context.highlighted.value =
           getAdjacentItem(items, null, 'first')?.getAttribute('data-value') ?? null;
         return;

@@ -8,9 +8,14 @@ import {
   useContextProvider,
   useSignal,
   useStore,
+  useTask$,
 } from '@builder.io/qwik';
 import { moveRovingFocus } from '@leve-ui/utils';
-import { type ToolbarItemRegistration, toolbarContextId } from '@leve-ui/utils/qwik';
+import {
+  computeToolbarTabStop,
+  type ToolbarItemRegistration,
+  toolbarContextId,
+} from '@leve-ui/utils/qwik';
 
 export type ToolbarRootProps = PropsOf<'div'> & {
   /**
@@ -44,8 +49,17 @@ export const ToolbarRoot = component$<ToolbarRootProps>(
     const loop = useComputed$(() => _loop ?? true);
     const items = useStore<ToolbarItemRegistration[]>([]);
     const activeId = useSignal<string | null>(null);
+    const tabStopId = useSignal<string | null>(null);
 
-    useContextProvider(toolbarContextId, { orientation, items, activeId });
+    useTask$(({ track }) => {
+      const active = track(() => activeId.value);
+      const next = computeToolbarTabStop(items, active);
+      if (tabStopId.value !== next) {
+        tabStopId.value = next;
+      }
+    });
+
+    useContextProvider(toolbarContextId, { orientation, items, activeId, tabStopId });
 
     // Stops the page from scrolling; Qwik handlers run asynchronously
     const preventScroll$ = sync$((event: KeyboardEvent, root: HTMLElement) => {

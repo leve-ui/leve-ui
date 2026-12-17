@@ -2,13 +2,18 @@ import {
   component$,
   type PropsOf,
   Slot,
-  useComputed$,
   useContext,
   useContextProvider,
+  useStore,
+  useTask$,
 } from '@builder.io/qwik';
 import { dataAttr } from '@leve-ui/utils';
-import { calendarCellContextId, calendarContextId } from './calendar-context';
-import { isDateInBounds } from './calendar-math';
+import {
+  type CalendarCellContext,
+  calendarCellContextId,
+  calendarContextId,
+} from './calendar-context';
+import { parseIsoDate } from './calendar-math';
 
 export type CalendarCellProps = PropsOf<'td'> & {
   /** ISO 8601 date string (`"YYYY-MM-DD"`) represented by this cell. */
@@ -25,114 +30,112 @@ export type CalendarCellProps = PropsOf<'td'> & {
  * Computes selection, range, today, disabled, and unavailable state and shares it with
  * its child `Calendar.CellTrigger`.
  */
-export const CalendarCell = component$<CalendarCellProps>(
-  ({ date, outsideMonth = false, ...props }) => {
-    const context = useContext(calendarContextId);
+export const CalendarCell = component$<CalendarCellProps>((props) => {
+  const { date: _date, outsideMonth: _outsideMonth, ...restProps } = props;
+  const context = useContext(calendarContextId);
 
-    const dateSignal = useComputed$(() => date);
-    const outsideMonthSignal = useComputed$(() => Boolean(outsideMonth));
+  const state = useStore<CalendarCellContext>({
+    date: props.date,
+    outsideMonth: Boolean(props.outsideMonth),
+    selected: false,
+    today: false,
+    disabled: false,
+    unavailable: false,
+    inRange: false,
+    rangeStart: false,
+    rangeEnd: false,
+    focused: false,
+  });
 
-    const outOfBounds = useComputed$(
-      () => !isDateInBounds(dateSignal.value, context.min.value, context.max.value),
-    );
-    const unavailable = useComputed$(() =>
-      context.unavailableDates.value.includes(dateSignal.value),
-    );
-    const disabled = useComputed$(() => context.disabled.value || outOfBounds.value);
+  const dateCheck = useStore({ date: '', valid: false });
 
-    const rangeBounds = useComputed$(() => {
-      if (context.selectionMode.value !== 'range') {
-        return { start: null as string | null, end: null as string | null, isPreview: false };
+  useTask$(({ track }) => {
+    const date = track(() => props.date);
+    const outsideMonth = track(() => Boolean(props.outsideMonth));
+    const rootDisabled = track(() => context.disabled.value);
+    const minIso = track(() => context.parsedMin.value);
+    const maxIso = track(() => context.parsedMax.value);
+    const unavailableSet = track(() => context.unavailableDates.value);
+    const mode = track(() => context.selectionMode.value);
+    const today = track(() => context.today.value);
+    const focusedDate = track(() => context.focusedDate.value);
+
+    if (dateCheck.date !== date) {
+      dateCheck.date = date;
+      dateCheck.valid = Boolean(parseIsoDate(date));
+    }
+
+    const outOfBounds =
+      !dateCheck.valid || (minIso !== null && date < minIso) || (maxIso !== null && date > maxIso);
+    const nextUnavailable = unavailableSet.has(date);
+    const nextDisabled = rootDisabled || outOfBounds;
+
+    let nextSelected = false;
+    let nextRangeStart = false;
+    let nextRangeEnd = false;
+    let nextInRange = false;
+
+    if (mode === 'single') {
+      const selectedDate = track(() => context.value.value);
+      nextSelected = selectedDate === date;
+    } else {
+      const committed = track(() => context.committedRange.value);
+      if (committed.start !== null && committed.end !== null) {
+        nextSelected = date >= committed.start && date <= committed.end;
+      } else {
+        nextSelected = committed.start !== null && date === committed.start;
       }
-      const range = context.rangeValue.value;
-      if (range.start !== null && range.end !== null) {
-        return range.start <= range.end
-          ? { start: range.start, end: range.end, isPreview: false }
-          : { start: range.end, end: range.start, isPreview: false };
+
+      const bounds = track(() => context.rangeBounds.value);
+      nextRangeStart = bounds.start !== null && date === bounds.start;
+      nextRangeEnd = bounds.end !== null && date === bounds.end;
+      if (bounds.start !== null) {
+        nextInRange =
+          bounds.end === null ? date === bounds.start : date >= bounds.start && date <= bounds.end;
       }
-      if (range.start !== null) {
-        const hovered = context.hoveredDate.value;
-        if (hovered) {
-          return range.start <= hovered
-            ? { start: range.start, end: hovered, isPreview: true }
-            : { start: hovered, end: range.start, isPreview: true };
-        }
-        return { start: range.start, end: null as string | null, isPreview: false };
-      }
-      return { start: null as string | null, end: null as string | null, isPreview: false };
-    });
+    }
 
-    const rangeStart = useComputed$(
-      () => rangeBounds.value.start !== null && dateSignal.value === rangeBounds.value.start,
-    );
-    const rangeEnd = useComputed$(
-      () => rangeBounds.value.end !== null && dateSignal.value === rangeBounds.value.end,
-    );
-    const inRange = useComputed$(() => {
-      const { start, end } = rangeBounds.value;
-      if (start === null) return false;
-      if (end === null) return dateSignal.value === start;
-      return dateSignal.value >= start && dateSignal.value <= end;
-    });
+    const nextToday = today !== null && today === date;
+    const nextFocused = !outsideMonth && focusedDate === date;
 
-    const selected = useComputed$(() => {
-      if (context.selectionMode.value === 'single') {
-        return context.value.value === dateSignal.value;
-      }
-      const range = context.rangeValue.value;
-      if (range.start !== null && range.end !== null) {
-        const [start, end] =
-          range.start <= range.end ? [range.start, range.end] : [range.end, range.start];
-        return dateSignal.value >= start && dateSignal.value <= end;
-      }
-      return range.start !== null && dateSignal.value === range.start;
-    });
+    if (state.date !== date) state.date = date;
+    if (state.outsideMonth !== outsideMonth) state.outsideMonth = outsideMonth;
+    if (state.selected !== nextSelected) state.selected = nextSelected;
+    if (state.today !== nextToday) state.today = nextToday;
+    if (state.disabled !== nextDisabled) state.disabled = nextDisabled;
+    if (state.unavailable !== nextUnavailable) state.unavailable = nextUnavailable;
+    if (state.inRange !== nextInRange) state.inRange = nextInRange;
+    if (state.rangeStart !== nextRangeStart) state.rangeStart = nextRangeStart;
+    if (state.rangeEnd !== nextRangeEnd) state.rangeEnd = nextRangeEnd;
+    if (state.focused !== nextFocused) state.focused = nextFocused;
+  });
 
-    const isToday = useComputed$(
-      () => context.today.value !== null && context.today.value === dateSignal.value,
-    );
-    const isFocused = useComputed$(
-      () => !outsideMonthSignal.value && context.focusedDate.value === dateSignal.value,
-    );
+  useContextProvider(calendarCellContextId, state);
 
-    useContextProvider(calendarCellContextId, {
-      date: dateSignal,
-      outsideMonth: outsideMonthSignal,
-      selected,
-      today: isToday,
-      disabled,
-      unavailable,
-      inRange,
-      rangeStart,
-      rangeEnd,
-      focused: isFocused,
-    });
+  const isAriaDisabled = state.disabled || state.unavailable;
 
-    const isAriaDisabled = disabled.value || unavailable.value;
-
-    return (
-      // biome-ignore lint/a11y/useFocusableInteractive: WAI-ARIA APG Date Picker Dialog puts focus on the child button (Calendar.CellTrigger) inside the gridcell
-      <td
-        {...props}
-        // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: WAI-ARIA APG Date Picker Dialog uses <td role="gridcell"> inside <table role="grid">
-        role="gridcell"
-        aria-selected={selected.value ? 'true' : undefined}
-        aria-disabled={isAriaDisabled ? 'true' : undefined}
-        data-leve-calendar-cell=""
-        data-date={dateSignal.value}
-        data-state={selected.value ? 'selected' : 'unselected'}
-        data-selected={dataAttr(selected.value)}
-        data-today={dataAttr(isToday.value)}
-        data-outside-month={dataAttr(outsideMonthSignal.value)}
-        data-disabled={dataAttr(disabled.value)}
-        data-unavailable={dataAttr(unavailable.value)}
-        data-in-range={dataAttr(inRange.value)}
-        data-range-start={dataAttr(rangeStart.value)}
-        data-range-end={dataAttr(rangeEnd.value)}
-        data-focused={dataAttr(isFocused.value)}
-      >
-        <Slot />
-      </td>
-    );
-  },
-);
+  return (
+    // biome-ignore lint/a11y/useFocusableInteractive: WAI-ARIA APG Date Picker Dialog puts focus on the child button (Calendar.CellTrigger) inside the gridcell
+    <td
+      {...restProps}
+      // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: WAI-ARIA APG Date Picker Dialog uses <td role="gridcell"> inside <table role="grid">
+      role="gridcell"
+      aria-selected={state.selected ? 'true' : undefined}
+      aria-disabled={isAriaDisabled ? 'true' : undefined}
+      data-leve-calendar-cell=""
+      data-date={state.date}
+      data-state={state.selected ? 'selected' : 'unselected'}
+      data-selected={dataAttr(state.selected)}
+      data-today={dataAttr(state.today)}
+      data-outside-month={dataAttr(state.outsideMonth)}
+      data-disabled={dataAttr(state.disabled)}
+      data-unavailable={dataAttr(state.unavailable)}
+      data-in-range={dataAttr(state.inRange)}
+      data-range-start={dataAttr(state.rangeStart)}
+      data-range-end={dataAttr(state.rangeEnd)}
+      data-focused={dataAttr(state.focused)}
+    >
+      <Slot />
+    </td>
+  );
+});

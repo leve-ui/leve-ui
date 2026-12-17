@@ -13,7 +13,13 @@ import {
   useTask$,
 } from '@builder.io/qwik';
 import { dataAttr, moveRovingFocus } from '@leve-ui/utils';
-import { radioGroupContextId, radioGroupItemContextId } from './radio-group-context';
+import {
+  onRadioGroupItemRegistered,
+  radioGroupContextId,
+  radioGroupItemContextId,
+  scheduleSortRadioGroupItems,
+  syncRadioGroupTabStop,
+} from './radio-group-context';
 
 export type RadioGroupItemProps = PropsOf<'button'> & {
   /** The value of this radio button. */
@@ -44,30 +50,17 @@ export const RadioGroupItem = component$<RadioGroupItemProps>((props) => {
 
   useTask$(({ track, cleanup }) => {
     const val = track(() => props.value);
-    track(() => props.disabled);
-    track(() => context.disabled.value);
-    track(() => isDisabledSignal.value);
-    const button = track(() => buttonRef.value);
-
     const disabled = Boolean(props.disabled) || Boolean(context.disabled.value);
     const existing = context.items.find((item) => item.value === val);
     if (!existing) {
       context.items.push({ value: val, disabled });
-    } else {
+      onRadioGroupItemRegistered(context, val, disabled);
+      if (!getPlatform().isServer) {
+        scheduleSortRadioGroupItems(context, buttonRef.value, () => buttonRef.value);
+      }
+    } else if (existing.disabled !== disabled) {
       existing.disabled = disabled;
-    }
-
-    // Keeps the items in document order, looking only at the items of this group
-    const root = button?.closest('[data-leve-radio-group]');
-    if (root && context.items.length > 1) {
-      const order = Array.from(root.querySelectorAll('[data-leve-radio-group-item]'))
-        .filter((el) => el.closest('[data-leve-radio-group]') === root)
-        .map((el) => el.getAttribute('value'));
-      // Items not in the DOM yet go last
-      const rank = new Map(order.map((v, i) => [v, i]));
-      context.items.sort(
-        (a, b) => (rank.get(a.value) ?? order.length) - (rank.get(b.value) ?? order.length),
-      );
+      syncRadioGroupTabStop(context, !getPlatform().isServer);
     }
 
     // Qwik 1.x SSR runs task cleanups on container pause before serialization,
@@ -78,8 +71,22 @@ export const RadioGroupItem = component$<RadioGroupItemProps>((props) => {
         const index = context.items.findIndex((item) => item.value === val);
         if (index !== -1) {
           context.items.splice(index, 1);
+          syncRadioGroupTabStop(context, true);
         }
       });
+    }
+  });
+
+  useTask$(({ track }) => {
+    track(() => props.disabled);
+    track(() => context.disabled.value);
+    track(() => isDisabledSignal.value);
+
+    const disabled = Boolean(props.disabled) || Boolean(context.disabled.value);
+    const existing = context.items.find((item) => item.value === props.value);
+    if (existing && existing.disabled !== disabled) {
+      existing.disabled = disabled;
+      syncRadioGroupTabStop(context, !getPlatform().isServer);
     }
   });
 
@@ -93,47 +100,7 @@ export const RadioGroupItem = component$<RadioGroupItemProps>((props) => {
 
   const tabIndexSignal = useComputed$(() => {
     if (isDisabledSignal.value) return -1;
-
-    const selectedValue = context.value.value;
-
-    // 1. If this item is the selected item, it gets 0 (since it is enabled).
-    if (selectedValue === props.value) {
-      return 0;
-    }
-
-    // 2. If another registered item is enabled and selected, this item cannot be the tab stop.
-    const hasOtherEnabledSelected =
-      selectedValue !== null &&
-      context.items.some((item) => item.value === selectedValue && !item.disabled);
-    if (hasOtherEnabledSelected) {
-      return -1;
-    }
-
-    // 3. Check if the selected item is registered and disabled.
-    const selectedItem =
-      selectedValue !== null
-        ? context.items.find((item) => item.value === selectedValue)
-        : undefined;
-    const isSelectedDisabled = selectedItem ? selectedItem.disabled : false;
-
-    // 4. If selectedValue is null, or known to be disabled:
-    if (selectedValue === null || isSelectedDisabled) {
-      const firstEnabled = context.items.find((item) => !item.disabled)?.value ?? props.value;
-      return firstEnabled === props.value ? 0 : -1;
-    }
-
-    // 5. If selectedValue is not registered in context.items yet (or was unmounted on client):
-    const matchingRegistered = context.items.some((item) => item.value === selectedValue);
-    if (!matchingRegistered) {
-      const currentIndex = context.items.findIndex((item) => item.value === props.value);
-      const hasItemsAfter = currentIndex !== -1 && currentIndex < context.items.length - 1;
-      if (hasItemsAfter || buttonRef.value) {
-        const firstEnabled = context.items.find((item) => !item.disabled)?.value ?? props.value;
-        return firstEnabled === props.value ? 0 : -1;
-      }
-    }
-
-    return -1;
+    return context.tabStopValue.value === props.value ? 0 : -1;
   });
 
   const preventKeyEvents = sync$((event: KeyboardEvent) => {

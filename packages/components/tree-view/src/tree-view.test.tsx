@@ -599,4 +599,89 @@ describe('TreeView', () => {
     expect(indicator?.classList.contains('custom-indicator')).toBe(true);
     expect(group?.classList.contains('custom-group')).toBe(true);
   });
+
+  it('removes unmounted item registrations and advances roving tab stop to the next visible enabled item', async () => {
+    const Parent = component$(() => {
+      const showFirst = useSignal(true);
+      return (
+        <>
+          <TreeView.Root aria-label="Dynamic unmount">
+            {showFirst.value && (
+              <TreeView.Item value="first">
+                <TreeView.ItemTrigger>First</TreeView.ItemTrigger>
+              </TreeView.Item>
+            )}
+            <TreeView.Item value="second">
+              <TreeView.ItemTrigger>Second</TreeView.ItemTrigger>
+            </TreeView.Item>
+          </TreeView.Root>
+          <button
+            type="button"
+            id="remove-first"
+            onClick$={() => {
+              showFirst.value = false;
+            }}
+          >
+            Remove First
+          </button>
+        </>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<Parent />);
+
+    expect(screen.querySelector('[data-value="first"]')?.getAttribute('tabindex')).toBe('0');
+    expect(screen.querySelector('[data-value="second"]')?.getAttribute('tabindex')).toBe('-1');
+
+    await userEvent('#remove-first', 'click');
+    await flush();
+
+    expect(screen.querySelector('[data-value="first"]')).toBeFalsy();
+    expect(screen.querySelector('[data-value="second"]')?.getAttribute('tabindex')).toBe('0');
+  });
+
+  it('sorts dynamically prepended items in DOM order and moves tab stop to the new first enabled item', async () => {
+    const Parent = component$(() => {
+      const showPrepended = useSignal(false);
+      return (
+        <>
+          <TreeView.Root aria-label="Dynamic prepend">
+            {showPrepended.value && (
+              <TreeView.Item value="zero">
+                <TreeView.ItemTrigger>Zero</TreeView.ItemTrigger>
+              </TreeView.Item>
+            )}
+            <TreeView.Item value="one">
+              <TreeView.ItemTrigger>One</TreeView.ItemTrigger>
+            </TreeView.Item>
+            <TreeView.Item value="two">
+              <TreeView.ItemTrigger>Two</TreeView.ItemTrigger>
+            </TreeView.Item>
+          </TreeView.Root>
+          <button
+            type="button"
+            id="prepend-zero"
+            onClick$={() => {
+              showPrepended.value = true;
+            }}
+          >
+            Prepend Zero
+          </button>
+        </>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<Parent />);
+
+    expect(screen.querySelector('[data-value="one"]')?.getAttribute('tabindex')).toBe('0');
+
+    await userEvent('#prepend-zero', 'click');
+    await flush();
+
+    expect(screen.querySelector('[data-value="zero"]')?.getAttribute('tabindex')).toBe('0');
+    expect(screen.querySelector('[data-value="one"]')?.getAttribute('tabindex')).toBe('-1');
+    expect(screen.querySelector('[data-value="two"]')?.getAttribute('tabindex')).toBe('-1');
+  });
 });
