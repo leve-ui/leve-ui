@@ -1,5 +1,53 @@
 # @leve-ui/core
 
+## 0.5.0
+
+### Minor Changes
+
+- [#286](https://github.com/leve-ui/leve-ui/pull/286) [`e03fc18`](https://github.com/leve-ui/leve-ui/commit/e03fc1840047869e8f3ce089f71d7f45c596b7f4) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Add `@leve-ui/calendar` and `@leve-ui/date-picker` components supporting single and range ISO date selection, WAI-ARIA APG keyboard navigation, locale-aware formatting/parsing, top-layer modal calendar dialog with focus trap, and Field/form integration. Add the zero-dependency calendar bridge context and `trapFocus` option for `openPopoverElement` in `@leve-ui/utils`.
+
+- [#297](https://github.com/leve-ui/leve-ui/pull/297) [`009ebe1`](https://github.com/leve-ui/leve-ui/commit/009ebe167d3a827f984b9346c1746a2f0e1c204c) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Add the Color Picker component supporting hex, RGB, HSL, and HSB formats, alpha channel, 2D color area, channel sliders, swatches, EyeDropper, Field integration, and native form submission.
+
+- [#285](https://github.com/leve-ui/leve-ui/pull/285) [`901ca70`](https://github.com/leve-ui/leve-ui/commit/901ca70aeb5901a60309b09198296b3f5256a2b8) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Add the `DateInput` component (`@leve-ui/date-input`) with locale-ordered `year`, `month`, and `day` spinbutton segments, ISO 8601 string API (`"YYYY-MM-DD"`), `min`/`max` validation, `Field`/`Fieldset` integration, and `HiddenInput` native form support.
+
+- [#322](https://github.com/leve-ui/leve-ui/pull/322) [`294a29a`](https://github.com/leve-ui/leve-ui/commit/294a29a734557fee05fe6be30e80275df0eb2f30) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Fix overlay cleanup leaks, Tooltip keyboard-focus handling, timer/rAF leaks, RTL submenu placement, and `HoverCard` HTML nesting:
+  
+  - `@leve-ui/utils`: Wrap `dialog.close()` / `dialog.hidePopover()` in `try/catch` with `focusScope.destroy()` and `unlockScroll?.()` in `finally` in `openDialogElement`; track `pointerup` / `pointercancel` on `document` in `openPopoverElement`, clear pending 0ms timers, and strip stale inline positioning styles, CSS variables, and `data-side` / `data-align` after `hidePopover()`; export shared `getDirection` and `isRtl` DOM helpers.
+  - `@leve-ui/hover-card`, `@leve-ui/core`: Breaking (pre-1.0) change changing `HoverCard.Root` and `HoverCard.Content` host elements from `<span>` (`PropsOf<'span'>`) to `<div>` (`PropsOf<'div'>`) for valid HTML nesting of block content, and clear pending delay timers on unmount while skipping redundant timers.
+  - `@leve-ui/dialog`, `@leve-ui/drawer`, `@leve-ui/popover`, `@leve-ui/menu`, `@leve-ui/tooltip`: Preserve consumer `aria-label`, `aria-labelledby`, `aria-describedby`, and `tabIndex` overrides, add `tabIndex={props.tabIndex ?? -1}` fallback on `Dialog.Content` and `Drawer.Content`.
+  - `@leve-ui/tooltip`, `@leve-ui/menu`, `@leve-ui/toast`: Keep `Tooltip` open on pointer leave only for keyboard/programmatic focus (closing properly after pointer clicks and clearing pending timers on unmount), support RTL submenu default placement (`left`) and open/close arrow keys with horizontal scroll prevention in `Menu.SubTrigger` / `Menu.SubContent`, ignore non-primary touches and clear long-press timers on unmount in `MenuContextTrigger`, and cancel pending `requestAnimationFrame` / exit-removal callbacks on unmount in `ToastRoot`.
+
+- [#298](https://github.com/leve-ui/leve-ui/pull/298) [`1fe07cd`](https://github.com/leve-ui/leve-ui/commit/1fe07cd3467c903973efe70179559bea579f84e1) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Add `ScrollArea` component with custom styleable vertical and horizontal scrollbars, pointer dragging, track click jumping, `ResizeObserver` sizing, visibility modes (`hover`, `scroll`, `auto`, `always`), `onReachEdge$` / `edgeThreshold` edge detection, and RTL support.
+
+- [#296](https://github.com/leve-ui/leve-ui/pull/296) [`36460d9`](https://github.com/leve-ui/leve-ui/commit/36460d9232a54df85d188beedcd2b571775f1b2b) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Add the `Tour` component (`@leve-ui/tour`) for guided product onboarding with top-layer `Backdrop` spotlight cutouts, `Spotlight` frames, Floating UI anchored and centered `Content` dialogs, `Arrow`, `Progress`, and `useTour()` hook.
+
+### Patch Changes
+
+- [#323](https://github.com/leve-ui/leve-ui/pull/323) [`1e17b5b`](https://github.com/leve-ui/leve-ui/commit/1e17b5b306bfae4de8940bf21b195c17896e4d7e) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Fix WAI-ARIA group attributes, Combobox/Select bugs, Calendar async race, RadioGroup unmount leak, and Tabs ID collisions:
+  
+  - `@leve-ui/checkbox`, `@leve-ui/date-input`, `@leve-ui/tags-input`: Remove invalid `aria-readonly` and `aria-invalid` attributes from `role="group"` containers while keeping `data-readonly` / `data-invalid` hooks and valid ARIA attributes on descendant interactive controls.
+  - `@leve-ui/tags-input`: Derive reactive state, ARIA, and data attributes via `useComputed$` on polymorphic `TagsInput.Control` and `TagsInput.Input` so dynamic `Field` state updates propagate to rendered elements.
+  - `@leve-ui/combobox`: Wire `<form>` reset support via `useFormReset` on `Combobox.HiddenInput` and `reset$` on `Combobox.Root`, preserve consumer `aria-labelledby` on `Combobox.Group`, inherit `disabled` from `Combobox.Root` on `Combobox.Item`, and gate item highlight state on `!isDisabled`.
+  - `@leve-ui/select`: Inherit `disabled` from `Select.Root` on `Select.Item` and gate item highlight state on `!isDisabled`.
+  - `@leve-ui/calendar`: Cancel stale async `isDateUnavailable$` tasks on cleanup so older month fetches cannot overwrite current month unavailable dates.
+  - `@leve-ui/radio-group`: Clean up unmounted `RadioGroup.Item` entries from `context.items` so dynamically removing a checked or first item updates roving `tabIndex` cleanly.
+  - `@leve-ui/tabs`: Replace non-injective `safeId()` with `itemId()` from `@leve-ui/utils` so values like `"a b"` / `"a-b"` and non-ASCII tab values never collide.
+
+- [#321](https://github.com/leve-ui/leve-ui/pull/321) [`dec647e`](https://github.com/leve-ui/leve-ui/commit/dec647ea4f8c99bdf404bbaff52178bb102f0cfa) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Fix SSR drag listener leaks and cross-instance drag interference in `Slider` and `ColorPicker`, extract WeakMap-scoped `startPointerDrag`/`stopPointerDrag` with cached geometry and `requestAnimationFrame` coalescing into `@leve-ui/utils`, and consolidate shared numeric precision helpers (`getDecimalPlaces`, `roundToPrecision`, `snapToStep`) across `@leve-ui/slider`, `@leve-ui/color-picker`, and `@leve-ui/number-input`.
+
+- [#326](https://github.com/leve-ui/leve-ui/pull/326) [`5e6487b`](https://github.com/leve-ui/leve-ui/commit/5e6487b782c3302d3ae92c9739986d40ae071dcb) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Skip blur-commit in `Editable.Input` when focus moves to a native reset control (`button[type="reset"]` or `input[type="reset"]`) of the same form, preventing a blur-commit race that could swallow form resets in Firefox or fire spurious `onValueCommit$` callbacks.
+
+- [#326](https://github.com/leve-ui/leve-ui/pull/326) [`5e6487b`](https://github.com/leve-ui/leve-ui/commit/5e6487b782c3302d3ae92c9739986d40ae071dcb) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Track touch long-press state synchronously via `sync$` in `Menu.ContextTrigger` so rapid touch movement or release before lazy QRLs resume cannot spuriously open the menu or cancel a subsequent long press.
+
+- [#325](https://github.com/leve-ui/leve-ui/pull/325) [`8bdda9f`](https://github.com/leve-ui/leve-ui/commit/8bdda9fc0e3e13129f14fe4c4e64f252357864c4) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Optimize hot-path reactivity, DOM scans, and `Intl.NumberFormat` caching across components:
+  
+  - `@leve-ui/calendar`: Hoist parsed `min`/`max`, range bounds, committed range, and the `unavailableDates` `Set` to `Calendar.Root`; consolidate `Calendar.Cell` state into a single `useStore` + `useTask$`; guard range pointer hover updates in `Calendar.CellTrigger`.
+  - `@leve-ui/tree-view`, `@leve-ui/radio-group`, `@leve-ui/tabs`, `@leve-ui/toggle-group`, `@leve-ui/toolbar`, `@leve-ui/toggle`, `@leve-ui/utils`: Coalesce DOM-order item sorting into a single microtask per root, compute roving `tabStopValue` / `tabStopId` once per root with incremental registration updates, compute `TreeView` visible items lazily per key branch, replace build-time `isServer` checks in `TreeView.Item` with runtime `getPlatform().isServer`, and skip redundant focus tab-stop scans.
+  - `@leve-ui/combobox`, `@leve-ui/select`: Replace O(N) list scans for highlight updates and selected text resolution with O(1) ID lookups inside the list container.
+  - `@leve-ui/number-input`: Cache `Intl.NumberFormat` instances and resolved locale number parts in bounded LRU maps (64 entries) with deterministic option keys.
+- Updated dependencies [[`e03fc18`](https://github.com/leve-ui/leve-ui/commit/e03fc1840047869e8f3ce089f71d7f45c596b7f4), [`dec647e`](https://github.com/leve-ui/leve-ui/commit/dec647ea4f8c99bdf404bbaff52178bb102f0cfa), [`294a29a`](https://github.com/leve-ui/leve-ui/commit/294a29a734557fee05fe6be30e80275df0eb2f30), [`8bdda9f`](https://github.com/leve-ui/leve-ui/commit/8bdda9fc0e3e13129f14fe4c4e64f252357864c4)]:
+  - @leve-ui/utils@0.5.0
+
 ## 0.4.1
 
 ### Patch Changes

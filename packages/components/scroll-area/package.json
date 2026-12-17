@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/scroll-area",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Headless, accessible Scroll Area component for Qwik with custom styleable scrollbars.",
   "homepage": "https://leve-ui.dev/components/scroll-area/",
   "bugs": {

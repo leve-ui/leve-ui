@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/color-picker",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Headless, WAI-ARIA compliant Color Picker component for Qwik supporting hex, RGB, HSL, HSB, alpha, 2D color area, channel sliders, swatches, and EyeDropper.",
   "homepage": "https://leve-ui.dev/components/color-picker/",
   "bugs": {

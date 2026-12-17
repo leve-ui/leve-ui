@@ -1,5 +1,13 @@
 # @leve-ui/editable
 
+## 0.1.3
+
+### Patch Changes
+
+- [#326](https://github.com/leve-ui/leve-ui/pull/326) [`5e6487b`](https://github.com/leve-ui/leve-ui/commit/5e6487b782c3302d3ae92c9739986d40ae071dcb) Thanks [@itkyk0926](https://github.com/itkyk0926)! - Skip blur-commit in `Editable.Input` when focus moves to a native reset control (`button[type="reset"]` or `input[type="reset"]`) of the same form, preventing a blur-commit race that could swallow form resets in Firefox or fire spurious `onValueCommit$` callbacks.
+- Updated dependencies [[`e03fc18`](https://github.com/leve-ui/leve-ui/commit/e03fc1840047869e8f3ce089f71d7f45c596b7f4), [`dec647e`](https://github.com/leve-ui/leve-ui/commit/dec647ea4f8c99bdf404bbaff52178bb102f0cfa), [`294a29a`](https://github.com/leve-ui/leve-ui/commit/294a29a734557fee05fe6be30e80275df0eb2f30), [`8bdda9f`](https://github.com/leve-ui/leve-ui/commit/8bdda9fc0e3e13129f14fe4c4e64f252357864c4)]:
+  - @leve-ui/utils@0.5.0
+
 ## 0.1.2
 
 ### Patch Changes
