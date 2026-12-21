@@ -209,4 +209,95 @@ describe('Popover', () => {
     expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
     expect(close?.getAttribute('data-internal-clicks')).toBe('1');
   });
+
+  it('defaultOpen と onOpenChange$ で非制御の初期開閉と変更通知が動作する', async () => {
+    const Uncontrolled = component$(() => {
+      const log = useSignal<boolean[]>([]);
+      return (
+        <div>
+          <Popover.Root
+            defaultOpen
+            onOpenChange$={$((open: boolean) => {
+              log.value = [...log.value, open];
+            })}
+          >
+            <Popover.Trigger>Open</Popover.Trigger>
+            <Popover.Content>
+              <Popover.Close>Close</Popover.Close>
+            </Popover.Content>
+          </Popover.Root>
+          <output class="log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<Uncontrolled />);
+
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+    expect(query(screen, 'trigger')?.getAttribute('aria-expanded')).toBe('true');
+
+    await userEvent('[data-leve-popover-close]', 'click');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
+    expect(query(screen, 'trigger')?.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+
+    await userEvent('[data-leve-popover-trigger]', 'click');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false,true]');
+  });
+
+  it('bind:open と onOpenChange$ で制御モードが動作し、外部変更では onOpenChange$ を呼ばない', async () => {
+    const Controlled = component$(() => {
+      const open = useSignal(true);
+      const log = useSignal<boolean[]>([]);
+      return (
+        <div>
+          <Popover.Root
+            bind:open={open}
+            onOpenChange$={$((next: boolean) => {
+              log.value = [...log.value, next];
+            })}
+          >
+            <Popover.Trigger>Open</Popover.Trigger>
+            <Popover.Content>
+              <Popover.Close>Close</Popover.Close>
+            </Popover.Content>
+          </Popover.Root>
+          <button
+            type="button"
+            class="external-toggle"
+            onClick$={() => {
+              open.value = !open.value;
+            }}
+          >
+            Toggle
+          </button>
+          <output class="state">{String(open.value)}</output>
+          <output class="log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<Controlled />);
+
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+    expect(query(screen, 'trigger')?.getAttribute('aria-expanded')).toBe('true');
+
+    await userEvent('[data-leve-popover-trigger]', 'click');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
+    expect(screen.querySelector('.state')?.textContent).toBe('false');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+
+    await userEvent('.external-toggle', 'click');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+    expect(query(screen, 'trigger')?.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+
+    await userEvent('[data-leve-popover-close]', 'click');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
+    expect(screen.querySelector('.state')?.textContent).toBe('false');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false,false]');
+  });
 });

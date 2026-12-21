@@ -917,3 +917,140 @@ describe('Slider drag lifecycle & isolation', () => {
     }
   });
 });
+
+describe('Slider form reset', () => {
+  async function dispatchReset(
+    form: HTMLFormElement,
+    screen: HTMLElement,
+    userEvent: Awaited<ReturnType<typeof createDOM>>['userEvent'],
+  ) {
+    const event = form.ownerDocument.createEvent('Event');
+    event.initEvent('reset', true, true);
+    form.dispatchEvent(event);
+    await new Promise<void>((resolve) => setTimeout(resolve, 25));
+    await userEvent(screen, 'noop');
+  }
+
+  it('resets uncontrolled multi-thumb slider values, range styles, and hidden inputs on form reset', async () => {
+    const ResetDemo = component$(() => {
+      const log = useSignal<number[][]>([]);
+      return (
+        <div>
+          <form id="slider-reset-form">
+            <Slider.Root
+              defaultValue={[20, 80]}
+              step={5}
+              onValueChange$={$((next: number[]) => {
+                log.value = [...log.value, next];
+              })}
+            >
+              <Slider.Track>
+                <Slider.Range />
+                <Slider.Thumb index={0} aria-label="Min" />
+                <Slider.Thumb index={1} aria-label="Max" />
+              </Slider.Track>
+              <Slider.HiddenInput index={0} name="min" />
+              <Slider.HiddenInput index={1} name="max" />
+            </Slider.Root>
+          </form>
+          <output class="log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<ResetDemo />);
+
+    const form = screen.querySelector('#slider-reset-form') as HTMLFormElement;
+    const thumbs = Array.from(screen.querySelectorAll('[data-leve-slider-thumb]'));
+    const hiddens = Array.from(
+      screen.querySelectorAll<HTMLInputElement>('[data-leve-slider-hidden-input]'),
+    );
+    const range = screen.querySelector('[data-leve-slider-range]');
+
+    await userEvent(thumbs[0], 'keydown', { key: 'ArrowRight' });
+    expect(thumbs[0]?.getAttribute('aria-valuenow')).toBe('25');
+    expect(hiddens[0]?.value).toBe('25');
+    expect(range?.getAttribute('style')).toContain('--leve-slider-range-start:25%');
+
+    // Simulate browser clearing hidden inputs during native reset
+    hiddens[0].value = '';
+    hiddens[1].value = '';
+    await dispatchReset(form, screen, userEvent);
+
+    expect(thumbs[0]?.getAttribute('aria-valuenow')).toBe('20');
+    expect(thumbs[1]?.getAttribute('aria-valuenow')).toBe('80');
+    expect(hiddens[0]?.value).toBe('20');
+    expect(hiddens[1]?.value).toBe('80');
+    expect(range?.getAttribute('style')).toContain('--leve-slider-range-start:20%');
+    expect(range?.getAttribute('style')).toContain('--leve-slider-range-size:60%');
+    expect(screen.querySelector('.log')?.textContent).toBe('[[25,80],[20,80]]');
+  });
+
+  it('preserves controlled bind:value and re-syncs hidden input value on form reset', async () => {
+    const ControlledReset = component$(() => {
+      const value = useSignal([45]);
+      return (
+        <form id="slider-controlled-reset-form">
+          <Slider.Root bind:value={value}>
+            <Slider.Track>
+              <Slider.Range />
+              <Slider.Thumb aria-label="Volume" />
+            </Slider.Track>
+            <Slider.HiddenInput name="volume" />
+          </Slider.Root>
+        </form>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<ControlledReset />);
+
+    const form = screen.querySelector('#slider-controlled-reset-form') as HTMLFormElement;
+    const thumb = screen.querySelector('[data-leve-slider-thumb]');
+    const hidden = screen.querySelector('[data-leve-slider-hidden-input]') as HTMLInputElement;
+
+    hidden.value = '';
+    await dispatchReset(form, screen, userEvent);
+
+    expect(thumb?.getAttribute('aria-valuenow')).toBe('45');
+    expect(hidden.value).toBe('45');
+  });
+
+  it('handles external form attribute and respects preventDefault() on reset', async () => {
+    const { screen, render, userEvent } = await createDOM();
+    await render(
+      <div>
+        <form id="external-slider-form" />
+        <Slider.Root defaultValue={[30]} step={10}>
+          <Slider.Track>
+            <Slider.Range />
+            <Slider.Thumb aria-label="Level" />
+          </Slider.Track>
+          <Slider.HiddenInput name="level" form="external-slider-form" />
+        </Slider.Root>
+      </div>,
+    );
+
+    const form = screen.querySelector('#external-slider-form') as HTMLFormElement;
+    const thumb = screen.querySelector('[data-leve-slider-thumb]');
+    const hidden = screen.querySelector('[data-leve-slider-hidden-input]') as HTMLInputElement;
+
+    await userEvent(thumb, 'keydown', { key: 'ArrowRight' });
+    expect(thumb?.getAttribute('aria-valuenow')).toBe('40');
+    expect(hidden.value).toBe('40');
+
+    let shouldPrevent = true;
+    form.addEventListener('reset', (event) => {
+      if (shouldPrevent) event.preventDefault();
+    });
+    await dispatchReset(form, screen, userEvent);
+    expect(thumb?.getAttribute('aria-valuenow')).toBe('40');
+    expect(hidden.value).toBe('40');
+
+    shouldPrevent = false;
+    await dispatchReset(form, screen, userEvent);
+    expect(thumb?.getAttribute('aria-valuenow')).toBe('30');
+    expect(hidden.value).toBe('30');
+  });
+});

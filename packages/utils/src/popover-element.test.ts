@@ -471,4 +471,256 @@ describe('openPopoverElement', () => {
     }
     expect(arrow.hasAttribute('data-side')).toBe(false);
   });
+
+  it('respects closeOnOutsideClick, invokes onOutsidePointerDown, and skips focus restore on outside dismiss', () => {
+    const { trigger, outside, popover, firstBtn } = makePopoverHost();
+    trigger.focus();
+
+    const open = makeSignal(true);
+    const setOpenSpy = vi.fn((next: boolean) => {
+      open.value = next;
+    });
+    const onOutsidePointerDown = vi.fn();
+    const closeOnOutsideClick = makeSignal(false);
+
+    const cleanup = openPopoverElement(popover, {
+      open,
+      setOpen$: setOpenSpy as unknown as QRL<(open: boolean) => unknown>,
+      trigger,
+      floating: { side: 'bottom', align: 'start', cssVarPrefix: '--leve-test' },
+      moveFocus: true,
+      onOutsidePointerDown,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick,
+    });
+    cleanups.push(cleanup);
+    expect(doc.activeElement).toBe(firstBtn);
+
+    function dispatchOutsidePointerDown() {
+      const event = doc.createEvent('Event');
+      event.initEvent('pointerdown', true, true);
+      outside.dispatchEvent(event);
+    }
+
+    // closeOnOutsideClick=false ignores outside pointerdown
+    dispatchOutsidePointerDown();
+    expect(onOutsidePointerDown).not.toHaveBeenCalled();
+    expect(setOpenSpy).not.toHaveBeenCalled();
+
+    // closeOnOutsideClick=true calls callback, closes, and skips restoring focus to trigger
+    closeOnOutsideClick.value = true;
+    dispatchOutsidePointerDown();
+    expect(onOutsidePointerDown).toHaveBeenCalledWith(outside);
+    expect(setOpenSpy).toHaveBeenCalledWith(false);
+
+    cleanup();
+    expect(doc.activeElement).toBe(firstBtn);
+  });
+
+  it('respects closeOnEscape=false and closes with focus restore when closeOnEscape=true', () => {
+    const { trigger, popover, firstBtn } = makePopoverHost();
+    trigger.focus();
+
+    const open = makeSignal(true);
+    const setOpenSpy = vi.fn((next: boolean) => {
+      open.value = next;
+    });
+    const closeOnEscape = makeSignal(false);
+
+    const cleanup = openPopoverElement(popover, {
+      open,
+      setOpen$: setOpenSpy as unknown as QRL<(open: boolean) => unknown>,
+      trigger,
+      floating: { side: 'bottom', align: 'start', cssVarPrefix: '--leve-test' },
+      moveFocus: true,
+      closeOnEscape,
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup);
+
+    dispatchKeyDown(firstBtn, 'Escape');
+    expect(setOpenSpy).not.toHaveBeenCalled();
+
+    closeOnEscape.value = true;
+    dispatchKeyDown(firstBtn, 'Escape');
+    expect(setOpenSpy).toHaveBeenCalledWith(false);
+
+    cleanup();
+    expect(doc.activeElement).toBe(trigger);
+  });
+
+  it('keeps focus on trigger and ignores outside focus events when moveFocus is false', async () => {
+    const { trigger, outside, popover } = makePopoverHost();
+    trigger.focus();
+
+    const open = makeSignal(true);
+    const setOpenSpy = vi.fn((next: boolean) => {
+      open.value = next;
+    });
+
+    const cleanup = openPopoverElement(popover, {
+      open,
+      setOpen$: setOpenSpy as unknown as QRL<(open: boolean) => unknown>,
+      trigger,
+      floating: { side: 'bottom', align: 'start', cssVarPrefix: '--leve-test' },
+      moveFocus: false,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup);
+
+    expect(doc.activeElement).toBe(trigger);
+
+    outside.focus();
+    const focusIn = doc.createEvent('Event');
+    focusIn.initEvent('focusin', true, false);
+    outside.dispatchEvent(focusIn);
+    expect(setOpenSpy).not.toHaveBeenCalled();
+
+    currentActiveElement = doc.body;
+    const focusOut = doc.createEvent('Event');
+    focusOut.initEvent('focusout', true, false);
+    popover.dispatchEvent(focusOut);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(setOpenSpy).not.toHaveBeenCalled();
+  });
+
+  it('supports custom initialFocus element callback and initialFocus=false', () => {
+    const { trigger, popover, lastBtn } = makePopoverHost();
+    trigger.focus();
+
+    const cleanup1 = openPopoverElement(popover, {
+      open: makeSignal(true),
+      setOpen$: vi.fn() as unknown as QRL<(open: boolean) => unknown>,
+      trigger,
+      floating: { side: 'bottom', align: 'start', cssVarPrefix: '--leve-test' },
+      moveFocus: true,
+      initialFocus: () => lastBtn,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup1);
+    expect(doc.activeElement).toBe(lastBtn);
+    cleanup1();
+    expect(doc.activeElement).toBe(trigger);
+
+    const cleanup2 = openPopoverElement(popover, {
+      open: makeSignal(true),
+      setOpen$: vi.fn() as unknown as QRL<(open: boolean) => unknown>,
+      trigger,
+      floating: { side: 'bottom', align: 'start', cssVarPrefix: '--leve-test' },
+      moveFocus: true,
+      initialFocus: false,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup2);
+    expect(doc.activeElement).toBe(trigger);
+    cleanup2();
+  });
+
+  it('skips restoring focus when activeElement is outside on cleanup and handles trigger=null', () => {
+    const { trigger, outside, popover, firstBtn } = makePopoverHost();
+    trigger.focus();
+
+    const cleanup1 = openPopoverElement(popover, {
+      open: makeSignal(true),
+      setOpen$: vi.fn() as unknown as QRL<(open: boolean) => unknown>,
+      trigger,
+      floating: { side: 'bottom', align: 'start', cssVarPrefix: '--leve-test' },
+      moveFocus: true,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(false),
+    });
+    cleanups.push(cleanup1);
+    expect(doc.activeElement).toBe(firstBtn);
+
+    outside.focus();
+    cleanup1();
+    expect(doc.activeElement).toBe(outside);
+
+    // Works cleanly when trigger is null
+    const cleanup2 = openPopoverElement(popover, {
+      open: makeSignal(true),
+      setOpen$: vi.fn() as unknown as QRL<(open: boolean) => unknown>,
+      trigger: null,
+      floating: { side: 'bottom', align: 'start', cssVarPrefix: '--leve-test' },
+      moveFocus: true,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup2);
+    expect(doc.activeElement).toBe(firstBtn);
+    expect(() => cleanup2()).not.toThrow();
+  });
+
+  it('excludes trigger and its descendants from outside click and suppresses focusout while trigger is pressed', async () => {
+    const { trigger, popover } = makePopoverHost();
+    const triggerChild = doc.createElement('span');
+    trigger.appendChild(triggerChild);
+
+    const open = makeSignal(true);
+    const setOpenSpy = vi.fn((next: boolean) => {
+      open.value = next;
+    });
+    const onOutsidePointerDown = vi.fn();
+
+    const cleanup = openPopoverElement(popover, {
+      open,
+      setOpen$: setOpenSpy as unknown as QRL<(open: boolean) => unknown>,
+      trigger,
+      floating: { side: 'bottom', align: 'start', cssVarPrefix: '--leve-test' },
+      moveFocus: true,
+      onOutsidePointerDown,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup);
+
+    const childPointerDown = doc.createEvent('Event');
+    childPointerDown.initEvent('pointerdown', true, true);
+    triggerChild.dispatchEvent(childPointerDown);
+    expect(onOutsidePointerDown).not.toHaveBeenCalled();
+    expect(setOpenSpy).not.toHaveBeenCalled();
+
+    // While triggerPressed is active (before pointerup), WebKit body focusout does not close
+    currentActiveElement = doc.body;
+    const focusOut = doc.createEvent('Event');
+    focusOut.initEvent('focusout', true, false);
+    popover.dispatchEvent(focusOut);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(setOpenSpy).not.toHaveBeenCalled();
+
+    const triggerPointerDown = doc.createEvent('Event');
+    triggerPointerDown.initEvent('pointerdown', true, true);
+    trigger.dispatchEvent(triggerPointerDown);
+    expect(onOutsidePointerDown).not.toHaveBeenCalled();
+    expect(setOpenSpy).not.toHaveBeenCalled();
+  });
+
+  it('returns a noop cleanup without positioning or moving focus when showPopover throws', () => {
+    const { trigger, popover } = makePopoverHost();
+    trigger.focus();
+
+    Object.defineProperty(popover, 'showPopover', {
+      value: () => {
+        throw new Error('Popover API not supported');
+      },
+      configurable: true,
+    });
+
+    const cleanup = openPopoverElement(popover, {
+      open: makeSignal(true),
+      setOpen$: vi.fn() as unknown as QRL<(open: boolean) => unknown>,
+      trigger,
+      floating: { side: 'bottom', align: 'start', cssVarPrefix: '--leve-test' },
+      moveFocus: true,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+
+    expect(doc.activeElement).toBe(trigger);
+    expect(popover.hasAttribute('data-side')).toBe(false);
+    expect(() => cleanup()).not.toThrow();
+  });
 });

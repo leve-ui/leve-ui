@@ -536,4 +536,139 @@ describe('TagsInput', () => {
     expect(input.hasAttribute('data-invalid')).toBe(false);
     expect(input.getAttribute('aria-invalid')).toBeNull();
   });
+
+  describe('form reset', () => {
+    async function dispatchReset(
+      form: HTMLFormElement,
+      screen: HTMLElement,
+      userEvent: Awaited<ReturnType<typeof createDOM>>['userEvent'],
+    ) {
+      const event = form.ownerDocument.createEvent('Event');
+      event.initEvent('reset', true, true);
+      form.dispatchEvent(event);
+      await new Promise<void>((resolve) => setTimeout(resolve, 25));
+      await userEvent(screen, 'noop');
+    }
+
+    it('restores uncontrolled defaultValue, clears draft input, and calls onValueChange$ on form reset', async () => {
+      const Demo = component$(() => {
+        const log = useSignal<string[][]>([]);
+        return (
+          <div>
+            <form id="tags-reset-form">
+              <TagsInput.Root
+                defaultValue={['qwik']}
+                onValueChange$={$((next: string[]) => {
+                  log.value = [...log.value, next];
+                })}
+              >
+                <TagsInput.Control>
+                  <TagsInput.Input />
+                </TagsInput.Control>
+                <TagsInput.HiddenInput name="tags" />
+              </TagsInput.Root>
+            </form>
+            <output class="log">{JSON.stringify(log.value)}</output>
+          </div>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<Demo />);
+
+      const form = screen.querySelector('#tags-reset-form') as HTMLFormElement;
+      const input = screen.querySelector('[data-leve-tags-input-input]') as HTMLInputElement;
+      const hidden = screen.querySelector(
+        '[data-leve-tags-input-hidden-input]',
+      ) as HTMLInputElement;
+
+      input.value = 'vite,';
+      await userEvent(input, 'input');
+      expect(hidden.value).toBe('qwik,vite');
+
+      input.value = 'draft';
+      await userEvent(input, 'input');
+      expect(input.value).toBe('draft');
+
+      // Simulate native browser reset clearing hidden input value
+      hidden.value = '';
+      await dispatchReset(form, screen, userEvent);
+
+      expect(hidden.value).toBe('qwik');
+      expect(input.value).toBe('');
+      expect(screen.querySelector('[data-leve-tags-input]')?.getAttribute('data-state')).toBe(
+        'has-tags',
+      );
+      expect(screen.querySelector('.log')?.textContent).toBe('[["qwik","vite"],["qwik"]]');
+    });
+
+    it('preserves controlled bind:value, clears transient input, and re-syncs hidden input on form reset', async () => {
+      const ControlledReset = component$(() => {
+        const tags = useSignal<string[]>(['qwik', 'vitest']);
+        return (
+          <form id="tags-controlled-reset-form">
+            <TagsInput.Root bind:value={tags}>
+              <TagsInput.Control>
+                <TagsInput.Input />
+              </TagsInput.Control>
+              <TagsInput.HiddenInput name="tags" />
+            </TagsInput.Root>
+          </form>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<ControlledReset />);
+
+      const form = screen.querySelector('#tags-controlled-reset-form') as HTMLFormElement;
+      const input = screen.querySelector('[data-leve-tags-input-input]') as HTMLInputElement;
+      const hidden = screen.querySelector(
+        '[data-leve-tags-input-hidden-input]',
+      ) as HTMLInputElement;
+
+      input.value = 'draft';
+      await userEvent(input, 'input');
+      hidden.value = '';
+      await dispatchReset(form, screen, userEvent);
+
+      expect(hidden.value).toBe('qwik,vitest');
+      expect(input.value).toBe('');
+    });
+
+    it('handles external form attribute and respects preventDefault() on reset', async () => {
+      const { screen, render, userEvent } = await createDOM();
+      await render(
+        <div>
+          <form id="external-tags-form" />
+          <TagsInput.Root defaultValue={['qwik']}>
+            <TagsInput.Control>
+              <TagsInput.Input />
+            </TagsInput.Control>
+            <TagsInput.HiddenInput name="tags" form="external-tags-form" />
+          </TagsInput.Root>
+        </div>,
+      );
+
+      const form = screen.querySelector('#external-tags-form') as HTMLFormElement;
+      const input = screen.querySelector('[data-leve-tags-input-input]') as HTMLInputElement;
+      const hidden = screen.querySelector(
+        '[data-leve-tags-input-hidden-input]',
+      ) as HTMLInputElement;
+
+      input.value = 'vite,';
+      await userEvent(input, 'input');
+      expect(hidden.value).toBe('qwik,vite');
+
+      let shouldPrevent = true;
+      form.addEventListener('reset', (event) => {
+        if (shouldPrevent) event.preventDefault();
+      });
+      await dispatchReset(form, screen, userEvent);
+      expect(hidden.value).toBe('qwik,vite');
+
+      shouldPrevent = false;
+      await dispatchReset(form, screen, userEvent);
+      expect(hidden.value).toBe('qwik');
+    });
+  });
 });

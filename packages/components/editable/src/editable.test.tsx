@@ -415,4 +415,151 @@ describe('Editable', () => {
     expect(screen.querySelector('[data-leve-editable-preview]')?.textContent).toBe('Unsaved');
     expect(screen.querySelector('[data-testid="commit-log"]')?.textContent).toBe('["Unsaved"]');
   });
+
+  describe('form reset', () => {
+    async function dispatchReset(
+      form: HTMLFormElement,
+      screen: HTMLElement,
+      userEvent: Awaited<ReturnType<typeof createDOM>>['userEvent'],
+    ) {
+      const event = form.ownerDocument.createEvent('Event');
+      event.initEvent('reset', true, true);
+      form.dispatchEvent(event);
+      await new Promise<void>((resolve) => setTimeout(resolve, 25));
+      await userEvent(screen, 'noop');
+    }
+
+    it('restores defaultValue and exits edit mode on form reset in uncontrolled mode', async () => {
+      const Demo = component$(() => {
+        const valueLog = useSignal<string[]>([]);
+        const editLog = useSignal<boolean[]>([]);
+        return (
+          <div>
+            <form id="editable-reset-form">
+              <Editable.Root
+                defaultValue="Initial"
+                onValueChange$={$((val: string) => {
+                  valueLog.value = [...valueLog.value, val];
+                })}
+                onEditChange$={$((editing: boolean) => {
+                  editLog.value = [...editLog.value, editing];
+                })}
+              >
+                <Editable.Area>
+                  <Editable.Preview />
+                  <Editable.Input name="title" />
+                </Editable.Area>
+                <Editable.Control>
+                  <Editable.EditTrigger>Edit</Editable.EditTrigger>
+                  <Editable.SubmitTrigger>Save</Editable.SubmitTrigger>
+                </Editable.Control>
+              </Editable.Root>
+            </form>
+            <output class="val-log">{JSON.stringify(valueLog.value)}</output>
+            <output class="edit-log">{JSON.stringify(editLog.value)}</output>
+          </div>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<Demo />);
+
+      const form = screen.querySelector('#editable-reset-form') as HTMLFormElement;
+      const input = screen.querySelector('[data-leve-editable-input]') as HTMLInputElement;
+
+      // Commit Updated, then re-enter edit mode with unsaved Draft
+      await userEvent('[data-leve-editable-edit-trigger]', 'click');
+      input.value = 'Updated';
+      await userEvent('[data-leve-editable-input]', 'input');
+      await userEvent('[data-leve-editable-submit-trigger]', 'click');
+      expect(screen.querySelector('[data-leve-editable-preview]')?.textContent).toBe('Updated');
+
+      await userEvent('[data-leve-editable-edit-trigger]', 'click');
+      input.value = 'Draft';
+      await userEvent('[data-leve-editable-input]', 'input');
+      expect(screen.querySelector('[data-leve-editable]')?.getAttribute('data-state')).toBe('edit');
+
+      await dispatchReset(form, screen, userEvent);
+
+      expect(screen.querySelector('[data-leve-editable]')?.getAttribute('data-state')).toBe(
+        'preview',
+      );
+      expect(screen.querySelector('[data-leve-editable-preview]')?.textContent).toBe('Initial');
+      expect(input.value).toBe('Initial');
+      expect(screen.querySelector('.val-log')?.textContent).toBe('["Updated","Initial"]');
+      expect(screen.querySelector('.edit-log')?.textContent).toBe('[true,false,true,false]');
+    });
+
+    it('preserves controlled bind:value and bind:edit on form reset', async () => {
+      const ControlledReset = component$(() => {
+        const value = useSignal('Controlled');
+        const edit = useSignal(true);
+        return (
+          <form id="editable-controlled-reset-form">
+            <Editable.Root bind:value={value} bind:edit={edit}>
+              <Editable.Area>
+                <Editable.Preview />
+                <Editable.Input name="title" />
+              </Editable.Area>
+            </Editable.Root>
+          </form>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<ControlledReset />);
+
+      const form = screen.querySelector('#editable-controlled-reset-form') as HTMLFormElement;
+      const input = screen.querySelector('[data-leve-editable-input]') as HTMLInputElement;
+
+      await dispatchReset(form, screen, userEvent);
+
+      expect(screen.querySelector('[data-leve-editable]')?.getAttribute('data-state')).toBe('edit');
+      expect(screen.querySelector('[data-leve-editable-preview]')?.textContent).toBe('Controlled');
+      expect(input.value).toBe('Controlled');
+    });
+
+    it('handles external form attribute and respects preventDefault() on reset', async () => {
+      const { screen, render, userEvent } = await createDOM();
+      await render(
+        <div>
+          <form id="external-editable-form" />
+          <Editable.Root defaultValue="Initial">
+            <Editable.Area>
+              <Editable.Preview />
+              <Editable.Input
+                name="title"
+                {...({ form: 'external-editable-form' } as Record<string, string>)}
+              />
+            </Editable.Area>
+            <Editable.Control>
+              <Editable.EditTrigger>Edit</Editable.EditTrigger>
+              <Editable.SubmitTrigger>Save</Editable.SubmitTrigger>
+            </Editable.Control>
+          </Editable.Root>
+        </div>,
+      );
+
+      const form = screen.querySelector('#external-editable-form') as HTMLFormElement;
+      const input = screen.querySelector('[data-leve-editable-input]') as HTMLInputElement;
+
+      await userEvent('[data-leve-editable-edit-trigger]', 'click');
+      input.value = 'Changed';
+      await userEvent('[data-leve-editable-input]', 'input');
+      await userEvent('[data-leve-editable-submit-trigger]', 'click');
+      expect(screen.querySelector('[data-leve-editable-preview]')?.textContent).toBe('Changed');
+
+      let shouldPrevent = true;
+      form.addEventListener('reset', (event) => {
+        if (shouldPrevent) event.preventDefault();
+      });
+      await dispatchReset(form, screen, userEvent);
+      expect(screen.querySelector('[data-leve-editable-preview]')?.textContent).toBe('Changed');
+
+      shouldPrevent = false;
+      await dispatchReset(form, screen, userEvent);
+      expect(screen.querySelector('[data-leve-editable-preview]')?.textContent).toBe('Initial');
+      expect(input.value).toBe('Initial');
+    });
+  });
 });

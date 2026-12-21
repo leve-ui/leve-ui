@@ -1,7 +1,32 @@
-import { component$, useSignal } from '@builder.io/qwik';
+import { component$, Slot, useComputed$, useContextProvider, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
+import { fieldsetContextId, useFieldProvider } from '@leve-ui/utils/qwik';
 import { describe, expect, it } from 'vitest';
 import { Listbox } from './index';
+
+const MockFieldset = component$<{ disabled?: boolean }>((props) => {
+  const disabled = useComputed$(() => Boolean(props.disabled));
+  const parentDisabled = useComputed$(() => false);
+  useContextProvider(fieldsetContextId, { disabled, parentDisabled });
+  return (
+    <fieldset>
+      <Slot />
+    </fieldset>
+  );
+});
+
+const MockField = component$<{ disabled?: boolean }>((props) => {
+  const invalid = useComputed$(() => false);
+  const disabled = useComputed$(() => Boolean(props.disabled));
+  const required = useComputed$(() => false);
+  const hasDescription = useComputed$(() => false);
+  useFieldProvider({ invalid, disabled, required, hasDescription });
+  return (
+    <div>
+      <Slot />
+    </div>
+  );
+});
 
 function queryRoot(screen: HTMLElement) {
   return screen.querySelector<HTMLElement>('[data-leve-listbox]');
@@ -458,5 +483,75 @@ describe('Listbox', () => {
       await userEvent('[data-leve-listbox]', 'keydown', { key });
     }
     expect(root?.getAttribute('aria-activedescendant')).toBe(queryItems(screen)[4].id);
+  });
+
+  describe('Field and Fieldset disabled inheritance', () => {
+    it('inherits disabled from MockField', async () => {
+      const { screen, render, userEvent } = await createDOM();
+      await render(
+        <MockField disabled>
+          <Listbox.Root aria-label="Fruit">
+            <Listbox.Item value="apple">Apple</Listbox.Item>
+            <Listbox.Item value="cherry">Cherry</Listbox.Item>
+          </Listbox.Root>
+        </MockField>,
+      );
+
+      const root = queryRoot(screen);
+      expect(root?.getAttribute('tabindex')).toBe('-1');
+      expect(root?.getAttribute('aria-disabled')).toBe('true');
+      expect(root?.hasAttribute('data-disabled')).toBe(true);
+      for (const item of queryItems(screen)) {
+        expect(item.getAttribute('aria-disabled')).toBe('true');
+        expect(item.hasAttribute('data-disabled')).toBe(true);
+      }
+
+      await userEvent('[data-leve-listbox]', 'focus');
+      expect(root?.hasAttribute('aria-activedescendant')).toBe(false);
+      await userEvent('[data-value="apple"]', 'click');
+      expect(queryItems(screen)[0].getAttribute('aria-selected')).toBe('false');
+    });
+
+    it('inherits disabled reactively from MockFieldset', async () => {
+      const DynamicFieldset = component$(() => {
+        const fsDisabled = useSignal(true);
+        return (
+          <div>
+            <MockFieldset disabled={fsDisabled.value}>
+              <Listbox.Root aria-label="Fruit">
+                <Listbox.Item value="apple">Apple</Listbox.Item>
+                <Listbox.Item value="cherry">Cherry</Listbox.Item>
+              </Listbox.Root>
+            </MockFieldset>
+            <button
+              type="button"
+              class="toggle-fs"
+              onClick$={() => {
+                fsDisabled.value = !fsDisabled.value;
+              }}
+            >
+              Toggle
+            </button>
+          </div>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<DynamicFieldset />);
+
+      const root = queryRoot(screen);
+      expect(root?.getAttribute('tabindex')).toBe('-1');
+      expect(root?.getAttribute('aria-disabled')).toBe('true');
+      expect(root?.hasAttribute('data-disabled')).toBe(true);
+      await userEvent('[data-value="apple"]', 'click');
+      expect(queryItems(screen)[0].getAttribute('aria-selected')).toBe('false');
+
+      await userEvent('.toggle-fs', 'click');
+      expect(root?.getAttribute('tabindex')).toBe('0');
+      expect(root?.hasAttribute('aria-disabled')).toBe(false);
+      expect(root?.hasAttribute('data-disabled')).toBe(false);
+      await userEvent('[data-value="apple"]', 'click');
+      expect(queryItems(screen)[0].getAttribute('aria-selected')).toBe('true');
+    });
   });
 });

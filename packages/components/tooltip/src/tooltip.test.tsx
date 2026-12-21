@@ -299,4 +299,90 @@ describe('Tooltip', () => {
       timers.cleanup();
     }
   });
+
+  it('defaultOpen と onOpenChange$ で非制御の初期表示と変更通知が動作する', async () => {
+    const Uncontrolled = component$(() => {
+      const log = useSignal<boolean[]>([]);
+      return (
+        <div>
+          <Tooltip.Root
+            defaultOpen
+            onOpenChange$={$((open: boolean) => {
+              log.value = [...log.value, open];
+            })}
+          >
+            <Tooltip.Trigger>Save</Tooltip.Trigger>
+            <Tooltip.Content>Save document</Tooltip.Content>
+          </Tooltip.Root>
+          <output class="log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<Uncontrolled />);
+
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+    expect(query(screen, 'trigger')?.getAttribute('data-state')).toBe('open');
+    expect(query(screen, 'content')?.getAttribute('data-state')).toBe('open');
+
+    await userEvent('[data-leve-tooltip-trigger]', 'blur');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+  });
+
+  it('bind:open と onOpenChange$ で制御モードが動作し、外部変更では onOpenChange$ を呼ばない', async () => {
+    const Controlled = component$(() => {
+      const open = useSignal(true);
+      const log = useSignal<boolean[]>([]);
+      return (
+        <div>
+          <Tooltip.Root
+            bind:open={open}
+            onOpenChange$={$((next: boolean) => {
+              log.value = [...log.value, next];
+            })}
+          >
+            <Tooltip.Trigger>Save</Tooltip.Trigger>
+            <Tooltip.Content>Save document</Tooltip.Content>
+          </Tooltip.Root>
+          <button
+            type="button"
+            class="external-toggle"
+            onClick$={() => {
+              open.value = !open.value;
+            }}
+          >
+            Toggle
+          </button>
+          <output class="state">{String(open.value)}</output>
+          <output class="log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<Controlled />);
+
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+
+    await userEvent('[data-leve-tooltip-trigger]', 'blur');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
+    expect(screen.querySelector('.state')?.textContent).toBe('false');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+
+    await userEvent('.external-toggle', 'click');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+    expect(query(screen, 'content')?.getAttribute('data-state')).toBe('open');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+
+    await userEvent('.external-toggle', 'click');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+
+    await userEvent('[data-leve-tooltip-trigger]', 'focus');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+    expect(screen.querySelector('.state')?.textContent).toBe('true');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false,true]');
+  });
 });

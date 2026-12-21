@@ -610,4 +610,271 @@ describe('Menu', () => {
       timers.cleanup();
     }
   });
+
+  it('Menu.Root の defaultOpen と onOpenChange$ で非制御の初期開閉と変更通知が動作する', async () => {
+    const Uncontrolled = component$(() => {
+      const log = useSignal<boolean[]>([]);
+      return (
+        <div>
+          <Menu.Root
+            defaultOpen
+            onOpenChange$={$((open: boolean) => {
+              log.value = [...log.value, open];
+            })}
+          >
+            <Menu.Trigger>Actions</Menu.Trigger>
+            <Menu.Content>
+              <Menu.Item>New file</Menu.Item>
+            </Menu.Content>
+          </Menu.Root>
+          <output class="log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<Uncontrolled />);
+
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+    expect(query(screen, 'trigger')?.getAttribute('aria-expanded')).toBe('true');
+
+    await userEvent('[data-leve-menu-item]', 'click');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+  });
+
+  it('Menu.Root の bind:open と onOpenChange$ で制御モードが動作し、外部変更では onOpenChange$ を呼ばない', async () => {
+    const Controlled = component$(() => {
+      const open = useSignal(true);
+      const log = useSignal<boolean[]>([]);
+      return (
+        <div>
+          <Menu.Root
+            bind:open={open}
+            onOpenChange$={$((next: boolean) => {
+              log.value = [...log.value, next];
+            })}
+          >
+            <Menu.Trigger>Actions</Menu.Trigger>
+            <Menu.Content>
+              <Menu.Item>New file</Menu.Item>
+            </Menu.Content>
+          </Menu.Root>
+          <button
+            type="button"
+            class="external-toggle"
+            onClick$={() => {
+              open.value = !open.value;
+            }}
+          >
+            Toggle
+          </button>
+          <output class="state">{String(open.value)}</output>
+          <output class="log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<Controlled />);
+
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+
+    await userEvent('[data-leve-menu-item]', 'click');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
+    expect(screen.querySelector('.state')?.textContent).toBe('false');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+
+    await userEvent('.external-toggle', 'click');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+    expect(query(screen, 'trigger')?.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+
+    await userEvent('[data-leve-menu-trigger]', 'click');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
+    expect(screen.querySelector('.state')?.textContent).toBe('false');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false,false]');
+  });
+
+  it('Menu.Sub の bind:open と onOpenChange$ がキーボード操作・親クローズ・外部更新と同期する', async () => {
+    const ControlledSub = component$(() => {
+      const subOpen = useSignal(false);
+      const log = useSignal<boolean[]>([]);
+      return (
+        <div>
+          <Menu.Root defaultOpen>
+            <Menu.Trigger>File</Menu.Trigger>
+            <Menu.Content>
+              <Menu.Sub
+                bind:open={subOpen}
+                onOpenChange$={$((next: boolean) => {
+                  log.value = [...log.value, next];
+                })}
+              >
+                <Menu.SubTrigger>Share</Menu.SubTrigger>
+                <Menu.SubContent>
+                  <Menu.Item>Email</Menu.Item>
+                </Menu.SubContent>
+              </Menu.Sub>
+            </Menu.Content>
+          </Menu.Root>
+          <button
+            type="button"
+            class="external-sub"
+            onClick$={() => {
+              subOpen.value = true;
+            }}
+          >
+            Open sub
+          </button>
+          <output class="sub-state">{String(subOpen.value)}</output>
+          <output class="sub-log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<ControlledSub />);
+
+    const sub = query(screen, 'sub');
+    const subTrigger = query(screen, 'sub-trigger');
+    const subContent = query(screen, 'sub-content');
+    if (!subTrigger || !subContent) throw new Error('Expected submenu parts');
+
+    await userEvent(subTrigger, 'keydown', { key: 'ArrowRight', target: subTrigger });
+    expect(sub?.getAttribute('data-state')).toBe('open');
+    expect(screen.querySelector('.sub-state')?.textContent).toBe('true');
+    expect(screen.querySelector('.sub-log')?.textContent).toBe('[true]');
+
+    await userEvent(subContent, 'keydown', { key: 'ArrowLeft', target: subContent });
+    expect(sub?.getAttribute('data-state')).toBe('closed');
+    expect(screen.querySelector('.sub-state')?.textContent).toBe('false');
+    expect(screen.querySelector('.sub-log')?.textContent).toBe('[true,false]');
+
+    // External toggle opens without invoking onOpenChange$
+    await userEvent('.external-sub', 'click');
+    expect(sub?.getAttribute('data-state')).toBe('open');
+    expect(screen.querySelector('.sub-log')?.textContent).toBe('[true,false]');
+
+    // Closing parent menu closes controlled submenu and notifies onOpenChange$
+    await userEvent('[data-leve-menu-trigger]', 'click');
+    expect(sub?.getAttribute('data-state')).toBe('closed');
+    expect(screen.querySelector('.sub-state')?.textContent).toBe('false');
+    expect(screen.querySelector('.sub-log')?.textContent).toBe('[true,false,false]');
+  });
+
+  it('Menu.CheckboxItem の bind:checked と onCheckedChange$ で制御モードが動作する', async () => {
+    const ControlledCheckbox = component$(() => {
+      const checked = useSignal(true);
+      const log = useSignal<boolean[]>([]);
+      return (
+        <div>
+          <Menu.Root defaultOpen>
+            <Menu.Content>
+              <Menu.CheckboxItem
+                bind:checked={checked}
+                closeOnSelect={false}
+                onCheckedChange$={$((next: boolean) => {
+                  log.value = [...log.value, next];
+                })}
+              >
+                <Menu.ItemIndicator>✓</Menu.ItemIndicator>
+                Show grid
+              </Menu.CheckboxItem>
+            </Menu.Content>
+          </Menu.Root>
+          <button
+            type="button"
+            class="external-check"
+            onClick$={() => {
+              checked.value = !checked.value;
+            }}
+          >
+            Toggle checked
+          </button>
+          <output class="state">{String(checked.value)}</output>
+          <output class="log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<ControlledCheckbox />);
+
+    const item = query(screen, 'checkbox-item');
+    const indicator = query(screen, 'item-indicator');
+    expect(item?.getAttribute('aria-checked')).toBe('true');
+    expect(item?.getAttribute('data-state')).toBe('checked');
+    expect(indicator?.hasAttribute('hidden')).toBe(false);
+
+    await userEvent('[data-leve-menu-checkbox-item]', 'click');
+    expect(item?.getAttribute('aria-checked')).toBe('false');
+    expect(indicator?.hasAttribute('hidden')).toBe(true);
+    expect(screen.querySelector('.state')?.textContent).toBe('false');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+
+    await userEvent('.external-check', 'click');
+    expect(item?.getAttribute('aria-checked')).toBe('true');
+    expect(item?.getAttribute('data-state')).toBe('checked');
+    expect(indicator?.hasAttribute('hidden')).toBe(false);
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+  });
+
+  it('Menu.RadioGroup の bind:value と onValueChange$ で制御モードが動作する', async () => {
+    const ControlledRadio = component$(() => {
+      const value = useSignal<string | null>('100');
+      const log = useSignal<string[]>([]);
+      return (
+        <div>
+          <Menu.Root defaultOpen>
+            <Menu.Content>
+              <Menu.RadioGroup
+                bind:value={value}
+                aria-label="Zoom"
+                onValueChange$={$((next: string) => {
+                  log.value = [...log.value, next];
+                })}
+              >
+                <Menu.RadioItem value="100" class="r-100">
+                  100%
+                </Menu.RadioItem>
+                <Menu.RadioItem value="200" class="r-200">
+                  200%
+                </Menu.RadioItem>
+              </Menu.RadioGroup>
+            </Menu.Content>
+          </Menu.Root>
+          <button
+            type="button"
+            class="external-radio"
+            onClick$={() => {
+              value.value = '100';
+            }}
+          >
+            Reset 100
+          </button>
+          <output class="state">{value.value ?? ''}</output>
+          <output class="log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<ControlledRadio />);
+
+    const [one, two] = screen.querySelectorAll('[data-leve-menu-radio-item]');
+    expect(one.getAttribute('aria-checked')).toBe('true');
+    expect(two.getAttribute('aria-checked')).toBe('false');
+
+    await userEvent('.r-200', 'click');
+    expect(one.getAttribute('aria-checked')).toBe('false');
+    expect(two.getAttribute('aria-checked')).toBe('true');
+    expect(screen.querySelector('.state')?.textContent).toBe('200');
+    expect(screen.querySelector('.log')?.textContent).toBe('["200"]');
+
+    await userEvent('.external-radio', 'click');
+    expect(one.getAttribute('aria-checked')).toBe('true');
+    expect(two.getAttribute('aria-checked')).toBe('false');
+    expect(screen.querySelector('.log')?.textContent).toBe('["200"]');
+  });
 });

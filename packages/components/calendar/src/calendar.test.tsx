@@ -561,4 +561,118 @@ describe('Calendar', () => {
     expect(cell20?.hasAttribute('data-disabled')).toBe(true);
     expect(cell20?.getAttribute('aria-disabled')).toBe('true');
   });
+
+  it('supports uncontrolled defaultFocusedDate and fires onFocusedDateChange$', async () => {
+    const UncontrolledFocus = component$(() => {
+      const log = useSignal<string[]>([]);
+      return (
+        <div>
+          <Calendar.Root
+            defaultFocusedDate="2026-06-15"
+            onFocusedDateChange$={$((date: string) => {
+              log.value = [...log.value, date];
+            })}
+          >
+            <Calendar.Header>
+              <Calendar.PrevTrigger aria-label="Previous month">‹</Calendar.PrevTrigger>
+              <Calendar.NextTrigger aria-label="Next month">›</Calendar.NextTrigger>
+            </Calendar.Header>
+            <MonthGrid />
+          </Calendar.Root>
+          <output class="log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<UncontrolledFocus />);
+
+    expect(screen.querySelector('[data-leve-calendar-heading]')?.textContent).toBe('June 2026');
+    expect(
+      screen
+        .querySelector('[data-leve-calendar-cell-trigger][data-date="2026-06-15"]')
+        ?.getAttribute('tabindex'),
+    ).toBe('0');
+
+    await userEvent('[data-leve-calendar-next-trigger]', 'click');
+    await userEvent(screen, 'noop');
+    expect(screen.querySelector('[data-leve-calendar-heading]')?.textContent).toBe('July 2026');
+    expect(
+      screen
+        .querySelector('[data-leve-calendar-cell-trigger][data-date="2026-07-15"]')
+        ?.getAttribute('tabindex'),
+    ).toBe('0');
+    expect(screen.querySelector('.log')?.textContent).toBe('["2026-07-15"]');
+
+    await userEvent('[data-leve-calendar-prev-trigger]', 'click');
+    await userEvent(screen, 'noop');
+    expect(screen.querySelector('[data-leve-calendar-heading]')?.textContent).toBe('June 2026');
+    expect(screen.querySelector('.log')?.textContent).toBe('["2026-07-15","2026-06-15"]');
+  });
+
+  it('supports controlled bind:focusedDate without firing onFocusedDateChange$ on external updates', async () => {
+    const ControlledFocus = component$(() => {
+      const focusedDate = useSignal('2026-06-15');
+      const log = useSignal<string[]>([]);
+      return (
+        <div>
+          <Calendar.Root
+            bind:focusedDate={focusedDate}
+            onFocusedDateChange$={$((date: string) => {
+              log.value = [...log.value, date];
+            })}
+          >
+            <Calendar.Header>
+              <Calendar.NextTrigger aria-label="Next month">›</Calendar.NextTrigger>
+            </Calendar.Header>
+            <MonthGrid />
+          </Calendar.Root>
+          <button
+            type="button"
+            class="jump-sept"
+            onClick$={() => {
+              focusedDate.value = '2026-09-10';
+            }}
+          >
+            Jump September
+          </button>
+          <output class="focused">{focusedDate.value}</output>
+          <output class="log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<ControlledFocus />);
+
+    expect(screen.querySelector('[data-leve-calendar-heading]')?.textContent).toBe('June 2026');
+    expect(
+      screen
+        .querySelector('[data-leve-calendar-cell-trigger][data-date="2026-06-15"]')
+        ?.getAttribute('tabindex'),
+    ).toBe('0');
+
+    await userEvent('[data-leve-calendar-next-trigger]', 'click');
+    await userEvent(screen, 'noop');
+    expect(screen.querySelector('.focused')?.textContent).toBe('2026-07-15');
+    expect(screen.querySelector('.log')?.textContent).toBe('["2026-07-15"]');
+
+    await userEvent('[data-leve-calendar-cell-trigger][data-date="2026-07-20"]', 'click');
+    await userEvent(screen, 'noop');
+    expect(screen.querySelector('.focused')?.textContent).toBe('2026-07-20');
+    expect(screen.querySelector('.log')?.textContent).toBe('["2026-07-15","2026-07-20"]');
+
+    // External signal mutation moves visible month & tabindex without invoking onFocusedDateChange$
+    await userEvent('.jump-sept', 'click');
+    await userEvent(screen, 'noop');
+    expect(screen.querySelector('[data-leve-calendar-heading]')?.textContent).toBe(
+      'September 2026',
+    );
+    expect(
+      screen
+        .querySelector('[data-leve-calendar-cell-trigger][data-date="2026-09-10"]')
+        ?.getAttribute('tabindex'),
+    ).toBe('0');
+    expect(screen.querySelector('.log')?.textContent).toBe('["2026-07-15","2026-07-20"]');
+  });
 });
