@@ -3,6 +3,7 @@ import {
   component$,
   type PropsOf,
   sync$,
+  useComputed$,
   useContext,
   useSignal,
   useVisibleTask$,
@@ -33,137 +34,135 @@ export type ComboboxInputProps = Omit<PropsOf<'input'>, 'value' | 'type'> & {
  * - `openOnClick` のときは、クリックでも開きます。
  * - フォーカスが外れると一覧を閉じ、入力欄を選択中の項目の文字列に戻します（空なら選択を消します）。
  */
-export const ComboboxInput = component$<ComboboxInputProps>(
-  ({ invalid, onInput$, onKeyDown$, onFocusOut$, onClick$, ...props }) => {
-    const context = useContext(comboboxContextId);
-    const control = useFieldControl({
-      invalid: Boolean(invalid) || props['aria-invalid'] === 'true',
-      disabled: context.disabled.value || Boolean(props.disabled),
-      required: context.required.value || Boolean(props.required),
-      'aria-describedby': props['aria-describedby'],
-    });
+export const ComboboxInput = component$<ComboboxInputProps>((allProps) => {
+  const { invalid: _invalid, onInput$, onKeyDown$, onFocusOut$, onClick$, ...props } = allProps;
+  const context = useContext(comboboxContextId);
+  const control = useFieldControl(allProps);
+  const isDisabled = useComputed$(() => context.disabled.value || control.value.disabled);
+  const isRequired = useComputed$(() => context.required.value || control.value.required);
+  const isInvalid = useComputed$(
+    () => Boolean(allProps.invalid) || allProps['aria-invalid'] === 'true' || control.value.invalid,
+  );
 
-    const ref = useSignal<HTMLInputElement>();
-    // The text is not rendered as the value: Qwik writes the value property on every render, which
-    // would overwrite what the user is typing. It is written here instead, on load, when it is set
-    // by selecting or clearing, and when the consumer changes it while the input is not focused.
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: writing the value property needs the element
-    useVisibleTask$(
-      ({ track }) => {
-        const text = track(() => context.inputValue.value);
-        const written = track(() => context.writtenText.value);
-        const element = ref.value;
-        if (!element || element.value === text) return;
-        const focused = element.ownerDocument.activeElement === element;
-        if (!focused || written?.text === text) element.value = text;
-      },
-      { strategy: 'document-ready' },
-    );
+  const ref = useSignal<HTMLInputElement>();
+  // The text is not rendered as the value: Qwik writes the value property on every render, which
+  // would overwrite what the user is typing. It is written here instead, on load, when it is set
+  // by selecting or clearing, and when the consumer changes it while the input is not focused.
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: writing the value property needs the element
+  useVisibleTask$(
+    ({ track }) => {
+      const text = track(() => context.inputValue.value);
+      const written = track(() => context.writtenText.value);
+      const element = ref.value;
+      if (!element || element.value === text) return;
+      const focused = element.ownerDocument.activeElement === element;
+      if (!focused || written?.text === text) element.value = text;
+    },
+    { strategy: 'document-ready' },
+  );
 
-    const input$ = $(async (_event: Event, element: HTMLInputElement) => {
-      await context.setInputValue$(element.value, 'input');
-      if (!context.open.value) await context.setOpen$(true);
-    });
+  const input$ = $(async (_event: Event, element: HTMLInputElement) => {
+    await context.setInputValue$(element.value, 'input');
+    if (!context.open.value) await context.setOpen$(true);
+  });
 
-    // The caret would move to the start / end, Enter would submit the form, and Escape would
-    // clear a search input on its own
-    const preventDefault$ = sync$((event: KeyboardEvent, element: HTMLInputElement) => {
-      const open = element.getAttribute('aria-expanded') === 'true';
-      const key = event.key;
-      if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Escape') event.preventDefault();
-      if (key === 'Enter' && open && element.hasAttribute('aria-activedescendant')) {
-        event.preventDefault();
-      }
-    });
+  // The caret would move to the start / end, Enter would submit the form, and Escape would
+  // clear a search input on its own
+  const preventDefault$ = sync$((event: KeyboardEvent, element: HTMLInputElement) => {
+    const open = element.getAttribute('aria-expanded') === 'true';
+    const key = event.key;
+    if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Escape') event.preventDefault();
+    if (key === 'Enter' && open && element.hasAttribute('aria-activedescendant')) {
+      event.preventDefault();
+    }
+  });
 
-    const keyDown$ = $(async (event: KeyboardEvent, element: HTMLInputElement) => {
-      if (event.isComposing) return;
-      const list = getElementByIdInContainer(element, context.ids.list);
-      const items = list ? getCollectionItems(list, ITEM_SELECTOR) : [];
-      const current =
-        items.find((item) => item.getAttribute('data-value') === context.highlighted.value) ?? null;
-      const open = context.open.value;
-      const highlight = (item: HTMLElement | null) => {
-        context.highlighted.value = item?.getAttribute('data-value') ?? null;
-      };
+  const keyDown$ = $(async (event: KeyboardEvent, element: HTMLInputElement) => {
+    if (event.isComposing) return;
+    const list = getElementByIdInContainer(element, context.ids.list);
+    const items = list ? getCollectionItems(list, ITEM_SELECTOR) : [];
+    const current =
+      items.find((item) => item.getAttribute('data-value') === context.highlighted.value) ?? null;
+    const open = context.open.value;
+    const highlight = (item: HTMLElement | null) => {
+      context.highlighted.value = item?.getAttribute('data-value') ?? null;
+    };
 
-      switch (event.key) {
-        case 'ArrowDown':
-          if (event.altKey) return context.setOpen$(true);
-          if (!open) return context.setOpen$(true, 'first');
-          return highlight(
-            getAdjacentItem(items, current, 'next', { loop: context.loop.value }) ?? current,
-          );
-        case 'ArrowUp':
-          if (event.altKey) return context.setOpen$(false);
-          if (!open) return context.setOpen$(true, 'last');
-          return highlight(
-            getAdjacentItem(items, current, 'previous', { loop: context.loop.value }) ?? current,
-          );
-        case 'Enter':
-          if (open && current) {
-            (event as KeyboardEvent & { __leveComboboxHandled?: boolean }).__leveComboboxHandled =
-              true;
-            return context.select$(current.getAttribute('data-value') ?? '', getItemText(current));
-          }
-          return;
-        case 'Escape':
-          if (open) {
-            (event as KeyboardEvent & { __leveComboboxHandled?: boolean }).__leveComboboxHandled =
-              true;
-            return context.setOpen$(false);
-          }
-          return context.clear$();
-      }
-    });
-
-    const click$ = $(() => {
-      if (context.openOnClick.value && !context.open.value)
-        return context.setOpen$(true, 'selected');
-    });
-
-    const focusOut$ = $(async (event: FocusEvent, element: HTMLInputElement) => {
-      const related = event.relatedTarget as Node | null;
-      const content = getElementByIdInContainer(element, context.ids.list)?.closest('[popover]');
-      if (related && content?.contains(related)) return;
-      await context.setOpen$(false);
-      if (context.selectionBehavior.value !== 'replace') return;
-      // Typing does not select: the input goes back to the selected item, or clears the value
-      if (context.inputValue.value === '') return context.clear$();
-      await context.setInputValue$(context.selectedText.value, 'blur');
-    });
-
-    const highlighted = context.highlighted.value;
-
-    return (
-      <input
-        {...props}
-        ref={ref}
-        type="text"
-        id={props.id ?? context.ids.input}
-        role="combobox"
-        autoComplete="off"
-        disabled={control.value.disabled}
-        required={control.value.required}
-        aria-autocomplete="list"
-        aria-expanded={context.open.value ? 'true' : 'false'}
-        aria-controls={context.ids.list}
-        aria-activedescendant={
-          context.open.value && highlighted !== null
-            ? itemId(context.ids.list, highlighted)
-            : undefined
+    switch (event.key) {
+      case 'ArrowDown':
+        if (event.altKey) return context.setOpen$(true);
+        if (!open) return context.setOpen$(true, 'first');
+        return highlight(
+          getAdjacentItem(items, current, 'next', { loop: context.loop.value }) ?? current,
+        );
+      case 'ArrowUp':
+        if (event.altKey) return context.setOpen$(false);
+        if (!open) return context.setOpen$(true, 'last');
+        return highlight(
+          getAdjacentItem(items, current, 'previous', { loop: context.loop.value }) ?? current,
+        );
+      case 'Enter':
+        if (open && current) {
+          (event as KeyboardEvent & { __leveComboboxHandled?: boolean }).__leveComboboxHandled =
+            true;
+          return context.select$(current.getAttribute('data-value') ?? '', getItemText(current));
         }
-        aria-describedby={control.value.describedBy}
-        aria-invalid={control.value.invalid ? 'true' : undefined}
-        onInput$={[input$, onInput$]}
-        onKeyDown$={[preventDefault$, keyDown$, onKeyDown$]}
-        onFocusOut$={[focusOut$, onFocusOut$]}
-        onClick$={[click$, onClick$]}
-        data-leve-combobox-input=""
-        data-state={context.open.value ? 'open' : 'closed'}
-        data-disabled={dataAttr(control.value.disabled)}
-        data-invalid={dataAttr(control.value.invalid)}
-      />
-    );
-  },
-);
+        return;
+      case 'Escape':
+        if (open) {
+          (event as KeyboardEvent & { __leveComboboxHandled?: boolean }).__leveComboboxHandled =
+            true;
+          return context.setOpen$(false);
+        }
+        return context.clear$();
+    }
+  });
+
+  const click$ = $(() => {
+    if (context.openOnClick.value && !context.open.value) return context.setOpen$(true, 'selected');
+  });
+
+  const focusOut$ = $(async (event: FocusEvent, element: HTMLInputElement) => {
+    const related = event.relatedTarget as Node | null;
+    const content = getElementByIdInContainer(element, context.ids.list)?.closest('[popover]');
+    if (related && content?.contains(related)) return;
+    await context.setOpen$(false);
+    if (context.selectionBehavior.value !== 'replace') return;
+    // Typing does not select: the input goes back to the selected item, or clears the value
+    if (context.inputValue.value === '') return context.clear$();
+    await context.setInputValue$(context.selectedText.value, 'blur');
+  });
+
+  const highlighted = context.highlighted.value;
+
+  return (
+    <input
+      {...props}
+      ref={ref}
+      type="text"
+      id={props.id ?? context.ids.input}
+      role="combobox"
+      autoComplete="off"
+      disabled={isDisabled.value}
+      required={isRequired.value}
+      aria-autocomplete="list"
+      aria-expanded={context.open.value ? 'true' : 'false'}
+      aria-controls={context.ids.list}
+      aria-activedescendant={
+        context.open.value && highlighted !== null
+          ? itemId(context.ids.list, highlighted)
+          : undefined
+      }
+      aria-describedby={control.value.describedBy}
+      aria-invalid={isInvalid.value ? 'true' : undefined}
+      onInput$={[input$, onInput$]}
+      onKeyDown$={[preventDefault$, keyDown$, onKeyDown$]}
+      onFocusOut$={[focusOut$, onFocusOut$]}
+      onClick$={[click$, onClick$]}
+      data-leve-combobox-input=""
+      data-state={context.open.value ? 'open' : 'closed'}
+      data-disabled={dataAttr(isDisabled.value)}
+      data-invalid={dataAttr(isInvalid.value)}
+    />
+  );
+});
