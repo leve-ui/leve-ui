@@ -1,7 +1,32 @@
-import { component$, useSignal } from '@builder.io/qwik';
+import { component$, Slot, useComputed$, useContextProvider, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
+import { fieldsetContextId, useFieldProvider } from '@leve-ui/utils/qwik';
 import { describe, expect, it } from 'vitest';
 import { Toggle } from './index';
+
+const MockFieldset = component$<{ disabled?: boolean }>((props) => {
+  const disabled = useComputed$(() => Boolean(props.disabled));
+  const parentDisabled = useComputed$(() => false);
+  useContextProvider(fieldsetContextId, { disabled, parentDisabled });
+  return (
+    <fieldset>
+      <Slot />
+    </fieldset>
+  );
+});
+
+const MockField = component$<{ disabled?: boolean }>((props) => {
+  const invalid = useComputed$(() => false);
+  const disabled = useComputed$(() => Boolean(props.disabled));
+  const required = useComputed$(() => false);
+  const hasDescription = useComputed$(() => false);
+  useFieldProvider({ invalid, disabled, required, hasDescription });
+  return (
+    <div>
+      <Slot />
+    </div>
+  );
+});
 
 describe('Toggle', () => {
   it('button 要素として描画され、初期状態は未押下（off）となる', async () => {
@@ -162,5 +187,75 @@ describe('Toggle', () => {
     expect(button?.getAttribute('aria-label')).toBe('Toggle mute');
     expect(button?.getAttribute('type')).toBe('button');
     expect(button?.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  describe('Field and Fieldset disabled inheritance', () => {
+    it('inherits disabled from MockField', async () => {
+      const Parent = component$(() => {
+        const changed = useSignal(false);
+        return (
+          <div>
+            <MockField disabled>
+              <Toggle.Root
+                onPressedChange$={() => {
+                  changed.value = true;
+                }}
+              >
+                Bold
+              </Toggle.Root>
+            </MockField>
+            <output id="changed">{String(changed.value)}</output>
+          </div>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<Parent />);
+
+      const button = screen.querySelector('[data-leve-toggle]');
+      expect(button?.hasAttribute('disabled')).toBe(true);
+      expect(button?.hasAttribute('data-disabled')).toBe(true);
+      await userEvent('[data-leve-toggle]', 'click');
+      expect(button?.getAttribute('aria-pressed')).toBe('false');
+      expect(screen.querySelector('#changed')?.textContent).toBe('false');
+    });
+
+    it('inherits disabled reactively from MockFieldset', async () => {
+      const DynamicFieldset = component$(() => {
+        const fsDisabled = useSignal(true);
+        return (
+          <div>
+            <MockFieldset disabled={fsDisabled.value}>
+              <Toggle.Root>Italic</Toggle.Root>
+            </MockFieldset>
+            <button
+              type="button"
+              class="toggle-fs"
+              onClick$={() => {
+                fsDisabled.value = !fsDisabled.value;
+              }}
+            >
+              Toggle
+            </button>
+          </div>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<DynamicFieldset />);
+
+      const button = screen.querySelector('[data-leve-toggle]');
+      expect(button?.hasAttribute('disabled')).toBe(true);
+      expect(button?.hasAttribute('data-disabled')).toBe(true);
+      await userEvent('[data-leve-toggle]', 'click');
+      expect(button?.getAttribute('aria-pressed')).toBe('false');
+
+      await userEvent('.toggle-fs', 'click');
+      expect(button?.hasAttribute('disabled')).toBe(false);
+      expect(button?.hasAttribute('data-disabled')).toBe(false);
+      await userEvent('[data-leve-toggle]', 'click');
+      expect(button?.getAttribute('aria-pressed')).toBe('true');
+      expect(button?.getAttribute('data-state')).toBe('on');
+    });
   });
 });
