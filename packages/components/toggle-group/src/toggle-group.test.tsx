@@ -1,7 +1,32 @@
-import { component$, useSignal } from '@builder.io/qwik';
+import { component$, Slot, useComputed$, useContextProvider, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
+import { fieldsetContextId, useFieldProvider } from '@leve-ui/utils/qwik';
 import { describe, expect, it } from 'vitest';
 import { ToggleGroup } from './index';
+
+const MockFieldset = component$<{ disabled?: boolean }>((props) => {
+  const disabled = useComputed$(() => Boolean(props.disabled));
+  const parentDisabled = useComputed$(() => false);
+  useContextProvider(fieldsetContextId, { disabled, parentDisabled });
+  return (
+    <fieldset>
+      <Slot />
+    </fieldset>
+  );
+});
+
+const MockField = component$<{ disabled?: boolean }>((props) => {
+  const invalid = useComputed$(() => false);
+  const disabled = useComputed$(() => Boolean(props.disabled));
+  const required = useComputed$(() => false);
+  const hasDescription = useComputed$(() => false);
+  useFieldProvider({ invalid, disabled, required, hasDescription });
+  return (
+    <div>
+      <Slot />
+    </div>
+  );
+});
 
 describe('ToggleGroup', () => {
   describe('Root', () => {
@@ -357,6 +382,75 @@ describe('ToggleGroup', () => {
       expect(items[0]?.hasAttribute('tabindex')).toBe(false);
       expect(items[1]?.hasAttribute('tabindex')).toBe(false);
       expect(items[2]?.hasAttribute('tabindex')).toBe(false);
+    });
+  });
+
+  describe('Field and Fieldset disabled inheritance', () => {
+    it('inherits disabled from MockField', async () => {
+      const { screen, render, userEvent } = await createDOM();
+      await render(
+        <MockField disabled>
+          <ToggleGroup.Root>
+            <ToggleGroup.Item value="a">A</ToggleGroup.Item>
+            <ToggleGroup.Item value="b">B</ToggleGroup.Item>
+          </ToggleGroup.Root>
+        </MockField>,
+      );
+
+      const root = screen.querySelector('[data-leve-toggle-group]');
+      const items = screen.querySelectorAll<HTMLButtonElement>('[data-leve-toggle-group-item]');
+      expect(root?.hasAttribute('data-disabled')).toBe(true);
+      for (const item of items) {
+        expect(item.disabled).toBe(true);
+        expect(item.hasAttribute('data-disabled')).toBe(true);
+        expect(item.getAttribute('tabindex')).toBe('-1');
+      }
+
+      await userEvent('[value="a"]', 'click');
+      expect(items[0]?.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('inherits disabled reactively from MockFieldset', async () => {
+      const DynamicFieldset = component$(() => {
+        const fsDisabled = useSignal(true);
+        return (
+          <div>
+            <MockFieldset disabled={fsDisabled.value}>
+              <ToggleGroup.Root>
+                <ToggleGroup.Item value="a">A</ToggleGroup.Item>
+                <ToggleGroup.Item value="b">B</ToggleGroup.Item>
+              </ToggleGroup.Root>
+            </MockFieldset>
+            <button
+              type="button"
+              class="toggle-fs"
+              onClick$={() => {
+                fsDisabled.value = !fsDisabled.value;
+              }}
+            >
+              Toggle
+            </button>
+          </div>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<DynamicFieldset />);
+
+      const root = screen.querySelector('[data-leve-toggle-group]');
+      const items = screen.querySelectorAll<HTMLButtonElement>('[data-leve-toggle-group-item]');
+      expect(root?.hasAttribute('data-disabled')).toBe(true);
+      expect(items[0]?.disabled).toBe(true);
+      expect(items[0]?.getAttribute('tabindex')).toBe('-1');
+      await userEvent('[value="a"]', 'click');
+      expect(items[0]?.getAttribute('aria-pressed')).toBe('false');
+
+      await userEvent('.toggle-fs', 'click');
+      expect(root?.hasAttribute('data-disabled')).toBe(false);
+      expect(items[0]?.disabled).toBe(false);
+      expect(items[0]?.getAttribute('tabindex')).toBe('0');
+      await userEvent('[value="a"]', 'click');
+      expect(items[0]?.getAttribute('aria-pressed')).toBe('true');
     });
   });
 });

@@ -1,6 +1,6 @@
 import {
   component$,
-  isServer,
+  getPlatform,
   type PropsOf,
   type QRL,
   Slot,
@@ -22,7 +22,9 @@ export const AvatarRoot = component$<AvatarRootProps>(({ onStatusChange$, ...pro
 
   useTask$(({ track }) => {
     const current = track(() => status.value);
-    if (isServer) return;
+    // Use runtime getPlatform().isServer (not build-time isServer) so SSR skips the
+    // callback while both browsers and Vitest createDOM() invoke it.
+    if (getPlatform().isServer) return;
     onStatusChange$?.(current);
   });
 

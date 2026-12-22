@@ -296,4 +296,281 @@ describe('openDialogElement', () => {
     cleanup();
     expect(doc.activeElement).toBe(trigger);
   });
+
+  it('handles Escape according to closeOnEscape and ignores close when open is already false', () => {
+    const { dialog, closeBtn } = makeDialogHost();
+    if (!closeBtn) throw new Error('Expected closeBtn');
+
+    const closeOnEscape = makeSignal(false);
+    const open = makeSignal(true);
+    const setOpenSpy = vi.fn((next: boolean) => {
+      open.value = next;
+    });
+
+    const cleanup = openDialogElement(dialog, {
+      modal: true,
+      open,
+      setOpen$: setOpenSpy as unknown as QRL<(open: boolean) => unknown>,
+      triggerId: 'dialog-trigger',
+      closeOnEscape,
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup);
+
+    dispatchKeyDown(closeBtn, 'Escape');
+    expect(setOpenSpy).not.toHaveBeenCalled();
+
+    closeOnEscape.value = true;
+    dispatchKeyDown(closeBtn, 'Escape');
+    expect(setOpenSpy).toHaveBeenCalledTimes(1);
+    expect(setOpenSpy).toHaveBeenCalledWith(false);
+
+    // Calling Escape again when open.value is already false does not re-invoke setOpen$
+    dispatchKeyDown(closeBtn, 'Escape');
+    expect(setOpenSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes modal dialog only on backdrop pointerdown outside bounding rect when closeOnOutsideClick is true', () => {
+    const { dialog, closeBtn } = makeDialogHost();
+    if (!closeBtn) throw new Error('Expected closeBtn');
+    dialog.getBoundingClientRect = () =>
+      ({
+        left: 100,
+        right: 300,
+        top: 100,
+        bottom: 300,
+        width: 200,
+        height: 200,
+        x: 100,
+        y: 100,
+        toJSON: () => ({}),
+      }) as DOMRect;
+
+    function dispatchPointerDown(target: EventTarget, clientX: number, clientY: number) {
+      const event = doc.createEvent('Event') as unknown as PointerEvent;
+      event.initEvent('pointerdown', true, true);
+      Object.defineProperty(event, 'clientX', { value: clientX });
+      Object.defineProperty(event, 'clientY', { value: clientY });
+      Object.defineProperty(event, 'button', { value: 0 });
+      target.dispatchEvent(event);
+      return event;
+    }
+
+    const closeOnOutsideClick = makeSignal(false);
+    const open = makeSignal(true);
+    const setOpenSpy = vi.fn((next: boolean) => {
+      open.value = next;
+    });
+
+    const cleanup = openDialogElement(dialog, {
+      modal: true,
+      open,
+      setOpen$: setOpenSpy as unknown as QRL<(open: boolean) => unknown>,
+      triggerId: 'dialog-trigger',
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick,
+    });
+    cleanups.push(cleanup);
+
+    // Disabled closeOnOutsideClick ignores outside backdrop click
+    dispatchPointerDown(dialog, 10, 10);
+    expect(setOpenSpy).not.toHaveBeenCalled();
+
+    closeOnOutsideClick.value = true;
+    // Pointerdown inside dialog rect does not close
+    dispatchPointerDown(dialog, 150, 150);
+    expect(setOpenSpy).not.toHaveBeenCalled();
+
+    // Pointerdown targeting a child element does not close even outside rect
+    dispatchPointerDown(closeBtn, 10, 10);
+    expect(setOpenSpy).not.toHaveBeenCalled();
+
+    // Pointerdown targeting dialog itself outside rect closes
+    dispatchPointerDown(dialog, 10, 10);
+    expect(setOpenSpy).toHaveBeenCalledTimes(1);
+    expect(setOpenSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('prevents native cancel event and syncs native close event only when open is true', () => {
+    const { dialog } = makeDialogHost();
+    const open = makeSignal(true);
+    const setOpenSpy = vi.fn((next: boolean) => {
+      open.value = next;
+    });
+
+    const cleanup = openDialogElement(dialog, {
+      modal: true,
+      open,
+      setOpen$: setOpenSpy as unknown as QRL<(open: boolean) => unknown>,
+      triggerId: 'dialog-trigger',
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup);
+
+    const cancelEvent = doc.createEvent('Event');
+    cancelEvent.initEvent('cancel', false, true);
+    dialog.dispatchEvent(cancelEvent);
+    expect(cancelEvent.defaultPrevented).toBe(true);
+    expect(setOpenSpy).not.toHaveBeenCalled();
+
+    const closeEvent = doc.createEvent('Event');
+    closeEvent.initEvent('close', false, false);
+    dialog.dispatchEvent(closeEvent);
+    expect(setOpenSpy).toHaveBeenCalledTimes(1);
+    expect(setOpenSpy).toHaveBeenCalledWith(false);
+
+    // Repeated native close event when already closed does not invoke setOpen$
+    const closeEvent2 = doc.createEvent('Event');
+    closeEvent2.initEvent('close', false, false);
+    dialog.dispatchEvent(closeEvent2);
+    expect(setOpenSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to triggerId when previous activeElement is body or disconnected', () => {
+    const { trigger, dialog } = makeDialogHost();
+    currentActiveElement = doc.body;
+
+    const cleanup1 = openDialogElement(dialog, {
+      modal: true,
+      open: makeSignal(true),
+      setOpen$: vi.fn() as unknown as QRL<(open: boolean) => unknown>,
+      triggerId: trigger.id,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup1);
+    cleanup1();
+    expect(doc.activeElement).toBe(trigger);
+
+    const tempButton = doc.createElement('button');
+    doc.body.appendChild(tempButton);
+    tempButton.focus();
+
+    const cleanup2 = openDialogElement(dialog, {
+      modal: true,
+      open: makeSignal(true),
+      setOpen$: vi.fn() as unknown as QRL<(open: boolean) => unknown>,
+      triggerId: trigger.id,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup2);
+
+    tempButton.remove();
+    cleanup2();
+    expect(doc.activeElement).toBe(trigger);
+  });
+
+  it('supports non-modal dialogs without scroll lock, focus trap, or outside dismissal', () => {
+    const { trigger, outside, dialog, closeBtn } = makeDialogHost();
+    if (!closeBtn) throw new Error('Expected closeBtn');
+    dialog.getBoundingClientRect = () =>
+      ({
+        left: 100,
+        right: 300,
+        top: 100,
+        bottom: 300,
+        width: 200,
+        height: 200,
+        x: 100,
+        y: 100,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    trigger.focus();
+
+    const setOpenSpy = vi.fn();
+    const cleanup = openDialogElement(dialog, {
+      modal: false,
+      open: makeSignal(true),
+      setOpen$: setOpenSpy as unknown as QRL<(open: boolean) => unknown>,
+      triggerId: trigger.id,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup);
+
+    expect(dialog.open).toBe(false);
+    expect(dialog.matches(':popover-open')).toBe(true);
+    expect(getScrollLockCount()).toBe(0);
+    expect(doc.activeElement).toBe(closeBtn);
+
+    // Tab is not trapped in non-modal mode
+    const tabEvent = dispatchKeyDown(closeBtn, 'Tab');
+    expect(tabEvent.defaultPrevented).toBe(false);
+
+    // Outside pointerdown and focusin do not dismiss non-modal dialogs
+    const pointerDown = doc.createEvent('Event') as unknown as PointerEvent;
+    pointerDown.initEvent('pointerdown', true, true);
+    Object.defineProperty(pointerDown, 'clientX', { value: 10 });
+    Object.defineProperty(pointerDown, 'clientY', { value: 10 });
+    outside.dispatchEvent(pointerDown);
+
+    outside.focus();
+    const focusIn = doc.createEvent('Event');
+    focusIn.initEvent('focusin', true, false);
+    outside.dispatchEvent(focusIn);
+    expect(setOpenSpy).not.toHaveBeenCalled();
+
+    // Cleanup does not steal focus back from the page when focus moved outside
+    cleanup();
+    expect(dialog.matches(':popover-open')).toBe(false);
+    expect(doc.activeElement).toBe(outside);
+
+    // When focus remains inside the non-modal dialog on close, restore focus to trigger
+    trigger.focus();
+    const cleanup2 = openDialogElement(dialog, {
+      modal: false,
+      open: makeSignal(true),
+      setOpen$: setOpenSpy as unknown as QRL<(open: boolean) => unknown>,
+      triggerId: trigger.id,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    cleanups.push(cleanup2);
+    expect(doc.activeElement).toBe(closeBtn);
+    cleanup2();
+    expect(doc.activeElement).toBe(trigger);
+  });
+
+  it('returns a noop cleanup without locking scroll when showModal or showPopover throws', () => {
+    const { trigger, dialog } = makeDialogHost();
+    trigger.focus();
+
+    Object.defineProperty(dialog, 'showModal', {
+      value: () => {
+        throw new Error('Not supported');
+      },
+      configurable: true,
+    });
+    const modalCleanup = openDialogElement(dialog, {
+      modal: true,
+      open: makeSignal(true),
+      setOpen$: vi.fn() as unknown as QRL<(open: boolean) => unknown>,
+      triggerId: trigger.id,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    expect(getScrollLockCount()).toBe(0);
+    expect(doc.activeElement).toBe(trigger);
+    expect(() => modalCleanup()).not.toThrow();
+
+    Object.defineProperty(dialog, 'showPopover', {
+      value: () => {
+        throw new Error('Not supported');
+      },
+      configurable: true,
+    });
+    const nonModalCleanup = openDialogElement(dialog, {
+      modal: false,
+      open: makeSignal(true),
+      setOpen$: vi.fn() as unknown as QRL<(open: boolean) => unknown>,
+      triggerId: trigger.id,
+      closeOnEscape: makeSignal(true),
+      closeOnOutsideClick: makeSignal(true),
+    });
+    expect(getScrollLockCount()).toBe(0);
+    expect(doc.activeElement).toBe(trigger);
+    expect(() => nonModalCleanup()).not.toThrow();
+  });
 });

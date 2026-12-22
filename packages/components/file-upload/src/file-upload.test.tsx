@@ -1,7 +1,8 @@
-import { $, component$, useSignal } from '@builder.io/qwik';
+import { $, component$, useContext, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
 import { Field } from '@leve-ui/field';
 import { describe, expect, it } from 'vitest';
+import { fileUploadContextId } from './file-upload-context';
 import { isFileTypeAccepted, validateFiles } from './file-upload-utils';
 import { FileUpload, type FileUploadFile, formatFileSize } from './index';
 
@@ -18,6 +19,23 @@ const secondFile: FileUploadFile = {
   size: 2048,
   type: 'image/png',
 };
+
+const ContextFileList = component$(() => {
+  const ctx = useContext(fileUploadContextId);
+  return (
+    <div>
+      <output class="files-out">{ctx.files.value.map((f) => f.id).join(',')}</output>
+      <FileUpload.ItemGroup>
+        {ctx.files.value.map((file) => (
+          <FileUpload.Item key={file.id} file={file}>
+            <FileUpload.ItemName />
+            <FileUpload.ItemDeleteTrigger>Remove</FileUpload.ItemDeleteTrigger>
+          </FileUpload.Item>
+        ))}
+      </FileUpload.ItemGroup>
+    </div>
+  );
+});
 
 describe('FileUpload', () => {
   it('renders all parts with expected elements, data attributes, and label-input association', async () => {
@@ -255,5 +273,112 @@ describe('FileUpload', () => {
     expect(result.rejected[0]?.errors).toContain('TOO_MANY_FILES');
     expect(result.rejected[1]?.errors).toContain('FILE_TOO_LARGE');
     expect(result.rejected[1]?.errors).toContain('TOO_MANY_FILES');
+  });
+
+  describe('form reset', () => {
+    async function dispatchReset(
+      form: HTMLFormElement,
+      screen: HTMLElement,
+      userEvent: Awaited<ReturnType<typeof createDOM>>['userEvent'],
+    ) {
+      const event = form.ownerDocument.createEvent('Event');
+      event.initEvent('reset', true, true);
+      form.dispatchEvent(event);
+      await new Promise<void>((resolve) => setTimeout(resolve, 25));
+      await userEvent(screen, 'noop');
+    }
+
+    it('restores uncontrolled defaultFiles and calls onFilesChange$ on form reset', async () => {
+      const Demo = component$(() => {
+        const log = useSignal<string[][]>([]);
+        return (
+          <div>
+            <form id="file-upload-reset-form">
+              <FileUpload.Root
+                defaultFiles={[sampleFile, secondFile]}
+                multiple
+                onFilesChange$={$((files: FileUploadFile[]) => {
+                  log.value = [...log.value, files.map((f) => f.id)];
+                })}
+              >
+                <FileUpload.HiddenInput name="attachments" />
+                <ContextFileList />
+              </FileUpload.Root>
+            </form>
+            <output class="log">{JSON.stringify(log.value)}</output>
+          </div>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<Demo />);
+
+      const form = screen.querySelector('#file-upload-reset-form') as HTMLFormElement;
+      expect(screen.querySelector('.files-out')?.textContent).toBe('file-1,file-2');
+
+      const firstDelete = screen.querySelector('[data-leve-file-upload-item-delete-trigger]');
+      expect(firstDelete).not.toBeNull();
+      await userEvent(firstDelete as Element, 'click');
+      expect(screen.querySelector('.files-out')?.textContent).toBe('file-2');
+
+      await dispatchReset(form, screen, userEvent);
+
+      expect(screen.querySelector('.files-out')?.textContent).toBe('file-1,file-2');
+      expect(screen.querySelector('.log')?.textContent).toBe('[["file-2"],["file-1","file-2"]]');
+    });
+
+    it('preserves controlled bind:files on form reset', async () => {
+      const ControlledReset = component$(() => {
+        const files = useSignal<FileUploadFile[]>([sampleFile]);
+        return (
+          <form id="file-upload-controlled-reset-form">
+            <FileUpload.Root bind:files={files} multiple>
+              <FileUpload.HiddenInput name="attachments" />
+              <ContextFileList />
+            </FileUpload.Root>
+          </form>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<ControlledReset />);
+
+      const form = screen.querySelector('#file-upload-controlled-reset-form') as HTMLFormElement;
+      expect(screen.querySelector('.files-out')?.textContent).toBe('file-1');
+
+      await dispatchReset(form, screen, userEvent);
+
+      expect(screen.querySelector('.files-out')?.textContent).toBe('file-1');
+    });
+
+    it('handles external form attribute and respects preventDefault() on reset', async () => {
+      const { screen, render, userEvent } = await createDOM();
+      await render(
+        <div>
+          <form id="external-file-form" />
+          <FileUpload.Root defaultFiles={[sampleFile, secondFile]} multiple>
+            <FileUpload.HiddenInput name="attachments" form="external-file-form" />
+            <ContextFileList />
+          </FileUpload.Root>
+        </div>,
+      );
+
+      const form = screen.querySelector('#external-file-form') as HTMLFormElement;
+      const firstDelete = screen.querySelector('[data-leve-file-upload-item-delete-trigger]');
+      expect(firstDelete).not.toBeNull();
+      await userEvent(firstDelete as Element, 'click');
+      expect(screen.querySelector('.files-out')?.textContent).toBe('file-2');
+
+      let shouldPrevent = true;
+      form.addEventListener('reset', (event) => {
+        if (shouldPrevent) event.preventDefault();
+      });
+      await dispatchReset(form, screen, userEvent);
+      expect(screen.querySelector('.files-out')?.textContent).toBe('file-2');
+
+      shouldPrevent = false;
+      await dispatchReset(form, screen, userEvent);
+      expect(screen.querySelector('.files-out')?.textContent).toBe('file-1,file-2');
+    });
   });
 });

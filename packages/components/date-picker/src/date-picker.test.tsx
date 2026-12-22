@@ -421,4 +421,194 @@ describe('DatePicker', () => {
       '06/24/2026',
     );
   });
+
+  it('supports uncontrolled defaultOpen and fires onOpenChange$', async () => {
+    const UncontrolledOpen = component$(() => {
+      const log = useSignal<boolean[]>([]);
+      return (
+        <div>
+          <DatePicker.Root
+            defaultOpen
+            defaultFocusedDate="2026-06-15"
+            onOpenChange$={$((open: boolean) => {
+              log.value = [...log.value, open];
+            })}
+          >
+            <DatePicker.Control>
+              <DatePicker.Input />
+              <DatePicker.Trigger aria-label="Open calendar">📅</DatePicker.Trigger>
+            </DatePicker.Control>
+            <DatePicker.Content>
+              <Calendar.Root>
+                <EmbeddedCalendarGrid />
+              </Calendar.Root>
+            </DatePicker.Content>
+          </DatePicker.Root>
+          <output class="log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<UncontrolledOpen />);
+
+    expect(screen.querySelector('[data-leve-date-picker]')?.getAttribute('data-state')).toBe(
+      'open',
+    );
+    expect(
+      screen.querySelector('[data-leve-date-picker-trigger]')?.getAttribute('aria-expanded'),
+    ).toBe('true');
+
+    await userEvent('[data-leve-calendar-cell-trigger][data-date="2026-06-20"]', 'click');
+    expect(screen.querySelector('[data-leve-date-picker]')?.getAttribute('data-state')).toBe(
+      'closed',
+    );
+    expect(
+      screen.querySelector('[data-leve-date-picker-trigger]')?.getAttribute('aria-expanded'),
+    ).toBe('false');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+  });
+
+  it('supports controlled bind:open without firing onOpenChange$ on external updates', async () => {
+    const ControlledOpen = component$(() => {
+      const open = useSignal(true);
+      const log = useSignal<boolean[]>([]);
+      return (
+        <div>
+          <DatePicker.Root
+            bind:open={open}
+            defaultFocusedDate="2026-06-15"
+            onOpenChange$={$((next: boolean) => {
+              log.value = [...log.value, next];
+            })}
+          >
+            <DatePicker.Control>
+              <DatePicker.Input />
+              <DatePicker.Trigger aria-label="Open calendar">📅</DatePicker.Trigger>
+            </DatePicker.Control>
+            <DatePicker.Content>
+              <Calendar.Root>
+                <EmbeddedCalendarGrid />
+              </Calendar.Root>
+            </DatePicker.Content>
+          </DatePicker.Root>
+          <button
+            type="button"
+            class="external-toggle"
+            onClick$={() => {
+              open.value = !open.value;
+            }}
+          >
+            Toggle
+          </button>
+          <output class="state">{String(open.value)}</output>
+          <output class="log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<ControlledOpen />);
+
+    expect(screen.querySelector('[data-leve-date-picker]')?.getAttribute('data-state')).toBe(
+      'open',
+    );
+    expect(
+      screen.querySelector('[data-leve-date-picker-trigger]')?.getAttribute('aria-expanded'),
+    ).toBe('true');
+
+    await userEvent('[data-leve-date-picker-trigger]', 'click');
+    expect(screen.querySelector('[data-leve-date-picker]')?.getAttribute('data-state')).toBe(
+      'closed',
+    );
+    expect(screen.querySelector('.state')?.textContent).toBe('false');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+
+    await userEvent('.external-toggle', 'click');
+    expect(screen.querySelector('[data-leve-date-picker]')?.getAttribute('data-state')).toBe(
+      'open',
+    );
+    expect(
+      screen.querySelector('[data-leve-date-picker-trigger]')?.getAttribute('aria-expanded'),
+    ).toBe('true');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+
+    await userEvent('[data-leve-calendar-cell-trigger][data-date="2026-06-22"]', 'click');
+    expect(screen.querySelector('[data-leve-date-picker]')?.getAttribute('data-state')).toBe(
+      'closed',
+    );
+    expect(screen.querySelector('.state')?.textContent).toBe('false');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false,false]');
+  });
+
+  it('supports controlled bind:focusedDate bridged to nested Calendar.Root', async () => {
+    const ControlledFocus = component$(() => {
+      const focusedDate = useSignal('2026-06-15');
+      const log = useSignal<string[]>([]);
+      return (
+        <div>
+          <DatePicker.Root
+            defaultOpen
+            bind:focusedDate={focusedDate}
+            onFocusedDateChange$={$((date: string) => {
+              log.value = [...log.value, date];
+            })}
+          >
+            <DatePicker.Control>
+              <DatePicker.Input />
+              <DatePicker.Trigger aria-label="Open calendar">📅</DatePicker.Trigger>
+            </DatePicker.Control>
+            <DatePicker.Content>
+              <Calendar.Root>
+                <EmbeddedCalendarGrid />
+              </Calendar.Root>
+            </DatePicker.Content>
+          </DatePicker.Root>
+          <button
+            type="button"
+            class="jump-sept"
+            onClick$={() => {
+              focusedDate.value = '2026-09-10';
+            }}
+          >
+            Jump September
+          </button>
+          <output class="focused">{focusedDate.value}</output>
+          <output class="log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<ControlledFocus />);
+
+    expect(screen.querySelector('[data-leve-calendar-heading]')?.textContent).toBe('June 2026');
+    expect(
+      screen
+        .querySelector('[data-leve-calendar-cell-trigger][data-date="2026-06-15"]')
+        ?.getAttribute('tabindex'),
+    ).toBe('0');
+
+    await userEvent('[data-leve-calendar-next-trigger]', 'click');
+    await userEvent(screen, 'noop');
+    expect(screen.querySelector('.focused')?.textContent).toBe('2026-07-15');
+    expect(screen.querySelector('.log')?.textContent).toBe('["2026-07-15"]');
+
+    await userEvent('[data-leve-calendar-cell-trigger][data-date="2026-07-20"]', 'click');
+    await userEvent(screen, 'noop');
+    expect(screen.querySelector('.focused')?.textContent).toBe('2026-07-20');
+    expect(screen.querySelector('.log')?.textContent).toBe('["2026-07-15","2026-07-20"]');
+
+    await userEvent('.jump-sept', 'click');
+    await userEvent(screen, 'noop');
+    expect(screen.querySelector('[data-leve-calendar-heading]')?.textContent).toBe(
+      'September 2026',
+    );
+    expect(
+      screen
+        .querySelector('[data-leve-calendar-cell-trigger][data-date="2026-09-10"]')
+        ?.getAttribute('tabindex'),
+    ).toBe('0');
+    expect(screen.querySelector('.log')?.textContent).toBe('["2026-07-15","2026-07-20"]');
+  });
 });
