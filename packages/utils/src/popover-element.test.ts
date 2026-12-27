@@ -1,85 +1,14 @@
 import type { QRL, ReadonlySignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
+import {
+  dispatchKeyDown as dispatchKeyDownEvent,
+  installDocumentFocusMock,
+} from '@leve-ui/vite-config/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const { screen } = await createDOM();
 const doc = screen.ownerDocument as unknown as Document;
-(globalThis as unknown as { document: Document }).document = doc;
-
-let currentActiveElement: HTMLElement | null = null;
-Object.defineProperty(doc, 'activeElement', {
-  get: () => currentActiveElement,
-  set: (el: HTMLElement | null) => {
-    currentActiveElement = el;
-  },
-  configurable: true,
-});
-
-const originalCreateElement = doc.createElement.bind(doc);
-doc.createElement = <K extends keyof HTMLElementTagNameMap>(
-  tagName: K,
-  options?: ElementCreationOptions,
-): HTMLElementTagNameMap[K] => {
-  const el = originalCreateElement(tagName, options);
-  Object.defineProperty(el, 'focus', {
-    value: () => {
-      currentActiveElement = el as HTMLElement;
-    },
-    writable: true,
-    configurable: true,
-  });
-  const origStyle = el.style as unknown as {
-    _parsed: { property: Record<string, string>; priority: Record<string, string> };
-    _serialize: () => void;
-    removeProperty: (p: string) => string;
-    setProperty: (p: string, v: string) => void;
-    getPropertyValue: (p: string) => string;
-  };
-  const styleProxy = new Proxy(origStyle, {
-    get(target, prop, receiver) {
-      if (prop === 'setProperty') {
-        return (property: string, value: string) => {
-          if (property.startsWith('--')) {
-            if (value === '') {
-              delete target._parsed.property[property];
-              target._serialize();
-              return;
-            }
-            target._parsed.property[property] = String(value);
-            target._serialize();
-            return;
-          }
-          return target.setProperty(property, value);
-        };
-      }
-      if (prop === 'removeProperty') {
-        return (property: string) => {
-          if (property.startsWith('--')) {
-            const prev = target._parsed.property[property] ?? '';
-            delete target._parsed.property[property];
-            target._serialize();
-            return prev;
-          }
-          return target.removeProperty(property);
-        };
-      }
-      if (prop === 'getPropertyValue') {
-        return (property: string) => {
-          if (property.startsWith('--')) {
-            return target._parsed.property[property] ?? '';
-          }
-          return target.getPropertyValue(property);
-        };
-      }
-      return Reflect.get(target, prop, receiver);
-    },
-  });
-  Object.defineProperty(el, 'style', {
-    get: () => styleProxy,
-    configurable: true,
-  });
-  return el as HTMLElementTagNameMap[K];
-};
+const focusMock = installDocumentFocusMock(doc, { proxyCustomProperties: true });
 
 // Mock startFloating so positioning styles/attributes and onUpdate run synchronously in unit tests
 vi.mock('./floating', () => ({
@@ -159,16 +88,7 @@ function makePopoverHost() {
 }
 
 function dispatchKeyDown(target: EventTarget, key: string, shiftKey = false) {
-  const event = doc.createEvent('Event') as unknown as KeyboardEvent;
-  event.initEvent('keydown', true, true);
-  Object.defineProperty(event, 'key', { value: key });
-  Object.defineProperty(event, 'shiftKey', { value: shiftKey });
-  Object.defineProperty(event, 'ctrlKey', { value: false });
-  Object.defineProperty(event, 'metaKey', { value: false });
-  Object.defineProperty(event, 'altKey', { value: false });
-  Object.defineProperty(event, 'isComposing', { value: false });
-  target.dispatchEvent(event);
-  return event;
+  return dispatchKeyDownEvent(doc, target, key, { shiftKey });
 }
 
 describe('openPopoverElement', () => {
@@ -179,7 +99,7 @@ describe('openPopoverElement', () => {
       cleanups.pop()?.();
     }
     doc.body.innerHTML = '';
-    currentActiveElement = null;
+    focusMock.resetActiveElement();
   });
 
   it('closes on focus moving outside when trapFocus is omitted/false', async () => {
@@ -243,7 +163,7 @@ describe('openPopoverElement', () => {
     expect(doc.activeElement).toBe(firstBtn);
 
     // Simulated WebKit focusout with relatedTarget=null should NOT close a trapped popover
-    currentActiveElement = doc.body;
+    focusMock.setActiveElement(doc.body);
     const focusOut = doc.createEvent('Event');
     focusOut.initEvent('focusout', true, false);
     popover.dispatchEvent(focusOut);
@@ -292,7 +212,7 @@ describe('openPopoverElement', () => {
     pointerCancel.initEvent('pointercancel', true, true);
     trigger.dispatchEvent(pointerCancel);
 
-    currentActiveElement = doc.body;
+    focusMock.setActiveElement(doc.body);
     const focusOut = doc.createEvent('Event');
     focusOut.initEvent('focusout', true, false);
     popover.dispatchEvent(focusOut);
@@ -330,7 +250,7 @@ describe('openPopoverElement', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 10));
 
-    currentActiveElement = doc.body;
+    focusMock.setActiveElement(doc.body);
     const focusOut = doc.createEvent('Event');
     focusOut.initEvent('focusout', true, false);
     popover.dispatchEvent(focusOut);
@@ -390,7 +310,7 @@ describe('openPopoverElement', () => {
     pointerUp.initEvent('pointerup', true, true);
     doc.dispatchEvent(pointerUp);
 
-    currentActiveElement = doc.body;
+    focusMock.setActiveElement(doc.body);
     const focusOut = doc.createEvent('Event');
     focusOut.initEvent('focusout', true, false);
     popover.dispatchEvent(focusOut);
@@ -577,7 +497,7 @@ describe('openPopoverElement', () => {
     outside.dispatchEvent(focusIn);
     expect(setOpenSpy).not.toHaveBeenCalled();
 
-    currentActiveElement = doc.body;
+    focusMock.setActiveElement(doc.body);
     const focusOut = doc.createEvent('Event');
     focusOut.initEvent('focusout', true, false);
     popover.dispatchEvent(focusOut);
@@ -684,7 +604,7 @@ describe('openPopoverElement', () => {
     expect(setOpenSpy).not.toHaveBeenCalled();
 
     // While triggerPressed is active (before pointerup), WebKit body focusout does not close
-    currentActiveElement = doc.body;
+    focusMock.setActiveElement(doc.body);
     const focusOut = doc.createEvent('Event');
     focusOut.initEvent('focusout', true, false);
     popover.dispatchEvent(focusOut);

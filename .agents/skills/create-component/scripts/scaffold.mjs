@@ -95,6 +95,7 @@ writeJson(join(pkgDir, 'package.json'), {
     'build:types': 'tsc -p tsconfig.build.json',
     typecheck: 'tsc --noEmit',
     test: 'vitest run',
+    'test:coverage': 'vitest run --coverage',
   },
   dependencies: {
     '@leve-ui/utils': 'workspace:*',
@@ -106,6 +107,7 @@ writeJson(join(pkgDir, 'package.json'), {
     '@builder.io/qwik': versions['@builder.io/qwik'],
     '@leve-ui/tsconfig': 'workspace:*',
     '@leve-ui/vite-config': 'workspace:*',
+    '@vitest/coverage-v8': versions['@vitest/coverage-v8'],
     typescript: versions.typescript,
     vite: versions.vite,
     vitest: versions.vitest,
@@ -153,15 +155,10 @@ export default defineConfig(defineLibraryConfig(pkg));
 );
 write(
   join(pkgDir, 'vitest.config.ts'),
-  `import { qwikVite } from '@builder.io/qwik/optimizer';
+  `import { defineVitestConfig } from '@leve-ui/vite-config/testing';
 import { defineConfig } from 'vitest/config';
 
-export default defineConfig({
-  plugins: [qwikVite()],
-  test: {
-    include: ['src/**/*.test.{ts,tsx}'],
-  },
-});
+export default defineConfig(defineVitestConfig());
 `,
 );
 

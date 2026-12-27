@@ -1,34 +1,11 @@
 import { createDOM } from '@builder.io/qwik/testing';
+import { installDocumentFocusMock } from '@leve-ui/vite-config/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { getEdgeMenuItem, getMenuItems, MENU_ITEM_SELECTOR, moveMenuFocus } from './menu';
 
 const { screen } = await createDOM();
 const doc = screen.ownerDocument as unknown as Document;
-
-let currentActiveElement: HTMLElement | null = null;
-Object.defineProperty(doc, 'activeElement', {
-  get: () => currentActiveElement,
-  set: (el: HTMLElement | null) => {
-    currentActiveElement = el;
-  },
-  configurable: true,
-});
-
-const originalCreateElement = doc.createElement.bind(doc);
-doc.createElement = <K extends keyof HTMLElementTagNameMap>(
-  tagName: K,
-  options?: ElementCreationOptions,
-): HTMLElementTagNameMap[K] => {
-  const el = originalCreateElement(tagName, options);
-  Object.defineProperty(el, 'focus', {
-    value: () => {
-      currentActiveElement = el as HTMLElement;
-    },
-    writable: true,
-    configurable: true,
-  });
-  return el as HTMLElementTagNameMap[K];
-};
+const focusMock = installDocumentFocusMock(doc);
 
 function makeMenuItem(
   role: 'menuitem' | 'menuitemcheckbox' | 'menuitemradio',
@@ -99,7 +76,7 @@ function dispatchKey(target: HTMLElement, key: string) {
 describe('menu helpers', () => {
   afterEach(() => {
     doc.body.innerHTML = '';
-    currentActiveElement = null;
+    focusMock.resetActiveElement();
   });
 
   it('exports MENU_ITEM_SELECTOR covering all APG menu item roles', () => {

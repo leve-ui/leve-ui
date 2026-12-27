@@ -21,6 +21,7 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "test": "turbo run test",
+    "test:coverage": "turbo run test:coverage --filter=./packages/utils --filter=./packages/components/*",
     "typecheck": "turbo run typecheck",
     "e2e": "turbo run e2e",
     "storybook": "pnpm --filter @leve-ui/storybook dev",

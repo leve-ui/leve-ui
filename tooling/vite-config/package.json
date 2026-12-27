@@ -15,6 +15,12 @@
   },
   "peerDependencies": {
     "@builder.io/qwik": "catalog:peer",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "vitest": {
+      "optional": true
+    }
   }
 }

@@ -1,9 +1,4 @@
-import { qwikVite } from '@builder.io/qwik/optimizer';
+import { defineVitestConfig } from '@leve-ui/vite-config/testing';
 import { defineConfig } from 'vitest/config';
 
-export default defineConfig({
-  plugins: [qwikVite()],
-  test: {
-    include: ['src/**/*.test.{ts,tsx}'],
-  },
-});
+export default defineConfig(defineVitestConfig());
