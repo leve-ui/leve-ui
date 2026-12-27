@@ -1,15 +1,12 @@
 import {
   component$,
-  getPlatform,
   type PropsOf,
   type ReadonlySignal,
   type Signal,
   Slot,
   useComputed$,
-  useConstant,
   useContext,
   useSignal,
-  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import { openDialogElement } from '@leve-ui/utils';
@@ -29,13 +26,13 @@ export type DialogContentProps = PropsOf<'dialog'> & {
   closeOnOutsideClick?: boolean;
 };
 
-const DialogAutoOpen = component$<{
+const DialogController = component$<{
   dialogRef: Signal<HTMLDialogElement | undefined>;
   closeOnEscape: ReadonlySignal<boolean>;
   closeOnOutsideClick: ReadonlySignal<boolean>;
 }>(({ dialogRef, closeOnEscape, closeOnOutsideClick }) => {
   const context = useContext(dialogContextId);
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: opens a dialog that started open in SSR HTML or CSR mount once the DOM is ready (adr/0029)
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; showModal(), focus, and listeners require the committed DOM (adr/0029)
   useVisibleTask$(
     ({ track, cleanup }) => {
       const open = track(() => context.open.value);
@@ -72,27 +69,9 @@ export const DialogContent = component$<DialogContentProps>(
   ({ closeOnEscape, closeOnOutsideClick, ...props }) => {
     const context = useContext(dialogContextId);
     const ref = useSignal<HTMLDialogElement>();
-    const needsAutoOpen = useConstant(() => context.open.value);
     // Read at event time, so that changes to the props apply while the dialog is open
     const closeOnEscapeSignal = useComputed$(() => closeOnEscape ?? true);
     const closeOnOutsideClickSignal = useComputed$(() => closeOnOutsideClick ?? true);
-
-    useTask$(({ track, cleanup }) => {
-      const open = track(() => context.open.value);
-      const dialog = ref.value;
-      if (needsAutoOpen || getPlatform().isServer || !dialog || !open) return;
-
-      cleanup(
-        openDialogElement(dialog, {
-          modal: true,
-          open: context.open,
-          setOpen$: context.setOpen$,
-          triggerId: context.ids.trigger,
-          closeOnEscape: closeOnEscapeSignal,
-          closeOnOutsideClick: closeOnOutsideClickSignal,
-        }),
-      );
-    });
 
     return (
       <dialog
@@ -109,8 +88,8 @@ export const DialogContent = component$<DialogContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
-        {needsAutoOpen && (
-          <DialogAutoOpen
+        {context.open.value && (
+          <DialogController
             dialogRef={ref}
             closeOnEscape={closeOnEscapeSignal}
             closeOnOutsideClick={closeOnOutsideClickSignal}

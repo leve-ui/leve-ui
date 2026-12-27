@@ -1,15 +1,12 @@
 import {
   component$,
-  getPlatform,
   type PropsOf,
   type ReadonlySignal,
   type Signal,
   Slot,
   useComputed$,
-  useConstant,
   useContext,
   useSignal,
-  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import {
@@ -78,14 +75,14 @@ interface PopoverFloatingOptions {
   arrowPadding: number;
 }
 
-const PopoverAutoOpen = component$<{
+const PopoverController = component$<{
   elementRef: Signal<HTMLElement | undefined>;
   floating: ReadonlySignal<PopoverFloatingOptions>;
   closeOnEscape: ReadonlySignal<boolean>;
   closeOnOutsideClick: ReadonlySignal<boolean>;
 }>(({ elementRef, floating, closeOnEscape, closeOnOutsideClick }) => {
   const context = useContext(popoverContextId);
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: opens a popover that started open in SSR HTML or CSR mount once the DOM is ready (adr/0029, adr/0030)
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; showPopover(), positioning, and focus require the committed DOM (adr/0029, adr/0030)
   useVisibleTask$(
     ({ track, cleanup }) => {
       const open = track(() => context.open.value);
@@ -141,7 +138,6 @@ export const PopoverContent = component$<PopoverContentProps>(
   }) => {
     const context = useContext(popoverContextId);
     const ref = useSignal<HTMLElement>();
-    const needsAutoOpen = useConstant(() => context.open.value);
     const closeOnEscapeSignal = useComputed$(() => closeOnEscape ?? true);
     const closeOnOutsideClickSignal = useComputed$(() => closeOnOutsideClick ?? true);
     const floating = useComputed$<PopoverFloatingOptions>(() => ({
@@ -153,30 +149,6 @@ export const PopoverContent = component$<PopoverContentProps>(
       collisionPadding: collisionPadding ?? 0,
       arrowPadding: arrowPadding ?? 0,
     }));
-
-    useTask$(({ track, cleanup }) => {
-      const open = track(() => context.open.value);
-      const options = track(() => floating.value);
-      const hasAnchor = track(() => context.hasAnchor.value);
-      const element = ref.value;
-      if (needsAutoOpen || getPlatform().isServer || !element || !open) return;
-      cleanup(
-        openPopoverElement(element, {
-          open: context.open,
-          setOpen$: context.setOpen$,
-          trigger: getElementByIdInContainer(element, context.ids.trigger),
-          anchor: hasAnchor ? getElementByIdInContainer(element, context.ids.anchor) : null,
-          floating: {
-            ...options,
-            cssVarPrefix: '--leve-popover',
-            arrowSelector: '[data-leve-popover-arrow]',
-          },
-          moveFocus: true,
-          closeOnEscape: closeOnEscapeSignal,
-          closeOnOutsideClick: closeOnOutsideClickSignal,
-        }),
-      );
-    });
 
     return (
       <div
@@ -194,8 +166,8 @@ export const PopoverContent = component$<PopoverContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
-        {needsAutoOpen && (
-          <PopoverAutoOpen
+        {context.open.value && (
+          <PopoverController
             elementRef={ref}
             floating={floating}
             closeOnEscape={closeOnEscapeSignal}

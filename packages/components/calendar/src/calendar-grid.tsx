@@ -1,13 +1,13 @@
 import {
   $,
   component$,
-  getPlatform,
   type PropsOf,
+  type Signal,
   Slot,
   sync$,
   useContext,
   useSignal,
-  useTask$,
+  useVisibleTask$,
 } from '@builder.io/qwik';
 import { dataAttr, escapeCssAttrValue } from '@leve-ui/utils';
 import { calendarContextId, getGridId, getHeadingId } from './calendar-context';
@@ -21,6 +21,28 @@ export type CalendarGridProps = PropsOf<'table'> & {
   offset?: number;
 };
 
+const CalendarGridFocusSync = component$<{ tableRef: Signal<HTMLElement | undefined> }>(
+  ({ tableRef }) => {
+    const context = useContext(calendarContextId);
+    // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only after cross-month navigation; focuses the target cell trigger after Qwik commits the new month DOM
+    useVisibleTask$(
+      ({ track }) => {
+        const request = track(() => context.focusRequestCounter.value);
+        if (request === 0) return;
+        const targetDate = context.focusedDate.value;
+        const table = tableRef.value;
+        if (!table || !ISO_DATE_RE.test(targetDate)) return;
+        const trigger = table.querySelector<HTMLElement>(
+          `[data-leve-calendar-cell-trigger][data-date="${escapeCssAttrValue(targetDate)}"]:not([data-outside-month])`,
+        );
+        trigger?.focus();
+      },
+      { strategy: 'document-ready' },
+    );
+    return null;
+  },
+);
+
 /**
  * Date grid (`<table role="grid">`) implementing the WAI-ARIA APG Date Picker Dialog
  * keyboard interactions and roving focus across days and month boundaries.
@@ -31,35 +53,6 @@ export const CalendarGrid = component$<CalendarGridProps>(
     const ref = useSignal<HTMLElement>();
     const gridId = props.id ?? getGridId(context.ids, offset);
     const headingId = getHeadingId(context.ids, offset);
-
-    // Move DOM focus to the newly focused cell trigger after cross-month keyboard navigation
-    useTask$(({ track, cleanup }) => {
-      const request = track(() => context.focusRequestCounter.value);
-      if (getPlatform().isServer || request === 0) return;
-      let cancelled = false;
-      let raf: number | undefined;
-      function focusTarget() {
-        if (cancelled) return;
-        const targetDate = context.focusedDate.value;
-        const table = ref.value;
-        if (!table || !ISO_DATE_RE.test(targetDate)) return;
-        const trigger = table.querySelector<HTMLElement>(
-          `[data-leve-calendar-cell-trigger][data-date="${escapeCssAttrValue(targetDate)}"]:not([data-outside-month])`,
-        );
-        trigger?.focus();
-      }
-      if (typeof requestAnimationFrame === 'function') {
-        raf = requestAnimationFrame(focusTarget);
-      } else {
-        queueMicrotask(focusTarget);
-      }
-      cleanup(() => {
-        cancelled = true;
-        if (raf !== undefined && typeof cancelAnimationFrame === 'function') {
-          cancelAnimationFrame(raf);
-        }
-      });
-    });
 
     const preventDefault$ = sync$((event: KeyboardEvent, element: HTMLElement) => {
       const target = event.target as HTMLElement | null;
@@ -150,24 +143,27 @@ export const CalendarGrid = component$<CalendarGridProps>(
     });
 
     return (
-      <table
-        {...props}
-        ref={ref}
-        id={gridId}
-        // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: WAI-ARIA APG Date Picker Dialog uses <table role="grid">
-        role="grid"
-        aria-labelledby={props['aria-labelledby'] ?? headingId}
-        aria-multiselectable={context.selectionMode.value === 'range' ? 'true' : undefined}
-        aria-disabled={context.disabled.value ? 'true' : undefined}
-        aria-readonly={context.readOnly.value ? 'true' : undefined}
-        onKeyDown$={[preventDefault$, handleKeyDown$, onKeyDown$]}
-        onPointerLeave$={[handlePointerLeave$, onPointerLeave$]}
-        data-leve-calendar-grid=""
-        data-disabled={dataAttr(context.disabled.value)}
-        data-readonly={dataAttr(context.readOnly.value)}
-      >
-        <Slot />
-      </table>
+      <>
+        <table
+          {...props}
+          ref={ref}
+          id={gridId}
+          // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: WAI-ARIA APG Date Picker Dialog uses <table role="grid">
+          role="grid"
+          aria-labelledby={props['aria-labelledby'] ?? headingId}
+          aria-multiselectable={context.selectionMode.value === 'range' ? 'true' : undefined}
+          aria-disabled={context.disabled.value ? 'true' : undefined}
+          aria-readonly={context.readOnly.value ? 'true' : undefined}
+          onKeyDown$={[preventDefault$, handleKeyDown$, onKeyDown$]}
+          onPointerLeave$={[handlePointerLeave$, onPointerLeave$]}
+          data-leve-calendar-grid=""
+          data-disabled={dataAttr(context.disabled.value)}
+          data-readonly={dataAttr(context.readOnly.value)}
+        >
+          <Slot />
+        </table>
+        {context.focusRequestCounter.value > 0 && <CalendarGridFocusSync tableRef={ref} />}
+      </>
     );
   },
 );

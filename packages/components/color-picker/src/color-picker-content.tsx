@@ -1,15 +1,12 @@
 import {
   component$,
-  getPlatform,
   type PropsOf,
   type ReadonlySignal,
   type Signal,
   Slot,
   useComputed$,
-  useConstant,
   useContext,
   useSignal,
-  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import {
@@ -84,7 +81,7 @@ interface ColorPickerFloatingOptions {
   arrowPadding: number;
 }
 
-const ColorPickerAutoOpen = component$<{
+const ColorPickerController = component$<{
   elementRef: Signal<HTMLElement | undefined>;
   floating: ReadonlySignal<ColorPickerFloatingOptions>;
   modal: ReadonlySignal<boolean>;
@@ -92,7 +89,7 @@ const ColorPickerAutoOpen = component$<{
   closeOnOutsideClick: ReadonlySignal<boolean>;
 }>(({ elementRef, floating, modal, closeOnEscape, closeOnOutsideClick }) => {
   const context = useContext(colorPickerContextId);
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: opens a color picker popover that started open in SSR HTML or CSR mount once the DOM is ready (adr/0029, adr/0030)
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; showPopover(), positioning, and focus handling require the committed DOM (adr/0029, adr/0030)
   useVisibleTask$(
     ({ track, cleanup }) => {
       const open = track(() => context.open.value);
@@ -161,7 +158,6 @@ export const ColorPickerContent = component$<ColorPickerContentProps>(
   }) => {
     const context = useContext(colorPickerContextId);
     const ref = useSignal<HTMLElement>();
-    const needsAutoOpen = useConstant(() => context.open.value);
     const closeOnEscapeSignal = useComputed$(() => closeOnEscape ?? true);
     const closeOnOutsideClickSignal = useComputed$(() => closeOnOutsideClick ?? true);
     const modalSignal = useComputed$(() => modal ?? false);
@@ -174,46 +170,6 @@ export const ColorPickerContent = component$<ColorPickerContentProps>(
       collisionPadding: collisionPadding ?? 0,
       arrowPadding: arrowPadding ?? 0,
     }));
-
-    useTask$(({ track, cleanup }) => {
-      const open = track(() => context.open.value);
-      const options = track(() => floating.value);
-      const isModal = track(() => modalSignal.value);
-      const element = ref.value;
-      if (needsAutoOpen || getPlatform().isServer || !element || !open) return;
-
-      const triggerEl = getElementByIdInContainer(element, context.ids.trigger);
-      const controlEl = getElementByIdInContainer(element, context.ids.control);
-      const closePopover = openPopoverElement(element, {
-        open: context.open,
-        setOpen$: context.setOpen$,
-        trigger: triggerEl,
-        anchor: controlEl ?? triggerEl,
-        floating: {
-          ...options,
-          cssVarPrefix: '--leve-color-picker',
-          arrowSelector: '[data-leve-color-picker-arrow]',
-        },
-        moveFocus: true,
-        trapFocus: isModal,
-        initialFocus: () =>
-          element.querySelector<HTMLElement>('[data-leve-color-picker-area-thumb][tabindex="0"]') ??
-          undefined,
-        closeOnEscape: closeOnEscapeSignal,
-        closeOnOutsideClick: closeOnOutsideClickSignal,
-      });
-      cleanup(() => {
-        closePopover();
-        const ownerEl = context.activeDragOwner.value ?? context.rootRef.value;
-        if (ownerEl) {
-          stopPointerDrag(ownerEl);
-        }
-        context.activeDragOwner.value = undefined;
-        if (context.activeControl.value !== null) {
-          context.activeControl.value = null;
-        }
-      });
-    });
 
     return (
       <div
@@ -231,8 +187,8 @@ export const ColorPickerContent = component$<ColorPickerContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
-        {needsAutoOpen && (
-          <ColorPickerAutoOpen
+        {context.open.value && (
+          <ColorPickerController
             elementRef={ref}
             floating={floating}
             modal={modalSignal}

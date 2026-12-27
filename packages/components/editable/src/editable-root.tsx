@@ -1,16 +1,18 @@
 import {
   $,
   component$,
-  getPlatform,
   type PropsOf,
   type QRL,
+  type ReadonlySignal,
   type Signal,
   Slot,
   useComputed$,
+  useContext,
   useContextProvider,
   useId,
   useSignal,
   useTask$,
+  useVisibleTask$,
 } from '@builder.io/qwik';
 import { dataAttr } from '@leve-ui/utils';
 import { useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils/qwik';
@@ -90,6 +92,60 @@ export type EditableRootProps = PropsOf<'div'> & {
    */
   invalid?: boolean;
 };
+
+const EditableFocusSync = component$<{
+  rootRef: Signal<HTMLDivElement | undefined>;
+  pendingFocus: Signal<'input' | 'restore' | null>;
+  selectOnFocus: ReadonlySignal<boolean>;
+}>(({ rootRef, pendingFocus, selectOnFocus }) => {
+  const context = useContext(editableContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while a focus transition is pending; runs after Qwik commits `hidden` updates to the DOM
+  useVisibleTask$(
+    ({ track }) => {
+      const editing = track(() => context.isEditing.value);
+      const target = track(() => pendingFocus.value);
+      if (!target) return;
+
+      const root = rootRef.value;
+      if (!root) return;
+
+      if (editing && target === 'input') {
+        pendingFocus.value = null;
+        const input = root.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+          '[data-leve-editable-input]',
+        );
+        if (input) {
+          input.focus?.();
+          if (selectOnFocus.value && typeof input.select === 'function') {
+            input.select();
+          }
+        }
+        return;
+      }
+
+      if (!editing && target === 'restore') {
+        pendingFocus.value = null;
+        const editTrigger = root.querySelector<HTMLButtonElement>(
+          '[data-leve-editable-edit-trigger]',
+        );
+        if (editTrigger && !editTrigger.disabled) {
+          editTrigger.focus?.();
+          return;
+        }
+        const preview = root.querySelector<HTMLElement>('[data-leve-editable-preview]');
+        if (preview && preview.tabIndex >= 0) {
+          skipNextPreviewFocusElements.add(preview);
+          preview.focus?.();
+          if (preview.ownerDocument.activeElement !== preview) {
+            skipNextPreviewFocusElements.delete(preview);
+          }
+        }
+      }
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
 
 /**
  * Root container for the Editable component.
@@ -177,66 +233,6 @@ export const EditableRoot = component$<EditableRootProps>((props) => {
   const pendingFocus = useSignal<'input' | 'restore' | null>(null);
   const editEpoch = useSignal(0);
 
-  // Run focus and text selection after Qwik commits `hidden` attribute updates to the DOM.
-  useTask$(({ track, cleanup }) => {
-    const editing = track(() => isEditing.value);
-    const target = track(() => pendingFocus.value);
-    if (getPlatform().isServer || !target) return;
-
-    let cancelled = false;
-    let raf: number | undefined;
-    function applyFocus() {
-      if (cancelled) return;
-      const root = rootRef.value;
-      if (!root) return;
-
-      if (editing && target === 'input') {
-        pendingFocus.value = null;
-        const input = root.querySelector<HTMLInputElement | HTMLTextAreaElement>(
-          '[data-leve-editable-input]',
-        );
-        if (input) {
-          input.focus?.();
-          if (selectOnFocusSignal.value && typeof input.select === 'function') {
-            input.select();
-          }
-        }
-        return;
-      }
-
-      if (!editing && target === 'restore') {
-        pendingFocus.value = null;
-        const editTrigger = root.querySelector<HTMLButtonElement>(
-          '[data-leve-editable-edit-trigger]',
-        );
-        if (editTrigger && !editTrigger.disabled) {
-          editTrigger.focus?.();
-          return;
-        }
-        const preview = root.querySelector<HTMLElement>('[data-leve-editable-preview]');
-        if (preview && preview.tabIndex >= 0) {
-          skipNextPreviewFocusElements.add(preview);
-          preview.focus?.();
-          if (preview.ownerDocument.activeElement !== preview) {
-            skipNextPreviewFocusElements.delete(preview);
-          }
-        }
-      }
-    }
-
-    if (typeof requestAnimationFrame === 'function') {
-      raf = requestAnimationFrame(applyFocus);
-    } else {
-      queueMicrotask(applyFocus);
-    }
-    cleanup(() => {
-      cancelled = true;
-      if (raf !== undefined && typeof cancelAnimationFrame === 'function') {
-        cancelAnimationFrame(raf);
-      }
-    });
-  });
-
   const startEdit$ = $(async () => {
     if (disabledSignal.value || readOnlySignal.value) return;
     editEpoch.value += 1;
@@ -310,6 +306,13 @@ export const EditableRoot = component$<EditableRootProps>((props) => {
       data-invalid={dataAttr(invalidSignal.value)}
     >
       <Slot />
+      {pendingFocus.value !== null && (
+        <EditableFocusSync
+          rootRef={rootRef}
+          pendingFocus={pendingFocus}
+          selectOnFocus={selectOnFocusSignal}
+        />
+      )}
     </div>
   );
 });

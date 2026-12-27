@@ -1,17 +1,14 @@
 import {
   $,
   component$,
-  getPlatform,
   type PropsOf,
   type ReadonlySignal,
   type Signal,
   Slot,
   sync$,
   useComputed$,
-  useConstant,
   useContext,
   useSignal,
-  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import {
@@ -72,12 +69,12 @@ interface MenuFloatingOptions {
   arrowPadding: number;
 }
 
-const MenuAutoOpen = component$<{
+const MenuController = component$<{
   elementRef: Signal<HTMLElement | undefined>;
   floating: ReadonlySignal<MenuFloatingOptions>;
 }>(({ elementRef, floating }) => {
   const context = useContext(menuContextId);
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: opens a menu that started open in SSR HTML or CSR mount once the DOM is ready (adr/0029, adr/0030)
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; showPopover(), positioning, and focus require the committed DOM (adr/0029, adr/0030)
   useVisibleTask$(
     ({ track, cleanup }) => {
       const open = track(() => context.open.value);
@@ -143,7 +140,6 @@ export const MenuContent = component$<MenuContentProps>(
   }) => {
     const context = useContext(menuContextId);
     const ref = useSignal<HTMLElement>();
-    const needsAutoOpen = useConstant(() => context.open.value);
     const floating = useComputed$<MenuFloatingOptions>(() => ({
       side: side ?? 'bottom',
       align: align ?? 'start',
@@ -153,43 +149,6 @@ export const MenuContent = component$<MenuContentProps>(
       collisionPadding: collisionPadding ?? 0,
       arrowPadding: arrowPadding ?? 0,
     }));
-
-    useTask$(({ track, cleanup }) => {
-      const open = track(() => context.open.value);
-      const options = track(() => floating.value);
-      const point = track(() => context.point.value);
-      const element = ref.value;
-      if (needsAutoOpen || getPlatform().isServer || !element || !open) return;
-      const edge = context.initialFocus.value;
-      const document = element.ownerDocument;
-      // A context menu opens at the pointer (a virtual anchor, as Floating UI accepts). Opened
-      // with the keyboard, focus returns to the element focused before; with the pointer, nowhere.
-      const anchor = point && {
-        getBoundingClientRect: () => new DOMRect(point.x, point.y, 0, 0),
-      };
-      const trigger = point
-        ? point.keyboard
-          ? (document.activeElement as HTMLElement | null)
-          : null
-        : getElementByIdInContainer(element, context.ids.trigger);
-      cleanup(
-        openPopoverElement(element, {
-          open: context.open,
-          setOpen$: context.setOpen$,
-          trigger,
-          anchor,
-          floating: {
-            ...options,
-            cssVarPrefix: '--leve-menu',
-            arrowSelector: '[data-leve-menu-arrow]',
-          },
-          moveFocus: true,
-          initialFocus: () => getEdgeMenuItem(element, edge),
-          closeOnEscape: true,
-          closeOnOutsideClick: true,
-        }),
-      );
-    });
 
     // Arrow keys, Home / End and Space would scroll the page; Enter on <a> or keys on disabled items are handled by the item
     const preventScroll$ = sync$((event: KeyboardEvent) => {
@@ -231,7 +190,7 @@ export const MenuContent = component$<MenuContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
-        {needsAutoOpen && <MenuAutoOpen elementRef={ref} floating={floating} />}
+        {context.open.value && <MenuController elementRef={ref} floating={floating} />}
       </div>
     );
   },

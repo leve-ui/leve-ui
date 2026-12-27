@@ -1,16 +1,13 @@
 import {
   $,
   component$,
-  getPlatform,
   type PropsOf,
   type ReadonlySignal,
   type Signal,
   Slot,
   useComputed$,
-  useConstant,
   useContext,
   useSignal,
-  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import {
@@ -69,12 +66,12 @@ interface TooltipFloatingOptions {
   arrowPadding: number;
 }
 
-const TooltipAutoOpen = component$<{
+const TooltipController = component$<{
   elementRef: Signal<HTMLElement | undefined>;
   floating: ReadonlySignal<TooltipFloatingOptions>;
 }>(({ elementRef, floating }) => {
   const context = useContext(tooltipContextId);
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: opens a tooltip that started open in SSR HTML or CSR mount once the DOM is ready (adr/0029, adr/0030)
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; showPopover() and positioning require the committed DOM (adr/0029, adr/0030)
   useVisibleTask$(
     ({ track, cleanup }) => {
       const open = track(() => context.open.value);
@@ -126,7 +123,6 @@ export const TooltipContent = component$<TooltipContentProps>(
   }) => {
     const context = useContext(tooltipContextId);
     const ref = useSignal<HTMLElement>();
-    const needsAutoOpen = useConstant(() => context.open.value);
     const floating = useComputed$<TooltipFloatingOptions>(() => ({
       side: side ?? 'top',
       align: align ?? 'center',
@@ -136,28 +132,6 @@ export const TooltipContent = component$<TooltipContentProps>(
       collisionPadding: collisionPadding ?? 0,
       arrowPadding: arrowPadding ?? 0,
     }));
-
-    useTask$(({ track, cleanup }) => {
-      const open = track(() => context.open.value);
-      const options = track(() => floating.value);
-      const element = ref.value;
-      if (needsAutoOpen || getPlatform().isServer || !element || !open) return;
-      cleanup(
-        openPopoverElement(element, {
-          open: context.open,
-          setOpen$: context.setOpen$,
-          trigger: getElementByIdInContainer(element, context.ids.trigger),
-          floating: {
-            ...options,
-            cssVarPrefix: '--leve-tooltip',
-            arrowSelector: '[data-leve-tooltip-arrow]',
-          },
-          moveFocus: false,
-          closeOnEscape: true,
-          closeOnOutsideClick: true,
-        }),
-      );
-    });
 
     // Keeps the tooltip open while the pointer is on it (WCAG 1.4.13)
     const enter$ = $(() => {
@@ -182,7 +156,7 @@ export const TooltipContent = component$<TooltipContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
-        {needsAutoOpen && <TooltipAutoOpen elementRef={ref} floating={floating} />}
+        {context.open.value && <TooltipController elementRef={ref} floating={floating} />}
       </span>
     );
   },

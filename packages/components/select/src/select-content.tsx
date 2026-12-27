@@ -1,15 +1,12 @@
 import {
   component$,
-  getPlatform,
   type PropsOf,
   type ReadonlySignal,
   type Signal,
   Slot,
   useComputed$,
-  useConstant,
   useContext,
   useSignal,
-  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import {
@@ -63,12 +60,12 @@ interface SelectFloatingOptions {
   collisionPadding: number;
 }
 
-const SelectAutoOpen = component$<{
+const SelectController = component$<{
   elementRef: Signal<HTMLElement | undefined>;
   floating: ReadonlySignal<SelectFloatingOptions>;
 }>(({ elementRef, floating }) => {
   const context = useContext(selectContextId);
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: opens a select listbox that started open in SSR HTML or CSR mount once the DOM is ready (adr/0029, adr/0030)
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; showPopover() and positioning require the committed DOM (adr/0029, adr/0030)
   useVisibleTask$(
     ({ track, cleanup }) => {
       const open = track(() => context.open.value);
@@ -90,6 +87,26 @@ const SelectAutoOpen = component$<{
     },
     { strategy: 'document-ready' },
   );
+
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; scrolling the highlighted option requires the committed DOM
+  useVisibleTask$(
+    ({ track }) => {
+      const open = track(() => context.open.value);
+      const highlighted = track(() => context.highlighted.value);
+      if (!open || highlighted === null) return;
+      const list =
+        elementRef.value && getElementByIdInContainer(elementRef.value, context.ids.list);
+      if (!list) return;
+      const candidate = getElementByIdInContainer(list, itemId(context.ids.list, highlighted));
+      const item = candidate && list.contains(candidate) ? candidate : null;
+      if (!item) {
+        context.highlighted.value = null;
+        return;
+      }
+      item.scrollIntoView?.({ block: 'nearest' });
+    },
+    { strategy: 'document-ready' },
+  );
   return null;
 });
 
@@ -104,7 +121,6 @@ export const SelectContent = component$<SelectContentProps>(
   ({ side, align, sideOffset, alignOffset, avoidCollisions, collisionPadding, ...props }) => {
     const context = useContext(selectContextId);
     const ref = useSignal<HTMLElement>();
-    const needsAutoOpen = useConstant(() => context.open.value);
     const floating = useComputed$<SelectFloatingOptions>(() => ({
       side: side ?? 'bottom',
       align: align ?? 'start',
@@ -113,41 +129,6 @@ export const SelectContent = component$<SelectContentProps>(
       avoidCollisions: avoidCollisions ?? true,
       collisionPadding: collisionPadding ?? 0,
     }));
-
-    useTask$(({ track, cleanup }) => {
-      const open = track(() => context.open.value);
-      const options = track(() => floating.value);
-      const element = ref.value;
-      if (needsAutoOpen || getPlatform().isServer || !element || !open) return;
-      const trigger = getSelectTrigger(element, context.ids.trigger);
-      cleanup(
-        openPopoverElement(element, {
-          open: context.open,
-          setOpen$: context.setOpen$,
-          trigger,
-          floating: { ...options, cssVarPrefix: '--leve-select' },
-          moveFocus: false,
-          closeOnEscape: true,
-          closeOnOutsideClick: true,
-        }),
-      );
-    });
-
-    // Scroll the highlighted option into view when highlight changes while open
-    useTask$(({ track }) => {
-      const open = track(() => context.open.value);
-      const highlighted = track(() => context.highlighted.value);
-      if (getPlatform().isServer || !open || highlighted === null) return;
-      const list = ref.value && getElementByIdInContainer(ref.value, context.ids.list);
-      if (!list) return;
-      const candidate = getElementByIdInContainer(list, itemId(context.ids.list, highlighted));
-      const item = candidate && list.contains(candidate) ? candidate : null;
-      if (!item) {
-        context.highlighted.value = null;
-        return;
-      }
-      item.scrollIntoView?.({ block: 'nearest' });
-    });
 
     return (
       <div
@@ -159,7 +140,7 @@ export const SelectContent = component$<SelectContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
-        {needsAutoOpen && <SelectAutoOpen elementRef={ref} floating={floating} />}
+        {context.open.value && <SelectController elementRef={ref} floating={floating} />}
       </div>
     );
   },

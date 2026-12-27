@@ -42,14 +42,32 @@ export const DatePickerInput = component$<DatePickerInputProps>(
     const textSignal = resolvedIndex === 0 ? context.startInputText : context.endInputText;
 
     // Sync the DOM input value on programmatic updates, clears, resets, and invalid-input reverts
-    useTask$(({ track }) => {
+    useTask$(({ track, cleanup }) => {
       const text = track(() => textSignal.value);
       track(() => context.inputSyncCounter.value);
       if (getPlatform().isServer) return;
-      const element = ref.value;
-      if (element && element.value !== text) {
-        element.value = text;
+      let cancelled = false;
+      let raf: number | undefined;
+      function syncValue() {
+        if (cancelled) return;
+        const element = ref.value;
+        if (element && element.value !== text) {
+          element.value = text;
+        }
       }
+      if (ref.value) {
+        syncValue();
+      } else if (typeof requestAnimationFrame === 'function') {
+        raf = requestAnimationFrame(syncValue);
+      } else {
+        queueMicrotask(syncValue);
+      }
+      cleanup(() => {
+        cancelled = true;
+        if (raf !== undefined && typeof cancelAnimationFrame === 'function') {
+          cancelAnimationFrame(raf);
+        }
+      });
     });
 
     const preventDefault$ = sync$((event: KeyboardEvent) => {

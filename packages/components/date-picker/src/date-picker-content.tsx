@@ -1,15 +1,12 @@
 import {
   component$,
-  getPlatform,
   type PropsOf,
   type ReadonlySignal,
   type Signal,
   Slot,
   useComputed$,
-  useConstant,
   useContext,
   useSignal,
-  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import {
@@ -83,7 +80,7 @@ interface DatePickerFloatingOptions {
   arrowPadding: number;
 }
 
-const DatePickerAutoOpen = component$<{
+const DatePickerController = component$<{
   elementRef: Signal<HTMLElement | undefined>;
   floating: ReadonlySignal<DatePickerFloatingOptions>;
   modal: ReadonlySignal<boolean>;
@@ -91,7 +88,7 @@ const DatePickerAutoOpen = component$<{
   closeOnOutsideClick: ReadonlySignal<boolean>;
 }>(({ elementRef, floating, modal, closeOnEscape, closeOnOutsideClick }) => {
   const context = useContext(datePickerContextId);
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: opens a date picker dialog that started open in SSR HTML or CSR mount once the DOM is ready (adr/0029, adr/0030)
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; showPopover(), positioning, and focus trap require the committed DOM (adr/0029, adr/0030)
   useVisibleTask$(
     ({ track, cleanup }) => {
       const open = track(() => context.open.value);
@@ -151,7 +148,6 @@ export const DatePickerContent = component$<DatePickerContentProps>(
   }) => {
     const context = useContext(datePickerContextId);
     const ref = useSignal<HTMLElement>();
-    const needsAutoOpen = useConstant(() => context.open.value);
     const closeOnEscapeSignal = useComputed$(() => closeOnEscape ?? true);
     const closeOnOutsideClickSignal = useComputed$(() => closeOnOutsideClick ?? true);
     const modalSignal = useComputed$(() => modal ?? true);
@@ -164,37 +160,6 @@ export const DatePickerContent = component$<DatePickerContentProps>(
       collisionPadding: collisionPadding ?? 0,
       arrowPadding: arrowPadding ?? 0,
     }));
-
-    useTask$(({ track, cleanup }) => {
-      const open = track(() => context.open.value);
-      const options = track(() => floating.value);
-      const isModal = track(() => modalSignal.value);
-      const element = ref.value;
-      if (needsAutoOpen || getPlatform().isServer || !element || !open) return;
-
-      const triggerEl = getElementByIdInContainer(element, context.ids.trigger);
-      const controlEl = getElementByIdInContainer(element, context.ids.control);
-      cleanup(
-        openPopoverElement(element, {
-          open: context.open,
-          setOpen$: context.setOpen$,
-          trigger: triggerEl,
-          anchor: controlEl ?? triggerEl,
-          floating: {
-            ...options,
-            cssVarPrefix: '--leve-date-picker',
-            arrowSelector: '[data-leve-date-picker-arrow]',
-          },
-          moveFocus: true,
-          trapFocus: isModal,
-          initialFocus: () =>
-            element.querySelector<HTMLElement>('[data-leve-calendar-cell-trigger][tabindex="0"]') ??
-            undefined,
-          closeOnEscape: closeOnEscapeSignal,
-          closeOnOutsideClick: closeOnOutsideClickSignal,
-        }),
-      );
-    });
 
     return (
       <div
@@ -212,8 +177,8 @@ export const DatePickerContent = component$<DatePickerContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
-        {needsAutoOpen && (
-          <DatePickerAutoOpen
+        {context.open.value && (
+          <DatePickerController
             elementRef={ref}
             floating={floating}
             modal={modalSignal}
