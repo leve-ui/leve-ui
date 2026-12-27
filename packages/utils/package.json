@@ -61,6 +61,6 @@
     "vitest": "catalog:"
   },
   "dependencies": {
-    "@floating-ui/dom": "^1.8.0"
+    "@floating-ui/dom": "^1.8.1"
   }
 }
