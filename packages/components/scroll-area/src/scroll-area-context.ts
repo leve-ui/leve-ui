@@ -42,7 +42,6 @@ export interface ScrollAreaContext {
   thumbYOffset: Signal<number>;
   thumbXSize: Signal<number>;
   thumbXOffset: Signal<number>;
-  measureVersion: Signal<number>;
 }
 
 export const scrollAreaContextId = createContextId<ScrollAreaContext>('leve-ui.scroll-area');

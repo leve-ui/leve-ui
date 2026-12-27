@@ -2,7 +2,8 @@ import { $, component$, type PropsOf, Slot, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
 import { describe, expect, it } from 'vitest';
 import { Tour, type TourStep, useTour } from './index';
-import { buildBackdropClipPath, computeSpotlightRect, isRectInViewport } from './tour-overlay';
+import { buildBackdropClipPath, computeSpotlightRect, isRectInViewport } from './tour-geometry';
+import { isTourTargetSignal, resolveTourTarget } from './tour-target';
 
 function query(screen: HTMLElement, part: string) {
   return screen.querySelector<HTMLElement>(part ? `[data-leve-tour-${part}]` : '[data-leve-tour]');
@@ -482,7 +483,7 @@ describe('Tour', () => {
   });
 });
 
-describe('tour-overlay geometry helpers', () => {
+describe('tour-geometry helpers', () => {
   it('computes padded spotlight rectangle and clamps negative padding', () => {
     expect(computeSpotlightRect({ left: 100, top: 50, width: 120, height: 40 }, 8)).toEqual({
       x: 92,
@@ -514,9 +515,74 @@ describe('tour-overlay geometry helpers', () => {
     expect(clampedRadius).toContain('A 30 30 0 0 0');
   });
 
+  it('returns outer-only path when spotlight dimensions are zero or negative', () => {
+    expect(buildBackdropClipPath(800, 600, { x: 10, y: 20, width: 0, height: 40 }, 8)).toBe(
+      'path("M 0 0 H 800 V 600 H 0 Z")',
+    );
+    expect(buildBackdropClipPath(800, 600, { x: 10, y: 20, width: 40, height: -5 }, 8)).toBe(
+      'path("M 0 0 H 800 V 600 H 0 Z")',
+    );
+  });
+
+  it('rounds fractional coordinates and viewport dimensions consistently', () => {
+    const clip = buildBackdropClipPath(
+      1024.126,
+      768.994,
+      { x: 10.334, y: 20.666, width: 100.555, height: 50.111 },
+      4.444,
+    );
+    expect(clip).toContain('M 0 0 H 1024.13 V 768.99 H 0 Z');
+    expect(clip).toContain('A 4.44 4.44 0 0 0');
+  });
+
   it('detects whether a rect is fully inside the viewport', () => {
     expect(isRectInViewport({ top: 10, left: 20, right: 200, bottom: 100 }, 1024, 768)).toBe(true);
+    expect(isRectInViewport({ top: 0, left: 0, right: 1024, bottom: 768 }, 1024, 768)).toBe(true);
     expect(isRectInViewport({ top: -1, left: 20, right: 200, bottom: 100 }, 1024, 768)).toBe(false);
+    expect(isRectInViewport({ top: 10, left: -1, right: 200, bottom: 100 }, 1024, 768)).toBe(false);
+    expect(isRectInViewport({ top: 10, left: 20, right: 1025, bottom: 100 }, 1024, 768)).toBe(
+      false,
+    );
     expect(isRectInViewport({ top: 10, left: 20, right: 200, bottom: 800 }, 1024, 768)).toBe(false);
+  });
+});
+
+describe('tour-target helpers', () => {
+  it('identifies Qwik signal-like targets', () => {
+    expect(isTourTargetSignal(undefined)).toBe(false);
+    expect(isTourTargetSignal(null)).toBe(false);
+    expect(isTourTargetSignal('#step-1')).toBe(false);
+    expect(isTourTargetSignal({ value: undefined } as TourStep['target'])).toBe(true);
+  });
+
+  it('returns null for empty, invalid, or disconnected selectors and resolves connected elements', async () => {
+    const { screen, render } = await createDOM();
+    await render(
+      <div>
+        <button id="tour-btn" type="button">
+          Target
+        </button>
+        <div id="owner" />
+      </div>,
+    );
+    const owner = screen.querySelector<HTMLElement>('#owner');
+    const button = screen.querySelector<HTMLElement>('#tour-btn');
+    if (!owner || !button) throw new Error('Expected owner and button elements');
+
+    expect(await resolveTourTarget(null, owner)).toBeNull();
+    expect(await resolveTourTarget('   ', owner)).toBeNull();
+    expect(await resolveTourTarget('[invalid', owner)).toBeNull();
+    expect(await resolveTourTarget('#missing', owner)).toBeNull();
+
+    // Qwik's test DOM (domino) does not implement Node.getRootNode or Node.isConnected
+    Object.defineProperty(owner, 'getRootNode', {
+      configurable: true,
+      value: () => owner.ownerDocument,
+    });
+    Object.defineProperty(button, 'isConnected', { configurable: true, get: () => false });
+    expect(await resolveTourTarget('#tour-btn', owner)).toBeNull();
+
+    Object.defineProperty(button, 'isConnected', { configurable: true, get: () => true });
+    expect((await resolveTourTarget('#tour-btn', owner))?.id).toBe('tour-btn');
   });
 });

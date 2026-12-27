@@ -1,7 +1,7 @@
-import { component$, type PropsOf, Slot, useContext, useVisibleTask$ } from '@builder.io/qwik';
+import { component$, type PropsOf, Slot, useContext } from '@builder.io/qwik';
 import { dataAttr } from '@leve-ui/utils';
 import { scrollAreaContextId } from './scroll-area-context';
-import { mergeViewportStyle, observeScrollAreaViewport } from './scroll-area-utils';
+import { mergeViewportStyle } from './scroll-area-math';
 
 export type ScrollAreaViewportProps = PropsOf<'div'>;
 
@@ -13,20 +13,6 @@ export type ScrollAreaViewportProps = PropsOf<'div'>;
  */
 export const ScrollAreaViewport = component$<ScrollAreaViewportProps>((props) => {
   const context = useContext(scrollAreaContextId);
-
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: measuring DOM overflow, observing resizes, and attaching a passive scroll listener require the browser DOM
-  useVisibleTask$(
-    ({ track, cleanup }) => {
-      track(() => context.measureVersion.value);
-      const viewportEl = track(() => context.viewportRef.value);
-      const contentEl = track(() => context.contentRef.value);
-      if (!viewportEl) return;
-
-      cleanup(observeScrollAreaViewport(viewportEl, contentEl, context));
-    },
-    { strategy: 'document-ready' },
-  );
-
   const hasOverflow = context.hasOverflowX.value || context.hasOverflowY.value;
 
   return (

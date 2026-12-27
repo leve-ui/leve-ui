@@ -1,7 +1,7 @@
 import { $, component$, type PropsOf, Slot, sync$, useContext } from '@builder.io/qwik';
 import { dataAttr } from '@leve-ui/utils';
 import { scrollAreaContextId, scrollAreaScrollbarContextId } from './scroll-area-context';
-import { startScrollAreaDrag } from './scroll-area-utils';
+import { startScrollAreaDrag } from './scroll-area-runtime';
 
 export type ScrollAreaThumbProps = PropsOf<'div'>;
 

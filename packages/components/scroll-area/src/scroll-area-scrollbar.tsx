@@ -7,7 +7,6 @@ import {
   useComputed$,
   useContext,
   useContextProvider,
-  useVisibleTask$,
 } from '@builder.io/qwik';
 import { dataAttr, withCssVars } from '@leve-ui/utils';
 import {
@@ -15,16 +14,12 @@ import {
   scrollAreaContextId,
   scrollAreaScrollbarContextId,
 } from './scroll-area-context';
+import { isScrollbarVisible } from './scroll-area-math';
 import {
-  computeTrackJumpScroll,
-  getDirection,
-  getScrollbarTrackMetrics,
   handleScrollbarPointerEnter,
   handleScrollbarPointerLeave,
-  isScrollbarVisible,
-  measureScrollArea,
-  startScrollAreaDrag,
-} from './scroll-area-utils';
+  handleScrollbarTrackPointerDown,
+} from './scroll-area-runtime';
 
 export type ScrollAreaScrollbarProps = PropsOf<'div'> & {
   /**
@@ -80,38 +75,6 @@ export const ScrollAreaScrollbar = component$<ScrollAreaScrollbarProps>((props) 
   const isVertical = orientationSignal.value === 'vertical';
   const isScrolling = isVertical ? context.scrollingY.value : context.scrollingX.value;
 
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: registering scrollbar presence requires tracking mounted DOM axes
-  useVisibleTask$(
-    ({ track, cleanup }) => {
-      const axis = track(() => orientationSignal.value);
-      if (axis === 'vertical') {
-        context.hasVerticalScrollbar.value = true;
-      } else {
-        context.hasHorizontalScrollbar.value = true;
-      }
-      context.measureVersion.value++;
-      cleanup(() => {
-        if (axis === 'vertical') {
-          context.hasVerticalScrollbar.value = false;
-        } else {
-          context.hasHorizontalScrollbar.value = false;
-        }
-        context.measureVersion.value++;
-      });
-    },
-    { strategy: 'document-ready' },
-  );
-
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: re-measuring after `hidden` or `data-state` changes requires reading live DOM box sizes
-  useVisibleTask$(
-    ({ track }) => {
-      track(() => isHiddenSignal.value);
-      track(() => isVisibleSignal.value);
-      measureScrollArea(context);
-    },
-    { strategy: 'document-ready' },
-  );
-
   const preventSelection = sync$((event: PointerEvent) => {
     if (event.button === 0 || event.pointerType !== 'mouse') {
       event.preventDefault();
@@ -124,47 +87,10 @@ export const ScrollAreaScrollbar = component$<ScrollAreaScrollbarProps>((props) 
       return;
     }
 
-    const axis = orientationSignal.value;
-    const vertical = axis === 'vertical';
-    const rootEl = context.rootRef.value;
-    const viewportEl = context.viewportRef.value;
-    const axisOverflow = vertical ? context.hasOverflowY.value : context.hasOverflowX.value;
-    if (!rootEl || !viewportEl || !axisOverflow) return;
-
-    const thumbEl = vertical ? context.thumbYRef.value : context.thumbXRef.value;
-    const track = getScrollbarTrackMetrics(element, thumbEl, axis);
-    const rect = element.getBoundingClientRect();
-    const isRtl = !vertical && getDirection(viewportEl) === 'rtl';
-    const viewportSize = (vertical ? viewportEl.clientHeight : viewportEl.clientWidth) || 0;
-    const contentSize = (vertical ? viewportEl.scrollHeight : viewportEl.scrollWidth) || 0;
-    const maxScroll = Math.max(0, contentSize - viewportSize);
-    const thumbSize = vertical ? context.thumbYSize.value : context.thumbXSize.value;
-
-    const nextScroll = computeTrackJumpScroll({
-      pointerClient: vertical ? event.clientY : event.clientX,
-      trackRectStart: vertical ? rect.top : rect.left,
-      trackRectEnd: vertical ? rect.bottom : rect.right,
-      padStart: track.padStart,
-      padEnd: track.padEnd,
-      thumbSize,
-      maxScroll,
-      isRtl,
-    });
-
-    if (vertical) {
-      viewportEl.scrollTop = nextScroll;
-    } else {
-      viewportEl.scrollLeft = nextScroll;
-    }
-    measureScrollArea(context, { notifyEdge: true });
-
-    startScrollAreaDrag({
-      rootEl,
-      viewportEl,
+    handleScrollbarTrackPointerDown({
+      event,
       scrollbarEl: element,
-      thumbEl,
-      orientation: axis,
-      startClient: vertical ? event.clientY : event.clientX,
+      orientation: orientationSignal.value,
       context,
     });
   });

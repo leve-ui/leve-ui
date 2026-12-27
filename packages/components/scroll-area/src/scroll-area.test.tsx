@@ -3,7 +3,6 @@ import { createDOM } from '@builder.io/qwik/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ScrollArea, type ScrollAreaEdge } from './index';
 import {
-  cleanupScrollAreaRuntime,
   computeAxisMetrics,
   computeDragScroll,
   computeEdgeState,
@@ -11,7 +10,8 @@ import {
   getEnteredEdges,
   isScrollbarVisible,
   mergeViewportStyle,
-} from './scroll-area-utils';
+} from './scroll-area-math';
+import { cleanupScrollAreaRuntime } from './scroll-area-runtime';
 
 async function flush(userEvent: Awaited<ReturnType<typeof createDOM>>['userEvent']) {
   await userEvent('[data-leve-scroll-area-content]', 'noop');
@@ -810,7 +810,7 @@ describe('ScrollArea', () => {
   });
 });
 
-describe('scroll-area-utils', () => {
+describe('scroll-area-math', () => {
   it('computes LTR and RTL axis metrics with minimum thumb clamping and edge flags', () => {
     const ltrMid = computeAxisMetrics({
       viewportSize: 100,
@@ -1047,5 +1047,237 @@ describe('scroll-area-utils', () => {
         isDragging: false,
       }),
     ).toBe(true);
+    expect(
+      isScrollbarVisible({
+        type: 'scroll',
+        hasOverflow: true,
+        hoverVisible: false,
+        scrollVisible: false,
+        isDragging: true,
+      }),
+    ).toBe(true);
+    expect(
+      isScrollbarVisible({
+        type: 'auto',
+        hasOverflow: false,
+        hoverVisible: true,
+        scrollVisible: true,
+        isDragging: true,
+      }),
+    ).toBe(false);
+  });
+
+  it('handles zero-overflow, padding, and clamping edge cases in track jump and drag math', () => {
+    expect(
+      computeAxisMetrics({
+        viewportSize: 200,
+        contentSize: 200,
+        scrollPos: 50,
+        trackSize: 100,
+      }),
+    ).toEqual({
+      hasOverflow: false,
+      overflowStart: false,
+      overflowEnd: false,
+      maxScroll: 0,
+      logicalScroll: 0,
+      thumbSize: 0,
+      thumbOffset: 0,
+      signedThumbOffset: 0,
+    });
+
+    expect(
+      computeTrackJumpScroll({
+        pointerClient: 10,
+        trackRectStart: 0,
+        trackRectEnd: 100,
+        padStart: 10,
+        padEnd: 10,
+        thumbSize: 20,
+        maxScroll: 300,
+      }),
+    ).toBe(0);
+
+    expect(
+      computeTrackJumpScroll({
+        pointerClient: 95,
+        trackRectStart: 0,
+        trackRectEnd: 100,
+        padStart: 10,
+        padEnd: 10,
+        thumbSize: 20,
+        maxScroll: 300,
+      }),
+    ).toBe(300);
+
+    expect(
+      computeDragScroll({
+        startClient: 50,
+        currentClient: 200,
+        startScrollPos: 100,
+        trackSize: 20,
+        thumbSize: 20,
+        maxScroll: 300,
+      }),
+    ).toBe(100);
+
+    expect(
+      computeDragScroll({
+        startClient: 0,
+        currentClient: 999,
+        startScrollPos: 0,
+        trackSize: 100,
+        thumbSize: 20,
+        maxScroll: 400,
+      }),
+    ).toBe(400);
+
+    expect(
+      computeDragScroll({
+        startClient: 100,
+        currentClient: -999,
+        startScrollPos: 0,
+        trackSize: 100,
+        thumbSize: 20,
+        maxScroll: 400,
+        isRtl: true,
+      }),
+    ).toBe(-400);
+  });
+
+  it('batches scroll and drag pointermove updates with requestAnimationFrame and avoids duplicate ResizeObserver creation on mount', async () => {
+    const originalRaf = globalThis.requestAnimationFrame;
+    const originalCancelRaf = globalThis.cancelAnimationFrame;
+    const originalRO = globalThis.ResizeObserver;
+
+    let roConstructions = 0;
+    const roInstances: MockResizeObserverEntry[] = [];
+    class CountingResizeObserver implements ResizeObserver {
+      private entry: MockResizeObserverEntry;
+      constructor(callback: ResizeObserverCallback) {
+        roConstructions += 1;
+        this.entry = { callback, targets: new Set() };
+        roInstances.push(this.entry);
+      }
+      observe(target: Element): void {
+        this.entry.targets.add(target);
+      }
+      unobserve(target: Element): void {
+        this.entry.targets.delete(target);
+      }
+      disconnect(): void {
+        this.entry.targets.clear();
+      }
+    }
+
+    let rafIdCounter = 0;
+    const rafQueue = new Map<number, FrameRequestCallback>();
+    globalThis.requestAnimationFrame = (cb) => {
+      const id = ++rafIdCounter;
+      rafQueue.set(id, cb);
+      return id;
+    };
+    globalThis.cancelAnimationFrame = (id) => {
+      rafQueue.delete(id);
+    };
+    globalThis.ResizeObserver = CountingResizeObserver;
+
+    function flushRaf() {
+      const pending = Array.from(rafQueue.entries());
+      rafQueue.clear();
+      for (const [, cb] of pending) {
+        cb(0);
+      }
+    }
+
+    try {
+      const { screen, render, userEvent } = await createScrollAreaDOM();
+      await render(
+        <ScrollArea.Root type="auto">
+          <ScrollArea.Viewport>
+            <ScrollArea.Content>Dual axis content</ScrollArea.Content>
+          </ScrollArea.Viewport>
+          <ScrollArea.Scrollbar orientation="vertical">
+            <ScrollArea.Thumb />
+          </ScrollArea.Scrollbar>
+          <ScrollArea.Scrollbar orientation="horizontal">
+            <ScrollArea.Thumb />
+          </ScrollArea.Scrollbar>
+          <ScrollArea.Corner />
+        </ScrollArea.Root>,
+      );
+
+      // Single consolidated ResizeObserver (no measureVersion++ teardown/recreate churn)
+      expect(roConstructions).toBe(1);
+
+      const root = screen.querySelector('[data-leve-scroll-area]');
+      const viewport = screen.querySelector<HTMLElement>('[data-leve-scroll-area-viewport]');
+      const scrollbars = Array.from(screen.querySelectorAll('[data-leve-scroll-area-scrollbar]'));
+      if (!root || !viewport) throw new Error('Expected root and viewport');
+
+      mockBoxDimensions(viewport, {
+        clientHeight: 100,
+        scrollHeight: 500,
+        clientWidth: 100,
+        scrollWidth: 500,
+      });
+      mockBoxDimensions(scrollbars[0], { clientHeight: 100, offsetWidth: 8 });
+      mockBoxDimensions(scrollbars[1], { clientWidth: 100, offsetHeight: 8 });
+      mockBoundingRect(scrollbars[0], { left: 0, top: 0, width: 8, height: 100 });
+      mockBoundingRect(scrollbars[1], { left: 0, top: 92, width: 100, height: 8 });
+      for (const inst of roInstances) {
+        inst.callback([], {} as ResizeObserver);
+      }
+      await flush(userEvent);
+
+      // Multiple pointermoves within a single frame coalesce into one rAF
+      await userEvent('[data-leve-scroll-area-thumb][data-orientation="vertical"]', 'pointerdown', {
+        button: 0,
+        pointerType: 'mouse',
+        clientX: 4,
+        clientY: 10,
+      });
+      dispatchNativeEvent(root.ownerDocument, root.ownerDocument, 'pointermove', {
+        clientX: 4,
+        clientY: 30,
+      });
+      dispatchNativeEvent(root.ownerDocument, root.ownerDocument, 'pointermove', {
+        clientX: 4,
+        clientY: 50,
+      });
+      expect(rafQueue.size).toBe(1);
+      expect(viewport.scrollTop).toBe(0);
+
+      flushRaf();
+      await flush(userEvent);
+      expect(viewport.scrollTop).toBe(200);
+
+      // Fast pointermove followed immediately by pointerup flushes the pending move
+      dispatchNativeEvent(root.ownerDocument, root.ownerDocument, 'pointermove', {
+        clientX: 4,
+        clientY: 70,
+      });
+      expect(rafQueue.size).toBe(1);
+      dispatchNativeEvent(root.ownerDocument, root.ownerDocument, 'pointerup');
+      await flush(userEvent);
+      expect(viewport.scrollTop).toBe(300);
+      expect(rafQueue.size).toBe(0);
+
+      // Multiple scroll events within a single frame coalesce into one rAF
+      viewport.scrollTop = 320;
+      dispatchNativeEvent(viewport, viewport.ownerDocument, 'scroll');
+      viewport.scrollTop = 380;
+      dispatchNativeEvent(viewport, viewport.ownerDocument, 'scroll');
+      expect(rafQueue.size).toBe(1);
+      flushRaf();
+      await flush(userEvent);
+      expect(scrollbars[0]?.getAttribute('style')).toContain(
+        '--leve-scroll-area-thumb-offset-y:76px',
+      );
+    } finally {
+      globalThis.requestAnimationFrame = originalRaf;
+      globalThis.cancelAnimationFrame = originalCancelRaf;
+      globalThis.ResizeObserver = originalRO;
+    }
   });
 });
