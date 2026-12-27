@@ -1,35 +1,15 @@
 import { createDOM } from '@builder.io/qwik/testing';
+import {
+  dispatchKeyDown as dispatchKeyDownEvent,
+  installDocumentFocusMock,
+  type KeyDownOptions,
+} from '@leve-ui/vite-config/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FocusScope, FocusScopeOptions } from './focus-scope';
 
 const { screen } = await createDOM();
 const doc = screen.ownerDocument as unknown as Document;
-(globalThis as unknown as { document: Document }).document = doc;
-
-let currentActiveElement: HTMLElement | null = null;
-Object.defineProperty(doc, 'activeElement', {
-  get: () => currentActiveElement,
-  set: (el: HTMLElement | null) => {
-    currentActiveElement = el;
-  },
-  configurable: true,
-});
-
-const originalCreateElement = doc.createElement.bind(doc);
-doc.createElement = <K extends keyof HTMLElementTagNameMap>(
-  tagName: K,
-  options?: ElementCreationOptions,
-): HTMLElementTagNameMap[K] => {
-  const el = originalCreateElement(tagName, options);
-  Object.defineProperty(el, 'focus', {
-    value: () => {
-      currentActiveElement = el as HTMLElement;
-    },
-    writable: true,
-    configurable: true,
-  });
-  return el as HTMLElementTagNameMap[K];
-};
+const focusMock = installDocumentFocusMock(doc);
 
 const { createFocusScope, getTabbableElements } = await import('./focus-scope');
 
@@ -45,49 +25,9 @@ describe('focus-scope', () => {
   function dispatchKeyDown(
     target: EventTarget,
     key: string,
-    options: {
-      shiftKey?: boolean;
-      altKey?: boolean;
-      ctrlKey?: boolean;
-      metaKey?: boolean;
-      isComposing?: boolean;
-    } = {},
+    options: KeyDownOptions = {},
   ): KeyboardEvent {
-    let event: KeyboardEvent;
-    if (typeof KeyboardEvent !== 'undefined') {
-      try {
-        event = new KeyboardEvent('keydown', {
-          key,
-          shiftKey: options.shiftKey ?? false,
-          altKey: options.altKey ?? false,
-          ctrlKey: options.ctrlKey ?? false,
-          metaKey: options.metaKey ?? false,
-          bubbles: true,
-          cancelable: true,
-        });
-      } catch {
-        event = doc.createEvent('Event') as unknown as KeyboardEvent;
-        event.initEvent('keydown', true, true);
-        Object.defineProperty(event, 'key', { value: key });
-        Object.defineProperty(event, 'shiftKey', { value: options.shiftKey ?? false });
-        Object.defineProperty(event, 'altKey', { value: options.altKey ?? false });
-        Object.defineProperty(event, 'ctrlKey', { value: options.ctrlKey ?? false });
-        Object.defineProperty(event, 'metaKey', { value: options.metaKey ?? false });
-      }
-    } else {
-      event = doc.createEvent('Event') as unknown as KeyboardEvent;
-      event.initEvent('keydown', true, true);
-      Object.defineProperty(event, 'key', { value: key });
-      Object.defineProperty(event, 'shiftKey', { value: options.shiftKey ?? false });
-      Object.defineProperty(event, 'altKey', { value: options.altKey ?? false });
-      Object.defineProperty(event, 'ctrlKey', { value: options.ctrlKey ?? false });
-      Object.defineProperty(event, 'metaKey', { value: options.metaKey ?? false });
-    }
-    if (options.isComposing !== undefined) {
-      Object.defineProperty(event, 'isComposing', { value: options.isComposing });
-    }
-    target.dispatchEvent(event as unknown as Event);
-    return event;
+    return dispatchKeyDownEvent(doc, target, key, options);
   }
 
   function dispatchFocusIn(target: EventTarget): FocusEvent {
@@ -112,7 +52,7 @@ describe('focus-scope', () => {
       scope.destroy();
     }
     activeScopes = [];
-    currentActiveElement = null;
+    focusMock.resetActiveElement();
     doc.body.innerHTML = '';
     vi.restoreAllMocks();
   });

@@ -123,9 +123,20 @@ jobs:
           key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
           restore-keys: |
             turbo-${{ runner.os }}-${{ github.job }}-
-      - run: pnpm test
+      - run: pnpm test:coverage
+      - name: Run docs script unit tests
+        run: pnpm --filter @leve-ui/docs test
       - name: Run CI script unit tests
         run: node --test .github/scripts/*.test.mjs
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-reports
+          path: |
+            packages/utils/coverage
+            packages/components/*/coverage
+          retention-days: 7
       # Restored caches keep growing; drop entries not rewritten for a week.
       - name: Prune old Turborepo cache entries
         run: find .turbo/cache -type f -mtime +7 -delete 2>/dev/null || true

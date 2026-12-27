@@ -1,55 +1,18 @@
 import type { QRL, ReadonlySignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
+import {
+  dispatchKeyDown as dispatchKeyDownEvent,
+  installDocumentFocusMock,
+} from '@leve-ui/vite-config/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const { screen } = await createDOM();
 const doc = screen.ownerDocument as unknown as Document;
-(globalThis as unknown as { document: Document }).document = doc;
-const win = (screen.ownerDocument as unknown as { defaultView: Window }).defaultView;
-(globalThis as unknown as { window: Window }).window = win;
-
-const sampleDiv = doc.createElement('div');
-const HTMLDivProto = Object.getPrototypeOf(sampleDiv);
-const HTMLElementProto = Object.getPrototypeOf(HTMLDivProto);
-const ElementProto = Object.getPrototypeOf(HTMLElementProto);
-const NodeProto = Object.getPrototypeOf(ElementProto);
-(globalThis as unknown as { HTMLElement: unknown }).HTMLElement = HTMLElementProto.constructor;
-(globalThis as unknown as { Element: unknown }).Element = ElementProto.constructor;
-(globalThis as unknown as { Node: unknown }).Node = NodeProto.constructor;
-
-if (typeof (win as unknown as { getComputedStyle?: unknown }).getComputedStyle !== 'function') {
-  (win as unknown as { getComputedStyle: unknown }).getComputedStyle = () =>
-    ({
-      getPropertyValue: () => '',
-      paddingRight: '',
-      scrollbarGutter: '',
-    }) as unknown as CSSStyleDeclaration;
-}
-
-let currentActiveElement: HTMLElement | null = null;
-Object.defineProperty(doc, 'activeElement', {
-  get: () => currentActiveElement,
-  set: (el: HTMLElement | null) => {
-    currentActiveElement = el;
-  },
-  configurable: true,
+const focusMock = installDocumentFocusMock(doc, {
+  patchWindow: true,
+  patchElementGlobals: true,
+  stubComputedStyle: true,
 });
-
-const originalCreateElement = doc.createElement.bind(doc);
-doc.createElement = <K extends keyof HTMLElementTagNameMap>(
-  tagName: K,
-  options?: ElementCreationOptions,
-): HTMLElementTagNameMap[K] => {
-  const el = originalCreateElement(tagName, options);
-  Object.defineProperty(el, 'focus', {
-    value: () => {
-      currentActiveElement = el as HTMLElement;
-    },
-    writable: true,
-    configurable: true,
-  });
-  return el as HTMLElementTagNameMap[K];
-};
 
 const { openDialogElement } = await import('./dialog-element');
 const { getScrollLockCount } = await import('./scroll-lock');
@@ -128,16 +91,7 @@ function makeDialogHost(options: { includeTabbable?: boolean } = {}) {
 }
 
 function dispatchKeyDown(target: EventTarget, key: string) {
-  const event = doc.createEvent('Event') as unknown as KeyboardEvent;
-  event.initEvent('keydown', true, true);
-  Object.defineProperty(event, 'key', { value: key });
-  Object.defineProperty(event, 'shiftKey', { value: false });
-  Object.defineProperty(event, 'ctrlKey', { value: false });
-  Object.defineProperty(event, 'metaKey', { value: false });
-  Object.defineProperty(event, 'altKey', { value: false });
-  Object.defineProperty(event, 'isComposing', { value: false });
-  target.dispatchEvent(event);
-  return event;
+  return dispatchKeyDownEvent(doc, target, key);
 }
 
 describe('openDialogElement', () => {
@@ -150,7 +104,7 @@ describe('openDialogElement', () => {
     doc.body.innerHTML = '';
     doc.documentElement.removeAttribute('data-leve-scroll-locked');
     doc.documentElement.removeAttribute('style');
-    currentActiveElement = null;
+    focusMock.resetActiveElement();
     vi.restoreAllMocks();
   });
 
@@ -429,7 +383,7 @@ describe('openDialogElement', () => {
 
   it('falls back to triggerId when previous activeElement is body or disconnected', () => {
     const { trigger, dialog } = makeDialogHost();
-    currentActiveElement = doc.body;
+    focusMock.setActiveElement(doc.body);
 
     const cleanup1 = openDialogElement(dialog, {
       modal: true,
