@@ -37,7 +37,7 @@ export const NumberInputInput = component$<NumberInputInputProps>((props) => {
   const control = useFieldControl(props);
   const inputRef = useSignal<HTMLInputElement>();
 
-  useFormReset(
+  const onDocumentReset$ = useFormReset(
     inputRef,
     $(async () => {
       await context.reset$();
@@ -133,6 +133,7 @@ export const NumberInputInput = component$<NumberInputInputProps>((props) => {
       data-disabled={dataAttr(isDisabled)}
       data-readonly={dataAttr(isReadOnly)}
       data-invalid={dataAttr(isInvalid)}
+      document:onReset$={[onDocumentReset$, props['document:onReset$']]}
     />
   );
 });

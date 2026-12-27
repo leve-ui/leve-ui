@@ -38,6 +38,24 @@ function resizeTextarea(el: HTMLTextAreaElement) {
   el.style.height = `${el.scrollHeight + borderHeight}px`;
 }
 
+const FieldTextareaAutoresize = component$<{
+  textareaRef: Signal<HTMLTextAreaElement | undefined>;
+  bindValue?: Signal<string>;
+}>(({ textareaRef, bindValue }) => {
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: Functional DOM measurement (scrollHeight) required to size autoresize textarea on mount and programmatic bind:value updates
+  useVisibleTask$(
+    ({ track }) => {
+      track(() => bindValue?.value);
+      const el = textareaRef.value;
+      if (el) {
+        resizeTextarea(el);
+      }
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
 /**
  * 複数行のテキスト入力フォームコントロールです。
  *
@@ -61,19 +79,6 @@ export const FieldTextarea = component$<FieldTextareaProps>(
       }
     });
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: Functional DOM measurement (scrollHeight) required to size autoresize textarea on mount and programmatic bind:value updates
-    useVisibleTask$(
-      ({ track }) => {
-        const enabled = track(() => Boolean(props.autoresize));
-        track(() => bindValue?.value);
-        const el = textareaRef.value;
-        if (enabled && el) {
-          resizeTextarea(el);
-        }
-      },
-      { strategy: 'document-ready' },
-    );
-
     const commonProps = {
       ...elementProps,
       ref: textareaRef,
@@ -91,9 +96,23 @@ export const FieldTextarea = component$<FieldTextareaProps>(
       'data-readonly': dataAttr(control.value.readOnly),
     };
 
+    const autoresizeHelper = props.autoresize ? (
+      <FieldTextareaAutoresize textareaRef={textareaRef} bindValue={bindValue} />
+    ) : null;
+
     if (bindValue !== undefined) {
-      return <textarea {...commonProps} bind:value={bindValue} />;
+      return (
+        <>
+          <textarea {...commonProps} bind:value={bindValue} />
+          {autoresizeHelper}
+        </>
+      );
     }
-    return <textarea {...commonProps} />;
+    return (
+      <>
+        <textarea {...commonProps} />
+        {autoresizeHelper}
+      </>
+    );
   },
 );

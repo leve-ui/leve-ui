@@ -1,11 +1,16 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
+  type ReadonlySignal,
+  type Signal,
   Slot,
   useComputed$,
+  useConstant,
   useContext,
   useSignal,
+  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import {
@@ -54,6 +59,49 @@ export type HoverCardContentProps = PropsOf<'div'> & {
   arrowPadding?: number;
 };
 
+interface HoverCardFloatingOptions {
+  side: FloatingSide;
+  align: FloatingAlign;
+  sideOffset: number;
+  alignOffset: number;
+  avoidCollisions: boolean;
+  collisionPadding: number;
+  arrowPadding: number;
+}
+
+const HoverCardAutoOpen = component$<{
+  elementRef: Signal<HTMLElement | undefined>;
+  floating: ReadonlySignal<HoverCardFloatingOptions>;
+}>(({ elementRef, floating }) => {
+  const context = useContext(hoverCardContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: opens a hover card that started open in SSR HTML or CSR mount once the DOM is ready (adr/0029, adr/0030)
+  useVisibleTask$(
+    ({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const options = track(() => floating.value);
+      const element = elementRef.value;
+      if (!element || !open) return;
+      cleanup(
+        openPopoverElement(element, {
+          open: context.open,
+          setOpen$: context.setOpen$,
+          trigger: getElementByIdInContainer(element, context.ids.trigger),
+          floating: {
+            ...options,
+            cssVarPrefix: '--leve-hover-card',
+            arrowSelector: '[data-leve-hover-card-arrow]',
+          },
+          moveFocus: false,
+          closeOnEscape: true,
+          closeOnOutsideClick: true,
+        }),
+      );
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
 /**
  * ホバーカード本体（リンク先のプレビュー）です。ブロック要素も含められるよう `<div>` を描画します。
  * `popover="manual"` で最前面（top layer）に出します。
@@ -80,8 +128,8 @@ export const HoverCardContent = component$<HoverCardContentProps>(
   }) => {
     const context = useContext(hoverCardContextId);
     const ref = useSignal<HTMLElement>();
-    const always = useComputed$(() => true);
-    const floating = useComputed$(() => ({
+    const needsAutoOpen = useConstant(() => context.open.value);
+    const floating = useComputed$<HoverCardFloatingOptions>(() => ({
       side: side ?? 'bottom',
       align: align ?? 'center',
       sideOffset: sideOffset ?? 0,
@@ -91,31 +139,27 @@ export const HoverCardContent = component$<HoverCardContentProps>(
       arrowPadding: arrowPadding ?? 0,
     }));
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: showPopover() and positioning need the DOM; it must also run for a card open on load (adr/0029, adr/0030)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const open = track(() => context.open.value);
-        const options = track(() => floating.value);
-        const element = ref.value;
-        if (!element || !open) return;
-        cleanup(
-          openPopoverElement(element, {
-            open: context.open,
-            setOpen$: context.setOpen$,
-            trigger: getElementByIdInContainer(element, context.ids.trigger),
-            floating: {
-              ...options,
-              cssVarPrefix: '--leve-hover-card',
-              arrowSelector: '[data-leve-hover-card-arrow]',
-            },
-            moveFocus: false,
-            closeOnEscape: always,
-            closeOnOutsideClick: always,
-          }),
-        );
-      },
-      { strategy: 'document-ready' },
-    );
+    useTask$(({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const options = track(() => floating.value);
+      const element = ref.value;
+      if (needsAutoOpen || getPlatform().isServer || !element || !open) return;
+      cleanup(
+        openPopoverElement(element, {
+          open: context.open,
+          setOpen$: context.setOpen$,
+          trigger: getElementByIdInContainer(element, context.ids.trigger),
+          floating: {
+            ...options,
+            cssVarPrefix: '--leve-hover-card',
+            arrowSelector: '[data-leve-hover-card-arrow]',
+          },
+          moveFocus: false,
+          closeOnEscape: true,
+          closeOnOutsideClick: true,
+        }),
+      );
+    });
 
     // Keeps the card open while the pointer is on it (WCAG 1.4.13)
     const enter$ = $(() => {
@@ -139,6 +183,7 @@ export const HoverCardContent = component$<HoverCardContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
+        {needsAutoOpen && <HoverCardAutoOpen elementRef={ref} floating={floating} />}
       </div>
     );
   },

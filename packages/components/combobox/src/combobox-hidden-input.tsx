@@ -16,7 +16,7 @@ export const ComboboxHiddenInput = component$<ComboboxHiddenInputProps>((props) 
   const internalRef = useSignal<HTMLInputElement>();
   const inputRef = (props.ref as Signal<HTMLInputElement | undefined> | undefined) ?? internalRef;
 
-  useFormReset(
+  const onDocumentReset$ = useFormReset(
     inputRef,
     $(async () => {
       await context.reset$();
@@ -39,6 +39,7 @@ export const ComboboxHiddenInput = component$<ComboboxHiddenInputProps>((props) 
       // functional inline style per adr/0026, keeps native required validation working, unlike hidden
       style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', margin: 0, width: 0 }}
       data-leve-combobox-hidden-input=""
+      document:onReset$={[onDocumentReset$, props['document:onReset$']]}
     />
   );
 });

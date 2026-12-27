@@ -1,10 +1,15 @@
 import {
   component$,
+  getPlatform,
   type PropsOf,
+  type ReadonlySignal,
+  type Signal,
   Slot,
   useComputed$,
+  useConstant,
   useContext,
   useSignal,
+  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import {
@@ -49,6 +54,45 @@ export type SelectContentProps = PropsOf<'div'> & {
   collisionPadding?: number;
 };
 
+interface SelectFloatingOptions {
+  side: FloatingSide;
+  align: FloatingAlign;
+  sideOffset: number;
+  alignOffset: number;
+  avoidCollisions: boolean;
+  collisionPadding: number;
+}
+
+const SelectAutoOpen = component$<{
+  elementRef: Signal<HTMLElement | undefined>;
+  floating: ReadonlySignal<SelectFloatingOptions>;
+}>(({ elementRef, floating }) => {
+  const context = useContext(selectContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: opens a select listbox that started open in SSR HTML or CSR mount once the DOM is ready (adr/0029, adr/0030)
+  useVisibleTask$(
+    ({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const options = track(() => floating.value);
+      const element = elementRef.value;
+      if (!element || !open) return;
+      const trigger = getSelectTrigger(element, context.ids.trigger);
+      cleanup(
+        openPopoverElement(element, {
+          open: context.open,
+          setOpen$: context.setOpen$,
+          trigger,
+          floating: { ...options, cssVarPrefix: '--leve-select' },
+          moveFocus: false,
+          closeOnEscape: true,
+          closeOnOutsideClick: true,
+        }),
+      );
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
 /**
  * Top-layer popup (`popover="manual"`) that contains `Select.List` and positions it next to `Select.Trigger`.
  *
@@ -60,8 +104,8 @@ export const SelectContent = component$<SelectContentProps>(
   ({ side, align, sideOffset, alignOffset, avoidCollisions, collisionPadding, ...props }) => {
     const context = useContext(selectContextId);
     const ref = useSignal<HTMLElement>();
-    const always = useComputed$(() => true);
-    const floating = useComputed$(() => ({
+    const needsAutoOpen = useConstant(() => context.open.value);
+    const floating = useComputed$<SelectFloatingOptions>(() => ({
       side: side ?? 'bottom',
       align: align ?? 'start',
       sideOffset: sideOffset ?? 0,
@@ -70,34 +114,30 @@ export const SelectContent = component$<SelectContentProps>(
       collisionPadding: collisionPadding ?? 0,
     }));
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: showPopover() and positioning need the DOM; it must also run for a listbox open on load (adr/0029, adr/0030)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const open = track(() => context.open.value);
-        const options = track(() => floating.value);
-        const element = ref.value;
-        if (!element || !open) return;
-        const trigger = getSelectTrigger(element, context.ids.trigger);
-        cleanup(
-          openPopoverElement(element, {
-            open: context.open,
-            setOpen$: context.setOpen$,
-            trigger,
-            floating: { ...options, cssVarPrefix: '--leve-select' },
-            moveFocus: false,
-            closeOnEscape: always,
-            closeOnOutsideClick: always,
-          }),
-        );
-      },
-      { strategy: 'document-ready' },
-    );
+    useTask$(({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const options = track(() => floating.value);
+      const element = ref.value;
+      if (needsAutoOpen || getPlatform().isServer || !element || !open) return;
+      const trigger = getSelectTrigger(element, context.ids.trigger);
+      cleanup(
+        openPopoverElement(element, {
+          open: context.open,
+          setOpen$: context.setOpen$,
+          trigger,
+          floating: { ...options, cssVarPrefix: '--leve-select' },
+          moveFocus: false,
+          closeOnEscape: true,
+          closeOnOutsideClick: true,
+        }),
+      );
+    });
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: scrolling the highlighted option into view needs the DOM
-    useVisibleTask$(({ track }) => {
+    // Scroll the highlighted option into view when highlight changes while open
+    useTask$(({ track }) => {
       const open = track(() => context.open.value);
       const highlighted = track(() => context.highlighted.value);
-      if (!open || highlighted === null) return;
+      if (getPlatform().isServer || !open || highlighted === null) return;
       const list = ref.value && getElementByIdInContainer(ref.value, context.ids.list);
       if (!list) return;
       const candidate = getElementByIdInContainer(list, itemId(context.ids.list, highlighted));
@@ -119,6 +159,7 @@ export const SelectContent = component$<SelectContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
+        {needsAutoOpen && <SelectAutoOpen elementRef={ref} floating={floating} />}
       </div>
     );
   },

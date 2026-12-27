@@ -18,7 +18,7 @@ export const RatingGroupHiddenInput = component$<RatingGroupHiddenInputProps>((p
   const context = useContext(ratingGroupContextId);
   const inputRef = useSignal<HTMLInputElement>();
 
-  useFormReset(
+  const onDocumentReset$ = useFormReset(
     inputRef,
     $(async () => {
       await context.reset$();
@@ -46,6 +46,7 @@ export const RatingGroupHiddenInput = component$<RatingGroupHiddenInputProps>((p
       data-leve-rating-group-hidden-input=""
       data-state={hasValue ? 'checked' : 'unchecked'}
       data-disabled={dataAttr(context.disabled.value)}
+      document:onReset$={[onDocumentReset$, props['document:onReset$']]}
     />
   );
 });

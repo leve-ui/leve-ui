@@ -66,7 +66,9 @@ export const FieldRoot = component$<FieldRootProps>(
         data-invalid={dataAttr(context.invalid.value)}
         data-disabled={dataAttr(context.disabled.value)}
         data-required={dataAttr(context.required.value)}
-        data-readonly={dataAttr(context.readOnly.value)}
+        data-readonly={dataAttr(
+          typeof context.readOnly === 'boolean' ? context.readOnly : context.readOnly.value,
+        )}
       >
         <Slot />
       </div>

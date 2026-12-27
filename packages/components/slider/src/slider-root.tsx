@@ -117,6 +117,7 @@ export const SliderRoot = component$<SliderRootProps>((props) => {
   });
 
   const field = useFieldContext();
+  // Pass the reactive props proxy directly so useComputed$ inside useFieldControl tracks updates.
   const control = useFieldControl(props);
 
   const controlIdSignal = useComputed$(() =>

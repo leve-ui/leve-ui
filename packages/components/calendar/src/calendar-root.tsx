@@ -4,9 +4,11 @@ import {
   getPlatform,
   type PropsOf,
   type QRL,
+  type ReadonlySignal,
   type Signal,
   Slot,
   useComputed$,
+  useConstant,
   useContextProvider,
   useId,
   useSignal,
@@ -43,6 +45,42 @@ import {
 } from './calendar-math';
 
 const DEFAULT_SSR_REFERENCE_DATE = '2026-01-01';
+
+const CalendarTodaySync = component$<{
+  todaySignal: Signal<string | null>;
+  min: ReadonlySignal<string | undefined>;
+  max: ReadonlySignal<string | undefined>;
+  hasExplicitInitialFocus: boolean;
+  userInteracted: Signal<boolean>;
+  visibleMonth: Signal<string>;
+  onFocusToday$: QRL<(target: string) => Promise<void>>;
+}>(
+  ({
+    todaySignal,
+    min,
+    max,
+    hasExplicitInitialFocus,
+    userInteracted,
+    visibleMonth,
+    onFocusToday$,
+  }) => {
+    // Compute "today" on the client only so SSR output stays deterministic (adr/0036)
+    // biome-ignore lint/correctness/noQwikUseVisibleTask: local "today" depends on the client clock/timezone (adr/0036)
+    useVisibleTask$(
+      () => {
+        const clientToday = getTodayIso();
+        todaySignal.value = clientToday;
+        if (!hasExplicitInitialFocus && !userInteracted.value) {
+          const target = clampDate(clientToday, min.value, max.value);
+          void onFocusToday$(target);
+          visibleMonth.value = getMonthKey(target);
+        }
+      },
+      { strategy: 'document-ready' },
+    );
+    return null;
+  },
+);
 
 export type CalendarRootProps = PropsOf<'div'> & {
   /** Overrides the generated IDs of the calendar heading and grid parts. */
@@ -140,6 +178,7 @@ export const CalendarRoot = component$<CalendarRootProps>((allProps) => {
     ...props
   } = allProps;
   const bridge = useDatePickerCalendarContext();
+  const initialBridgeOpen = useConstant(() => Boolean(bridge?.open?.value));
 
   const selectionMode = useComputed$<DateSelectionMode>(
     () => bridge?.selectionMode.value ?? allProps.selectionMode ?? 'single',
@@ -323,20 +362,12 @@ export const CalendarRoot = component$<CalendarRootProps>((allProps) => {
     }
   });
 
-  // Compute "today" on the client only so SSR output stays deterministic (adr/0036)
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: local "today" depends on the client clock/timezone (adr/0036)
-  useVisibleTask$(
-    () => {
-      const clientToday = getTodayIso();
-      todaySignal.value = clientToday;
-      if (!hasExplicitInitialFocus && !userInteracted.value) {
-        const target = clampDate(clientToday, min.value, max.value);
-        void setOwnFocusedDate$(target);
-        visibleMonth.value = getMonthKey(target);
-      }
-    },
-    { strategy: 'document-ready' },
-  );
+  // Skip eager document-ready when bridged inside a closed DatePicker; compute "today" once opened.
+  useTask$(({ track }) => {
+    const bridgeOpen = track(() => bridge?.open?.value);
+    if (getPlatform().isServer || !bridge || !bridgeOpen || todaySignal.value !== null) return;
+    todaySignal.value = getTodayIso();
+  });
 
   const setValue$ = $(async (next: string | null) => {
     if (bridge) {
@@ -556,6 +587,17 @@ export const CalendarRoot = component$<CalendarRootProps>((allProps) => {
       data-readonly={dataAttr(readOnly.value)}
     >
       <Slot />
+      {(!bridge || bridge.open === undefined || initialBridgeOpen) && (
+        <CalendarTodaySync
+          todaySignal={todaySignal}
+          min={min}
+          max={max}
+          hasExplicitInitialFocus={hasExplicitInitialFocus}
+          userInteracted={userInteracted}
+          visibleMonth={visibleMonth}
+          onFocusToday$={setOwnFocusedDate$}
+        />
+      )}
     </div>
   );
 });

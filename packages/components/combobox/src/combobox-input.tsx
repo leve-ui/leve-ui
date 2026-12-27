@@ -1,11 +1,15 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
+  type Signal,
   sync$,
   useComputed$,
+  useConstant,
   useContext,
   useSignal,
+  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import {
@@ -22,6 +26,25 @@ export type ComboboxInputProps = Omit<PropsOf<'input'>, 'value' | 'type'> & {
   /** Whether the value is invalid. Inside a Field, the Field's `invalid` also applies. */
   invalid?: boolean;
 };
+
+const ComboboxInputSync = component$<{
+  inputRef: Signal<HTMLInputElement | undefined>;
+}>(({ inputRef }) => {
+  const context = useContext(comboboxContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: writes non-empty initial input text to the DOM value property
+  useVisibleTask$(
+    ({ track }) => {
+      const text = track(() => context.inputValue.value);
+      const written = track(() => context.writtenText.value);
+      const element = inputRef.value;
+      if (!element || element.value === text) return;
+      const focused = element.ownerDocument.activeElement === element;
+      if (!focused || written?.text === text) element.value = text;
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
 
 /**
  * 入力欄（`role="combobox"`）です。フォーカスは常にここにあり、強調中の項目を
@@ -45,21 +68,19 @@ export const ComboboxInput = component$<ComboboxInputProps>((allProps) => {
   );
 
   const ref = useSignal<HTMLInputElement>();
+  const needsInitialSync = useConstant(() => context.inputValue.value !== '');
   // The text is not rendered as the value: Qwik writes the value property on every render, which
-  // would overwrite what the user is typing. It is written here instead, on load, when it is set
-  // by selecting or clearing, and when the consumer changes it while the input is not focused.
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: writing the value property needs the element
-  useVisibleTask$(
-    ({ track }) => {
-      const text = track(() => context.inputValue.value);
-      const written = track(() => context.writtenText.value);
-      const element = ref.value;
-      if (!element || element.value === text) return;
-      const focused = element.ownerDocument.activeElement === element;
-      if (!focused || written?.text === text) element.value = text;
-    },
-    { strategy: 'document-ready' },
-  );
+  // would overwrite what the user is typing. It is written here instead when it is set by
+  // selecting/clearing, when the consumer changes it while unfocused, or on initial non-empty load.
+  useTask$(({ track }) => {
+    const text = track(() => context.inputValue.value);
+    const written = track(() => context.writtenText.value);
+    if (needsInitialSync || getPlatform().isServer) return;
+    const element = ref.value;
+    if (!element || element.value === text) return;
+    const focused = element.ownerDocument.activeElement === element;
+    if (!focused || written?.text === text) element.value = text;
+  });
 
   const input$ = $(async (_event: Event, element: HTMLInputElement) => {
     await context.setInputValue$(element.value, 'input');
@@ -136,33 +157,36 @@ export const ComboboxInput = component$<ComboboxInputProps>((allProps) => {
   const highlighted = context.highlighted.value;
 
   return (
-    <input
-      {...props}
-      ref={ref}
-      type="text"
-      id={props.id ?? context.ids.input}
-      role="combobox"
-      autoComplete="off"
-      disabled={isDisabled.value}
-      required={isRequired.value}
-      aria-autocomplete="list"
-      aria-expanded={context.open.value ? 'true' : 'false'}
-      aria-controls={context.ids.list}
-      aria-activedescendant={
-        context.open.value && highlighted !== null
-          ? itemId(context.ids.list, highlighted)
-          : undefined
-      }
-      aria-describedby={control.value.describedBy}
-      aria-invalid={isInvalid.value ? 'true' : undefined}
-      onInput$={[input$, onInput$]}
-      onKeyDown$={[preventDefault$, keyDown$, onKeyDown$]}
-      onFocusOut$={[focusOut$, onFocusOut$]}
-      onClick$={[click$, onClick$]}
-      data-leve-combobox-input=""
-      data-state={context.open.value ? 'open' : 'closed'}
-      data-disabled={dataAttr(isDisabled.value)}
-      data-invalid={dataAttr(isInvalid.value)}
-    />
+    <>
+      <input
+        {...props}
+        ref={ref}
+        type="text"
+        id={props.id ?? context.ids.input}
+        role="combobox"
+        autoComplete="off"
+        disabled={isDisabled.value}
+        required={isRequired.value}
+        aria-autocomplete="list"
+        aria-expanded={context.open.value ? 'true' : 'false'}
+        aria-controls={context.ids.list}
+        aria-activedescendant={
+          context.open.value && highlighted !== null
+            ? itemId(context.ids.list, highlighted)
+            : undefined
+        }
+        aria-describedby={control.value.describedBy}
+        aria-invalid={isInvalid.value ? 'true' : undefined}
+        onInput$={[input$, onInput$]}
+        onKeyDown$={[preventDefault$, keyDown$, onKeyDown$]}
+        onFocusOut$={[focusOut$, onFocusOut$]}
+        onClick$={[click$, onClick$]}
+        data-leve-combobox-input=""
+        data-state={context.open.value ? 'open' : 'closed'}
+        data-disabled={dataAttr(isDisabled.value)}
+        data-invalid={dataAttr(isInvalid.value)}
+      />
+      {needsInitialSync && <ComboboxInputSync inputRef={ref} />}
+    </>
   );
 });

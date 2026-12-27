@@ -1,4 +1,5 @@
 import { $, component$, useSignal } from '@builder.io/qwik';
+import { renderToString } from '@builder.io/qwik/server';
 import { createDOM } from '@builder.io/qwik/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -333,5 +334,19 @@ describe('Clipboard', () => {
     const root = screen.querySelector('[data-leve-clipboard]');
     expect(root?.hasAttribute('getValue$')).toBe(false);
     expect(root?.hasAttribute('getvalue$')).toBe(false);
+  });
+
+  it('does not emit eager document-ready tasks in SSR', async () => {
+    const { html } = await renderToString(
+      <Clipboard.Root value="https://leve-ui.dev">
+        <Clipboard.Trigger>Copy</Clipboard.Trigger>
+      </Clipboard.Root>,
+      {
+        containerTagName: 'div',
+        symbolMapper: (symbolName: string): [string, string] => [symbolName, 'test.js'],
+      },
+    );
+    expect(html).not.toContain('on-document:qinit');
+    expect(html).not.toContain('on:qvisible');
   });
 });

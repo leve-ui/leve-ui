@@ -81,7 +81,11 @@ export const PasswordInputRoot = component$<PasswordInputRootProps>(
 
     const inheritedDisabled = useInheritedDisabled();
     const disabledSignal = useComputed$(() => !!rootDisabled || inheritedDisabled.value);
-    const readOnlySignal = useComputed$(() => !!rootReadOnly || !!field?.readOnly.value);
+    const readOnlySignal = useComputed$(
+      () =>
+        !!rootReadOnly ||
+        (typeof field?.readOnly === 'boolean' ? field.readOnly : Boolean(field?.readOnly.value)),
+    );
     const requiredSignal = useComputed$(() => !!rootRequired || !!field?.required.value);
     const invalidSignal = useComputed$(() => !!rootInvalid || !!field?.invalid.value);
 

@@ -1,11 +1,12 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   sync$,
   useContext,
   useSignal,
-  useVisibleTask$,
+  useTask$,
 } from '@builder.io/qwik';
 import { dataAttr } from '@leve-ui/utils';
 import { useFieldControl } from '@leve-ui/utils/qwik';
@@ -107,26 +108,23 @@ export const ColorPickerChannelInput = component$<ColorPickerChannelInputProps>(
     );
 
     // Keep the DOM value property synced after programmatic updates, format changes, resets, or invalid reverts
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: syncing the DOM input value property on revert/reset requires the element
-    useVisibleTask$(
-      ({ track }) => {
-        track(() => context.inputSyncCounter.value);
-        track(() => context.internalColor.value);
-        track(() => context.format.value);
-        const element = ref.value;
-        if (!element) return;
-        const expected = formatChannelInputValue(
-          context.internalColor.value,
-          resolvedChannel,
-          context.format.value,
-          resolvedSpace,
-        );
-        if (element.value !== expected) {
-          element.value = expected;
-        }
-      },
-      { strategy: 'document-ready' },
-    );
+    useTask$(({ track }) => {
+      track(() => context.inputSyncCounter.value);
+      track(() => context.internalColor.value);
+      track(() => context.format.value);
+      if (getPlatform().isServer) return;
+      const element = ref.value;
+      if (!element) return;
+      const expected = formatChannelInputValue(
+        context.internalColor.value,
+        resolvedChannel,
+        context.format.value,
+        resolvedSpace,
+      );
+      if (element.value !== expected) {
+        element.value = expected;
+      }
+    });
 
     const handleBlur$ = $(async (_event: FocusEvent, element: HTMLInputElement) => {
       await context.commitChannelInput$(resolvedChannel, element.value, resolvedSpace);

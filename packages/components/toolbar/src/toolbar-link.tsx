@@ -1,4 +1,4 @@
-import { type Component, component$, type PropsOf, Slot, useComputed$ } from '@builder.io/qwik';
+import { type Component, component$, type PropsOf, Slot } from '@builder.io/qwik';
 import { useToolbarItem } from '@leve-ui/utils/qwik';
 
 export type ToolbarLinkProps = PropsOf<'a'> & {
@@ -17,8 +17,7 @@ export type ToolbarLinkProps = PropsOf<'a'> & {
  */
 export const ToolbarLink = component$<ToolbarLinkProps>(
   ({ as: Component = 'a', onFocus$, ...props }) => {
-    const disabled = useComputed$(() => false);
-    const item = useToolbarItem(disabled);
+    const item = useToolbarItem(false);
     const Element = Component as 'a';
 
     return (

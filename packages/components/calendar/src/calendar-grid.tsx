@@ -1,12 +1,13 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   Slot,
   sync$,
   useContext,
   useSignal,
-  useVisibleTask$,
+  useTask$,
 } from '@builder.io/qwik';
 import { dataAttr, escapeCssAttrValue } from '@leve-ui/utils';
 import { calendarContextId, getGridId, getHeadingId } from './calendar-context';
@@ -32,17 +33,32 @@ export const CalendarGrid = component$<CalendarGridProps>(
     const headingId = getHeadingId(context.ids, offset);
 
     // Move DOM focus to the newly focused cell trigger after cross-month keyboard navigation
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: focusing the target cell trigger after month re-render requires the DOM
-    useVisibleTask$(({ track }) => {
+    useTask$(({ track, cleanup }) => {
       const request = track(() => context.focusRequestCounter.value);
-      if (request === 0) return;
-      const targetDate = context.focusedDate.value;
-      const table = ref.value;
-      if (!table || !ISO_DATE_RE.test(targetDate)) return;
-      const trigger = table.querySelector<HTMLElement>(
-        `[data-leve-calendar-cell-trigger][data-date="${escapeCssAttrValue(targetDate)}"]:not([data-outside-month])`,
-      );
-      trigger?.focus();
+      if (getPlatform().isServer || request === 0) return;
+      let cancelled = false;
+      let raf: number | undefined;
+      function focusTarget() {
+        if (cancelled) return;
+        const targetDate = context.focusedDate.value;
+        const table = ref.value;
+        if (!table || !ISO_DATE_RE.test(targetDate)) return;
+        const trigger = table.querySelector<HTMLElement>(
+          `[data-leve-calendar-cell-trigger][data-date="${escapeCssAttrValue(targetDate)}"]:not([data-outside-month])`,
+        );
+        trigger?.focus();
+      }
+      if (typeof requestAnimationFrame === 'function') {
+        raf = requestAnimationFrame(focusTarget);
+      } else {
+        queueMicrotask(focusTarget);
+      }
+      cleanup(() => {
+        cancelled = true;
+        if (raf !== undefined && typeof cancelAnimationFrame === 'function') {
+          cancelAnimationFrame(raf);
+        }
+      });
     });
 
     const preventDefault$ = sync$((event: KeyboardEvent, element: HTMLElement) => {

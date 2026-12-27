@@ -1,10 +1,15 @@
 import {
   component$,
+  getPlatform,
   type PropsOf,
+  type ReadonlySignal,
+  type Signal,
   Slot,
   useComputed$,
+  useConstant,
   useContext,
   useSignal,
+  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import {
@@ -51,6 +56,45 @@ export type ComboboxContentProps = PropsOf<'div'> & {
   collisionPadding?: number;
 };
 
+interface ComboboxFloatingOptions {
+  side: FloatingSide;
+  align: FloatingAlign;
+  sideOffset: number;
+  alignOffset: number;
+  avoidCollisions: boolean;
+  collisionPadding: number;
+}
+
+const ComboboxAutoOpen = component$<{
+  elementRef: Signal<HTMLElement | undefined>;
+  floating: ReadonlySignal<ComboboxFloatingOptions>;
+}>(({ elementRef, floating }) => {
+  const context = useContext(comboboxContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: opens a combobox listbox that started open in SSR HTML or CSR mount once the DOM is ready (adr/0029, adr/0030)
+  useVisibleTask$(
+    ({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const options = track(() => floating.value);
+      const element = elementRef.value;
+      if (!element || !open) return;
+      const control = getElementByIdInContainer(element, context.ids.control);
+      cleanup(
+        openPopoverElement(element, {
+          open: context.open,
+          setOpen$: context.setOpen$,
+          trigger: control ?? getComboboxInput(element, context.ids.input),
+          floating: { ...options, cssVarPrefix: '--leve-combobox' },
+          moveFocus: false,
+          closeOnEscape: false,
+          closeOnOutsideClick: true,
+        }),
+      );
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
 /**
  * 候補の一覧を包むポップアップ（`popover="manual"`）です。中に `List` と `Empty` を置きます。
  *
@@ -64,9 +108,8 @@ export const ComboboxContent = component$<ComboboxContentProps>(
   ({ side, align, sideOffset, alignOffset, avoidCollisions, collisionPadding, ...props }) => {
     const context = useContext(comboboxContextId);
     const ref = useSignal<HTMLElement>();
-    const never = useComputed$(() => false);
-    const always = useComputed$(() => true);
-    const floating = useComputed$(() => ({
+    const needsAutoOpen = useConstant(() => context.open.value);
+    const floating = useComputed$<ComboboxFloatingOptions>(() => ({
       side: side ?? 'bottom',
       align: align ?? 'start',
       sideOffset: sideOffset ?? 0,
@@ -75,38 +118,35 @@ export const ComboboxContent = component$<ComboboxContentProps>(
       collisionPadding: collisionPadding ?? 0,
     }));
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: showPopover() and positioning need the DOM; it must also run for a listbox open on load (adr/0029, adr/0030)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const open = track(() => context.open.value);
-        const options = track(() => floating.value);
-        const element = ref.value;
-        if (!element || !open) return;
-        const control = getElementByIdInContainer(element, context.ids.control);
-        cleanup(
-          openPopoverElement(element, {
-            open: context.open,
-            setOpen$: context.setOpen$,
-            // Pressing the Control (the input or the Trigger) is not outside
-            trigger: control ?? getComboboxInput(element, context.ids.input),
-            floating: { ...options, cssVarPrefix: '--leve-combobox' },
-            moveFocus: false,
-            // The input handles Escape: it closes, or clears when closed
-            closeOnEscape: never,
-            closeOnOutsideClick: always,
-          }),
-        );
-      },
-      { strategy: 'document-ready' },
-    );
+    useTask$(({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const options = track(() => floating.value);
+      const element = ref.value;
+      if (needsAutoOpen || getPlatform().isServer || !element || !open) return;
+      const control = getElementByIdInContainer(element, context.ids.control);
+      cleanup(
+        openPopoverElement(element, {
+          open: context.open,
+          setOpen$: context.setOpen$,
+          // Pressing the Control (the input or the Trigger) is not outside
+          trigger: control ?? getComboboxInput(element, context.ids.input),
+          floating: { ...options, cssVarPrefix: '--leve-combobox' },
+          moveFocus: false,
+          // The input handles Escape: it closes, or clears when closed
+          closeOnEscape: false,
+          closeOnOutsideClick: true,
+        }),
+      );
+    });
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: the highlight follows the items in the DOM after they are filtered
-    useVisibleTask$(({ track }) => {
+    // Follow filtered DOM items for highlight updates and scrolling while open
+    useTask$(({ track }) => {
       track(() => context.inputValue.value);
       const open = track(() => context.open.value);
       const highlighted = track(() => context.highlighted.value);
+      if (getPlatform().isServer || !open) return;
       const list = ref.value && getElementByIdInContainer(ref.value, context.ids.list);
-      if (!list || !open) return;
+      if (!list) return;
       const candidate =
         highlighted !== null
           ? getElementByIdInContainer(list, itemId(context.ids.list, highlighted))
@@ -134,6 +174,7 @@ export const ComboboxContent = component$<ComboboxContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
+        {needsAutoOpen && <ComboboxAutoOpen elementRef={ref} floating={floating} />}
       </div>
     );
   },

@@ -129,7 +129,9 @@ export const CheckboxRoot = component$<CheckboxRootProps>((props) => {
   );
   const readOnlySignal = useComputed$(
     () =>
-      Boolean(props.readOnly) || Boolean(group?.readOnly.value) || Boolean(field?.readOnly.value),
+      Boolean(props.readOnly) ||
+      Boolean(group?.readOnly.value) ||
+      (typeof field?.readOnly === 'boolean' ? field.readOnly : Boolean(field?.readOnly.value)),
   );
   const invalidSignal = useComputed$(
     () => Boolean(props.invalid) || Boolean(group?.invalid.value) || Boolean(field?.invalid.value),

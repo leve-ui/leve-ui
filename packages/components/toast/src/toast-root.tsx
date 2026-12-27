@@ -1,6 +1,7 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   type Signal,
   Slot,
@@ -9,6 +10,7 @@ import {
   useContext,
   useContextProvider,
   useSignal,
+  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import { announce, dataAttr, withCssVars } from '@leve-ui/utils';
@@ -139,45 +141,42 @@ export const ToastRoot = component$<ToastRootProps>(
       { strategy: 'document-ready' },
     );
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: removing the toast waits for its exit animation in the DOM
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const open = track(() => toast.open);
-        const element = ref.value;
-        if (open) return;
-        if (!element || typeof requestAnimationFrame === 'undefined' || !element.getAnimations) {
-          context.remove$(id);
-          return;
-        }
-        let cancelled = false;
-        let outerFrame: number | undefined;
-        let innerFrame: number | undefined;
-        // Wait a frame so the closed styles have started their transitions or animations
-        outerFrame = requestAnimationFrame(() => {
-          outerFrame = undefined;
+    // Removing the toast waits for its exit animation once `toast.open` becomes false.
+    useTask$(({ track, cleanup }) => {
+      const open = track(() => toast.open);
+      if (getPlatform().isServer || open) return;
+      const element = ref.value;
+      if (!element || typeof requestAnimationFrame === 'undefined' || !element.getAnimations) {
+        context.remove$(id);
+        return;
+      }
+      let cancelled = false;
+      let outerFrame: number | undefined;
+      let innerFrame: number | undefined;
+      // Wait a frame so the closed styles have started their transitions or animations
+      outerFrame = requestAnimationFrame(() => {
+        outerFrame = undefined;
+        if (cancelled) return;
+        innerFrame = requestAnimationFrame(() => {
+          innerFrame = undefined;
           if (cancelled) return;
-          innerFrame = requestAnimationFrame(() => {
-            innerFrame = undefined;
-            if (cancelled) return;
-            Promise.allSettled(
-              element.getAnimations({ subtree: true }).map((animation) => animation.finished),
-            ).then(() => {
-              if (!cancelled) context.remove$(id);
-            });
+          Promise.allSettled(
+            element.getAnimations({ subtree: true }).map((animation) => animation.finished),
+          ).then(() => {
+            if (!cancelled) context.remove$(id);
           });
         });
-        cleanup(() => {
-          cancelled = true;
-          if (outerFrame !== undefined && typeof cancelAnimationFrame === 'function') {
-            cancelAnimationFrame(outerFrame);
-          }
-          if (innerFrame !== undefined && typeof cancelAnimationFrame === 'function') {
-            cancelAnimationFrame(innerFrame);
-          }
-        });
-      },
-      { strategy: 'document-ready' },
-    );
+      });
+      cleanup(() => {
+        cancelled = true;
+        if (outerFrame !== undefined && typeof cancelAnimationFrame === 'function') {
+          cancelAnimationFrame(outerFrame);
+        }
+        if (innerFrame !== undefined && typeof cancelAnimationFrame === 'function') {
+          cancelAnimationFrame(innerFrame);
+        }
+      });
+    });
 
     const keyDown$ = $((event: KeyboardEvent, element: HTMLElement) => {
       if (event.key !== 'Escape') return;

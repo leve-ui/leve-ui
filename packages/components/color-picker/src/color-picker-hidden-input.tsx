@@ -18,7 +18,7 @@ export const ColorPickerHiddenInput = component$<ColorPickerHiddenInputProps>((p
   const internalRef = useSignal<HTMLInputElement>();
   const inputRef = (props.ref as Signal<HTMLInputElement | undefined> | undefined) ?? internalRef;
 
-  useFormReset(
+  const onDocumentReset$ = useFormReset(
     inputRef,
     $(async () => {
       await context.reset$();
@@ -41,6 +41,7 @@ export const ColorPickerHiddenInput = component$<ColorPickerHiddenInputProps>((p
       // functional inline style per adr/0026, keeps native required validation working, unlike hidden
       style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', margin: 0, width: 0 }}
       data-leve-color-picker-hidden-input=""
+      document:onReset$={[onDocumentReset$, props['document:onReset$']]}
     />
   );
 });

@@ -1,4 +1,5 @@
 import { component$, useSignal } from '@builder.io/qwik';
+import { renderToString } from '@builder.io/qwik/server';
 import { createDOM } from '@builder.io/qwik/testing';
 import { Field } from '@leve-ui/field';
 import { describe, expect, it } from 'vitest';
@@ -76,7 +77,7 @@ describe('Checkbox', () => {
     expect(indicator?.getAttribute('data-state')).toBe('unchecked');
     expect(hiddenInput?.getAttribute('data-state')).toBe('unchecked');
     expect(hiddenInput?.checked).toBe(false);
-    expect(hiddenInput?.indeterminate).toBe(false);
+    expect(Boolean(hiddenInput?.indeterminate)).toBe(false);
   });
 
   it('defaultChecked={true} を指定すると初期状態で aria-checked="true"、data-state="checked"、HiddenInput がチェックされる', async () => {
@@ -104,7 +105,7 @@ describe('Checkbox', () => {
     expect(indicator?.getAttribute('data-state')).toBe('checked');
     expect(hiddenInput?.getAttribute('data-state')).toBe('checked');
     expect(hiddenInput?.checked).toBe(true);
-    expect(hiddenInput?.indeterminate).toBe(false);
+    expect(Boolean(hiddenInput?.indeterminate)).toBe(false);
   });
 
   it('defaultChecked="indeterminate" を指定すると初期状態で aria-checked="mixed"、全パーツに data-state="indeterminate" が付き、HiddenInput の indeterminate が true になる', async () => {
@@ -161,7 +162,7 @@ describe('Checkbox', () => {
     expect(indicator?.getAttribute('data-state')).toBe('checked');
     expect(hiddenInput?.getAttribute('data-state')).toBe('checked');
     expect(hiddenInput?.checked).toBe(true);
-    expect(hiddenInput?.indeterminate).toBe(false);
+    expect(Boolean(hiddenInput?.indeterminate)).toBe(false);
 
     await userEvent('[data-leve-checkbox-control]', 'click');
     expect(control?.getAttribute('aria-checked')).toBe('false');
@@ -171,7 +172,7 @@ describe('Checkbox', () => {
     expect(indicator?.getAttribute('data-state')).toBe('unchecked');
     expect(hiddenInput?.getAttribute('data-state')).toBe('unchecked');
     expect(hiddenInput?.checked).toBe(false);
-    expect(hiddenInput?.indeterminate).toBe(false);
+    expect(Boolean(hiddenInput?.indeterminate)).toBe(false);
   });
 
   it('indeterminate 状態からクリックすると checked になり、もう一度クリックすると unchecked になる', async () => {
@@ -196,13 +197,13 @@ describe('Checkbox', () => {
     expect(control?.getAttribute('aria-checked')).toBe('true');
     expect(control?.getAttribute('data-state')).toBe('checked');
     expect(hiddenInput?.checked).toBe(true);
-    expect(hiddenInput?.indeterminate).toBe(false);
+    expect(Boolean(hiddenInput?.indeterminate)).toBe(false);
 
     await userEvent('[data-leve-checkbox-control]', 'click');
     expect(control?.getAttribute('aria-checked')).toBe('false');
     expect(control?.getAttribute('data-state')).toBe('unchecked');
     expect(hiddenInput?.checked).toBe(false);
-    expect(hiddenInput?.indeterminate).toBe(false);
+    expect(Boolean(hiddenInput?.indeterminate)).toBe(false);
   });
 
   it('bind:checked で初期値が反映され、クリックで Signal が更新され、外部からの Signal 変更（indeterminate を含む）でチェックボックスが更新される', async () => {
@@ -260,7 +261,7 @@ describe('Checkbox', () => {
     expect(control?.getAttribute('aria-checked')).toBe('true');
     expect(screen.querySelector('#signal-value')?.textContent).toBe('true');
     expect(hiddenInput?.checked).toBe(true);
-    expect(hiddenInput?.indeterminate).toBe(false);
+    expect(Boolean(hiddenInput?.indeterminate)).toBe(false);
   });
 
   it('クリック時に onCheckedChange$ が新しい値で呼ばれる（indeterminate からは true）', async () => {
@@ -582,7 +583,40 @@ describe('Checkbox', () => {
     ) {
       const event = form.ownerDocument.createEvent('Event');
       event.initEvent('reset', true, true);
-      form.dispatchEvent(event);
+      // Mirror qwikloader's capture-phase document broadcast for on-document:reset (createDOM does not load qwikloader).
+      const doc = form.ownerDocument;
+      function listener(ev: Event) {
+        for (const el of Array.from(screen.querySelectorAll('[on-document\\:reset]'))) {
+          const li = (
+            el as Element & {
+              _qc_?: {
+                li?: Array<
+                  [
+                    string,
+                    {
+                      getFn: (
+                        args: unknown[],
+                        isConnected: () => boolean,
+                      ) => (e: Event, node: Element) => unknown;
+                    },
+                  ]
+                >;
+              };
+            }
+          )._qc_?.li;
+          for (const [name, qrl] of li ?? []) {
+            if (name === 'on-document:reset') {
+              void qrl.getFn([el, ev], () => el.isConnected)(ev, el);
+            }
+          }
+        }
+      }
+      doc.addEventListener('reset', listener, true);
+      try {
+        form.dispatchEvent(event);
+      } finally {
+        doc.removeEventListener('reset', listener, true);
+      }
       await new Promise<void>((resolve) => setTimeout(resolve, 25));
       await userEvent(screen, 'noop');
     }
@@ -1076,17 +1110,49 @@ describe('Checkbox', () => {
     });
 
     it('form reset で Group が defaultValue に戻り、全 HiddenInput が同期される', async () => {
-      function dispatchReset(
+      async function dispatchReset(
         form: HTMLFormElement,
         screen: HTMLElement,
         userEvent: Awaited<ReturnType<typeof createDOM>>['userEvent'],
       ) {
         const event = form.ownerDocument.createEvent('Event');
         event.initEvent('reset', true, true);
-        form.dispatchEvent(event);
-        return new Promise<void>((resolve) => setTimeout(resolve, 25)).then(() =>
-          userEvent(screen, 'noop'),
-        );
+        // Mirror qwikloader's capture-phase document broadcast for on-document:reset (createDOM does not load qwikloader).
+        const doc = form.ownerDocument;
+        function listener(ev: Event) {
+          for (const el of Array.from(screen.querySelectorAll('[on-document\\:reset]'))) {
+            const li = (
+              el as Element & {
+                _qc_?: {
+                  li?: Array<
+                    [
+                      string,
+                      {
+                        getFn: (
+                          args: unknown[],
+                          isConnected: () => boolean,
+                        ) => (e: Event, node: Element) => unknown;
+                      },
+                    ]
+                  >;
+                };
+              }
+            )._qc_?.li;
+            for (const [name, qrl] of li ?? []) {
+              if (name === 'on-document:reset') {
+                void qrl.getFn([el, ev], () => el.isConnected)(ev, el);
+              }
+            }
+          }
+        }
+        doc.addEventListener('reset', listener, true);
+        try {
+          form.dispatchEvent(event);
+        } finally {
+          doc.removeEventListener('reset', listener, true);
+        }
+        await new Promise<void>((resolve) => setTimeout(resolve, 25));
+        await userEvent(screen, 'noop');
       }
 
       const Parent = component$(() => {
@@ -1141,5 +1207,31 @@ describe('Checkbox', () => {
       expect(inputB.checked).toBe(false);
       expect(screen.querySelector('#log')?.textContent).toBe('a');
     });
+  });
+
+  it('omits document-ready tasks in SSR for unchecked Checkbox and includes them for indeterminate', async () => {
+    const ssrOptions = {
+      containerTagName: 'div' as const,
+      symbolMapper: (symbolName: string): [string, string] => [symbolName, 'test.js'],
+    };
+    const unchecked = await renderToString(
+      <Checkbox.Root>
+        <Checkbox.Control />
+        <Checkbox.HiddenInput name="agree" />
+      </Checkbox.Root>,
+      ssrOptions,
+    );
+    expect(unchecked.html).not.toContain('on-document:qinit');
+    expect(unchecked.html).not.toContain('on:qvisible');
+    expect(unchecked.html).toContain('on-document:reset');
+
+    const indeterminate = await renderToString(
+      <Checkbox.Root defaultChecked="indeterminate">
+        <Checkbox.Control />
+        <Checkbox.HiddenInput name="agree" />
+      </Checkbox.Root>,
+      ssrOptions,
+    );
+    expect(indeterminate.html).toContain('on-document:qinit');
   });
 });

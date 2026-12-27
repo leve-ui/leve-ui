@@ -252,7 +252,7 @@ export function findToolbarItemElement(id: string, rootEl?: Element | null): Ele
  * @param ref コントロールの要素の ref（省略時は `data-leve-toolbar-item` から要素を探します）
  */
 export const useToolbarItem = (
-  disabled: ReadonlySignal<boolean>,
+  disabled: boolean | ReadonlySignal<boolean>,
   ref?: Signal<Element | undefined>,
 ): ToolbarItemState => {
   const toolbar = useContext(toolbarContextId, null);
@@ -260,7 +260,7 @@ export const useToolbarItem = (
 
   useTask$(({ cleanup }) => {
     if (!toolbar) return;
-    const isDisabled = disabled.value;
+    const isDisabled = typeof disabled === 'boolean' ? disabled : disabled.value;
     const existing = toolbar.items.find((item) => item.id === id);
     if (existing) {
       existing.disabled = isDisabled;
@@ -289,7 +289,7 @@ export const useToolbarItem = (
   });
 
   useTask$(({ track }) => {
-    if (!toolbar) return;
+    if (!toolbar || typeof disabled === 'boolean') return;
     const isDisabled = track(() => disabled.value);
     const existing = toolbar.items.find((item) => item.id === id);
     if (existing && existing.disabled !== isDisabled) {
@@ -302,7 +302,7 @@ export const useToolbarItem = (
 
   const tabIndex = useComputed$(() => {
     if (!toolbar) return undefined;
-    if (disabled.value) return -1;
+    if (typeof disabled === 'boolean' ? disabled : disabled.value) return -1;
     if (toolbar.tabStopId) {
       return toolbar.tabStopId.value === id ? 0 : -1;
     }

@@ -35,7 +35,7 @@ export const DatePickerHiddenInput = component$<DatePickerHiddenInputProps>(
               ? `${context.rangeValue.value.start}/${context.rangeValue.value.end}`
               : (context.rangeValue.value.start ?? '');
 
-    useFormReset(
+    const onDocumentReset$ = useFormReset(
       inputRef,
       $(async () => {
         await context.reset$();
@@ -70,6 +70,7 @@ export const DatePickerHiddenInput = component$<DatePickerHiddenInputProps>(
         // functional inline style per adr/0026, keeps native required validation working, unlike hidden
         style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', margin: 0, width: 0 }}
         data-leve-date-picker-hidden-input=""
+        document:onReset$={[onDocumentReset$, props['document:onReset$']]}
       />
     );
   },

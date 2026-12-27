@@ -1,4 +1,5 @@
 import { $, component$, type PropsOf, Slot, useSignal } from '@builder.io/qwik';
+import { renderToString } from '@builder.io/qwik/server';
 import { createDOM } from '@builder.io/qwik/testing';
 import { describe, expect, it } from 'vitest';
 import { Dialog } from './index';
@@ -269,5 +270,34 @@ describe('Dialog', () => {
     await userEvent('[data-leve-dialog-close]', 'click');
     expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
     expect(close?.getAttribute('data-internal-clicks')).toBe('1');
+  });
+
+  it('omits document-ready tasks in SSR when closed and includes them when defaultOpen is true', async () => {
+    const ssrOptions = {
+      containerTagName: 'div' as const,
+      symbolMapper: (symbolName: string): [string, string] => [symbolName, 'test.js'],
+    };
+    const closed = await renderToString(
+      <Dialog.Root>
+        <Dialog.Trigger>Open</Dialog.Trigger>
+        <Dialog.Content>
+          <Dialog.Title>Title</Dialog.Title>
+        </Dialog.Content>
+      </Dialog.Root>,
+      ssrOptions,
+    );
+    expect(closed.html).not.toContain('on-document:qinit');
+    expect(closed.html).not.toContain('on:qvisible');
+
+    const opened = await renderToString(
+      <Dialog.Root defaultOpen>
+        <Dialog.Trigger>Open</Dialog.Trigger>
+        <Dialog.Content>
+          <Dialog.Title>Title</Dialog.Title>
+        </Dialog.Content>
+      </Dialog.Root>,
+      ssrOptions,
+    );
+    expect(opened.html).toContain('on-document:qinit');
   });
 });

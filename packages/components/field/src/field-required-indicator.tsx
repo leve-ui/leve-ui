@@ -25,7 +25,9 @@ export const FieldRequiredIndicator = component$<FieldRequiredIndicatorProps>((p
       data-invalid={dataAttr(field?.invalid.value)}
       data-disabled={dataAttr(field?.disabled.value)}
       data-required={dataAttr(field?.required.value)}
-      data-readonly={dataAttr(field?.readOnly.value)}
+      data-readonly={dataAttr(
+        typeof field?.readOnly === 'boolean' ? field.readOnly : field?.readOnly.value,
+      )}
     >
       <Slot />
     </span>

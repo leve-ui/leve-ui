@@ -1,6 +1,7 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   type QRL,
   type Signal,
@@ -10,7 +11,6 @@ import {
   useId,
   useSignal,
   useTask$,
-  useVisibleTask$,
 } from '@builder.io/qwik';
 import { dataAttr } from '@leve-ui/utils';
 import { useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils/qwik';
@@ -177,13 +177,16 @@ export const EditableRoot = component$<EditableRootProps>((props) => {
   const pendingFocus = useSignal<'input' | 'restore' | null>(null);
   const editEpoch = useSignal(0);
 
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: Focus and text selection must run after Qwik updates `hidden` attributes in the DOM.
-  useVisibleTask$(
-    ({ track }) => {
-      const editing = track(() => isEditing.value);
-      const target = track(() => pendingFocus.value);
-      if (!target) return;
+  // Run focus and text selection after Qwik commits `hidden` attribute updates to the DOM.
+  useTask$(({ track, cleanup }) => {
+    const editing = track(() => isEditing.value);
+    const target = track(() => pendingFocus.value);
+    if (getPlatform().isServer || !target) return;
 
+    let cancelled = false;
+    let raf: number | undefined;
+    function applyFocus() {
+      if (cancelled) return;
       const root = rootRef.value;
       if (!root) return;
 
@@ -219,9 +222,20 @@ export const EditableRoot = component$<EditableRootProps>((props) => {
           }
         }
       }
-    },
-    { strategy: 'document-ready' },
-  );
+    }
+
+    if (typeof requestAnimationFrame === 'function') {
+      raf = requestAnimationFrame(applyFocus);
+    } else {
+      queueMicrotask(applyFocus);
+    }
+    cleanup(() => {
+      cancelled = true;
+      if (raf !== undefined && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(raf);
+      }
+    });
+  });
 
   const startEdit$ = $(async () => {
     if (disabledSignal.value || readOnlySignal.value) return;

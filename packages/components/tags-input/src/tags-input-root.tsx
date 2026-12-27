@@ -1,6 +1,7 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   type QRL,
   type Signal,
@@ -10,6 +11,7 @@ import {
   useContextProvider,
   useId,
   useSignal,
+  useTask$,
 } from '@builder.io/qwik';
 import { announce, dataAttr } from '@leve-ui/utils';
 import { useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils/qwik';
@@ -215,6 +217,38 @@ export const TagsInputRoot = component$<TagsInputRootProps>((props) => {
   const requiredSignal = useComputed$(() => control.value.required);
   const invalidSignal = useComputed$(() => control.value.invalid);
   const describedBySignal = useComputed$(() => control.value.describedBy);
+
+  // Focus and select the active inline tag input once Qwik commits hidden={false}.
+  useTask$(({ track, cleanup }) => {
+    const index = track(() => editingIndex.value);
+    if (getPlatform().isServer || index === null) return;
+    let cancelled = false;
+    let raf: number | undefined;
+    function focusEditInput() {
+      if (cancelled || editingIndex.value !== index) return;
+      const root = rootRef.value;
+      if (!root) return;
+      const itemEl = root.querySelector<HTMLElement>(
+        `[data-leve-tags-input-item][data-index="${index}"]`,
+      );
+      const input = itemEl?.querySelector<HTMLInputElement>('[data-leve-tags-input-item-input]');
+      if (!input) return;
+      input.value = editText.value;
+      input.focus();
+      input.select();
+    }
+    if (typeof requestAnimationFrame === 'function') {
+      raf = requestAnimationFrame(focusEditInput);
+    } else {
+      queueMicrotask(focusEditInput);
+    }
+    cleanup(() => {
+      cancelled = true;
+      if (raf !== undefined && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(raf);
+      }
+    });
+  });
 
   const addTag$ = $(async (raw: string): Promise<boolean> => {
     if (disabledSignal.value || readOnlySignal.value) return false;

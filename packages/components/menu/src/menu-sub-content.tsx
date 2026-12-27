@@ -1,12 +1,17 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
+  type ReadonlySignal,
+  type Signal,
   Slot,
   sync$,
   useComputed$,
+  useConstant,
   useContext,
   useSignal,
+  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import {
@@ -58,6 +63,58 @@ export type MenuSubContentProps = PropsOf<'div'> & {
   arrowPadding?: number;
 };
 
+interface MenuSubFloatingOptions {
+  side: FloatingSide | undefined;
+  align: FloatingAlign;
+  sideOffset: number;
+  alignOffset: number;
+  avoidCollisions: boolean;
+  collisionPadding: number;
+  arrowPadding: number;
+}
+
+const MenuSubAutoOpen = component$<{
+  elementRef: Signal<HTMLElement | undefined>;
+  floating: ReadonlySignal<MenuSubFloatingOptions>;
+}>(({ elementRef, floating }) => {
+  const context = useContext(menuContextId);
+  const sub = useContext(menuSubContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: opens a submenu that started open in SSR HTML or CSR mount once the DOM is ready (adr/0029, adr/0030)
+  useVisibleTask$(
+    ({ track, cleanup }) => {
+      const open = track(() => sub.open.value);
+      const options = track(() => floating.value);
+      const element = elementRef.value;
+      if (!element || !open) return;
+      const focusOnOpen = sub.focusOnOpen.value;
+      const resolvedSide: FloatingSide = options.side ?? (isRtl(element) ? 'left' : 'right');
+      cleanup(
+        openPopoverElement(element, {
+          open: sub.open,
+          setOpen$: sub.setOpen$,
+          trigger: getElementByIdInContainer(element, sub.ids.trigger),
+          floating: {
+            ...options,
+            side: resolvedSide,
+            cssVarPrefix: '--leve-menu-sub',
+            arrowSelector: '[data-leve-menu-arrow]',
+          },
+          moveFocus: true,
+          initialFocus: focusOnOpen ? () => getEdgeMenuItem(element, 'first') : false,
+          onOutsidePointerDown: (target) => {
+            const parent = getElementByIdInContainer(element, context.ids.content);
+            if (!(target instanceof Node) || !parent?.contains(target)) context.setOpen$(false);
+          },
+          closeOnEscape: true,
+          closeOnOutsideClick: true,
+        }),
+      );
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
 /**
  * サブメニュー本体です。`role="menu"` と `popover="manual"` を出力し、SubTrigger の横に置きます。
  *
@@ -80,8 +137,8 @@ export const MenuSubContent = component$<MenuSubContentProps>(
     const context = useContext(menuContextId);
     const sub = useContext(menuSubContextId);
     const ref = useSignal<HTMLElement>();
-    const always = useComputed$(() => true);
-    const floating = useComputed$(() => ({
+    const needsAutoOpen = useConstant(() => sub.open.value);
+    const floating = useComputed$<MenuSubFloatingOptions>(() => ({
       side,
       align: align ?? 'start',
       sideOffset: sideOffset ?? 0,
@@ -91,40 +148,36 @@ export const MenuSubContent = component$<MenuSubContentProps>(
       arrowPadding: arrowPadding ?? 0,
     }));
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: showPopover(), positioning and focus need the DOM; it must also run for a submenu open on load (adr/0029, adr/0030)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const open = track(() => sub.open.value);
-        const options = track(() => floating.value);
-        const element = ref.value;
-        if (!element || !open) return;
-        const focusOnOpen = sub.focusOnOpen.value;
-        const resolvedSide: FloatingSide = options.side ?? (isRtl(element) ? 'left' : 'right');
-        cleanup(
-          openPopoverElement(element, {
-            open: sub.open,
-            setOpen$: sub.setOpen$,
-            trigger: getElementByIdInContainer(element, sub.ids.trigger),
-            floating: {
-              ...options,
-              side: resolvedSide,
-              cssVarPrefix: '--leve-menu-sub',
-              arrowSelector: '[data-leve-menu-arrow]',
-            },
-            moveFocus: true,
-            initialFocus: focusOnOpen ? () => getEdgeMenuItem(element, 'first') : false,
-            // Pressing outside both menus closes the whole menu
-            onOutsidePointerDown: (target) => {
-              const parent = getElementByIdInContainer(element, context.ids.content);
-              if (!(target instanceof Node) || !parent?.contains(target)) context.setOpen$(false);
-            },
-            closeOnEscape: always,
-            closeOnOutsideClick: always,
-          }),
-        );
-      },
-      { strategy: 'document-ready' },
-    );
+    useTask$(({ track, cleanup }) => {
+      const open = track(() => sub.open.value);
+      const options = track(() => floating.value);
+      const element = ref.value;
+      if (needsAutoOpen || getPlatform().isServer || !element || !open) return;
+      const focusOnOpen = sub.focusOnOpen.value;
+      const resolvedSide: FloatingSide = options.side ?? (isRtl(element) ? 'left' : 'right');
+      cleanup(
+        openPopoverElement(element, {
+          open: sub.open,
+          setOpen$: sub.setOpen$,
+          trigger: getElementByIdInContainer(element, sub.ids.trigger),
+          floating: {
+            ...options,
+            side: resolvedSide,
+            cssVarPrefix: '--leve-menu-sub',
+            arrowSelector: '[data-leve-menu-arrow]',
+          },
+          moveFocus: true,
+          initialFocus: focusOnOpen ? () => getEdgeMenuItem(element, 'first') : false,
+          // Pressing outside both menus closes the whole menu
+          onOutsidePointerDown: (target) => {
+            const parent = getElementByIdInContainer(element, context.ids.content);
+            if (!(target instanceof Node) || !parent?.contains(target)) context.setOpen$(false);
+          },
+          closeOnEscape: true,
+          closeOnOutsideClick: true,
+        }),
+      );
+    });
 
     // Arrow keys, Home / End and Space would scroll the page; Enter on <a> or keys on disabled items are handled by the item
     const preventScroll$ = sync$((event: KeyboardEvent) => {
@@ -166,6 +219,7 @@ export const MenuSubContent = component$<MenuSubContentProps>(
         data-state={sub.open.value ? 'open' : 'closed'}
       >
         <Slot />
+        {needsAutoOpen && <MenuSubAutoOpen elementRef={ref} floating={floating} />}
       </div>
     );
   },

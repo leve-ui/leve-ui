@@ -1,14 +1,14 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   type QRL,
   Slot,
   useComputed$,
   useContextProvider,
-  useId,
   useSignal,
-  useVisibleTask$,
+  useTask$,
 } from '@builder.io/qwik';
 import { announce, dataAttr } from '@leve-ui/utils';
 import { clipboardContextId } from './clipboard-context';
@@ -35,16 +35,6 @@ export type ClipboardRootProps = PropsOf<'div'> & {
   /** Callback invoked when the copied state changes. */
   onStatusChange$?: QRL<(copied: boolean) => void>;
 };
-
-const resetTimers = new Map<string, ReturnType<typeof setTimeout>>();
-
-function clearResetTimer(key: string) {
-  const existing = resetTimers.get(key);
-  if (existing !== undefined) {
-    clearTimeout(existing);
-    resetTimers.delete(key);
-  }
-}
 
 async function copyText(text: string): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
@@ -96,20 +86,25 @@ export const ClipboardRoot = component$<ClipboardRootProps>((allProps) => {
     ...restProps
   } = allProps;
   const copied = useSignal(false);
-  const timerKey = useId();
+  const copyCount = useSignal(0);
   const valueSignal = useComputed$(() => allProps.value ?? '');
   const timeoutSignal = useComputed$(() => allProps.timeout ?? 2000);
   const announcementSignal = useComputed$(
     () => allProps.copiedAnnouncement ?? 'Copied to clipboard',
   );
 
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: clean up any pending reset timer on unmount
-  useVisibleTask$(
-    ({ cleanup }) => {
-      cleanup(() => clearResetTimer(timerKey));
-    },
-    { strategy: 'document-ready' },
-  );
+  useTask$(({ track, cleanup }) => {
+    const isCopied = track(() => copied.value);
+    const count = track(() => copyCount.value);
+    if (getPlatform().isServer || !isCopied || count === 0) return;
+    const duration = timeoutSignal.value;
+    if (!Number.isFinite(duration) || duration < 0) return;
+    const handle = setTimeout(() => {
+      copied.value = false;
+      void onStatusChange$?.(false);
+    }, duration);
+    cleanup(() => clearTimeout(handle));
+  });
 
   const copy$ = $(async (_event: Event, trigger: HTMLButtonElement) => {
     const val = allProps.getValue$ ? await allProps.getValue$(trigger) : valueSignal.value;
@@ -121,17 +116,7 @@ export const ClipboardRoot = component$<ClipboardRootProps>((allProps) => {
     announce(announcementSignal.value);
     await onCopy$?.(val);
     await onStatusChange$?.(true);
-
-    clearResetTimer(timerKey);
-    const duration = timeoutSignal.value;
-    if (Number.isFinite(duration) && duration >= 0) {
-      const handle = setTimeout(() => {
-        resetTimers.delete(timerKey);
-        copied.value = false;
-        void onStatusChange$?.(false);
-      }, duration);
-      resetTimers.set(timerKey, handle);
-    }
+    copyCount.value += 1;
   });
 
   useContextProvider(clipboardContextId, {

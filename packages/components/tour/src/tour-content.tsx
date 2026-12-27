@@ -1,12 +1,17 @@
 import {
   component$,
+  getPlatform,
   type NoSerialize,
   noSerialize,
   type PropsOf,
+  type ReadonlySignal,
+  type Signal,
   Slot,
   useComputed$,
+  useConstant,
   useContext,
   useSignal,
+  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import { dataAttr, type FloatingAlign, type FloatingSide } from '@leve-ui/utils';
@@ -66,6 +71,42 @@ export type TourContentProps = PropsOf<'div'> & {
   closeOnOutsideClick?: boolean;
 };
 
+const TourAutoOpen = component$<{
+  elementRef: Signal<HTMLElement | undefined>;
+  sessionSignal: Signal<NoSerialize<TourOverlaySession> | undefined>;
+  closeOnEscape: ReadonlySignal<boolean>;
+  closeOnOutsideClick: ReadonlySignal<boolean>;
+}>(({ elementRef, sessionSignal, closeOnEscape, closeOnOutsideClick }) => {
+  const context = useContext(tourContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: opens a tour that started open in SSR HTML or CSR mount once the DOM is ready (adr/0029)
+  useVisibleTask$(
+    ({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const modal = track(() => context.modal.value);
+      const element = elementRef.value;
+      if (!element || !open) return;
+
+      const session = createTourOverlaySession(element, {
+        ids: context.ids,
+        modal,
+        open: context.open,
+        setOpen$: context.setOpen$,
+        closeOnEscape,
+        closeOnOutsideClick,
+      });
+      if (!session) return;
+
+      sessionSignal.value = noSerialize(session);
+      cleanup(() => {
+        sessionSignal.value = undefined;
+        session.destroy();
+      });
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
 /**
  * Dialog panel for the active tour step (`role="dialog"`, `popover="manual"`).
  *
@@ -90,6 +131,7 @@ export const TourContent = component$<TourContentProps>(
     const ref = useSignal<HTMLElement>();
     const sessionSignal = useSignal<NoSerialize<TourOverlaySession>>();
 
+    const needsAutoOpen = useConstant(() => context.open.value);
     const closeOnEscapeSignal = useComputed$(() => closeOnEscape ?? true);
     const closeOnOutsideClickSignal = useComputed$(() => closeOnOutsideClick ?? false);
     const floatingDefaults = useComputed$(() => ({
@@ -102,70 +144,62 @@ export const TourContent = component$<TourContentProps>(
       arrowPadding: arrowPadding ?? 0,
     }));
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: showPopover(), scroll lock, dismissable layer, and focus scope require the DOM (adr/0029)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const open = track(() => context.open.value);
-        const modal = track(() => context.modal.value);
-        const element = ref.value;
-        if (!element || !open) return;
+    useTask$(({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const modal = track(() => context.modal.value);
+      const element = ref.value;
+      if (needsAutoOpen || getPlatform().isServer || !element || !open) return;
 
-        const session = createTourOverlaySession(element, {
-          ids: context.ids,
-          modal,
-          open: context.open,
-          setOpen$: context.setOpen$,
-          closeOnEscape: closeOnEscapeSignal,
-          closeOnOutsideClick: closeOnOutsideClickSignal,
-        });
-        if (!session) return;
+      const session = createTourOverlaySession(element, {
+        ids: context.ids,
+        modal,
+        open: context.open,
+        setOpen$: context.setOpen$,
+        closeOnEscape: closeOnEscapeSignal,
+        closeOnOutsideClick: closeOnOutsideClickSignal,
+      });
+      if (!session) return;
 
-        sessionSignal.value = noSerialize(session);
-        cleanup(() => {
-          sessionSignal.value = undefined;
-          session.destroy();
-        });
-      },
-      { strategy: 'document-ready' },
-    );
+      sessionSignal.value = noSerialize(session);
+      cleanup(() => {
+        sessionSignal.value = undefined;
+        session.destroy();
+      });
+    });
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: target resolution, spotlight cutout, Floating UI positioning, and live announcements require the DOM (adr/0030)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const session = track(() => sessionSignal.value);
-        const stepIndex = track(() => context.step.value);
-        const step = track(() => context.currentStep.value);
-        const defaults = track(() => floatingDefaults.value);
-        const rootPadding = track(() => context.spotlightPadding.value);
-        const rootRadius = track(() => context.spotlightRadius.value);
-        const rootAllowInteraction = track(() => context.allowTargetInteraction.value);
-        const scrollIntoView = track(() => context.scrollIntoView.value);
-        const modal = track(() => context.modal.value);
-        const stepTarget = step?.target;
-        track(() => (isTourTargetSignal(stepTarget) ? stepTarget.value : null));
+    useTask$(({ track, cleanup }) => {
+      const session = track(() => sessionSignal.value);
+      const stepIndex = track(() => context.step.value);
+      const step = track(() => context.currentStep.value);
+      const defaults = track(() => floatingDefaults.value);
+      const rootPadding = track(() => context.spotlightPadding.value);
+      const rootRadius = track(() => context.spotlightRadius.value);
+      const rootAllowInteraction = track(() => context.allowTargetInteraction.value);
+      const scrollIntoView = track(() => context.scrollIntoView.value);
+      const modal = track(() => context.modal.value);
+      const stepTarget = step?.target;
+      track(() => (isTourTargetSignal(stepTarget) ? stepTarget.value : null));
 
-        if (!session) return;
+      if (getPlatform().isServer || !session) return;
 
-        cleanup(
-          updateTourOverlayStep(session, {
-            stepIndex,
-            step,
-            side: step?.side ?? defaults.side,
-            align: step?.align ?? defaults.align,
-            sideOffset: step?.sideOffset ?? defaults.sideOffset,
-            alignOffset: step?.alignOffset ?? defaults.alignOffset,
-            avoidCollisions: defaults.avoidCollisions,
-            collisionPadding: defaults.collisionPadding,
-            arrowPadding: defaults.arrowPadding,
-            spotlightPadding: step?.spotlightPadding ?? rootPadding,
-            spotlightRadius: step?.spotlightRadius ?? rootRadius,
-            allowTargetInteraction: step?.allowTargetInteraction ?? rootAllowInteraction ?? !modal,
-            scrollIntoView,
-          }),
-        );
-      },
-      { strategy: 'document-ready' },
-    );
+      cleanup(
+        updateTourOverlayStep(session, {
+          stepIndex,
+          step,
+          side: step?.side ?? defaults.side,
+          align: step?.align ?? defaults.align,
+          sideOffset: step?.sideOffset ?? defaults.sideOffset,
+          alignOffset: step?.alignOffset ?? defaults.alignOffset,
+          avoidCollisions: defaults.avoidCollisions,
+          collisionPadding: defaults.collisionPadding,
+          arrowPadding: defaults.arrowPadding,
+          spotlightPadding: step?.spotlightPadding ?? rootPadding,
+          spotlightRadius: step?.spotlightRadius ?? rootRadius,
+          allowTargetInteraction: step?.allowTargetInteraction ?? rootAllowInteraction ?? !modal,
+          scrollIntoView,
+        }),
+      );
+    });
 
     const currentStep = context.currentStep.value;
     const anchored = Boolean(currentStep?.target);
@@ -190,6 +224,14 @@ export const TourContent = component$<TourContentProps>(
         data-anchored={dataAttr(anchored)}
       >
         <Slot />
+        {needsAutoOpen && (
+          <TourAutoOpen
+            elementRef={ref}
+            sessionSignal={sessionSignal}
+            closeOnEscape={closeOnEscapeSignal}
+            closeOnOutsideClick={closeOnOutsideClickSignal}
+          />
+        )}
       </div>
     );
   },

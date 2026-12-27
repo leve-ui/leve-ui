@@ -1,10 +1,15 @@
 import {
   component$,
+  getPlatform,
   type PropsOf,
+  type ReadonlySignal,
+  type Signal,
   Slot,
   useComputed$,
+  useConstant,
   useContext,
   useSignal,
+  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import { openDialogElement } from '@leve-ui/utils';
@@ -24,6 +29,34 @@ export type DialogContentProps = PropsOf<'dialog'> & {
   closeOnOutsideClick?: boolean;
 };
 
+const DialogAutoOpen = component$<{
+  dialogRef: Signal<HTMLDialogElement | undefined>;
+  closeOnEscape: ReadonlySignal<boolean>;
+  closeOnOutsideClick: ReadonlySignal<boolean>;
+}>(({ dialogRef, closeOnEscape, closeOnOutsideClick }) => {
+  const context = useContext(dialogContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: opens a dialog that started open in SSR HTML or CSR mount once the DOM is ready (adr/0029)
+  useVisibleTask$(
+    ({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const dialog = dialogRef.value;
+      if (!dialog || !open) return;
+      cleanup(
+        openDialogElement(dialog, {
+          modal: true,
+          open: context.open,
+          setOpen$: context.setOpen$,
+          triggerId: context.ids.trigger,
+          closeOnEscape,
+          closeOnOutsideClick,
+        }),
+      );
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
 /**
  * ダイアログ本体です。ネイティブの `<dialog>` を `showModal()` で開きます（`adr/0029`）。
  *
@@ -39,30 +72,27 @@ export const DialogContent = component$<DialogContentProps>(
   ({ closeOnEscape, closeOnOutsideClick, ...props }) => {
     const context = useContext(dialogContextId);
     const ref = useSignal<HTMLDialogElement>();
+    const needsAutoOpen = useConstant(() => context.open.value);
     // Read at event time, so that changes to the props apply while the dialog is open
     const closeOnEscapeSignal = useComputed$(() => closeOnEscape ?? true);
     const closeOnOutsideClickSignal = useComputed$(() => closeOnOutsideClick ?? true);
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: showModal(), focus and listeners need the DOM; it must also run for a dialog open on load (adr/0029)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const open = track(() => context.open.value);
-        const dialog = ref.value;
-        if (!dialog || !open) return;
+    useTask$(({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const dialog = ref.value;
+      if (needsAutoOpen || getPlatform().isServer || !dialog || !open) return;
 
-        cleanup(
-          openDialogElement(dialog, {
-            modal: true,
-            open: context.open,
-            setOpen$: context.setOpen$,
-            triggerId: context.ids.trigger,
-            closeOnEscape: closeOnEscapeSignal,
-            closeOnOutsideClick: closeOnOutsideClickSignal,
-          }),
-        );
-      },
-      { strategy: 'document-ready' },
-    );
+      cleanup(
+        openDialogElement(dialog, {
+          modal: true,
+          open: context.open,
+          setOpen$: context.setOpen$,
+          triggerId: context.ids.trigger,
+          closeOnEscape: closeOnEscapeSignal,
+          closeOnOutsideClick: closeOnOutsideClickSignal,
+        }),
+      );
+    });
 
     return (
       <dialog
@@ -79,6 +109,13 @@ export const DialogContent = component$<DialogContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
+        {needsAutoOpen && (
+          <DialogAutoOpen
+            dialogRef={ref}
+            closeOnEscape={closeOnEscapeSignal}
+            closeOnOutsideClick={closeOnOutsideClickSignal}
+          />
+        )}
       </dialog>
     );
   },
