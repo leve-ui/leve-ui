@@ -10,6 +10,7 @@ import {
   useId,
   useTask$,
 } from '@builder.io/qwik';
+import { escapeCssAttrValue } from './dom';
 
 /** An item registered with a Toolbar, used only to pick the initial tab stop during SSR. */
 export interface ToolbarItemRegistration {
@@ -33,6 +34,8 @@ export interface ToolbarContext {
   activeId: Signal<string | null>;
   /** 現在のタブストップ項目の ID（Root で 1 度だけ計算） */
   tabStopId?: Signal<string | null>;
+  /** Optional ref to the enclosing Toolbar root element for scoped item lookups. */
+  rootRef?: Signal<Element | undefined>;
 }
 
 /** Toolbar の状態を共有するための Context ID。 */
@@ -221,6 +224,22 @@ export function scheduleSortToolbarItems(
 }
 
 /**
+ * Finds a toolbar item element by its `data-leve-toolbar-item` value, escaping the
+ * selector and scoping the lookup to `rootEl` (or its enclosing `q:container`) when provided.
+ */
+export function findToolbarItemElement(id: string, rootEl?: Element | null): Element | null {
+  if (typeof document === 'undefined' && !rootEl) return null;
+  const selector = `[data-leve-toolbar-item="${escapeCssAttrValue(id)}"]`;
+  if (rootEl) {
+    const inRoot = rootEl.querySelector(selector);
+    if (inRoot) return inRoot;
+    const container = rootEl.closest('[q\\:container]');
+    return container ? (container.querySelector(selector) ?? null) : null;
+  }
+  return document.querySelector(selector) ?? null;
+}
+
+/**
  * Toolbar の中のコントロールを、ツールバーのロービングタブインデックスに加えます。
  *
  * - Toolbar の中では項目を登録し、タブストップの項目だけ `tabIndex` を `0`、ほかを `-1` にします。
@@ -255,11 +274,7 @@ export const useToolbarItem = (
       scheduleSortToolbarItems(
         toolbar,
         ref?.value,
-        () =>
-          ref?.value ??
-          (typeof document === 'undefined'
-            ? null
-            : document.querySelector(`[data-leve-toolbar-item="${id}"]`)),
+        () => ref?.value ?? findToolbarItemElement(id, toolbar.rootRef?.value),
       );
       cleanup(() => {
         const index = toolbar.items.findIndex((item) => item.id === id);

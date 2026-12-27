@@ -8,9 +8,9 @@ import {
   useSignal,
   useVisibleTask$,
 } from '@builder.io/qwik';
-import { dataAttr } from '@leve-ui/utils';
+import { dataAttr, escapeCssAttrValue } from '@leve-ui/utils';
 import { calendarContextId, getGridId, getHeadingId } from './calendar-context';
-import { clampDate, endOfWeekIso, shiftDate, startOfWeekIso } from './calendar-math';
+import { clampDate, endOfWeekIso, ISO_DATE_RE, shiftDate, startOfWeekIso } from './calendar-math';
 
 export type CalendarGridProps = PropsOf<'table'> & {
   /**
@@ -38,9 +38,9 @@ export const CalendarGrid = component$<CalendarGridProps>(
       if (request === 0) return;
       const targetDate = context.focusedDate.value;
       const table = ref.value;
-      if (!table) return;
+      if (!table || !ISO_DATE_RE.test(targetDate)) return;
       const trigger = table.querySelector<HTMLElement>(
-        `[data-leve-calendar-cell-trigger][data-date="${targetDate}"]:not([data-outside-month])`,
+        `[data-leve-calendar-cell-trigger][data-date="${escapeCssAttrValue(targetDate)}"]:not([data-outside-month])`,
       );
       trigger?.focus();
     });
@@ -115,9 +115,10 @@ export const CalendarGrid = component$<CalendarGridProps>(
 
       if (nextDate) {
         const clamped = clampDate(nextDate, context.min.value, context.max.value);
+        if (!ISO_DATE_RE.test(clamped)) return;
         // Same-month move: update focusedDate first so onFocus$ sees the synced state, then focus directly
         const targetTrigger = element.querySelector<HTMLElement>(
-          `[data-leve-calendar-cell-trigger][data-date="${clamped}"]:not([data-outside-month])`,
+          `[data-leve-calendar-cell-trigger][data-date="${escapeCssAttrValue(clamped)}"]:not([data-outside-month])`,
         );
         if (targetTrigger) {
           await context.focusDate$(clamped, false);

@@ -12,6 +12,9 @@ export function isTourTargetSignal(
 
 /**
  * Resolves a `TourTarget` to a connected DOM `Element`, or `null` when absent/disconnected.
+ *
+ * **Security:** String `target` values are passed directly to `querySelector()` and must be
+ * developer-controlled CSS selectors, never untrusted user input.
  */
 export async function resolveTourTarget(
   target: TourTarget | undefined,

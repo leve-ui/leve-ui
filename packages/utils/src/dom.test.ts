@@ -1,6 +1,6 @@
 import { createDOM } from '@builder.io/qwik/testing';
 import { describe, expect, it } from 'vitest';
-import { getDirection, getElementByIdInContainer, isRtl } from './dom';
+import { escapeCssAttrValue, getDirection, getElementByIdInContainer, isRtl } from './dom';
 
 const { screen } = await createDOM();
 const doc = screen.ownerDocument as unknown as Document;
@@ -28,6 +28,37 @@ describe('getElementByIdInContainer', () => {
     expect(getElementByIdInContainer(from, 'a"b')?.textContent).toBe('x');
     expect(getElementByIdInContainer(from, 'missing')).toBeNull();
     page.remove();
+  });
+
+  it('escapes quotes, backslashes, and control newlines for attribute selectors', () => {
+    expect(escapeCssAttrValue('plain-id')).toBe('plain-id');
+    expect(escapeCssAttrValue('a"b\\c')).toBe('a\\"b\\\\c');
+    expect(escapeCssAttrValue('a\nb\rc\fd')).toBe('a\\a b\\d c\\c d');
+
+    const page = doc.createElement('div');
+    const container1 = doc.createElement('div');
+    container1.setAttribute('q:container', 'resumed');
+    const otherTarget = doc.createElement('span');
+    otherTarget.id = 'item"1';
+    otherTarget.textContent = 'first';
+    container1.appendChild(otherTarget);
+
+    const container2 = doc.createElement('div');
+    container2.setAttribute('q:container', 'resumed');
+    const target = doc.createElement('span');
+    target.id = 'item"1';
+    target.textContent = 'second';
+    const from = doc.createElement('div');
+    container2.appendChild(target);
+    container2.appendChild(from);
+    page.appendChild(container1);
+    page.appendChild(container2);
+    doc.body.appendChild(page);
+    try {
+      expect(getElementByIdInContainer(from, 'item"1')?.textContent).toBe('second');
+    } finally {
+      page.remove();
+    }
   });
 });
 

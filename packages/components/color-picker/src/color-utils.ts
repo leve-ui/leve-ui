@@ -309,16 +309,19 @@ export function parseHexColor(
   return null;
 }
 
+const MAX_COLOR_STRING_LENGTH = 256;
+const COLOR_FUNCTION_RE = /^(rgba?|hsla?|hsba?|hsva?)\(([^)]+)\)$/i;
+
 /** Parses any supported color string (`hex`, `rgb`/`rgba`, `hsl`/`hsla`, `hsb`/`hsba`, `hsv`/`hsva`). */
 export function parseColor(input: string, prev?: InternalColor): InternalColor | null {
   const trimmed = input.trim();
-  if (!trimmed) return null;
+  if (!trimmed || trimmed.length > MAX_COLOR_STRING_LENGTH) return null;
 
   if (trimmed.startsWith('#')) {
     return parseHexColor(trimmed, prev ? { ...prev, a: 1 } : undefined, false);
   }
 
-  const fnMatch = trimmed.match(/^(rgba?|hsla?|hsba?|hsva?)\(\s*([^)]+)\s*\)$/i);
+  const fnMatch = trimmed.match(COLOR_FUNCTION_RE);
   if (!fnMatch) return null;
 
   const fn = fnMatch[1].toLowerCase();

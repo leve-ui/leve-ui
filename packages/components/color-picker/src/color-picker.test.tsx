@@ -369,6 +369,38 @@ describe('ColorPicker', () => {
     expect(swatch?.getAttribute('data-value')).toBe('rgb(255, 0, 0)');
     expect(input?.hasAttribute('readonly')).toBe(true);
   });
+
+  it('omits --leve-color-picker-swatch-color when swatch or trigger value is invalid', async () => {
+    const { screen, render } = await createDOM();
+    await render(
+      <ColorPicker.Root defaultValue="#009dfd">
+        <ColorPicker.Swatch
+          data-testid="direct-swatch"
+          value="red; background-image: url(https://evil.example)"
+          style={{ color: 'blue' }}
+        />
+        <ColorPicker.SwatchTrigger value="#fff; color: red">
+          <ColorPicker.Swatch data-testid="nested-swatch" />
+        </ColorPicker.SwatchTrigger>
+      </ColorPicker.Root>,
+    );
+
+    const directSwatch = screen.querySelector('[data-testid="direct-swatch"]');
+    const nestedSwatch = screen.querySelector('[data-testid="nested-swatch"]');
+
+    expect(directSwatch?.getAttribute('style') ?? '').not.toContain(
+      '--leve-color-picker-swatch-color',
+    );
+    expect(directSwatch?.getAttribute('style') ?? '').not.toContain('background-image');
+    expect(directSwatch?.getAttribute('style')).toContain('color:blue');
+    expect(directSwatch?.hasAttribute('data-value')).toBe(false);
+
+    expect(nestedSwatch?.getAttribute('style') ?? '').not.toContain(
+      '--leve-color-picker-swatch-color',
+    );
+    expect(nestedSwatch?.getAttribute('style') ?? '').not.toContain('color:red');
+    expect(nestedSwatch?.hasAttribute('data-value')).toBe(false);
+  });
 });
 
 interface TrackedMockListener {

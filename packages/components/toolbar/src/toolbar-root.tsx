@@ -2,6 +2,7 @@ import {
   $,
   component$,
   type PropsOf,
+  type Signal,
   Slot,
   sync$,
   useComputed$,
@@ -44,12 +45,19 @@ const ITEM = '[data-leve-toolbar-item]';
  * アクセシブルネームは `aria-label` / `aria-labelledby` で指定してください。
  */
 export const ToolbarRoot = component$<ToolbarRootProps>(
-  ({ orientation: _orientation, loop: _loop, onKeyDown$, ...props }) => {
+  ({ orientation: _orientation, loop: _loop, onKeyDown$, ref: propRef, ...props }) => {
     const orientation = useComputed$(() => _orientation ?? 'horizontal');
     const loop = useComputed$(() => _loop ?? true);
     const items = useStore<ToolbarItemRegistration[]>([]);
     const activeId = useSignal<string | null>(null);
     const tabStopId = useSignal<string | null>(null);
+    const internalRootRef = useSignal<HTMLElement>();
+    const isSignalRef =
+      propRef !== undefined &&
+      propRef !== null &&
+      typeof propRef === 'object' &&
+      'value' in propRef;
+    const rootRef = isSignalRef ? (propRef as Signal<Element | undefined>) : internalRootRef;
 
     useTask$(({ track }) => {
       const active = track(() => activeId.value);
@@ -59,7 +67,7 @@ export const ToolbarRoot = component$<ToolbarRootProps>(
       }
     });
 
-    useContextProvider(toolbarContextId, { orientation, items, activeId, tabStopId });
+    useContextProvider(toolbarContextId, { orientation, items, activeId, tabStopId, rootRef });
 
     // Stops the page from scrolling; Qwik handlers run asynchronously
     const preventScroll$ = sync$((event: KeyboardEvent, root: HTMLElement) => {
@@ -83,6 +91,14 @@ export const ToolbarRoot = component$<ToolbarRootProps>(
     return (
       <div
         {...props}
+        ref={
+          typeof propRef === 'function'
+            ? (el: HTMLDivElement) => {
+                internalRootRef.value = el;
+                propRef(el);
+              }
+            : rootRef
+        }
         role="toolbar"
         aria-orientation={orientation.value}
         onKeyDown$={[preventScroll$, move$, onKeyDown$]}

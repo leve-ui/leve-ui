@@ -10,7 +10,12 @@ import {
 import { Field } from '@leve-ui/field';
 import { Fieldset } from '@leve-ui/fieldset';
 import { describe, expect, it } from 'vitest';
-import { formatDisplayDate, parseDisplayDate } from './date-format';
+import {
+  formatDisplayDate,
+  getDatesInRange,
+  hasUnavailableDateInRange,
+  parseDisplayDate,
+} from './date-format';
 import { DatePicker, type DateRange, useDatePicker } from './index';
 
 const EmbeddedCalendarGrid = component$(() => {
@@ -63,6 +68,32 @@ const CustomTriggerButton = component$<PropsOf<'button'>>((props) => {
     <button {...props} data-custom-trigger="">
       <Slot />
     </button>
+  );
+});
+
+let wideRangeUnavailableCalls = 0;
+
+const WideRangePicker = component$(() => {
+  const range = useSignal({ start: '0001-01-01' as string | null, end: null as string | null });
+  const isDateUnavailable$ = $((_date: string) => {
+    wideRangeUnavailableCalls += 1;
+    return false;
+  });
+  return (
+    <div>
+      <span data-start="">{range.value.start ?? ''}</span>
+      <span data-end="">{range.value.end ?? ''}</span>
+      <DatePicker.Root
+        selectionMode="range"
+        bind:rangeValue={range}
+        isDateUnavailable$={isDateUnavailable$}
+      >
+        <DatePicker.Control>
+          <DatePicker.Input index={0} aria-label="Start date" />
+          <DatePicker.Input index={1} aria-label="End date" />
+        </DatePicker.Control>
+      </DatePicker.Root>
+    </div>
   );
 });
 
@@ -420,5 +451,29 @@ describe('DatePicker', () => {
     expect((screen.querySelector('[data-leve-date-picker-input]') as HTMLInputElement).value).toBe(
       '06/24/2026',
     );
+  });
+
+  it('guards wide typed date ranges and exits early on the first unavailable date', async () => {
+    const calls: string[] = [];
+    const hitEarly = await hasUnavailableDateInRange('2026-06-01', '2026-06-10', (date) => {
+      calls.push(date);
+      return date === '2026-06-02';
+    });
+    expect(hitEarly).toBe(true);
+    expect(calls).toEqual(['2026-06-01', '2026-06-02']);
+    expect(getDatesInRange('0001-01-01', '9999-12-31')).toEqual([]);
+
+    wideRangeUnavailableCalls = 0;
+    const { screen, render, userEvent } = await createDOM();
+    await render(<WideRangePicker />);
+    const endInput = screen.querySelector(
+      '[data-leve-date-picker-input][data-index="1"]',
+    ) as HTMLInputElement;
+    endInput.value = '9999-12-31';
+    await userEvent(endInput, 'blur');
+
+    expect(wideRangeUnavailableCalls).toBeLessThanOrEqual(1);
+    expect(screen.querySelector('[data-start]')?.textContent).toBe('0001-01-01');
+    expect(screen.querySelector('[data-end]')?.textContent).toBe('');
   });
 });
