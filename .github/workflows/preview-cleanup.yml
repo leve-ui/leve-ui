@@ -23,7 +23,7 @@ jobs:
     steps:
       - name: List open PR branches
         id: open_prs
-        uses: actions/github-script@v8
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         with:
           script: |
             const prs = await github.paginate(github.rest.pulls.list, {

@@ -33,7 +33,7 @@ jobs:
       contents: read
       id-token: write # Workload Identity Federation (no long-lived key)
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/setup
 
@@ -52,7 +52,7 @@ jobs:
 
       - name: Authenticate to Google Cloud
         if: steps.check.outputs.missing != '0'
-        uses: google-github-actions/auth@v3
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
@@ -70,7 +70,7 @@ jobs:
 
       - name: Generate GitHub App token
         id: app-token
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
         with:
           app-id: ${{ secrets.LEVE_BOT_APP_ID }}
           private-key: ${{ secrets.LEVE_BOT_PRIVATE_KEY }}
@@ -80,7 +80,7 @@ jobs:
 
       - name: Open or update the translations PR
         id: pr
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           token: ${{ steps.app-token.outputs.token }}
           branch: ${{ env.BRANCH }}
