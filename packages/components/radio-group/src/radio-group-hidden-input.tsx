@@ -21,7 +21,7 @@ export const RadioGroupHiddenInput = component$<RadioGroupHiddenInputProps>((pro
   const context = useContext(radioGroupContextId);
   const inputRef = useSignal<HTMLInputElement>();
 
-  useFormReset(
+  const onDocumentReset$ = useFormReset(
     inputRef,
     $(async () => {
       await context.reset$();
@@ -50,6 +50,7 @@ export const RadioGroupHiddenInput = component$<RadioGroupHiddenInputProps>((pro
       data-leve-radio-group-hidden-input=""
       data-state={isChecked ? 'checked' : 'unchecked'}
       data-disabled={dataAttr(context.disabled.value)}
+      document:onReset$={[onDocumentReset$, props['document:onReset$']]}
     />
   );
 });

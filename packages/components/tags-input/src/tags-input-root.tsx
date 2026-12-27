@@ -7,9 +7,11 @@ import {
   Slot,
   sync$,
   useComputed$,
+  useContext,
   useContextProvider,
   useId,
   useSignal,
+  useVisibleTask$,
 } from '@builder.io/qwik';
 import { announce, dataAttr } from '@leve-ui/utils';
 import { useControllableState, useFieldContext, useFieldControl } from '@leve-ui/utils/qwik';
@@ -142,6 +144,31 @@ export type TagsInputRootProps = PropsOf<'div'> & {
    */
   invalid?: boolean;
 };
+
+const TagsInputEditFocusSync = component$<{
+  rootRef: Signal<HTMLElement | undefined>;
+}>(({ rootRef }) => {
+  const context = useContext(tagsInputContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while editing a tag; focuses and selects the inline input after Qwik commits hidden={false}
+  useVisibleTask$(
+    ({ track }) => {
+      const index = track(() => context.editingIndex.value);
+      if (index === null) return;
+      const root = rootRef.value;
+      if (!root) return;
+      const itemEl = root.querySelector<HTMLElement>(
+        `[data-leve-tags-input-item][data-index="${index}"]`,
+      );
+      const input = itemEl?.querySelector<HTMLInputElement>('[data-leve-tags-input-item-input]');
+      if (!input) return;
+      input.value = context.editText.value;
+      input.focus();
+      input.select();
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
 
 /**
  * Root container for the TagsInput component.
@@ -401,6 +428,7 @@ export const TagsInputRoot = component$<TagsInputRootProps>((props) => {
       }
     >
       <Slot />
+      {editingIndex.value !== null && <TagsInputEditFocusSync rootRef={rootRef} />}
     </div>
   );
 });

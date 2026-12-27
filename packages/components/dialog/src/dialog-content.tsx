@@ -1,6 +1,8 @@
 import {
   component$,
   type PropsOf,
+  type ReadonlySignal,
+  type Signal,
   Slot,
   useComputed$,
   useContext,
@@ -24,6 +26,34 @@ export type DialogContentProps = PropsOf<'dialog'> & {
   closeOnOutsideClick?: boolean;
 };
 
+const DialogController = component$<{
+  dialogRef: Signal<HTMLDialogElement | undefined>;
+  closeOnEscape: ReadonlySignal<boolean>;
+  closeOnOutsideClick: ReadonlySignal<boolean>;
+}>(({ dialogRef, closeOnEscape, closeOnOutsideClick }) => {
+  const context = useContext(dialogContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; showModal(), focus, and listeners require the committed DOM (adr/0029)
+  useVisibleTask$(
+    ({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const dialog = dialogRef.value;
+      if (!dialog || !open) return;
+      cleanup(
+        openDialogElement(dialog, {
+          modal: true,
+          open: context.open,
+          setOpen$: context.setOpen$,
+          triggerId: context.ids.trigger,
+          closeOnEscape,
+          closeOnOutsideClick,
+        }),
+      );
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
 /**
  * ダイアログ本体です。ネイティブの `<dialog>` を `showModal()` で開きます（`adr/0029`）。
  *
@@ -43,27 +73,6 @@ export const DialogContent = component$<DialogContentProps>(
     const closeOnEscapeSignal = useComputed$(() => closeOnEscape ?? true);
     const closeOnOutsideClickSignal = useComputed$(() => closeOnOutsideClick ?? true);
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: showModal(), focus and listeners need the DOM; it must also run for a dialog open on load (adr/0029)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const open = track(() => context.open.value);
-        const dialog = ref.value;
-        if (!dialog || !open) return;
-
-        cleanup(
-          openDialogElement(dialog, {
-            modal: true,
-            open: context.open,
-            setOpen$: context.setOpen$,
-            triggerId: context.ids.trigger,
-            closeOnEscape: closeOnEscapeSignal,
-            closeOnOutsideClick: closeOnOutsideClickSignal,
-          }),
-        );
-      },
-      { strategy: 'document-ready' },
-    );
-
     return (
       <dialog
         {...props}
@@ -79,6 +88,13 @@ export const DialogContent = component$<DialogContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
+        {context.open.value && (
+          <DialogController
+            dialogRef={ref}
+            closeOnEscape={closeOnEscapeSignal}
+            closeOnOutsideClick={closeOnOutsideClickSignal}
+          />
+        )}
       </dialog>
     );
   },

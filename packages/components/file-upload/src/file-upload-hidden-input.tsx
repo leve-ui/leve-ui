@@ -1,10 +1,11 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   useContext,
   useSignal,
-  useVisibleTask$,
+  useTask$,
 } from '@builder.io/qwik';
 import { dataAttr } from '@leve-ui/utils';
 import { useFormReset } from '@leve-ui/utils/qwik';
@@ -23,7 +24,7 @@ export const FileUploadHiddenInput = component$<FileUploadHiddenInputProps>((pro
   const context = useContext(fileUploadContextId);
   const hasInitialRun = useSignal(false);
 
-  useFormReset(
+  const onDocumentReset$ = useFormReset(
     context.inputRef,
     $(async () => {
       await context.reset$();
@@ -31,20 +32,17 @@ export const FileUploadHiddenInput = component$<FileUploadHiddenInputProps>((pro
   );
 
   // Sync the native FileList whenever the managed files state changes (e.g., controlled bind:files or initial defaultFiles).
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: Syncs native HTMLInputElement.files via DataTransfer in the browser.
-  useVisibleTask$(
-    ({ track }) => {
-      const files = track(() => context.files.value);
-      if (!hasInitialRun.value) {
-        hasInitialRun.value = true;
-        if (files.length === 0) {
-          return;
-        }
+  useTask$(({ track }) => {
+    const files = track(() => context.files.value);
+    if (getPlatform().isServer) return;
+    if (!hasInitialRun.value) {
+      hasInitialRun.value = true;
+      if (files.length === 0) {
+        return;
       }
-      syncInputFiles(context.inputRef.value, files);
-    },
-    { strategy: 'document-ready' },
-  );
+    }
+    syncInputFiles(context.inputRef.value, files);
+  });
 
   const handleChange$ = $(async (_event: Event, element: HTMLInputElement) => {
     const selected = element.files ? Array.from(element.files) : [];
@@ -76,6 +74,7 @@ export const FileUploadHiddenInput = component$<FileUploadHiddenInputProps>((pro
       data-readonly={dataAttr(context.readOnly.value)}
       data-invalid={dataAttr(context.invalid.value)}
       onChange$={[handleChange$, props.onChange$]}
+      document:onReset$={[onDocumentReset$, props['document:onReset$']]}
     />
   );
 });

@@ -1,6 +1,8 @@
 import {
   component$,
   type PropsOf,
+  type ReadonlySignal,
+  type Signal,
   Slot,
   useComputed$,
   useContext,
@@ -68,6 +70,61 @@ export type DatePickerContentProps = PropsOf<'div'> & {
   modal?: boolean;
 };
 
+interface DatePickerFloatingOptions {
+  side: FloatingSide;
+  align: FloatingAlign;
+  sideOffset: number;
+  alignOffset: number;
+  avoidCollisions: boolean;
+  collisionPadding: number;
+  arrowPadding: number;
+}
+
+const DatePickerController = component$<{
+  elementRef: Signal<HTMLElement | undefined>;
+  floating: ReadonlySignal<DatePickerFloatingOptions>;
+  modal: ReadonlySignal<boolean>;
+  closeOnEscape: ReadonlySignal<boolean>;
+  closeOnOutsideClick: ReadonlySignal<boolean>;
+}>(({ elementRef, floating, modal, closeOnEscape, closeOnOutsideClick }) => {
+  const context = useContext(datePickerContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; showPopover(), positioning, and focus trap require the committed DOM (adr/0029, adr/0030)
+  useVisibleTask$(
+    ({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const options = track(() => floating.value);
+      const isModal = track(() => modal.value);
+      const element = elementRef.value;
+      if (!element || !open) return;
+
+      const triggerEl = getElementByIdInContainer(element, context.ids.trigger);
+      const controlEl = getElementByIdInContainer(element, context.ids.control);
+      cleanup(
+        openPopoverElement(element, {
+          open: context.open,
+          setOpen$: context.setOpen$,
+          trigger: triggerEl,
+          anchor: controlEl ?? triggerEl,
+          floating: {
+            ...options,
+            cssVarPrefix: '--leve-date-picker',
+            arrowSelector: '[data-leve-date-picker-arrow]',
+          },
+          moveFocus: true,
+          trapFocus: isModal,
+          initialFocus: () =>
+            element.querySelector<HTMLElement>('[data-leve-calendar-cell-trigger][tabindex="0"]') ??
+            undefined,
+          closeOnEscape,
+          closeOnOutsideClick,
+        }),
+      );
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
 /**
  * Top-layer floating calendar dialog (`role="dialog"`, `popover="manual"`) positioned with
  * Floating UI (`adr/0029`, `adr/0030`).
@@ -94,7 +151,7 @@ export const DatePickerContent = component$<DatePickerContentProps>(
     const closeOnEscapeSignal = useComputed$(() => closeOnEscape ?? true);
     const closeOnOutsideClickSignal = useComputed$(() => closeOnOutsideClick ?? true);
     const modalSignal = useComputed$(() => modal ?? true);
-    const floating = useComputed$(() => ({
+    const floating = useComputed$<DatePickerFloatingOptions>(() => ({
       side: side ?? 'bottom',
       align: align ?? 'start',
       sideOffset: sideOffset ?? 4,
@@ -103,42 +160,6 @@ export const DatePickerContent = component$<DatePickerContentProps>(
       collisionPadding: collisionPadding ?? 0,
       arrowPadding: arrowPadding ?? 0,
     }));
-
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: showPopover(), positioning, and focus trap require the DOM (adr/0029, adr/0030)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const open = track(() => context.open.value);
-        const options = track(() => floating.value);
-        const isModal = track(() => modalSignal.value);
-        const element = ref.value;
-        if (!element || !open) return;
-
-        const triggerEl = getElementByIdInContainer(element, context.ids.trigger);
-        const controlEl = getElementByIdInContainer(element, context.ids.control);
-        cleanup(
-          openPopoverElement(element, {
-            open: context.open,
-            setOpen$: context.setOpen$,
-            trigger: triggerEl,
-            anchor: controlEl ?? triggerEl,
-            floating: {
-              ...options,
-              cssVarPrefix: '--leve-date-picker',
-              arrowSelector: '[data-leve-date-picker-arrow]',
-            },
-            moveFocus: true,
-            trapFocus: isModal,
-            initialFocus: () =>
-              element.querySelector<HTMLElement>(
-                '[data-leve-calendar-cell-trigger][tabindex="0"]',
-              ) ?? undefined,
-            closeOnEscape: closeOnEscapeSignal,
-            closeOnOutsideClick: closeOnOutsideClickSignal,
-          }),
-        );
-      },
-      { strategy: 'document-ready' },
-    );
 
     return (
       <div
@@ -156,6 +177,15 @@ export const DatePickerContent = component$<DatePickerContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
+        {context.open.value && (
+          <DatePickerController
+            elementRef={ref}
+            floating={floating}
+            modal={modalSignal}
+            closeOnEscape={closeOnEscapeSignal}
+            closeOnOutsideClick={closeOnOutsideClickSignal}
+          />
+        )}
       </div>
     );
   },

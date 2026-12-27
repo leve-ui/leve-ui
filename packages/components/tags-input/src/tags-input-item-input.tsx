@@ -6,7 +6,6 @@ import {
   sync$,
   useContext,
   useSignal,
-  useVisibleTask$,
 } from '@builder.io/qwik';
 import { dataAttr } from '@leve-ui/utils';
 import { tagsInputContextId, tagsInputItemContextId } from './tags-input-context';
@@ -30,19 +29,6 @@ export const TagsInputItemInput = component$<TagsInputItemInputProps>((props) =>
 
   const isDisabled = item.isDisabled.value || Boolean(props.disabled);
   const isReadOnly = context.readOnly.value || Boolean(props.readOnly);
-
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: Must focus and select the inline input when entering edit mode
-  useVisibleTask$(
-    ({ track }) => {
-      const editing = track(() => item.isEditing.value);
-      if (editing && inputRef.value) {
-        inputRef.value.value = context.editText.value;
-        inputRef.value.focus();
-        inputRef.value.select();
-      }
-    },
-    { strategy: 'document-ready' },
-  );
 
   const handleInput$ = $((_event: InputEvent, target: HTMLInputElement) => {
     context.editText.value = target.value;

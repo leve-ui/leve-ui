@@ -35,9 +35,9 @@ export interface PopoverElementOptions {
    */
   onOutsidePointerDown?: (target: EventTarget | null) => void;
   /** Escape で閉じるかどうか */
-  closeOnEscape: ReadonlySignal<boolean>;
+  closeOnEscape: boolean | ReadonlySignal<boolean>;
   /** 外側でのポインタ押下で閉じるかどうか */
-  closeOnOutsideClick: ReadonlySignal<boolean>;
+  closeOnOutsideClick: boolean | ReadonlySignal<boolean>;
 }
 
 type ReadonlyFloatingOptions = Readonly<Omit<FloatingOptions, 'arrow'>> & {
@@ -100,10 +100,18 @@ export function openPopoverElement(
       close();
     },
     onEscapeKeyDown(event) {
-      if (!options.closeOnEscape.value) event.preventDefault();
+      const closeOnEscape =
+        typeof options.closeOnEscape === 'boolean'
+          ? options.closeOnEscape
+          : options.closeOnEscape.value;
+      if (!closeOnEscape) event.preventDefault();
     },
     onPointerDownOutside(event) {
-      if (!options.closeOnOutsideClick.value) event.preventDefault();
+      const closeOnOutsideClick =
+        typeof options.closeOnOutsideClick === 'boolean'
+          ? options.closeOnOutsideClick
+          : options.closeOnOutsideClick.value;
+      if (!closeOnOutsideClick) event.preventDefault();
       else options.onOutsidePointerDown?.(event.originalEvent.target);
     },
     onFocusOutside(event) {

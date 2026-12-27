@@ -1,9 +1,13 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
+  type Signal,
+  useConstant,
   useContext,
   useSignal,
+  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import { dataAttr } from '@leve-ui/utils';
@@ -14,6 +18,23 @@ export type CheckboxHiddenInputProps = PropsOf<'input'> & {
   /** The `id` of the form element to associate the input with. */
   form?: string;
 };
+
+const CheckboxIndeterminateSync = component$<{
+  inputRef: Signal<HTMLInputElement | undefined>;
+}>(({ inputRef }) => {
+  const context = useContext(checkboxContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: initial indeterminate state can only be set via the DOM property (adr/0026)
+  useVisibleTask$(
+    ({ track }) => {
+      const checked = track(() => context.checked.value);
+      if (inputRef.value) {
+        inputRef.value.indeterminate = checked === 'indeterminate';
+      }
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
 
 /**
  * フォーム送信用の隠しチェックボックス要素です。
@@ -27,8 +48,9 @@ export type CheckboxHiddenInputProps = PropsOf<'input'> & {
 export const CheckboxHiddenInput = component$<CheckboxHiddenInputProps>((props) => {
   const context = useContext(checkboxContextId);
   const inputRef = useSignal<HTMLInputElement>();
+  const needsInitialSync = useConstant(() => context.checked.value === 'indeterminate');
 
-  useFormReset(
+  const onDocumentReset$ = useFormReset(
     inputRef,
     $(async () => {
       await context.reset$();
@@ -39,11 +61,11 @@ export const CheckboxHiddenInput = component$<CheckboxHiddenInputProps>((props) 
     }),
   );
 
-  // HTMLInputElement.indeterminate は HTML 属性ではなく DOM プロパティでのみ設定可能なため、
-  // クライアントで DOM 要素のプロパティを直接同期する必要があります。
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: DOM の indeterminate プロパティを同期する必要があるため
-  useVisibleTask$(({ track }) => {
+  // HTMLInputElement.indeterminate is a DOM property only (not an HTML attribute).
+  // Idle unchecked/checked inputs ship zero eager JS; initial indeterminate mounts CheckboxIndeterminateSync.
+  useTask$(({ track }) => {
     const checked = track(() => context.checked.value);
+    if (needsInitialSync || getPlatform().isServer) return;
     if (inputRef.value) {
       inputRef.value.indeterminate = checked === 'indeterminate';
     }
@@ -51,7 +73,7 @@ export const CheckboxHiddenInput = component$<CheckboxHiddenInputProps>((props) 
 
   const state = getCheckboxDataState(context.checked.value);
 
-  return (
+  const input = (
     <input
       {...props}
       ref={inputRef}
@@ -70,6 +92,18 @@ export const CheckboxHiddenInput = component$<CheckboxHiddenInputProps>((props) 
       data-disabled={dataAttr(context.disabled.value)}
       data-readonly={dataAttr(context.readOnly.value)}
       data-invalid={dataAttr(context.invalid.value)}
+      document:onReset$={[onDocumentReset$, props['document:onReset$']]}
     />
+  );
+
+  if (!needsInitialSync) {
+    return input;
+  }
+
+  return (
+    <>
+      {input}
+      <CheckboxIndeterminateSync inputRef={inputRef} />
+    </>
   );
 });

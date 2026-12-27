@@ -1,6 +1,8 @@
 import {
   component$,
   type PropsOf,
+  type ReadonlySignal,
+  type Signal,
   Slot,
   useComputed$,
   useContext,
@@ -49,6 +51,65 @@ export type SelectContentProps = PropsOf<'div'> & {
   collisionPadding?: number;
 };
 
+interface SelectFloatingOptions {
+  side: FloatingSide;
+  align: FloatingAlign;
+  sideOffset: number;
+  alignOffset: number;
+  avoidCollisions: boolean;
+  collisionPadding: number;
+}
+
+const SelectController = component$<{
+  elementRef: Signal<HTMLElement | undefined>;
+  floating: ReadonlySignal<SelectFloatingOptions>;
+}>(({ elementRef, floating }) => {
+  const context = useContext(selectContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; showPopover() and positioning require the committed DOM (adr/0029, adr/0030)
+  useVisibleTask$(
+    ({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const options = track(() => floating.value);
+      const element = elementRef.value;
+      if (!element || !open) return;
+      const trigger = getSelectTrigger(element, context.ids.trigger);
+      cleanup(
+        openPopoverElement(element, {
+          open: context.open,
+          setOpen$: context.setOpen$,
+          trigger,
+          floating: { ...options, cssVarPrefix: '--leve-select' },
+          moveFocus: false,
+          closeOnEscape: true,
+          closeOnOutsideClick: true,
+        }),
+      );
+    },
+    { strategy: 'document-ready' },
+  );
+
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; scrolling the highlighted option requires the committed DOM
+  useVisibleTask$(
+    ({ track }) => {
+      const open = track(() => context.open.value);
+      const highlighted = track(() => context.highlighted.value);
+      if (!open || highlighted === null) return;
+      const list =
+        elementRef.value && getElementByIdInContainer(elementRef.value, context.ids.list);
+      if (!list) return;
+      const candidate = getElementByIdInContainer(list, itemId(context.ids.list, highlighted));
+      const item = candidate && list.contains(candidate) ? candidate : null;
+      if (!item) {
+        context.highlighted.value = null;
+        return;
+      }
+      item.scrollIntoView?.({ block: 'nearest' });
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
 /**
  * Top-layer popup (`popover="manual"`) that contains `Select.List` and positions it next to `Select.Trigger`.
  *
@@ -60,8 +121,7 @@ export const SelectContent = component$<SelectContentProps>(
   ({ side, align, sideOffset, alignOffset, avoidCollisions, collisionPadding, ...props }) => {
     const context = useContext(selectContextId);
     const ref = useSignal<HTMLElement>();
-    const always = useComputed$(() => true);
-    const floating = useComputed$(() => ({
+    const floating = useComputed$<SelectFloatingOptions>(() => ({
       side: side ?? 'bottom',
       align: align ?? 'start',
       sideOffset: sideOffset ?? 0,
@@ -69,45 +129,6 @@ export const SelectContent = component$<SelectContentProps>(
       avoidCollisions: avoidCollisions ?? true,
       collisionPadding: collisionPadding ?? 0,
     }));
-
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: showPopover() and positioning need the DOM; it must also run for a listbox open on load (adr/0029, adr/0030)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const open = track(() => context.open.value);
-        const options = track(() => floating.value);
-        const element = ref.value;
-        if (!element || !open) return;
-        const trigger = getSelectTrigger(element, context.ids.trigger);
-        cleanup(
-          openPopoverElement(element, {
-            open: context.open,
-            setOpen$: context.setOpen$,
-            trigger,
-            floating: { ...options, cssVarPrefix: '--leve-select' },
-            moveFocus: false,
-            closeOnEscape: always,
-            closeOnOutsideClick: always,
-          }),
-        );
-      },
-      { strategy: 'document-ready' },
-    );
-
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: scrolling the highlighted option into view needs the DOM
-    useVisibleTask$(({ track }) => {
-      const open = track(() => context.open.value);
-      const highlighted = track(() => context.highlighted.value);
-      if (!open || highlighted === null) return;
-      const list = ref.value && getElementByIdInContainer(ref.value, context.ids.list);
-      if (!list) return;
-      const candidate = getElementByIdInContainer(list, itemId(context.ids.list, highlighted));
-      const item = candidate && list.contains(candidate) ? candidate : null;
-      if (!item) {
-        context.highlighted.value = null;
-        return;
-      }
-      item.scrollIntoView?.({ block: 'nearest' });
-    });
 
     return (
       <div
@@ -119,6 +140,7 @@ export const SelectContent = component$<SelectContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
+        {context.open.value && <SelectController elementRef={ref} floating={floating} />}
       </div>
     );
   },

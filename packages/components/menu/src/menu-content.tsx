@@ -2,6 +2,8 @@ import {
   $,
   component$,
   type PropsOf,
+  type ReadonlySignal,
+  type Signal,
   Slot,
   sync$,
   useComputed$,
@@ -57,6 +59,62 @@ export type MenuContentProps = PropsOf<'div'> & {
   arrowPadding?: number;
 };
 
+interface MenuFloatingOptions {
+  side: FloatingSide;
+  align: FloatingAlign;
+  sideOffset: number;
+  alignOffset: number;
+  avoidCollisions: boolean;
+  collisionPadding: number;
+  arrowPadding: number;
+}
+
+const MenuController = component$<{
+  elementRef: Signal<HTMLElement | undefined>;
+  floating: ReadonlySignal<MenuFloatingOptions>;
+}>(({ elementRef, floating }) => {
+  const context = useContext(menuContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; showPopover(), positioning, and focus require the committed DOM (adr/0029, adr/0030)
+  useVisibleTask$(
+    ({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const options = track(() => floating.value);
+      const point = track(() => context.point.value);
+      const element = elementRef.value;
+      if (!element || !open) return;
+      const edge = context.initialFocus.value;
+      const document = element.ownerDocument;
+      const anchor = point && {
+        getBoundingClientRect: () => new DOMRect(point.x, point.y, 0, 0),
+      };
+      const trigger = point
+        ? point.keyboard
+          ? (document.activeElement as HTMLElement | null)
+          : null
+        : getElementByIdInContainer(element, context.ids.trigger);
+      cleanup(
+        openPopoverElement(element, {
+          open: context.open,
+          setOpen$: context.setOpen$,
+          trigger,
+          anchor,
+          floating: {
+            ...options,
+            cssVarPrefix: '--leve-menu',
+            arrowSelector: '[data-leve-menu-arrow]',
+          },
+          moveFocus: true,
+          initialFocus: () => getEdgeMenuItem(element, edge),
+          closeOnEscape: true,
+          closeOnOutsideClick: true,
+        }),
+      );
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
 /**
  * メニュー本体です。`role="menu"` と `popover="manual"` を出力します。
  *
@@ -82,8 +140,7 @@ export const MenuContent = component$<MenuContentProps>(
   }) => {
     const context = useContext(menuContextId);
     const ref = useSignal<HTMLElement>();
-    const always = useComputed$(() => true);
-    const floating = useComputed$(() => ({
+    const floating = useComputed$<MenuFloatingOptions>(() => ({
       side: side ?? 'bottom',
       align: align ?? 'start',
       sideOffset: sideOffset ?? 0,
@@ -92,47 +149,6 @@ export const MenuContent = component$<MenuContentProps>(
       collisionPadding: collisionPadding ?? 0,
       arrowPadding: arrowPadding ?? 0,
     }));
-
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: showPopover(), positioning and focus need the DOM; it must also run for a menu open on load (adr/0029, adr/0030)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const open = track(() => context.open.value);
-        const options = track(() => floating.value);
-        const element = ref.value;
-        if (!element || !open) return;
-        const point = track(() => context.point.value);
-        const edge = context.initialFocus.value;
-        const document = element.ownerDocument;
-        // A context menu opens at the pointer (a virtual anchor, as Floating UI accepts). Opened
-        // with the keyboard, focus returns to the element focused before; with the pointer, nowhere.
-        const anchor = point && {
-          getBoundingClientRect: () => new DOMRect(point.x, point.y, 0, 0),
-        };
-        const trigger = point
-          ? point.keyboard
-            ? (document.activeElement as HTMLElement | null)
-            : null
-          : getElementByIdInContainer(element, context.ids.trigger);
-        cleanup(
-          openPopoverElement(element, {
-            open: context.open,
-            setOpen$: context.setOpen$,
-            trigger,
-            anchor,
-            floating: {
-              ...options,
-              cssVarPrefix: '--leve-menu',
-              arrowSelector: '[data-leve-menu-arrow]',
-            },
-            moveFocus: true,
-            initialFocus: () => getEdgeMenuItem(element, edge),
-            closeOnEscape: always,
-            closeOnOutsideClick: always,
-          }),
-        );
-      },
-      { strategy: 'document-ready' },
-    );
 
     // Arrow keys, Home / End and Space would scroll the page; Enter on <a> or keys on disabled items are handled by the item
     const preventScroll$ = sync$((event: KeyboardEvent) => {
@@ -174,6 +190,7 @@ export const MenuContent = component$<MenuContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
+        {context.open.value && <MenuController elementRef={ref} floating={floating} />}
       </div>
     );
   },

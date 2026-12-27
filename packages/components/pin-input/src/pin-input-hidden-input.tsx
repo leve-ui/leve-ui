@@ -19,7 +19,7 @@ export const PinInputHiddenInput = component$<PinInputHiddenInputProps>((props) 
   const internalRef = useSignal<HTMLInputElement>();
   const inputRef = (props.ref as Signal<HTMLInputElement | undefined> | undefined) ?? internalRef;
 
-  useFormReset(
+  const onDocumentReset$ = useFormReset(
     inputRef,
     $(async () => {
       await context.reset$();
@@ -58,6 +58,7 @@ export const PinInputHiddenInput = component$<PinInputHiddenInputProps>((props) 
       data-disabled={dataAttr(context.disabled.value)}
       data-readonly={dataAttr(context.readOnly.value)}
       data-invalid={dataAttr(context.invalid.value)}
+      document:onReset$={[onDocumentReset$, props['document:onReset$']]}
     />
   );
 });

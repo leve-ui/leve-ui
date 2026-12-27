@@ -24,7 +24,7 @@ export const SliderHiddenInput = component$<SliderHiddenInputProps>((props) => {
   const context = useContext(sliderContextId);
   const inputRef = useSignal<HTMLInputElement>();
 
-  useFormReset(
+  const onDocumentReset$ = useFormReset(
     inputRef,
     $(async () => {
       await context.reset$();
@@ -54,6 +54,7 @@ export const SliderHiddenInput = component$<SliderHiddenInputProps>((props) => {
       data-leve-slider-hidden-input=""
       data-index={index}
       data-disabled={dataAttr(context.disabled.value)}
+      document:onReset$={[onDocumentReset$, restProps['document:onReset$']]}
     />
   );
 });

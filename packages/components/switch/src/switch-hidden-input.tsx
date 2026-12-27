@@ -21,7 +21,7 @@ export const SwitchHiddenInput = component$<SwitchHiddenInputProps>((props) => {
   const context = useContext(switchContextId);
   const inputRef = useSignal<HTMLInputElement>();
 
-  useFormReset(
+  const onDocumentReset$ = useFormReset(
     inputRef,
     $(async () => {
       await context.reset$();
@@ -46,6 +46,7 @@ export const SwitchHiddenInput = component$<SwitchHiddenInputProps>((props) => {
       data-leve-switch-hidden-input=""
       data-state={context.checked.value ? 'checked' : 'unchecked'}
       data-disabled={dataAttr(context.disabled.value)}
+      document:onReset$={[onDocumentReset$, props['document:onReset$']]}
     />
   );
 });

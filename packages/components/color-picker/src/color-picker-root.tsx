@@ -122,7 +122,11 @@ export const ColorPickerRoot = component$<ColorPickerRootProps>((props) => {
 
   const closeOnSelect = useComputed$(() => Boolean(props.closeOnSelect));
   const disabled = useComputed$(() => Boolean(props.disabled) || inheritedDisabled.value);
-  const readOnly = useComputed$(() => Boolean(props.readOnly) || Boolean(field?.readOnly.value));
+  const readOnly = useComputed$(
+    () =>
+      Boolean(props.readOnly) ||
+      (typeof field?.readOnly === 'boolean' ? field.readOnly : Boolean(field?.readOnly.value)),
+  );
   const required = useComputed$(() => Boolean(props.required) || Boolean(field?.required.value));
   const invalid = useComputed$(() => Boolean(props.invalid) || Boolean(field?.invalid.value));
 

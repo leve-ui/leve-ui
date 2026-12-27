@@ -1,6 +1,8 @@
 import {
   component$,
   type PropsOf,
+  type ReadonlySignal,
+  type Signal,
   Slot,
   useComputed$,
   useContext,
@@ -24,6 +26,35 @@ export type DrawerContentProps = PropsOf<'dialog'> & {
   closeOnOutsideClick?: boolean;
 };
 
+const DrawerController = component$<{
+  dialogRef: Signal<HTMLDialogElement | undefined>;
+  closeOnEscape: ReadonlySignal<boolean>;
+  closeOnOutsideClick: ReadonlySignal<boolean>;
+}>(({ dialogRef, closeOnEscape, closeOnOutsideClick }) => {
+  const context = useContext(drawerContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; showModal() / showPopover(), focus, and listeners require the committed DOM (adr/0029)
+  useVisibleTask$(
+    ({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const modal = track(() => context.modal.value);
+      const dialog = dialogRef.value;
+      if (!dialog || !open) return;
+      cleanup(
+        openDialogElement(dialog, {
+          modal,
+          open: context.open,
+          setOpen$: context.setOpen$,
+          triggerId: context.ids.trigger,
+          closeOnEscape,
+          closeOnOutsideClick,
+        }),
+      );
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
 /**
  * ドロワー本体です。ネイティブの `<dialog>` を使います（`adr/0029`）。
  *
@@ -44,27 +75,6 @@ export const DrawerContent = component$<DrawerContentProps>(
     const closeOnEscapeSignal = useComputed$(() => closeOnEscape ?? true);
     const closeOnOutsideClickSignal = useComputed$(() => closeOnOutsideClick ?? true);
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: showModal() / showPopover(), focus and listeners need the DOM; it must also run for a drawer open on load (adr/0029)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const open = track(() => context.open.value);
-        const modal = track(() => context.modal.value);
-        const dialog = ref.value;
-        if (!dialog || !open) return;
-        cleanup(
-          openDialogElement(dialog, {
-            modal,
-            open: context.open,
-            setOpen$: context.setOpen$,
-            triggerId: context.ids.trigger,
-            closeOnEscape: closeOnEscapeSignal,
-            closeOnOutsideClick: closeOnOutsideClickSignal,
-          }),
-        );
-      },
-      { strategy: 'document-ready' },
-    );
-
     return (
       <dialog
         {...props}
@@ -82,6 +92,13 @@ export const DrawerContent = component$<DrawerContentProps>(
         data-side={context.side.value}
       >
         <Slot />
+        {context.open.value && (
+          <DrawerController
+            dialogRef={ref}
+            closeOnEscape={closeOnEscapeSignal}
+            closeOnOutsideClick={closeOnOutsideClickSignal}
+          />
+        )}
       </dialog>
     );
   },

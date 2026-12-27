@@ -264,11 +264,41 @@ describe('PinInput', () => {
     await userEvent(inputs[0], 'input');
     expect(inputs[0].value).toBe('9');
 
-    const form = screen.querySelector('form');
-    const resetEvent = form?.ownerDocument.createEvent('Event');
-    resetEvent?.initEvent('reset', true, true);
-    if (resetEvent) {
-      form?.dispatchEvent(resetEvent);
+    const form = screen.querySelector('form') as HTMLFormElement;
+    const resetEvent = form.ownerDocument.createEvent('Event');
+    resetEvent.initEvent('reset', true, true);
+    const doc = form.ownerDocument;
+    function listener(ev: Event) {
+      for (const el of Array.from(screen.querySelectorAll('[on-document\\:reset]'))) {
+        const li = (
+          el as Element & {
+            _qc_?: {
+              li?: Array<
+                [
+                  string,
+                  {
+                    getFn: (
+                      args: unknown[],
+                      isConnected: () => boolean,
+                    ) => (e: Event, node: Element) => unknown;
+                  },
+                ]
+              >;
+            };
+          }
+        )._qc_?.li;
+        for (const [name, qrl] of li ?? []) {
+          if (name === 'on-document:reset') {
+            void qrl.getFn([el, ev], () => el.isConnected)(ev, el);
+          }
+        }
+      }
+    }
+    doc.addEventListener('reset', listener, true);
+    try {
+      form.dispatchEvent(resetEvent);
+    } finally {
+      doc.removeEventListener('reset', listener, true);
     }
     await new Promise((r) => setTimeout(r, 25));
     await userEvent(screen, 'noop');

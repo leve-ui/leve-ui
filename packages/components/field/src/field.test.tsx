@@ -1,4 +1,5 @@
 import { component$, useSignal } from '@builder.io/qwik';
+import { renderToString } from '@builder.io/qwik/server';
 import { createDOM } from '@builder.io/qwik/testing';
 import { describe, expect, it } from 'vitest';
 import { Field } from './index';
@@ -221,6 +222,29 @@ describe('Field', () => {
 
     const input = screen.querySelector('input');
     expect(input?.getAttribute('aria-describedby')).toBe('external-help desc-id');
+  });
+
+  it('omits document-ready tasks in SSR for default Textarea and includes them when autoresize is enabled', async () => {
+    const ssrOptions = {
+      containerTagName: 'div' as const,
+      symbolMapper: (symbolName: string): [string, string] => [symbolName, 'test.js'],
+    };
+    const plain = await renderToString(
+      <Field.Root>
+        <Field.Textarea />
+      </Field.Root>,
+      ssrOptions,
+    );
+    expect(plain.html).not.toContain('on-document:qinit');
+    expect(plain.html).not.toContain('on:qvisible');
+
+    const auto = await renderToString(
+      <Field.Root>
+        <Field.Textarea autoresize />
+      </Field.Root>,
+      ssrOptions,
+    );
+    expect(auto.html).toContain('on-document:qinit');
   });
 
   it('任意の props や class が要素に渡り、Root の独自 props は DOM 属性に出力されない', async () => {

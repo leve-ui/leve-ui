@@ -1,6 +1,8 @@
 import {
   component$,
   type PropsOf,
+  type ReadonlySignal,
+  type Signal,
   Slot,
   useComputed$,
   useContext,
@@ -63,6 +65,53 @@ export type PopoverContentProps = PropsOf<'div'> & {
   closeOnOutsideClick?: boolean;
 };
 
+interface PopoverFloatingOptions {
+  side: FloatingSide;
+  align: FloatingAlign;
+  sideOffset: number;
+  alignOffset: number;
+  avoidCollisions: boolean;
+  collisionPadding: number;
+  arrowPadding: number;
+}
+
+const PopoverController = component$<{
+  elementRef: Signal<HTMLElement | undefined>;
+  floating: ReadonlySignal<PopoverFloatingOptions>;
+  closeOnEscape: ReadonlySignal<boolean>;
+  closeOnOutsideClick: ReadonlySignal<boolean>;
+}>(({ elementRef, floating, closeOnEscape, closeOnOutsideClick }) => {
+  const context = useContext(popoverContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; showPopover(), positioning, and focus require the committed DOM (adr/0029, adr/0030)
+  useVisibleTask$(
+    ({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const options = track(() => floating.value);
+      const hasAnchor = track(() => context.hasAnchor.value);
+      const element = elementRef.value;
+      if (!element || !open) return;
+      cleanup(
+        openPopoverElement(element, {
+          open: context.open,
+          setOpen$: context.setOpen$,
+          trigger: getElementByIdInContainer(element, context.ids.trigger),
+          anchor: hasAnchor ? getElementByIdInContainer(element, context.ids.anchor) : null,
+          floating: {
+            ...options,
+            cssVarPrefix: '--leve-popover',
+            arrowSelector: '[data-leve-popover-arrow]',
+          },
+          moveFocus: true,
+          closeOnEscape,
+          closeOnOutsideClick,
+        }),
+      );
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
 /**
  * ポップオーバー本体です。`role="dialog"` と `popover="manual"` を出力します。
  *
@@ -91,7 +140,7 @@ export const PopoverContent = component$<PopoverContentProps>(
     const ref = useSignal<HTMLElement>();
     const closeOnEscapeSignal = useComputed$(() => closeOnEscape ?? true);
     const closeOnOutsideClickSignal = useComputed$(() => closeOnOutsideClick ?? true);
-    const floating = useComputed$(() => ({
+    const floating = useComputed$<PopoverFloatingOptions>(() => ({
       side: side ?? 'bottom',
       align: align ?? 'center',
       sideOffset: sideOffset ?? 0,
@@ -100,34 +149,6 @@ export const PopoverContent = component$<PopoverContentProps>(
       collisionPadding: collisionPadding ?? 0,
       arrowPadding: arrowPadding ?? 0,
     }));
-
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: showPopover(), positioning and focus need the DOM; it must also run for a popover open on load (adr/0029, adr/0030)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const open = track(() => context.open.value);
-        const options = track(() => floating.value);
-        const hasAnchor = track(() => context.hasAnchor.value);
-        const element = ref.value;
-        if (!element || !open) return;
-        cleanup(
-          openPopoverElement(element, {
-            open: context.open,
-            setOpen$: context.setOpen$,
-            trigger: getElementByIdInContainer(element, context.ids.trigger),
-            anchor: hasAnchor ? getElementByIdInContainer(element, context.ids.anchor) : null,
-            floating: {
-              ...options,
-              cssVarPrefix: '--leve-popover',
-              arrowSelector: '[data-leve-popover-arrow]',
-            },
-            moveFocus: true,
-            closeOnEscape: closeOnEscapeSignal,
-            closeOnOutsideClick: closeOnOutsideClickSignal,
-          }),
-        );
-      },
-      { strategy: 'document-ready' },
-    );
 
     return (
       <div
@@ -145,6 +166,14 @@ export const PopoverContent = component$<PopoverContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
+        {context.open.value && (
+          <PopoverController
+            elementRef={ref}
+            floating={floating}
+            closeOnEscape={closeOnEscapeSignal}
+            closeOnOutsideClick={closeOnOutsideClickSignal}
+          />
+        )}
       </div>
     );
   },

@@ -1,7 +1,24 @@
 import { $, component$, type QRL, useSignal } from '@builder.io/qwik';
+import { renderToString } from '@builder.io/qwik/server';
 import { createDOM } from '@builder.io/qwik/testing';
 import { describe, expect, it } from 'vitest';
 import { useFormReset } from './form-reset';
+
+interface QwikListenerHost extends Element {
+  _qc_?: {
+    li?: Array<
+      [
+        string,
+        {
+          getFn: (
+            args: unknown[],
+            isConnected: () => boolean,
+          ) => (ev: Event, el: Element) => unknown;
+        },
+      ]
+    >;
+  };
+}
 
 async function dispatchReset(
   form: HTMLFormElement,
@@ -10,7 +27,26 @@ async function dispatchReset(
 ) {
   const event = form.ownerDocument.createEvent('Event');
   event.initEvent('reset', true, true);
-  form.dispatchEvent(event);
+  // Mirror qwikloader's capture-phase document broadcast for on-document:reset
+  // (createDOM does not load qwikloader).
+  const doc = form.ownerDocument;
+  function listener(ev: Event) {
+    const elements = Array.from(screen.querySelectorAll('[on-document\\:reset]'));
+    for (const el of elements) {
+      const listeners = (el as QwikListenerHost)._qc_?.li ?? [];
+      for (const [name, qrl] of listeners) {
+        if (name === 'on-document:reset') {
+          void qrl.getFn([el, ev], () => el.isConnected)(ev, el);
+        }
+      }
+    }
+  }
+  doc.addEventListener('reset', listener, true);
+  try {
+    form.dispatchEvent(event);
+  } finally {
+    doc.removeEventListener('reset', listener, true);
+  }
   await new Promise<void>((resolve) => setTimeout(resolve, 25));
   await userEvent(screen, 'noop');
 }
@@ -18,9 +54,17 @@ async function dispatchReset(
 const ResettableInput = component$<{ formId?: string; onReset$: QRL<() => void> }>(
   ({ formId, onReset$ }) => {
     const inputRef = useSignal<HTMLInputElement>();
-    useFormReset(inputRef, onReset$);
+    const onDocumentReset$ = useFormReset(inputRef, onReset$);
     const formAttr = formId ? ({ form: formId } as Record<string, string>) : undefined;
-    return <input ref={inputRef} type="hidden" data-testid="hidden-input" {...formAttr} />;
+    return (
+      <input
+        ref={inputRef}
+        type="hidden"
+        data-testid="hidden-input"
+        {...formAttr}
+        document:onReset$={onDocumentReset$}
+      />
+    );
   },
 );
 
@@ -167,5 +211,21 @@ describe('useFormReset', () => {
     await userEvent('#unmount', 'click');
     await dispatchReset(form, screen, userEvent);
     expect(screen.querySelector('#count')?.textContent).toBe('1');
+  });
+
+  it('emits on-document:reset and no eager on:qvisible in SSR', async () => {
+    const { html } = await renderToString(
+      <form id="ssr-form">
+        <ResettableInput onReset$={$(() => {})} />
+      </form>,
+      {
+        containerTagName: 'div',
+        symbolMapper: (symbolName: string): [string, string] => [symbolName, 'test.js'],
+      },
+    );
+
+    expect(html).toContain('on-document:reset');
+    expect(html).not.toContain('on-document:qinit');
+    expect(html).not.toContain('on:qvisible');
   });
 });

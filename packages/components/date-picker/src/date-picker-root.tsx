@@ -157,7 +157,11 @@ export const DatePickerRoot = component$<DatePickerRootProps>(
     const weekStartsOn = useComputed$<Weekday | undefined>(() => propWeekStartsOn);
     const closeOnSelect = useComputed$(() => propCloseOnSelect ?? true);
     const disabled = useComputed$(() => Boolean(propDisabled) || inheritedDisabled.value);
-    const readOnly = useComputed$(() => Boolean(propReadOnly) || Boolean(field?.readOnly.value));
+    const readOnly = useComputed$(
+      () =>
+        Boolean(propReadOnly) ||
+        (typeof field?.readOnly === 'boolean' ? field.readOnly : Boolean(field?.readOnly.value)),
+    );
     const required = useComputed$(() => Boolean(propRequired) || Boolean(field?.required.value));
     const invalid = useComputed$(() => Boolean(propInvalid) || Boolean(field?.invalid.value));
 
@@ -420,6 +424,7 @@ export const DatePickerRoot = component$<DatePickerRootProps>(
       weekStartsOn,
       disabled,
       readOnly,
+      open,
       clear$,
       reset$,
       onSelectionComplete$,

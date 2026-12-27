@@ -35,7 +35,10 @@ export const EditableInput = component$<EditableInputProps>((props) => {
   const context = useContext(editableContextId);
   const inputRef = useSignal<HTMLInputElement | HTMLTextAreaElement>();
 
-  useFormReset(inputRef as unknown as Signal<HTMLInputElement | undefined>, context.resetForm$);
+  const onDocumentReset$ = useFormReset(
+    inputRef as unknown as Signal<HTMLInputElement | undefined>,
+    context.resetForm$,
+  );
 
   const handleInput$ = $((_event: Event, el: HTMLInputElement | HTMLTextAreaElement) => {
     context.draftValue.value = el.value;
@@ -127,6 +130,7 @@ export const EditableInput = component$<EditableInputProps>((props) => {
       data-disabled={dataAttr(context.disabled.value)}
       data-readonly={dataAttr(context.readOnly.value)}
       data-invalid={dataAttr(context.invalid.value)}
+      document:onReset$={[onDocumentReset$, props['document:onReset$']]}
     />
   );
 });

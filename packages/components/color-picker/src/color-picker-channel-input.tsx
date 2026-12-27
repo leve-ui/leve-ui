@@ -1,11 +1,12 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   sync$,
   useContext,
   useSignal,
-  useVisibleTask$,
+  useTask$,
 } from '@builder.io/qwik';
 import { dataAttr } from '@leve-ui/utils';
 import { useFieldControl } from '@leve-ui/utils/qwik';
@@ -107,12 +108,15 @@ export const ColorPickerChannelInput = component$<ColorPickerChannelInputProps>(
     );
 
     // Keep the DOM value property synced after programmatic updates, format changes, resets, or invalid reverts
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: syncing the DOM input value property on revert/reset requires the element
-    useVisibleTask$(
-      ({ track }) => {
-        track(() => context.inputSyncCounter.value);
-        track(() => context.internalColor.value);
-        track(() => context.format.value);
+    useTask$(({ track, cleanup }) => {
+      track(() => context.inputSyncCounter.value);
+      track(() => context.internalColor.value);
+      track(() => context.format.value);
+      if (getPlatform().isServer) return;
+      let cancelled = false;
+      let raf: number | undefined;
+      function syncValue() {
+        if (cancelled) return;
         const element = ref.value;
         if (!element) return;
         const expected = formatChannelInputValue(
@@ -124,9 +128,21 @@ export const ColorPickerChannelInput = component$<ColorPickerChannelInputProps>(
         if (element.value !== expected) {
           element.value = expected;
         }
-      },
-      { strategy: 'document-ready' },
-    );
+      }
+      if (ref.value) {
+        syncValue();
+      } else if (typeof requestAnimationFrame === 'function') {
+        raf = requestAnimationFrame(syncValue);
+      } else {
+        queueMicrotask(syncValue);
+      }
+      cleanup(() => {
+        cancelled = true;
+        if (raf !== undefined && typeof cancelAnimationFrame === 'function') {
+          cancelAnimationFrame(raf);
+        }
+      });
+    });
 
     const handleBlur$ = $(async (_event: FocusEvent, element: HTMLInputElement) => {
       await context.commitChannelInput$(resolvedChannel, element.value, resolvedSpace);

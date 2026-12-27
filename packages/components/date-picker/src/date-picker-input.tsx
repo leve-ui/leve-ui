@@ -1,11 +1,12 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   sync$,
   useContext,
   useSignal,
-  useVisibleTask$,
+  useTask$,
 } from '@builder.io/qwik';
 import { dataAttr } from '@leve-ui/utils';
 import { useFieldControl } from '@leve-ui/utils/qwik';
@@ -41,18 +42,33 @@ export const DatePickerInput = component$<DatePickerInputProps>(
     const textSignal = resolvedIndex === 0 ? context.startInputText : context.endInputText;
 
     // Sync the DOM input value on programmatic updates, clears, resets, and invalid-input reverts
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: keeping the DOM value property in sync on revert/reset requires the element
-    useVisibleTask$(
-      ({ track }) => {
-        const text = track(() => textSignal.value);
-        track(() => context.inputSyncCounter.value);
+    useTask$(({ track, cleanup }) => {
+      const text = track(() => textSignal.value);
+      track(() => context.inputSyncCounter.value);
+      if (getPlatform().isServer) return;
+      let cancelled = false;
+      let raf: number | undefined;
+      function syncValue() {
+        if (cancelled) return;
         const element = ref.value;
         if (element && element.value !== text) {
           element.value = text;
         }
-      },
-      { strategy: 'document-ready' },
-    );
+      }
+      if (ref.value) {
+        syncValue();
+      } else if (typeof requestAnimationFrame === 'function') {
+        raf = requestAnimationFrame(syncValue);
+      } else {
+        queueMicrotask(syncValue);
+      }
+      cleanup(() => {
+        cancelled = true;
+        if (raf !== undefined && typeof cancelAnimationFrame === 'function') {
+          cancelAnimationFrame(raf);
+        }
+      });
+    });
 
     const preventDefault$ = sync$((event: KeyboardEvent) => {
       if (event.key === 'ArrowDown' || event.key === 'Enter') {

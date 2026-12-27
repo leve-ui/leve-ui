@@ -3,6 +3,8 @@ import {
   type NoSerialize,
   noSerialize,
   type PropsOf,
+  type ReadonlySignal,
+  type Signal,
   Slot,
   useComputed$,
   useContext,
@@ -66,6 +68,91 @@ export type TourContentProps = PropsOf<'div'> & {
   closeOnOutsideClick?: boolean;
 };
 
+interface TourFloatingDefaults {
+  side: FloatingSide;
+  align: FloatingAlign;
+  sideOffset: number;
+  alignOffset: number;
+  avoidCollisions: boolean;
+  collisionPadding: number;
+  arrowPadding: number;
+}
+
+const TourController = component$<{
+  elementRef: Signal<HTMLElement | undefined>;
+  sessionSignal: Signal<NoSerialize<TourOverlaySession> | undefined>;
+  floatingDefaults: ReadonlySignal<TourFloatingDefaults>;
+  closeOnEscape: ReadonlySignal<boolean>;
+  closeOnOutsideClick: ReadonlySignal<boolean>;
+}>(({ elementRef, sessionSignal, floatingDefaults, closeOnEscape, closeOnOutsideClick }) => {
+  const context = useContext(tourContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; showPopover(), scroll lock, dismissable layer, and focus scope require the committed DOM (adr/0029)
+  useVisibleTask$(
+    ({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const modal = track(() => context.modal.value);
+      const element = elementRef.value;
+      if (!element || !open) return;
+
+      const session = createTourOverlaySession(element, {
+        ids: context.ids,
+        modal,
+        open: context.open,
+        setOpen$: context.setOpen$,
+        closeOnEscape,
+        closeOnOutsideClick,
+      });
+      if (!session) return;
+
+      sessionSignal.value = noSerialize(session);
+      cleanup(() => {
+        sessionSignal.value = undefined;
+        session.destroy();
+      });
+    },
+    { strategy: 'document-ready' },
+  );
+
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; target resolution, spotlight cutout, Floating UI positioning, and live announcements require the committed DOM (adr/0030)
+  useVisibleTask$(
+    ({ track, cleanup }) => {
+      const session = track(() => sessionSignal.value);
+      const stepIndex = track(() => context.step.value);
+      const step = track(() => context.currentStep.value);
+      const defaults = track(() => floatingDefaults.value);
+      const rootPadding = track(() => context.spotlightPadding.value);
+      const rootRadius = track(() => context.spotlightRadius.value);
+      const rootAllowInteraction = track(() => context.allowTargetInteraction.value);
+      const scrollIntoView = track(() => context.scrollIntoView.value);
+      const modal = track(() => context.modal.value);
+      const stepTarget = step?.target;
+      track(() => (isTourTargetSignal(stepTarget) ? stepTarget.value : null));
+
+      if (!session) return;
+
+      cleanup(
+        updateTourOverlayStep(session, {
+          stepIndex,
+          step,
+          side: step?.side ?? defaults.side,
+          align: step?.align ?? defaults.align,
+          sideOffset: step?.sideOffset ?? defaults.sideOffset,
+          alignOffset: step?.alignOffset ?? defaults.alignOffset,
+          avoidCollisions: defaults.avoidCollisions,
+          collisionPadding: defaults.collisionPadding,
+          arrowPadding: defaults.arrowPadding,
+          spotlightPadding: step?.spotlightPadding ?? rootPadding,
+          spotlightRadius: step?.spotlightRadius ?? rootRadius,
+          allowTargetInteraction: step?.allowTargetInteraction ?? rootAllowInteraction ?? !modal,
+          scrollIntoView,
+        }),
+      );
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
 /**
  * Dialog panel for the active tour step (`role="dialog"`, `popover="manual"`).
  *
@@ -92,7 +179,7 @@ export const TourContent = component$<TourContentProps>(
 
     const closeOnEscapeSignal = useComputed$(() => closeOnEscape ?? true);
     const closeOnOutsideClickSignal = useComputed$(() => closeOnOutsideClick ?? false);
-    const floatingDefaults = useComputed$(() => ({
+    const floatingDefaults = useComputed$<TourFloatingDefaults>(() => ({
       side: side ?? 'bottom',
       align: align ?? 'center',
       sideOffset: sideOffset ?? 0,
@@ -101,71 +188,6 @@ export const TourContent = component$<TourContentProps>(
       collisionPadding: collisionPadding ?? 0,
       arrowPadding: arrowPadding ?? 0,
     }));
-
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: showPopover(), scroll lock, dismissable layer, and focus scope require the DOM (adr/0029)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const open = track(() => context.open.value);
-        const modal = track(() => context.modal.value);
-        const element = ref.value;
-        if (!element || !open) return;
-
-        const session = createTourOverlaySession(element, {
-          ids: context.ids,
-          modal,
-          open: context.open,
-          setOpen$: context.setOpen$,
-          closeOnEscape: closeOnEscapeSignal,
-          closeOnOutsideClick: closeOnOutsideClickSignal,
-        });
-        if (!session) return;
-
-        sessionSignal.value = noSerialize(session);
-        cleanup(() => {
-          sessionSignal.value = undefined;
-          session.destroy();
-        });
-      },
-      { strategy: 'document-ready' },
-    );
-
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: target resolution, spotlight cutout, Floating UI positioning, and live announcements require the DOM (adr/0030)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const session = track(() => sessionSignal.value);
-        const stepIndex = track(() => context.step.value);
-        const step = track(() => context.currentStep.value);
-        const defaults = track(() => floatingDefaults.value);
-        const rootPadding = track(() => context.spotlightPadding.value);
-        const rootRadius = track(() => context.spotlightRadius.value);
-        const rootAllowInteraction = track(() => context.allowTargetInteraction.value);
-        const scrollIntoView = track(() => context.scrollIntoView.value);
-        const modal = track(() => context.modal.value);
-        const stepTarget = step?.target;
-        track(() => (isTourTargetSignal(stepTarget) ? stepTarget.value : null));
-
-        if (!session) return;
-
-        cleanup(
-          updateTourOverlayStep(session, {
-            stepIndex,
-            step,
-            side: step?.side ?? defaults.side,
-            align: step?.align ?? defaults.align,
-            sideOffset: step?.sideOffset ?? defaults.sideOffset,
-            alignOffset: step?.alignOffset ?? defaults.alignOffset,
-            avoidCollisions: defaults.avoidCollisions,
-            collisionPadding: defaults.collisionPadding,
-            arrowPadding: defaults.arrowPadding,
-            spotlightPadding: step?.spotlightPadding ?? rootPadding,
-            spotlightRadius: step?.spotlightRadius ?? rootRadius,
-            allowTargetInteraction: step?.allowTargetInteraction ?? rootAllowInteraction ?? !modal,
-            scrollIntoView,
-          }),
-        );
-      },
-      { strategy: 'document-ready' },
-    );
 
     const currentStep = context.currentStep.value;
     const anchored = Boolean(currentStep?.target);
@@ -190,6 +212,15 @@ export const TourContent = component$<TourContentProps>(
         data-anchored={dataAttr(anchored)}
       >
         <Slot />
+        {context.open.value && (
+          <TourController
+            elementRef={ref}
+            sessionSignal={sessionSignal}
+            floatingDefaults={floatingDefaults}
+            closeOnEscape={closeOnEscapeSignal}
+            closeOnOutsideClick={closeOnOutsideClickSignal}
+          />
+        )}
       </div>
     );
   },

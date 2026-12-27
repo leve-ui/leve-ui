@@ -1,14 +1,18 @@
 import {
   $,
   component$,
+  getPlatform,
   type PropsOf,
   type QRL,
+  type ReadonlySignal,
   type Signal,
   Slot,
   useComputed$,
+  useConstant,
   useContextProvider,
   useId,
   useSignal,
+  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import {
@@ -65,6 +69,26 @@ export type SelectRootProps = PropsOf<'div'> & {
   loop?: boolean;
 };
 
+const SelectTextSync = component$<{
+  root: Signal<HTMLElement | undefined>;
+  listId: string;
+  value: ReadonlySignal<string | null>;
+  selectedText: Signal<string>;
+}>(({ root, listId, value, selectedText }) => {
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: reading the initial selected item's text requires the rendered DOM list
+  useVisibleTask$(
+    ({ track }) => {
+      const current = track(() => value.value);
+      const nextText = resolveSelectedText(root.value, listId, current);
+      if (selectedText.value !== nextText) {
+        selectedText.value = nextText;
+      }
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
 /**
  * Root container for the Select component. Holds selection and open state and provides context.
  *
@@ -99,6 +123,7 @@ export const SelectRoot = component$<SelectRootProps>((props) => {
   const root = useSignal<HTMLElement>();
   const highlighted = useSignal<string | null>(null);
   const selectedText = useSignal('');
+  const needsInitialSync = useConstant(() => value.value !== null);
 
   const field = useFieldContext();
   const inheritedDisabled = useInheritedDisabled();
@@ -113,17 +138,16 @@ export const SelectRoot = component$<SelectRootProps>((props) => {
     list: propIds?.list ?? `${base}-list`,
   };
 
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: reading the selected item's text from the rendered list requires the DOM (for defaultValue, controlled updates, and form reset)
-  useVisibleTask$(
-    ({ track }) => {
-      const current = track(() => value.value);
-      const nextText = resolveSelectedText(root.value, ids.list, current);
-      if (selectedText.value !== nextText) {
-        selectedText.value = nextText;
-      }
-    },
-    { strategy: 'document-ready' },
-  );
+  // Reading the selected item's text from the rendered list requires the DOM.
+  // Initial non-null values mount SelectTextSync; idle null selects ship zero eager JS.
+  useTask$(({ track }) => {
+    const current = track(() => value.value);
+    if (needsInitialSync || getPlatform().isServer) return;
+    const nextText = resolveSelectedText(root.value, ids.list, current);
+    if (selectedText.value !== nextText) {
+      selectedText.value = nextText;
+    }
+  });
 
   const setOpen$ = $(async (next: boolean, highlight: SelectHighlight = null) => {
     if (next && disabled.value) return;
@@ -186,6 +210,9 @@ export const SelectRoot = component$<SelectRootProps>((props) => {
       data-disabled={dataAttr(disabled.value)}
     >
       <Slot />
+      {needsInitialSync && (
+        <SelectTextSync root={root} listId={ids.list} value={value} selectedText={selectedText} />
+      )}
     </div>
   );
 });

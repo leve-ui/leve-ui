@@ -587,7 +587,40 @@ describe('TagsInput', () => {
     ) {
       const event = form.ownerDocument.createEvent('Event');
       event.initEvent('reset', true, true);
-      form.dispatchEvent(event);
+      // Mirror qwikloader's capture-phase document broadcast for on-document:reset (createDOM does not load qwikloader).
+      const doc = form.ownerDocument;
+      function listener(ev: Event) {
+        for (const el of Array.from(screen.querySelectorAll('[on-document\\:reset]'))) {
+          const li = (
+            el as Element & {
+              _qc_?: {
+                li?: Array<
+                  [
+                    string,
+                    {
+                      getFn: (
+                        args: unknown[],
+                        isConnected: () => boolean,
+                      ) => (e: Event, node: Element) => unknown;
+                    },
+                  ]
+                >;
+              };
+            }
+          )._qc_?.li;
+          for (const [name, qrl] of li ?? []) {
+            if (name === 'on-document:reset') {
+              void qrl.getFn([el, ev], () => el.isConnected)(ev, el);
+            }
+          }
+        }
+      }
+      doc.addEventListener('reset', listener, true);
+      try {
+        form.dispatchEvent(event);
+      } finally {
+        doc.removeEventListener('reset', listener, true);
+      }
       await new Promise<void>((resolve) => setTimeout(resolve, 25));
       await userEvent(screen, 'noop');
     }

@@ -29,6 +29,8 @@ export interface DatePickerCalendarContext {
   weekStartsOn: ReadonlySignal<Weekday | undefined>;
   disabled: ReadonlySignal<boolean>;
   readOnly: ReadonlySignal<boolean>;
+  /** Whether the enclosing DatePicker dialog is currently open (optional for standalone mocks). */
+  open?: ReadonlySignal<boolean>;
   clear$: QRL<() => void>;
   reset$: QRL<() => void>;
   onSelectionComplete$: QRL<() => void>;

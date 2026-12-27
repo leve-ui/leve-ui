@@ -1,4 +1,5 @@
 import { component$, Slot, useComputed$, useContextProvider, useSignal } from '@builder.io/qwik';
+import { renderToString } from '@builder.io/qwik/server';
 import { createDOM } from '@builder.io/qwik/testing';
 import { fieldsetContextId, useFieldProvider } from '@leve-ui/utils/qwik';
 import { describe, expect, it } from 'vitest';
@@ -476,7 +477,39 @@ describe('Select', () => {
     const form = screen.querySelector('form') as HTMLFormElement;
     const resetEvent = form.ownerDocument.createEvent('Event');
     resetEvent.initEvent('reset', true, true);
-    form.dispatchEvent(resetEvent);
+    const doc = form.ownerDocument;
+    function listener(ev: Event) {
+      for (const el of Array.from(screen.querySelectorAll('[on-document\\:reset]'))) {
+        const li = (
+          el as Element & {
+            _qc_?: {
+              li?: Array<
+                [
+                  string,
+                  {
+                    getFn: (
+                      args: unknown[],
+                      isConnected: () => boolean,
+                    ) => (e: Event, node: Element) => unknown;
+                  },
+                ]
+              >;
+            };
+          }
+        )._qc_?.li;
+        for (const [name, qrl] of li ?? []) {
+          if (name === 'on-document:reset') {
+            void qrl.getFn([el, ev], () => el.isConnected)(ev, el);
+          }
+        }
+      }
+    }
+    doc.addEventListener('reset', listener, true);
+    try {
+      form.dispatchEvent(resetEvent);
+    } finally {
+      doc.removeEventListener('reset', listener, true);
+    }
     await new Promise((resolve) => setTimeout(resolve, 25));
     await userEvent(screen, 'noop');
 
@@ -561,5 +594,21 @@ describe('Select', () => {
     await userEvent('[data-value="cherry"]', 'click');
     expect(items(screen)[1].hasAttribute('data-highlighted')).toBe(false);
     expect(items(screen)[1].getAttribute('aria-selected')).toBe('false');
+  });
+
+  it('omits document-ready tasks in SSR when closed with no value and includes them for defaultValue or defaultOpen', async () => {
+    const ssrOptions = {
+      containerTagName: 'div' as const,
+      symbolMapper: (symbolName: string): [string, string] => [symbolName, 'test.js'],
+    };
+    const idle = await renderToString(<Fruits />, ssrOptions);
+    expect(idle.html).not.toContain('on-document:qinit');
+    expect(idle.html).not.toContain('on:qvisible');
+
+    const withValue = await renderToString(<Fruits defaultValue="apple" />, ssrOptions);
+    expect(withValue.html).toContain('on-document:qinit');
+
+    const opened = await renderToString(<Fruits defaultOpen />, ssrOptions);
+    expect(opened.html).toContain('on-document:qinit');
   });
 });

@@ -30,12 +30,12 @@ export const ColorPickerEyeDropperTrigger = component$<ColorPickerEyeDropperTrig
     const supported = useSignal(true);
     const picking = useSignal(false);
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: checking browser EyeDropper API availability requires window
+    // biome-ignore lint/correctness/noQwikUseVisibleTask: checking browser EyeDropper API availability requires window when visible
     useVisibleTask$(
       () => {
         supported.value = typeof window !== 'undefined' && 'EyeDropper' in window;
       },
-      { strategy: 'document-ready' },
+      { strategy: 'intersection-observer' },
     );
 
     const isDisabled =

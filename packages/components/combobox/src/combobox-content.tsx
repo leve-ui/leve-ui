@@ -1,6 +1,8 @@
 import {
   component$,
   type PropsOf,
+  type ReadonlySignal,
+  type Signal,
   Slot,
   useComputed$,
   useContext,
@@ -51,61 +53,51 @@ export type ComboboxContentProps = PropsOf<'div'> & {
   collisionPadding?: number;
 };
 
-/**
- * 候補の一覧を包むポップアップ（`popover="manual"`）です。中に `List` と `Empty` を置きます。
- *
- * - Control（なければ Input）の下に置き、`--leve-combobox-anchor-width` などの CSS 変数と、反転後の
- *   `data-side` / `data-align` を出力します。位置のインラインスタイルは機能上必要なため出力します。
- * - フォーカスは Input に残します。外側を押すと閉じます。
- * - 強調中の項目を見える位置までスクロールし、項目が消えたら強調を外します。`autoHighlight` のときは、
- *   入力のたびに最初の項目を強調します。
- */
-export const ComboboxContent = component$<ComboboxContentProps>(
-  ({ side, align, sideOffset, alignOffset, avoidCollisions, collisionPadding, ...props }) => {
-    const context = useContext(comboboxContextId);
-    const ref = useSignal<HTMLElement>();
-    const never = useComputed$(() => false);
-    const always = useComputed$(() => true);
-    const floating = useComputed$(() => ({
-      side: side ?? 'bottom',
-      align: align ?? 'start',
-      sideOffset: sideOffset ?? 0,
-      alignOffset: alignOffset ?? 0,
-      avoidCollisions: avoidCollisions ?? true,
-      collisionPadding: collisionPadding ?? 0,
-    }));
+interface ComboboxFloatingOptions {
+  side: FloatingSide;
+  align: FloatingAlign;
+  sideOffset: number;
+  alignOffset: number;
+  avoidCollisions: boolean;
+  collisionPadding: number;
+}
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: showPopover() and positioning need the DOM; it must also run for a listbox open on load (adr/0029, adr/0030)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const open = track(() => context.open.value);
-        const options = track(() => floating.value);
-        const element = ref.value;
-        if (!element || !open) return;
-        const control = getElementByIdInContainer(element, context.ids.control);
-        cleanup(
-          openPopoverElement(element, {
-            open: context.open,
-            setOpen$: context.setOpen$,
-            // Pressing the Control (the input or the Trigger) is not outside
-            trigger: control ?? getComboboxInput(element, context.ids.input),
-            floating: { ...options, cssVarPrefix: '--leve-combobox' },
-            moveFocus: false,
-            // The input handles Escape: it closes, or clears when closed
-            closeOnEscape: never,
-            closeOnOutsideClick: always,
-          }),
-        );
-      },
-      { strategy: 'document-ready' },
-    );
+const ComboboxController = component$<{
+  elementRef: Signal<HTMLElement | undefined>;
+  floating: ReadonlySignal<ComboboxFloatingOptions>;
+}>(({ elementRef, floating }) => {
+  const context = useContext(comboboxContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; showPopover() and positioning require the committed DOM (adr/0029, adr/0030)
+  useVisibleTask$(
+    ({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const options = track(() => floating.value);
+      const element = elementRef.value;
+      if (!element || !open) return;
+      const control = getElementByIdInContainer(element, context.ids.control);
+      cleanup(
+        openPopoverElement(element, {
+          open: context.open,
+          setOpen$: context.setOpen$,
+          trigger: control ?? getComboboxInput(element, context.ids.input),
+          floating: { ...options, cssVarPrefix: '--leve-combobox' },
+          moveFocus: false,
+          closeOnEscape: false,
+          closeOnOutsideClick: true,
+        }),
+      );
+    },
+    { strategy: 'document-ready' },
+  );
 
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: the highlight follows the items in the DOM after they are filtered
-    useVisibleTask$(({ track }) => {
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; highlight and scrolling must read filtered items from the committed DOM
+  useVisibleTask$(
+    ({ track }) => {
       track(() => context.inputValue.value);
       const open = track(() => context.open.value);
       const highlighted = track(() => context.highlighted.value);
-      const list = ref.value && getElementByIdInContainer(ref.value, context.ids.list);
+      const list =
+        elementRef.value && getElementByIdInContainer(elementRef.value, context.ids.list);
       if (!list || !open) return;
       const candidate =
         highlighted !== null
@@ -123,7 +115,33 @@ export const ComboboxContent = component$<ComboboxContentProps>(
         return;
       }
       item?.scrollIntoView?.({ block: 'nearest' });
-    });
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
+/**
+ * 候補の一覧を包むポップアップ（`popover="manual"`）です。中に `List` と `Empty` を置きます。
+ *
+ * - Control（なければ Input）の下に置き、`--leve-combobox-anchor-width` などの CSS 変数と、反転後の
+ *   `data-side` / `data-align` を出力します。位置のインラインスタイルは機能上必要なため出力します。
+ * - フォーカスは Input に残します。外側を押すと閉じます。
+ * - 強調中の項目を見える位置までスクロールし、項目が消えたら強調を外します。`autoHighlight` のときは、
+ *   入力のたびに最初の項目を強調します。
+ */
+export const ComboboxContent = component$<ComboboxContentProps>(
+  ({ side, align, sideOffset, alignOffset, avoidCollisions, collisionPadding, ...props }) => {
+    const context = useContext(comboboxContextId);
+    const ref = useSignal<HTMLElement>();
+    const floating = useComputed$<ComboboxFloatingOptions>(() => ({
+      side: side ?? 'bottom',
+      align: align ?? 'start',
+      sideOffset: sideOffset ?? 0,
+      alignOffset: alignOffset ?? 0,
+      avoidCollisions: avoidCollisions ?? true,
+      collisionPadding: collisionPadding ?? 0,
+    }));
 
     return (
       <div
@@ -134,6 +152,7 @@ export const ComboboxContent = component$<ComboboxContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
+        {context.open.value && <ComboboxController elementRef={ref} floating={floating} />}
       </div>
     );
   },

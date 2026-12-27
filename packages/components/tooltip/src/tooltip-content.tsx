@@ -2,6 +2,8 @@ import {
   $,
   component$,
   type PropsOf,
+  type ReadonlySignal,
+  type Signal,
   Slot,
   useComputed$,
   useContext,
@@ -54,6 +56,49 @@ export type TooltipContentProps = PropsOf<'span'> & {
   arrowPadding?: number;
 };
 
+interface TooltipFloatingOptions {
+  side: FloatingSide;
+  align: FloatingAlign;
+  sideOffset: number;
+  alignOffset: number;
+  avoidCollisions: boolean;
+  collisionPadding: number;
+  arrowPadding: number;
+}
+
+const TooltipController = component$<{
+  elementRef: Signal<HTMLElement | undefined>;
+  floating: ReadonlySignal<TooltipFloatingOptions>;
+}>(({ elementRef, floating }) => {
+  const context = useContext(tooltipContextId);
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: mounted only while open; showPopover() and positioning require the committed DOM (adr/0029, adr/0030)
+  useVisibleTask$(
+    ({ track, cleanup }) => {
+      const open = track(() => context.open.value);
+      const options = track(() => floating.value);
+      const element = elementRef.value;
+      if (!element || !open) return;
+      cleanup(
+        openPopoverElement(element, {
+          open: context.open,
+          setOpen$: context.setOpen$,
+          trigger: getElementByIdInContainer(element, context.ids.trigger),
+          floating: {
+            ...options,
+            cssVarPrefix: '--leve-tooltip',
+            arrowSelector: '[data-leve-tooltip-arrow]',
+          },
+          moveFocus: false,
+          closeOnEscape: true,
+          closeOnOutsideClick: true,
+        }),
+      );
+    },
+    { strategy: 'document-ready' },
+  );
+  return null;
+});
+
 /**
  * ツールチップ本体です。文中（`<p>` の中）にも置けるよう `<span>` を描画します。
  * `role="tooltip"` と `popover="manual"` を出力し、最前面（top layer）に出します。
@@ -78,8 +123,7 @@ export const TooltipContent = component$<TooltipContentProps>(
   }) => {
     const context = useContext(tooltipContextId);
     const ref = useSignal<HTMLElement>();
-    const always = useComputed$(() => true);
-    const floating = useComputed$(() => ({
+    const floating = useComputed$<TooltipFloatingOptions>(() => ({
       side: side ?? 'top',
       align: align ?? 'center',
       sideOffset: sideOffset ?? 0,
@@ -88,32 +132,6 @@ export const TooltipContent = component$<TooltipContentProps>(
       collisionPadding: collisionPadding ?? 0,
       arrowPadding: arrowPadding ?? 0,
     }));
-
-    // biome-ignore lint/correctness/noQwikUseVisibleTask: showPopover() and positioning need the DOM; it must also run for a tooltip open on load (adr/0029, adr/0030)
-    useVisibleTask$(
-      ({ track, cleanup }) => {
-        const open = track(() => context.open.value);
-        const options = track(() => floating.value);
-        const element = ref.value;
-        if (!element || !open) return;
-        cleanup(
-          openPopoverElement(element, {
-            open: context.open,
-            setOpen$: context.setOpen$,
-            trigger: getElementByIdInContainer(element, context.ids.trigger),
-            floating: {
-              ...options,
-              cssVarPrefix: '--leve-tooltip',
-              arrowSelector: '[data-leve-tooltip-arrow]',
-            },
-            moveFocus: false,
-            closeOnEscape: always,
-            closeOnOutsideClick: always,
-          }),
-        );
-      },
-      { strategy: 'document-ready' },
-    );
 
     // Keeps the tooltip open while the pointer is on it (WCAG 1.4.13)
     const enter$ = $(() => {
@@ -138,6 +156,7 @@ export const TooltipContent = component$<TooltipContentProps>(
         data-state={context.open.value ? 'open' : 'closed'}
       >
         <Slot />
+        {context.open.value && <TooltipController elementRef={ref} floating={floating} />}
       </span>
     );
   },
