@@ -1,6 +1,6 @@
 import { component$, type PropsOf, Slot, useContext } from '@builder.io/qwik';
 import { scrollAreaContextId } from './scroll-area-context';
-import { isScrollbarVisible } from './scroll-area-utils';
+import { isScrollbarVisible } from './scroll-area-math';
 
 export type ScrollAreaCornerProps = PropsOf<'div'>;
 

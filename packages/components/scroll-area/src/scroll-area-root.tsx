@@ -21,7 +21,8 @@ import {
   cleanupScrollAreaRuntime,
   handleRootPointerEnter,
   handleRootPointerLeave,
-} from './scroll-area-utils';
+  observeScrollArea,
+} from './scroll-area-runtime';
 
 export type ScrollAreaRootProps = PropsOf<'div'> & {
   /**
@@ -107,7 +108,6 @@ export const ScrollAreaRoot = component$<ScrollAreaRootProps>((props) => {
   const thumbYOffset = useSignal(0);
   const thumbXSize = useSignal(0);
   const thumbXOffset = useSignal(0);
-  const measureVersion = useSignal(0);
 
   const context: ScrollAreaContext = {
     type: typeSignal,
@@ -142,20 +142,28 @@ export const ScrollAreaRoot = component$<ScrollAreaRootProps>((props) => {
     thumbYOffset,
     thumbXSize,
     thumbXOffset,
-    measureVersion,
   };
 
   useContextProvider(scrollAreaContextId, context);
 
-  // biome-ignore lint/correctness/noQwikUseVisibleTask: clean up active window drag listeners and hide timers attached to the root element
+  // biome-ignore lint/correctness/noQwikUseVisibleTask: consolidate DOM overflow measurement, ResizeObserver observation, passive scroll listening, and timer/drag cleanup into a single task
   useVisibleTask$(
-    ({ cleanup }) => {
-      const rootEl = rootRef.value;
+    ({ track, cleanup }) => {
+      const rootEl = track(() => rootRef.value);
+      const viewportEl = track(() => viewportRef.value);
+      track(() => contentRef.value);
+      track(() => scrollbarYRef.value);
+      track(() => scrollbarXRef.value);
+      track(() => thumbYRef.value);
+      track(() => thumbXRef.value);
+      if (!rootEl || !viewportEl) return;
+
+      observeScrollArea(rootEl, viewportEl, context);
       cleanup(() => {
         cleanupScrollAreaRuntime(rootEl);
       });
     },
-    { strategy: 'document-ready' },
+    { strategy: 'intersection-observer' },
   );
 
   const internalPointerEnter$ = $((event: PointerEvent) => {

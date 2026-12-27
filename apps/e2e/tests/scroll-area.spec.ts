@@ -236,6 +236,7 @@ test.describe('ScrollArea', () => {
 
     await expect(vBar).toBeVisible();
     await expect(hBar).toBeVisible();
+    await expect(hThumb).toBeVisible();
 
     const rootBox = await root.boundingBox();
     const vBarBox = await vBar.boundingBox();
@@ -253,14 +254,17 @@ test.describe('ScrollArea', () => {
     const startY = hThumbBox.y + hThumbBox.height / 2;
     await page.mouse.move(startX, startY);
     await page.mouse.down();
-    await page.mouse.move(startX - 80, startY);
-    await page.mouse.up();
+    await expect(hThumb).toHaveAttribute('data-state', 'dragging');
 
+    await page.mouse.move(startX - 80, startY);
     await expect.poll(() => viewport.evaluate((el) => el.scrollLeft)).toBeLessThan(0);
     const thumbOffsetX = await hBar.evaluate((el) =>
       Number.parseFloat(el.style.getPropertyValue('--leve-scroll-area-thumb-offset-x') || '0'),
     );
     expect(thumbOffsetX).toBeLessThan(0);
+
+    await page.mouse.up();
+    await expect(hThumb).toHaveAttribute('data-state', 'idle');
 
     // Reset and click near the left side of the horizontal track
     await viewport.evaluate((el) => {
