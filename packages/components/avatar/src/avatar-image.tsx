@@ -11,12 +11,13 @@ import { avatarContextId } from './avatar-context';
 
 export type AvatarImageProps = PropsOf<'img'>;
 
-export const AvatarImage = component$<AvatarImageProps>(({ onLoad$, onError$, ...props }) => {
+export const AvatarImage = component$<AvatarImageProps>((allProps) => {
+  const { onLoad$, onError$, ...props } = allProps;
   const context = useContext(avatarContextId);
   const imageRef = useSignal<HTMLImageElement>();
 
   useTask$(({ track }) => {
-    const src = track(() => props.src);
+    const src = track(() => allProps.src);
     context.status.value = src ? 'loading' : 'error';
   });
 

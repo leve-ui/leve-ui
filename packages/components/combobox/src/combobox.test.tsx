@@ -1,7 +1,46 @@
-import { $, component$, useSignal } from '@builder.io/qwik';
+import { $, component$, Slot, useComputed$, useContextProvider, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
+import { fieldsetContextId, useFieldProvider } from '@leve-ui/utils/qwik';
 import { describe, expect, it } from 'vitest';
 import { Combobox } from './index';
+
+const MockFieldset = component$<{ disabled?: boolean }>((props) => {
+  const disabled = useComputed$(() => Boolean(props.disabled));
+  const parentDisabled = useComputed$(() => false);
+  useContextProvider(fieldsetContextId, { disabled, parentDisabled });
+  return (
+    <fieldset>
+      <Slot />
+    </fieldset>
+  );
+});
+
+const MockField = component$<{
+  invalid?: boolean;
+  disabled?: boolean;
+  required?: boolean;
+  hasDescription?: boolean;
+}>((props) => {
+  const invalid = useComputed$(() => Boolean(props.invalid));
+  const disabled = useComputed$(() => Boolean(props.disabled));
+  const required = useComputed$(() => Boolean(props.required));
+  const hasDescription = useComputed$(() => Boolean(props.hasDescription));
+  const context = useFieldProvider({ invalid, disabled, required, hasDescription });
+  return (
+    <div>
+      <label id={context.ids.label} for={context.ids.control} data-test-field-label="">
+        Fruit
+      </label>
+      <Slot />
+      <p id={context.ids.description} data-test-field-description="">
+        Pick one.
+      </p>
+      <p id={context.ids.errorMessage} data-test-field-error="">
+        Required.
+      </p>
+    </div>
+  );
+});
 
 function query(screen: HTMLElement, part: string) {
   return screen.querySelector<HTMLElement>(
@@ -669,6 +708,193 @@ describe('Combobox', () => {
       await dispatchReset(form, screen, userEvent);
       expect(hidden.value).toBe('apple');
       expect(input.value).toBe('Apple');
+    });
+  });
+
+  it('defaultOpen と onOpenChange$ で非制御の初期開閉と変更通知が動作する', async () => {
+    const UncontrolledOpen = component$(() => {
+      const log = useSignal<boolean[]>([]);
+      return (
+        <div>
+          <Combobox.Root
+            defaultOpen
+            onOpenChange$={$((open: boolean) => {
+              log.value = [...log.value, open];
+            })}
+          >
+            <Combobox.Input />
+            <Combobox.Trigger>▼</Combobox.Trigger>
+            <Combobox.Content>
+              <Combobox.List>
+                <Combobox.Item value="apple">Apple</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Content>
+          </Combobox.Root>
+          <output class="log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<UncontrolledOpen />);
+
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+    expect(query(screen, 'input')?.getAttribute('aria-expanded')).toBe('true');
+
+    await userEvent('[data-value="apple"]', 'click');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
+    expect(query(screen, 'input')?.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+  });
+
+  it('bind:open と onOpenChange$ で制御モードが動作し、外部変更では onOpenChange$ を呼ばない', async () => {
+    const ControlledOpen = component$(() => {
+      const open = useSignal(true);
+      const log = useSignal<boolean[]>([]);
+      return (
+        <div>
+          <Combobox.Root
+            bind:open={open}
+            onOpenChange$={$((next: boolean) => {
+              log.value = [...log.value, next];
+            })}
+          >
+            <Combobox.Input />
+            <Combobox.Trigger>▼</Combobox.Trigger>
+            <Combobox.Content>
+              <Combobox.List>
+                <Combobox.Item value="apple">Apple</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Content>
+          </Combobox.Root>
+          <button
+            type="button"
+            class="external-toggle"
+            onClick$={() => {
+              open.value = !open.value;
+            }}
+          >
+            Toggle
+          </button>
+          <output class="state">{String(open.value)}</output>
+          <output class="log">{JSON.stringify(log.value)}</output>
+        </div>
+      );
+    });
+
+    const { screen, render, userEvent } = await createDOM();
+    await render(<ControlledOpen />);
+
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+    expect(query(screen, 'input')?.getAttribute('aria-expanded')).toBe('true');
+
+    await userEvent('[data-leve-combobox-trigger]', 'click');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
+    expect(screen.querySelector('.state')?.textContent).toBe('false');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+
+    await userEvent('.external-toggle', 'click');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('open');
+    expect(query(screen, 'input')?.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false]');
+
+    await userEvent('[data-value="apple"]', 'click');
+    expect(query(screen, '')?.getAttribute('data-state')).toBe('closed');
+    expect(screen.querySelector('.state')?.textContent).toBe('false');
+    expect(screen.querySelector('.log')?.textContent).toBe('[false,false]');
+  });
+
+  describe('Field and Fieldset disabled inheritance', () => {
+    it('inherits disabled, label, describedby, invalid, and required from MockField', async () => {
+      const { screen, render, userEvent } = await createDOM();
+      await render(
+        <MockField disabled invalid required hasDescription>
+          <Combobox.Root>
+            <Combobox.Input />
+            <Combobox.Trigger>▼</Combobox.Trigger>
+            <Combobox.Content>
+              <Combobox.List>
+                <Combobox.Item value="apple">Apple</Combobox.Item>
+              </Combobox.List>
+            </Combobox.Content>
+          </Combobox.Root>
+        </MockField>,
+      );
+
+      const root = query(screen, '');
+      const input = query(screen, 'input') as HTMLInputElement;
+      const trigger = query(screen, 'trigger') as HTMLButtonElement;
+      const label = screen.querySelector('[data-test-field-label]');
+      const desc = screen.querySelector('[data-test-field-description]');
+      const err = screen.querySelector('[data-test-field-error]');
+      const [apple] = items(screen);
+
+      expect(label?.getAttribute('for')).toBe(input.id);
+      expect(input.getAttribute('aria-describedby')).toContain(desc?.id ?? '');
+      expect(input.getAttribute('aria-describedby')).toContain(err?.id ?? '');
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      expect(input.required).toBe(true);
+      expect(root?.hasAttribute('data-disabled')).toBe(true);
+      expect(input.disabled).toBe(true);
+      expect(trigger.disabled).toBe(true);
+      expect(apple.getAttribute('aria-disabled')).toBe('true');
+      expect(apple.hasAttribute('data-disabled')).toBe(true);
+
+      await userEvent('[data-leve-combobox-trigger]', 'click');
+      expect(root?.getAttribute('data-state')).toBe('closed');
+    });
+
+    it('inherits disabled reactively from MockFieldset', async () => {
+      const DynamicFieldset = component$(() => {
+        const fsDisabled = useSignal(true);
+        return (
+          <div>
+            <MockFieldset disabled={fsDisabled.value}>
+              <Combobox.Root>
+                <Combobox.Input />
+                <Combobox.Trigger>▼</Combobox.Trigger>
+                <Combobox.Content>
+                  <Combobox.List>
+                    <Combobox.Item value="apple">Apple</Combobox.Item>
+                  </Combobox.List>
+                </Combobox.Content>
+              </Combobox.Root>
+            </MockFieldset>
+            <button
+              type="button"
+              class="toggle-fs"
+              onClick$={() => {
+                fsDisabled.value = !fsDisabled.value;
+              }}
+            >
+              Toggle
+            </button>
+          </div>
+        );
+      });
+
+      const { screen, render, userEvent } = await createDOM();
+      await render(<DynamicFieldset />);
+
+      const root = query(screen, '');
+      const input = query(screen, 'input') as HTMLInputElement;
+      const trigger = query(screen, 'trigger') as HTMLButtonElement;
+      const [apple] = items(screen);
+
+      expect(root?.hasAttribute('data-disabled')).toBe(true);
+      expect(input.disabled).toBe(true);
+      expect(trigger.disabled).toBe(true);
+      expect(apple.getAttribute('aria-disabled')).toBe('true');
+      await userEvent('[data-leve-combobox-trigger]', 'click');
+      expect(root?.getAttribute('data-state')).toBe('closed');
+
+      await userEvent('.toggle-fs', 'click');
+      expect(root?.hasAttribute('data-disabled')).toBe(false);
+      expect(input.disabled).toBe(false);
+      expect(trigger.disabled).toBe(false);
+      expect(apple.hasAttribute('data-disabled')).toBe(false);
+      await userEvent('[data-leve-combobox-trigger]', 'click');
+      expect(root?.getAttribute('data-state')).toBe('open');
     });
   });
 });
