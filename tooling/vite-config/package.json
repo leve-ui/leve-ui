@@ -14,7 +14,7 @@
     }
   },
   "peerDependencies": {
-    "@builder.io/qwik": "^1.20.4",
-    "vite": "^7.0.0"
+    "@builder.io/qwik": "catalog:peer",
+    "vite": "catalog:"
   }
 }

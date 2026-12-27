@@ -20,7 +20,7 @@
     "test": "node --test \"scripts/**/*.test.ts\""
   },
   "devDependencies": {
-    "@builder.io/qwik": "1.20.4",
+    "@builder.io/qwik": "catalog:",
     "@builder.io/qwik-city": "1.20.4",
     "@fontsource/noto-sans-jp": "^5.3.1",
     "@fontsource/roboto": "^5.3.0",
@@ -75,25 +75,24 @@
     "@leve-ui/tree-view": "workspace:*",
     "@leve-ui/tsconfig": "workspace:*",
     "@leve-ui/vite-config": "workspace:*",
-    "@pandacss/dev": "^2.5.0",
+    "@pandacss/dev": "2.5.0",
     "@pandacss/preset-base": "2.5.0",
     "@pandacss/preset-panda": "2.5.0",
     "@qwik.dev/partytown": "^1.0.5",
-    "@qwikest/icons": "^0.0.13",
+    "@qwikest/icons": "catalog:",
     "@shikijs/rehype": "^4.6.0",
     "@types/mdast": "^4.0.4",
-    "@types/node": "^24.19.2",
+    "@types/node": "catalog:",
     "mdast-util-mdx": "^3",
     "postcss": "^8.5.32",
     "remark-gfm": "^4",
     "remark-mdx": "^3",
     "remark-parse": "^11",
     "shiki": "^4.6.0",
-    "typescript": "~5.9.3",
-    "undici": "*",
+    "typescript": "catalog:",
     "unified": "^11",
-    "vite": "^7.3.8",
+    "vite": "catalog:",
     "vite-tsconfig-paths": "^6.1.1",
-    "wrangler": "^4.160.1"
+    "wrangler": "catalog:"
   }
 }
