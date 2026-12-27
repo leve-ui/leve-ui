@@ -58,7 +58,7 @@
     "@leve-ui/tsconfig": "workspace:*",
     "@leve-ui/vite-config": "workspace:*",
     "@qwikest/icons": "catalog:",
-    "@storybook/addon-docs": "^10.6.6",
+    "@storybook/addon-docs": "^11.1.0",
     "@types/node": "catalog:",
     "storybook": "^10.6.6",
     "storybook-framework-qwik": "^0.6.1",
