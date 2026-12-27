@@ -305,6 +305,7 @@ test.describe('TagsInput', () => {
     await combobox.fill('ty');
     const listbox = page.getByRole('listbox', { name: 'Framework suggestions' });
     await expect(listbox).toBeVisible();
+    await expect(combobox).toHaveAttribute('aria-activedescendant', /.+/);
     await combobox.press('Enter');
 
     await expect(items).toHaveCount(2);

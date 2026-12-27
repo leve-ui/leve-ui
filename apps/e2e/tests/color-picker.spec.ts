@@ -489,6 +489,7 @@ test.describe('ColorPicker', () => {
     await gotoStory(page, 'components-colorpicker--controlled');
 
     const trigger = page.getByRole('button', { name: 'Open color picker' });
+    const content = page.locator('[data-leve-color-picker-content]');
     const area = page.locator('[data-leve-color-picker-area]');
     const areaThumb = page.locator('[data-leve-color-picker-area-thumb]');
     const hueTrack = page.locator(
@@ -507,6 +508,8 @@ test.describe('ColorPicker', () => {
     );
     await trigger.click();
     await expect(area).toBeVisible();
+    // Wait for Floating UI autoUpdate to attach its listeners and commit initial positioning
+    await expect(content).toHaveAttribute('data-side', /.+/);
 
     // Capture baseline after popover opens (Floating UI autoUpdate holds resize/scroll listeners)
     const areaBaseline = await page.evaluate(() =>
