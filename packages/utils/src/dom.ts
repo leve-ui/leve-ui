@@ -1,4 +1,17 @@
 /**
+ * Escapes a string for safe interpolation inside a double-quoted CSS attribute selector
+ * (e.g. `[id="${escapeCssAttrValue(id)}"]`), without requiring `CSS.escape`.
+ */
+export function escapeCssAttrValue(value: string): string {
+  return value.replace(/["\\\r\n\f]/g, (ch) => {
+    if (ch === '\n') return '\\a ';
+    if (ch === '\r') return '\\d ';
+    if (ch === '\f') return '\\c ';
+    return `\\${ch}`;
+  });
+}
+
+/**
  * `from` と同じ Qwik コンテナ（`q:container` を持つ要素）の中から、id で要素を探します。
  *
  * Qwik の `useId()` は `q:base` とコンポーネントのハッシュと連番から id を作るため、1 つのページに
@@ -14,7 +27,7 @@ export function getElementByIdInContainer<T extends HTMLElement = HTMLElement>(
   const container = from.closest('[q\\:container]');
   if (container) {
     // An attribute selector, since CSS.escape is not available everywhere (e.g. the test DOM)
-    const escaped = id.replace(/["\\]/g, '\\$&');
+    const escaped = escapeCssAttrValue(id);
     const found = container.querySelector<T>(`[id="${escaped}"]`);
     if (found) return found;
   }

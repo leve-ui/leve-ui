@@ -24,4 +24,29 @@ describe('withCssVars', () => {
   it('利用者が同じ CSS 変数を渡しても、ライブラリの値を優先する', () => {
     expect(withCssVars({ '--a': 'user' }, { '--a': 'lib' })).toEqual({ '--a': 'lib' });
   });
+
+  it('rejects values containing semicolons or newlines to prevent CSS injection', () => {
+    expect(
+      withCssVars(
+        { color: 'blue' },
+        {
+          '--bad-semi': 'red; background: url(https://evil.example)',
+          '--bad-lf': 'red\nbackground: url(https://evil.example)',
+          '--bad-cr': 'red\rbackground: url(https://evil.example)',
+          '--good': 'rgb(0, 157, 253)',
+        },
+      ),
+    ).toEqual({ color: 'blue', '--good': 'rgb(0, 157, 253)' });
+
+    expect(
+      withCssVars('color: blue;', {
+        '--bad': 'red; color: green',
+        '--good': '10px',
+      }),
+    ).toBe('color: blue; --good: 10px');
+
+    const baseStyle = { color: 'blue' };
+    expect(withCssVars(baseStyle, { '--bad': 'red; color: green' })).toBe(baseStyle);
+    expect(withCssVars('color: blue', { '--bad': 'red\ncolor: green' })).toBe('color: blue');
+  });
 });

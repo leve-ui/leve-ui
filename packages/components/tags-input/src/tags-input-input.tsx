@@ -316,7 +316,7 @@ export const TagsInputInput = component$<TagsInputInputProps>((props) => {
     if (!pasted) return;
 
     const delim = context.delimiter.value;
-    const pattern = new RegExp(`[${escapeRegExp(delim)},\\r\\n]+`);
+    const pattern = delim ? new RegExp(`(?:${escapeRegExp(delim)}|[,\\r\\n])+`) : /[,\r\n]+/;
     const parts = pasted.split(pattern);
     await context.addTags$(parts);
   });

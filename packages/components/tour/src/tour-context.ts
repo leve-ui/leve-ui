@@ -4,6 +4,9 @@ import type { FloatingAlign, FloatingSide } from '@leve-ui/utils';
 /**
  * Target element for a tour step.
  * Can be a CSS selector string, a Qwik signal holding an element, a QRL returning an element, or `null` for a centered step.
+ *
+ * **Security:** String values are passed directly to `querySelector()` and must be
+ * developer-controlled, not derived from untrusted user input.
  */
 export type TourTarget =
   | string
@@ -17,7 +20,10 @@ export type TourTarget =
 export interface TourStep<T = unknown> {
   /** Optional unique identifier for the step, exposed as `data-step-id` on `Tour.Content`. */
   id?: string;
-  /** Target element selector, signal ref, QRL resolver, or `null`/omitted to center in the viewport. */
+  /**
+   * Target element selector, signal ref, QRL resolver, or `null`/omitted to center in the viewport.
+   * String CSS selectors must be developer-controlled (never constructed from untrusted input).
+   */
   target?: TourTarget;
   /** Step heading rendered inside `Tour.Title`. */
   title?: string;

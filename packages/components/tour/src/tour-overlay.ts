@@ -645,6 +645,9 @@ function runStepTransitionEffects(
 /**
  * Updates Spotlight, Backdrop cutout, and Content positioning for the active step,
  * recovers focus if an interactive trigger became disabled, and announces step transitions.
+ *
+ * **Security:** When `options.step.target` is a string CSS selector, it is forwarded to
+ * `querySelector()` via `resolveTourTarget` and must be developer-controlled.
  */
 export function updateTourOverlayStep(
   session: TourOverlaySession,

@@ -34,9 +34,9 @@ import {
   canNavigatePrev,
   clampDate,
   getCalendarWeeks,
-  getDatesInRange,
   getMonthKey,
   getTodayIso,
+  hasUnavailableDateInRange,
   isDateInBounds,
   parseIsoDate,
   shiftDate,
@@ -408,9 +408,15 @@ export const CalendarRoot = component$<CalendarRootProps>((allProps) => {
 
     // Complete the range in chronological order
     const [start, end] = current.start <= date ? [current.start, date] : [date, current.start];
-    const allDates = getDatesInRange(start, end);
-    const checks = await Promise.all(allDates.map((item) => isUnavailableDate$(item)));
-    if (checks.some(Boolean)) {
+    if (
+      !isDateInBounds(start, min.value, max.value) ||
+      !isDateInBounds(end, min.value, max.value)
+    ) {
+      await setRangeValue$({ start: date, end: null });
+      return;
+    }
+    const check$ = bridge?.isDateUnavailable$ ?? propIsDateUnavailable$;
+    if (check$ && (await hasUnavailableDateInRange(start, end, (item) => check$(item)))) {
       // Cannot span an unavailable gap: restart the range from the activated date
       await setRangeValue$({ start: date, end: null });
       return;

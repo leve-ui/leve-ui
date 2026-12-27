@@ -536,4 +536,46 @@ describe('TagsInput', () => {
     expect(input.hasAttribute('data-invalid')).toBe(false);
     expect(input.getAttribute('aria-invalid')).toBeNull();
   });
+
+  it('handles regex range delimiters safely when pasting', async () => {
+    const cases: Array<{ delimiter: string; pasted: string; expected: string[] }> = [
+      { delimiter: 'z-a', pasted: 'onez-atwoz-athree', expected: ['one', 'two', 'three'] },
+      { delimiter: ';-', pasted: 'alpha;-beta;-gamma', expected: ['alpha', 'beta', 'gamma'] },
+      { delimiter: 'a-z', pasted: 'fooa-zbar,baz', expected: ['foo', 'bar', 'baz'] },
+      { delimiter: '', pasted: 'ab,cd\nef', expected: ['ab', 'cd', 'ef'] },
+    ];
+
+    for (const testCase of cases) {
+      const { screen, render, userEvent } = await createDOM();
+      const PasteDelimiterDemo = component$(() => {
+        const tags = useSignal<string[]>([]);
+        return (
+          <TagsInput.Root bind:value={tags} addOnPaste delimiter={testCase.delimiter}>
+            <TagsInput.Control>
+              {tags.value.map((tag, index) => (
+                <TagsInput.Item key={`${tag}-${index}`} index={index} value={tag}>
+                  <TagsInput.ItemPreview>
+                    <TagsInput.ItemText>{tag}</TagsInput.ItemText>
+                  </TagsInput.ItemPreview>
+                </TagsInput.Item>
+              ))}
+              <TagsInput.Input />
+            </TagsInput.Control>
+          </TagsInput.Root>
+        );
+      });
+
+      await render(<PasteDelimiterDemo />);
+      const input = screen.querySelector('[data-leve-tags-input-input]') as HTMLInputElement;
+      await userEvent(input, 'paste', {
+        __levePastedText: testCase.pasted,
+        clipboardData: { getData: () => testCase.pasted },
+      });
+
+      const texts = Array.from(screen.querySelectorAll('[data-leve-tags-input-item-text]')).map(
+        (el) => el.textContent,
+      );
+      expect(texts).toEqual(testCase.expected);
+    }
+  });
 });

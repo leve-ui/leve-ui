@@ -115,6 +115,15 @@ describe('color-utils', () => {
       expect(parseColor('rgb(1, 2)')).toBeNull();
       expect(parseColor('hsl(10, 20%, 30% / 40% / 50%)')).toBeNull();
     });
+
+    it('rejects overly long and unclosed whitespace inputs without backtracking', () => {
+      const unclosedWhitespace = `rgb(${' '.repeat(50_000)}`;
+      const start = performance.now();
+      expect(parseColor(unclosedWhitespace)).toBeNull();
+      expect(parseColor(`rgb(${' '.repeat(50_000)}1, 2, 3)`)).toBeNull();
+      expect(parseColor(`#${'0'.repeat(300)}`)).toBeNull();
+      expect(performance.now() - start).toBeLessThan(200);
+    });
   });
 
   describe('formatColor & toCssColor', () => {

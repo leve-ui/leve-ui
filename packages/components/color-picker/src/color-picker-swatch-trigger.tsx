@@ -26,7 +26,7 @@ export const ColorPickerSwatchTrigger = component$<ColorPickerSwatchTriggerProps
   ({ value, type, onClick$, ...props }) => {
     const context = useContext(colorPickerContextId);
     const parsed = parseColor(value);
-    const resolvedCss = useComputed$(() => (parsed ? toCssColor(parsed, true) : value));
+    const resolvedCss = useComputed$(() => (parsed ? toCssColor(parsed, true) : ''));
     useContextProvider(colorPickerSwatchContextId, resolvedCss);
 
     const isDisabled = context.disabled.value || context.readOnly.value || Boolean(props.disabled);

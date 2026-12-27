@@ -13,8 +13,11 @@ import {
 } from '@internationalized/date';
 import type { Weekday } from '@leve-ui/utils/qwik';
 
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+export const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_MONTH_RE = /^\d{4}-\d{2}$/;
+
+/** Maximum number of days checked inclusively when validating a date range for unavailable dates. */
+export const MAX_DATE_RANGE_DAYS = 3660;
 
 const DAY_OF_WEEK_MAP: readonly DayOfWeek[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
@@ -285,17 +288,54 @@ export function canNavigateNext(
   return startOfMonth(target).compare(maxDate) <= 0;
 }
 
-/** Enumerates every ISO date string inclusively between `start` and `end`. */
-export function getDatesInRange(start: string, end: string): string[] {
+/** Enumerates every ISO date string inclusively between `start` and `end` (capped at `maxDays`). */
+export function getDatesInRange(
+  start: string,
+  end: string,
+  maxDays = MAX_DATE_RANGE_DAYS,
+): string[] {
   const a = parseIsoDate(start);
   const b = parseIsoDate(end);
   if (!a || !b) return [];
   const [from, to] = a.compare(b) <= 0 ? [a, b] : [b, a];
+  const inclusiveDays = to.calendar.toJulianDay(to) - from.calendar.toJulianDay(from) + 1;
+  if (inclusiveDays > maxDays) return [];
   const dates: string[] = [];
   let cursor = from;
-  while (cursor.compare(to) <= 0) {
+  for (let i = 0; i < inclusiveDays; i++) {
     dates.push(cursor.toString());
-    cursor = cursor.add({ days: 1 });
+    if (i + 1 < inclusiveDays) {
+      cursor = cursor.add({ days: 1 });
+    }
   }
   return dates;
+}
+
+/**
+ * Checks inclusively between `start` and `end` whether any date is unavailable,
+ * iterating sequentially with early exit and failing closed when the span exceeds `maxDays`.
+ */
+export async function hasUnavailableDateInRange(
+  start: string,
+  end: string,
+  isUnavailable: (date: string) => boolean | Promise<boolean>,
+  maxDays = MAX_DATE_RANGE_DAYS,
+): Promise<boolean> {
+  const a = parseIsoDate(start);
+  const b = parseIsoDate(end);
+  if (!a || !b) return true;
+  const [from, to] = a.compare(b) <= 0 ? [a, b] : [b, a];
+  const inclusiveDays = to.calendar.toJulianDay(to) - from.calendar.toJulianDay(from) + 1;
+  if (inclusiveDays > maxDays) return true;
+
+  let cursor = from;
+  for (let i = 0; i < inclusiveDays; i++) {
+    if (await isUnavailable(cursor.toString())) {
+      return true;
+    }
+    if (i + 1 < inclusiveDays) {
+      cursor = cursor.add({ days: 1 });
+    }
+  }
+  return false;
 }

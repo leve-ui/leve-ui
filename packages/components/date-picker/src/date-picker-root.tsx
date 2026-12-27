@@ -25,8 +25,8 @@ import {
 import {
   clampDate,
   formatDisplayDate,
-  getDatesInRange,
   getTodayIso,
+  hasUnavailableDateInRange,
   isDateInBounds,
   parseDisplayDate,
   parseIsoDate,
@@ -315,9 +315,11 @@ export const DatePickerRoot = component$<DatePickerRootProps>(
         [nextStart, nextEnd] = [nextEnd, nextStart];
       }
       if (nextStart && nextEnd && isDateUnavailable$) {
-        const dates = getDatesInRange(nextStart, nextEnd);
-        const checks = await Promise.all(dates.map((d) => isUnavailable$(d)));
-        if (checks.some(Boolean)) {
+        if (
+          !isDateInBounds(nextStart, min.value, max.value) ||
+          !isDateInBounds(nextEnd, min.value, max.value) ||
+          (await hasUnavailableDateInRange(nextStart, nextEnd, (d) => isDateUnavailable$(d)))
+        ) {
           revert();
           return;
         }

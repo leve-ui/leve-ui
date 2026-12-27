@@ -1,6 +1,7 @@
 import { $, component$, useSignal } from '@builder.io/qwik';
 import { createDOM } from '@builder.io/qwik/testing';
 import { describe, expect, it } from 'vitest';
+import { getDatesInRange, hasUnavailableDateInRange } from './calendar-math';
 import {
   addMonths,
   Calendar,
@@ -108,6 +109,30 @@ const TestCalendar = component$<{
 });
 
 const pendingJulyResolvers: ((unavailable: boolean) => void)[] = [];
+
+let wideRangeCheckCount = 0;
+
+const WideRangeCalendar = component$(() => {
+  const range = useSignal({ start: '0001-01-01' as string | null, end: null as string | null });
+  const isDateUnavailable$ = $((_date: string) => {
+    wideRangeCheckCount += 1;
+    return false;
+  });
+  return (
+    <div>
+      <span data-start="">{range.value.start ?? ''}</span>
+      <span data-end="">{range.value.end ?? ''}</span>
+      <Calendar.Root
+        selectionMode="range"
+        bind:rangeValue={range}
+        defaultFocusedDate="2026-06-15"
+        isDateUnavailable$={isDateUnavailable$}
+      >
+        <MonthGrid />
+      </Calendar.Root>
+    </div>
+  );
+});
 
 describe('Calendar', () => {
   it('renders all parts with data-leve-* attributes and APG roles/aria', async () => {
@@ -560,5 +585,50 @@ describe('Calendar', () => {
     expect(cell10?.getAttribute('aria-disabled')).toBe('true');
     expect(cell20?.hasAttribute('data-disabled')).toBe(true);
     expect(cell20?.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('guards wide date ranges and exits early on the first unavailable date', async () => {
+    const calls: string[] = [];
+    const hitEarly = await hasUnavailableDateInRange('2026-06-01', '2026-06-10', (date) => {
+      calls.push(date);
+      return date === '2026-06-03';
+    });
+    expect(hitEarly).toBe(true);
+    expect(calls).toEqual(['2026-06-01', '2026-06-02', '2026-06-03']);
+
+    const wideCalls: string[] = [];
+    const wideBlocked = await hasUnavailableDateInRange('0001-01-01', '9999-12-31', (date) => {
+      wideCalls.push(date);
+      return false;
+    });
+    expect(wideBlocked).toBe(true);
+    expect(wideCalls).toHaveLength(0);
+    expect(getDatesInRange('0001-01-01', '9999-12-31')).toEqual([]);
+  });
+
+  it('rejects oversized range selection in Calendar.Root without iterating across centuries', async () => {
+    const { screen, render, userEvent } = await createDOM();
+    await render(<WideRangeCalendar />);
+    wideRangeCheckCount = 0;
+
+    await userEvent('[data-leve-calendar-cell-trigger][data-date="2026-06-20"]', 'click');
+    // Only the clicked endpoint should be checked; range check fails closed in O(1)
+    expect(wideRangeCheckCount).toBeLessThanOrEqual(1);
+    expect(screen.querySelector('[data-start]')?.textContent).toBe('2026-06-20');
+    expect(screen.querySelector('[data-end]')?.textContent).toBe('');
+  });
+
+  it('ignores malformed data-date attributes during grid keyboard navigation', async () => {
+    const { screen, render, userEvent } = await createDOM();
+    await render(<TestCalendar defaultFocusedDate="2026-06-15" />);
+
+    const cellTrigger = screen.querySelector(
+      '[data-leve-calendar-cell-trigger][data-date="2026-06-15"]',
+    );
+    cellTrigger?.setAttribute('data-date', '2026-06-15"][data-evil="1');
+
+    await expect(
+      userEvent('[data-leve-calendar-cell-trigger]', 'keydown', { key: 'ArrowRight' }),
+    ).resolves.not.toThrow();
   });
 });

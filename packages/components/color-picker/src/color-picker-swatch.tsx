@@ -24,13 +24,13 @@ export const ColorPickerSwatch = component$<ColorPickerSwatchProps>(
     const context = useContext(colorPickerContextId);
     const swatchContext = useContext(colorPickerSwatchContextId, null);
 
-    let resolvedColor: string;
+    let resolvedColor: string | undefined;
     if (propValue !== undefined) {
       const parsed = parseColor(propValue);
-      resolvedColor = parsed ? toCssColor(parsed, respectAlpha) : propValue;
+      resolvedColor = parsed ? toCssColor(parsed, respectAlpha) : undefined;
     } else if (swatchContext !== null) {
       const parsed = parseColor(swatchContext.value);
-      resolvedColor = parsed ? toCssColor(parsed, respectAlpha) : swatchContext.value;
+      resolvedColor = parsed ? toCssColor(parsed, respectAlpha) : undefined;
     } else {
       resolvedColor = toCssColor(context.internalColor.value, respectAlpha);
     }
