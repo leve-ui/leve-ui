@@ -1,7 +1,19 @@
+import { notoSansJpCssHref } from 'virtual:noto-sans-jp-css';
 import { component$ } from '@builder.io/qwik';
 import { useDocumentHead, useLocation } from '@builder.io/qwik-city';
+import robotoLatin400 from '@fontsource/roboto/files/roboto-latin-400-normal.woff2?url';
+import robotoLatin500 from '@fontsource/roboto/files/roboto-latin-500-normal.woff2?url';
+import robotoLatin700 from '@fontsource/roboto/files/roboto-latin-700-normal.woff2?url';
 import { normalizePath } from '../../docs-nav';
 import { getLocale, LOCALES, localizeHref, OG_LOCALES, SOURCE_LOCALE } from '../../i18n/locales';
+
+/** Escapes characters that could break out of `<script type="application/ld+json">` or JS parsers. */
+function serializeJsonLd(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
 
 const DEFAULT_TITLE = 'leve-ui — Headless UI for Qwik';
 const DEFAULT_DESCRIPTION =
@@ -80,6 +92,10 @@ export const RouterHead = component$(() => {
       />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+      <link rel="preload" as="font" type="font/woff2" href={robotoLatin400} crossOrigin="" />
+      <link rel="preload" as="font" type="font/woff2" href={robotoLatin500} crossOrigin="" />
+      <link rel="preload" as="font" type="font/woff2" href={robotoLatin700} crossOrigin="" />
+      {locale === 'ja' && <link rel="stylesheet" href={notoSansJpCssHref} />}
 
       {!hasDescriptionMeta && <meta name="description" content={description} />}
 
@@ -103,7 +119,7 @@ export const RouterHead = component$(() => {
       <meta name="twitter:image" content={ogImage} />
 
       {jsonLd && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={JSON.stringify(jsonLd)} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={serializeJsonLd(jsonLd)} />
       )}
 
       {head.meta.map(({ httpEquiv, ...m }) => (

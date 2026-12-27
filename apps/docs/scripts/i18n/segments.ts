@@ -142,9 +142,20 @@ export function checkPlaceholders(source: string, translation: string): string |
   return undefined;
 }
 
+// Rejects ESM import/export statements at the start of any line so restored
+// segments cannot inject executable code into generated MDX.
+const ESM_LINE = /^[ \t]*(?:import|export)(?:[\s{*'"`]|$)/m;
+
 /** Escapes characters that MDX would read as JSX or expressions. */
-function escapeMdx(text: string) {
-  return text.replace(/(?<!\\)([{}<])/g, '\\$1');
+export function escapeMdx(text: string): string {
+  if (ESM_LINE.test(text)) {
+    throw new Error(`Translation cannot contain MDX import/export statements:\n  ${text}`);
+  }
+  // Keep escaped table pipes (`\|`) intact while escaping all other backslashes
+  // (so `\\{...}` cannot bypass escaping) and MDX syntax characters.
+  return text.replace(/\\(?=\|)|([\\{}<])/g, (match, char?: string) =>
+    char ? `\\${char}` : match,
+  );
 }
 
 function restorer(source: string, parts: Parts) {

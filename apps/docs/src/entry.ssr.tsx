@@ -12,11 +12,13 @@
  */
 import { type RenderToStreamOptions, renderToStream } from '@builder.io/qwik/server';
 import { getLocale } from './i18n/locales';
+import { loadLocaleMessages } from './i18n/translate';
 import Root from './root';
 
-export default function (opts: RenderToStreamOptions) {
+export default async function (opts: RenderToStreamOptions) {
   const url = opts.serverData?.url;
   const lang = typeof url === 'string' ? getLocale(new URL(url).pathname) : 'en';
+  await loadLocaleMessages(lang);
 
   return renderToStream(<Root />, {
     ...opts,

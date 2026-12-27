@@ -1,17 +1,17 @@
-import { component$ } from '@builder.io/qwik';
+import { component$, Resource, useResource$ } from '@builder.io/qwik';
 import { css } from 'styled-system/css';
 import type { ComponentDoc } from '../../../scripts/generate-props';
 import { t } from '../../i18n/translate';
 import { useLocale } from '../../i18n/use-locale';
 
-// Generated from the `<Name><Part>Props` types by scripts/generate-props.ts (adr/0032)
-const docs = import.meta.glob<ComponentDoc>('../../generated/props/*.json', {
+// Generated from the `<Name><Part>Props` types by scripts/generate-props.ts (adr/0032).
+// Loaded lazily per component so client navigation does not bundle all props JSONs.
+const docLoaders = import.meta.glob<ComponentDoc>('../../generated/props/*.json', {
   import: 'default',
-  eager: true,
 });
 
-function findComponent(component: string) {
-  const entry = Object.entries(docs).find(([path]) => path.endsWith(`/${component}.json`));
+function getDocLoader(component: string) {
+  const entry = Object.entries(docLoaders).find(([path]) => path.endsWith(`/${component}.json`));
   return entry?.[1];
 }
 
@@ -83,73 +83,88 @@ const descriptionStyles = css({
  */
 export const PropsTable = component$<PropsTableProps>(({ component, part }) => {
   const locale = useLocale();
-  const doc = findComponent(component);
-  const partDoc = doc?.parts[part];
-  if (!doc || !partDoc) {
+  if (!getDocLoader(component)) {
     throw new Error(`PropsTable: "${component}" has no part "${part}"`);
   }
-
-  const elementNote = partDoc.element && (
-    <p class={css({ fontSize: '14px' })}>
-      {withElement(t(locale, 'Also accepts all {element} attributes.'), partDoc.element)}
-    </p>
-  );
-
-  if (partDoc.props.length === 0) {
-    return (
-      <p class={css({ fontSize: '14px' })}>
-        {t(locale, 'No props of its own.')}
-        {partDoc.element && (
-          <> {withElement(t(locale, 'Accepts all {element} attributes.'), partDoc.element)}</>
-        )}
-      </p>
-    );
-  }
+  const docResource = useResource$(async ({ track }) => {
+    const name = track(() => component);
+    const load = getDocLoader(name);
+    return load ? await load() : undefined;
+  });
 
   return (
-    <>
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">{t(locale, 'Prop')}</th>
-              <th scope="col">{t(locale, 'Default')}</th>
-              <th scope="col">{t(locale, 'Type')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {partDoc.props.map((prop) => (
-              <tr key={prop.name}>
-                <td>
-                  <span class={chipStyles}>
-                    {prop.name}
-                    {prop.required && (
-                      <>
-                        <span aria-hidden="true">*</span>
-                        <span class={css({ srOnly: true })}> ({t(locale, 'required')})</span>
-                      </>
-                    )}
-                  </span>
-                </td>
-                <td>
-                  {prop.default ? (
-                    <span class={monoStyles}>{prop.default}</span>
-                  ) : (
-                    <span class={css({ color: 'fg-subtle' })}>–</span>
-                  )}
-                </td>
-                <td>
-                  <span class={monoStyles}>{prop.type}</span>
-                  {prop.description && (
-                    <p class={descriptionStyles}>{inlineCode(t(locale, prop.description))}</p>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {elementNote}
-    </>
+    <Resource
+      value={docResource}
+      onResolved={(doc) => {
+        const partDoc = doc?.parts[part];
+        if (!doc || !partDoc) {
+          throw new Error(`PropsTable: "${component}" has no part "${part}"`);
+        }
+
+        const elementNote = partDoc.element && (
+          <p class={css({ fontSize: '14px' })}>
+            {withElement(t(locale, 'Also accepts all {element} attributes.'), partDoc.element)}
+          </p>
+        );
+
+        if (partDoc.props.length === 0) {
+          return (
+            <p class={css({ fontSize: '14px' })}>
+              {t(locale, 'No props of its own.')}
+              {partDoc.element && (
+                <> {withElement(t(locale, 'Accepts all {element} attributes.'), partDoc.element)}</>
+              )}
+            </p>
+          );
+        }
+
+        return (
+          <>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{t(locale, 'Prop')}</th>
+                    <th scope="col">{t(locale, 'Default')}</th>
+                    <th scope="col">{t(locale, 'Type')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {partDoc.props.map((prop) => (
+                    <tr key={prop.name}>
+                      <td>
+                        <span class={chipStyles}>
+                          {prop.name}
+                          {prop.required && (
+                            <>
+                              <span aria-hidden="true">*</span>
+                              <span class={css({ srOnly: true })}> ({t(locale, 'required')})</span>
+                            </>
+                          )}
+                        </span>
+                      </td>
+                      <td>
+                        {prop.default ? (
+                          <span class={monoStyles}>{prop.default}</span>
+                        ) : (
+                          <span class={css({ color: 'fg-subtle' })}>–</span>
+                        )}
+                      </td>
+                      <td>
+                        <span class={monoStyles}>{prop.type}</span>
+                        {prop.description && (
+                          <p class={descriptionStyles}>{inlineCode(t(locale, prop.description))}</p>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {elementNote}
+          </>
+        );
+      }}
+    />
   );
 });

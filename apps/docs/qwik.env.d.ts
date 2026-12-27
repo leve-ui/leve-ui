@@ -8,3 +8,8 @@ declare module '*?highlight' {
   const html: string;
   export default html;
 }
+
+// Route-scoped Noto Sans JP stylesheet emitted by vite/noto-sans-jp.ts
+declare module 'virtual:noto-sans-jp-css' {
+  export const notoSansJpCssHref: string;
+}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { checkPlaceholders, extractSegments, translateMdx } from './segments.ts';
+import { checkPlaceholders, escapeMdx, extractSegments, translateMdx } from './segments.ts';
 
 const page = `---
 title: Tabs
@@ -87,10 +87,51 @@ describe('translateMdx', () => {
     assert.ok(result.mdx.includes('| \\{a\\} \\< b |'));
   });
 
+  it('rejects import/export ESM payloads inside restored segments', () => {
+    assert.throws(
+      () =>
+        translateMdx(page, (text) =>
+          text === 'Moves to the first tab.' ? "import evil from 'evil'" : undefined,
+        ),
+      /import\/export/,
+    );
+    assert.throws(
+      () =>
+        translateMdx(page, (text) =>
+          text === 'Moves to the first tab.' ? 'text\nexport const x = 1' : undefined,
+        ),
+      /import\/export/,
+    );
+  });
+
   it('rejects translations that lose a placeholder', () => {
     assert.throws(() =>
       translateMdx(page, (text) => (text.startsWith('Use') ? 'タブを縦に並べます。' : undefined)),
     );
+  });
+});
+
+describe('escapeMdx', () => {
+  it('escapes backslashes so \\\\{...} cannot bypass MDX escaping', () => {
+    assert.equal(escapeMdx('\\\\{alert(1)}'), '\\\\\\\\\\{alert(1)\\}');
+    assert.equal(escapeMdx('\\{a}'), '\\\\\\{a\\}');
+    assert.equal(escapeMdx('<img onerror=1>'), '\\<img onerror=1>');
+  });
+
+  it('preserves escaped table pipes while still escaping surrounding syntax', () => {
+    assert.equal(escapeMdx('a \\| b'), 'a \\| b');
+    assert.equal(escapeMdx('\\\\|{a}'), '\\\\\\|\\{a\\}');
+  });
+
+  it('rejects import and export statements at the start of a line', () => {
+    assert.throws(() => escapeMdx("import x from 'mod'"), /import\/export/);
+    assert.throws(() => escapeMdx("  import { x } from 'mod'"), /import\/export/);
+    assert.throws(() => escapeMdx('line 1\nexport const x = 1'), /import\/export/);
+    assert.throws(() => escapeMdx('export{x}'), /import\/export/);
+  });
+
+  it('allows prose that mentions import or export mid-line', () => {
+    assert.equal(escapeMdx('Use import to load modules.'), 'Use import to load modules.');
   });
 });
 
