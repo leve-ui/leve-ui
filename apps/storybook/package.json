@@ -60,7 +60,7 @@
     "@qwikest/icons": "catalog:",
     "@storybook/addon-docs": "^10.6.6",
     "@types/node": "catalog:",
-    "storybook": "^10.6.6",
+    "storybook": "^11.1.0",
     "storybook-framework-qwik": "^0.6.1",
     "typescript": "catalog:",
     "vite": "catalog:",
