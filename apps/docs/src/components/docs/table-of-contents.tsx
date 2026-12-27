@@ -54,9 +54,21 @@ export const TableOfContents = component$<{ headings: ContentHeading[] }>(({ hea
       active.value = current;
     }
 
+    let rafId = 0;
+    function scheduleUpdate() {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        updateActive();
+      });
+    }
+
     updateActive();
-    window.addEventListener('scroll', updateActive, { passive: true });
-    cleanup(() => window.removeEventListener('scroll', updateActive));
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    cleanup(() => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+    });
   });
 
   if (items.length === 0)

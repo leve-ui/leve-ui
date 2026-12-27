@@ -5,7 +5,8 @@ import { docsNav } from '../../docs-nav';
 import { localizeHref } from '../../i18n/locales';
 import { t } from '../../i18n/translate';
 import { useLocale } from '../../i18n/use-locale';
-import { demoComponents } from '../demo/demo-sources';
+import { LazyDemoComponent } from '../demo/demo';
+import { demoLoaders } from '../demo/demo-sources';
 import { LuArrowUpRight } from '../icons';
 
 const DEMO_OVERRIDES: Record<string, string> = {
@@ -39,8 +40,7 @@ export const DemoGallery = component$(() => {
       })}
     >
       {galleryItems.map((item) => {
-        const DemoComponent = demoComponents[`${item.demoId}.tsx`];
-        if (!DemoComponent) return null;
+        if (!demoLoaders[`${item.demoId}.tsx`]) return null;
 
         return (
           <section
@@ -94,7 +94,7 @@ export const DemoGallery = component$(() => {
                 overflowX: 'auto',
               })}
             >
-              <DemoComponent />
+              <LazyDemoComponent id={item.demoId} />
             </div>
           </section>
         );

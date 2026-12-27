@@ -39,6 +39,24 @@ for (const locale of LOCALES) {
   mkdirSync(target, { recursive: true });
   // Keeps the generated routes out of git (and Biome, which reads .gitignore)
   writeFileSync(join(target, '.gitignore'), '*\n');
+  // Register this locale's message table only on routes under /<locale>/ so English
+  // pages never bundle or download non-English translations.
+  writeFileSync(
+    join(target, 'layout.tsx'),
+    `${HEADER}import { component$, Slot, useTask$ } from '@builder.io/qwik';
+import messages from '../../generated/i18n/${locale}.json';
+import { loadLocaleMessages, registerLocaleMessages } from '../../i18n/translate';
+
+registerLocaleMessages('${locale}', messages);
+
+export default component$(() => {
+  useTask$(async () => {
+    await loadLocaleMessages('${locale}');
+  });
+  return <Slot />;
+});
+`,
+  );
 
   for (const file of walkFiles(SOURCE_DIR)) {
     const path = relative(SOURCE_DIR, file);

@@ -13,7 +13,7 @@ import { Dialog } from '@leve-ui/core';
 import { css } from 'styled-system/css';
 import { docsNav } from '../../docs-nav';
 import { localizeHref } from '../../i18n/locales';
-import { t } from '../../i18n/translate';
+import { loadLocaleMessages, t } from '../../i18n/translate';
 import { useLocale } from '../../i18n/use-locale';
 import { LuArrowRight, LuSearch, LuX } from '../icons';
 
@@ -131,6 +131,7 @@ export const DocsSearch = component$(() => {
   const loadedLocale = useSignal<string | null>(null);
 
   const loadIndex$ = $(async () => {
+    await loadLocaleMessages(locale);
     if (pages.value && loadedLocale.value === locale) return;
     const cached = indexCache.get(locale);
     if (cached) {

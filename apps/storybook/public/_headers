@@ -1,0 +1,7 @@
+# Cloudflare Pages security headers (#312).
+# SAMEORIGIN is required because Storybook renders stories inside a same-origin iframe.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

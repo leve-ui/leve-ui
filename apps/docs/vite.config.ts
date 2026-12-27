@@ -8,6 +8,7 @@ import { defineConfig, mergeConfig } from 'vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { rehypeEnglishHeadingIds } from './vite/english-heading-ids';
 import { highlightPlugin, SHIKI_THEMES } from './vite/highlight';
+import { notoSansJpPlugin } from './vite/noto-sans-jp';
 
 const r = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -21,6 +22,7 @@ export default defineConfig(() =>
     },
     plugins: [
       highlightPlugin(),
+      notoSansJpPlugin(),
       qwikCity({
         mdxPlugins: {
           remarkGfm: true,
@@ -37,8 +39,9 @@ export default defineConfig(() =>
           ],
         },
       }),
-      // @fontsource/noto-sans-jp splits into 100+ unicode-range subsets; Qwik's automatic
-      // font preloading injects ~585 <link rel="preload"> tags into every HTML page.
+      // Keep automatic global font preload disabled because Qwik injects <link rel="preload">
+      // for every font asset in the Rollup bundle (including Roboto Mono); targeted preloads
+      // for Roboto Latin weights are emitted in RouterHead.
       qwikVite({ disableFontPreload: true }),
       partytownVite({ dest: r('dist/~partytown') }),
       tsconfigPaths({ root: '.' }),

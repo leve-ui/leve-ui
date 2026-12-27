@@ -1,9 +1,9 @@
-import { component$ } from '@builder.io/qwik';
+import { component$, noSerialize, Resource, useResource$ } from '@builder.io/qwik';
 import { css } from 'styled-system/css';
 import { useLocale } from '../../i18n/use-locale';
 import { CollapsedDemoCode, DemoCode, type DemoFile } from './demo-code';
 import { demoSources } from './demo-highlighted';
-import { demoComponents } from './demo-sources';
+import { demoLoaders, loadDemoComponent } from './demo-sources';
 
 export type DemoProps = {
   /** `<component>/<story>`, e.g. `avatar/default` (apps/storybook/stories/demos) */
@@ -23,6 +23,26 @@ const previewStyles = css({
   overflowX: 'auto',
 });
 
+/** Renders a demo component loaded lazily by ID so SSR emits HTML and SPA loads one chunk. */
+export const LazyDemoComponent = component$<{ id: string }>(({ id }) => {
+  const key = `${id}.tsx`;
+  if (!demoLoaders[key]) {
+    throw new Error(`Demo "${id}" was not found in apps/storybook/stories/demos`);
+  }
+  const demoResource = useResource$(async ({ track }) => {
+    const demoId = track(() => id);
+    const comp = await loadDemoComponent(`${demoId}.tsx`);
+    return comp ? noSerialize(comp) : undefined;
+  });
+
+  return (
+    <Resource
+      value={demoResource}
+      onResolved={(DemoComponent) => (DemoComponent ? <DemoComponent /> : null)}
+    />
+  );
+});
+
 /**
  * A live demo with its TSX and CSS sources in tabs.
  * Usage in MDX: `<Demo id="avatar/default" />`
@@ -30,8 +50,7 @@ const previewStyles = css({
 export const Demo = component$<DemoProps>(({ id, collapsed = false }) => {
   const locale = useLocale();
   const story = id.split('/')[1];
-  const DemoComponent = demoComponents[`${id}.tsx`];
-  if (!DemoComponent) {
+  if (!demoLoaders[`${id}.tsx`]) {
     throw new Error(`Demo "${id}" was not found in apps/storybook/stories/demos`);
   }
 
@@ -54,7 +73,7 @@ export const Demo = component$<DemoProps>(({ id, collapsed = false }) => {
       })}
     >
       <div class={previewStyles}>
-        <DemoComponent />
+        <LazyDemoComponent id={id} />
       </div>
       {collapsed ? (
         <CollapsedDemoCode name={id} files={files} locale={locale} />
