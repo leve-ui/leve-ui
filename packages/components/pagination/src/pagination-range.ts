@@ -18,8 +18,7 @@ export interface GetPaginationRangeOptions {
 }
 
 export type PaginationRangeItem =
-  | { type: 'page'; value: number }
-  | { type: 'ellipsis'; key: string };
+  { type: 'page'; value: number } | { type: 'ellipsis'; key: string };
 
 function createRange(start: number, end: number): number[] {
   if (start > end) return [];
