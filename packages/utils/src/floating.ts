@@ -28,8 +28,7 @@ export type FloatingAlign = 'start' | 'center' | 'end';
  * （例: ポインタ座標などの仮想要素）
  */
 export type FloatingAnchor =
-  | Element
-  | { getBoundingClientRect(): DOMRect | ClientRect; contextElement?: Element };
+  Element | { getBoundingClientRect(): DOMRect | ClientRect; contextElement?: Element };
 
 /**
  * フローティング配置のオプション。
