@@ -46,9 +46,14 @@ permissions:
 jobs:
   deploy:
     name: Deploy Storybook
-    # Skip pull requests from forks because repository secrets are unavailable
+    # Skip pull requests from forks or Dependabot because repository secrets are unavailable
     # to them and pull_request_target must not be used (see adr/0027).
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event_name != 'pull_request' ||
+      (
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login != 'dependabot[bot]'
+      )
     uses: ./.github/workflows/cloudflare-pages-deploy.yml
     with:
       site_name: Storybook
