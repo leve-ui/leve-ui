@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/combobox",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Headless, WAI-ARIA compliant Combobox component for Qwik: a text input with a list of suggestions to pick from.",
   "homepage": "https://leve-ui.dev/components/combobox/",
   "bugs": {

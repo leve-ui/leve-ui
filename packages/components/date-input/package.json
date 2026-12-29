@@ -1,6 +1,6 @@
 {
   "name": "@leve-ui/date-input",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Headless, WAI-ARIA compliant DateInput component for Qwik: locale-ordered segmented date input with spinbutton controls.",
   "homepage": "https://leve-ui.dev/components/date-input/",
   "bugs": {
