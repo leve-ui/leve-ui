@@ -35,3 +35,14 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      # Pinned to TypeScript 5.9 and Vite 7 for Qwik v1 (adr/0004; Vite 8 tracked in #84)
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vite"
+        update-types: ["version-update:semver-major"]
+      # storybook-framework-qwik currently targets Storybook 10
+      - dependency-name: "storybook"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@storybook/*"
+        update-types: ["version-update:semver-major"]
