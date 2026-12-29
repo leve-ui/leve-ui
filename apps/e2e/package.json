@@ -10,7 +10,7 @@
   "devDependencies": {
     "@leve-ui/storybook": "workspace:*",
     "@leve-ui/tsconfig": "workspace:*",
-    "@playwright/test": "^1.65.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "catalog:",
     "typescript": "catalog:"
   }

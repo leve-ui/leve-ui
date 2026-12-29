@@ -29,10 +29,7 @@ export interface FileUploadFile {
  * Reason why a file was rejected during validation.
  */
 export type FileRejectionReason =
-  | 'FILE_INVALID_TYPE'
-  | 'FILE_TOO_LARGE'
-  | 'FILE_TOO_SMALL'
-  | 'TOO_MANY_FILES';
+  'FILE_INVALID_TYPE' | 'FILE_TOO_LARGE' | 'FILE_TOO_SMALL' | 'TOO_MANY_FILES';
 
 /**
  * Details for a rejected file and the validation errors it triggered.

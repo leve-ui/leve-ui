@@ -5,14 +5,7 @@ export type ColorFormat = 'hex' | 'rgb' | 'hsl' | 'hsb';
 
 /** Individual numeric channels editable by `ChannelSlider`, `Area`, or `ChannelInput`. */
 export type ColorChannel =
-  | 'hue'
-  | 'saturation'
-  | 'brightness'
-  | 'lightness'
-  | 'red'
-  | 'green'
-  | 'blue'
-  | 'alpha';
+  'hue' | 'saturation' | 'brightness' | 'lightness' | 'red' | 'green' | 'blue' | 'alpha';
 
 /** Channel modes accepted by `ColorPicker.ChannelInput`. */
 export type ColorInputChannel =

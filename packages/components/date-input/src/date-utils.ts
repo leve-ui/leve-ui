@@ -3,8 +3,7 @@ import { CalendarDate, getLocalTimeZone, parseDate, today } from '@international
 export type DateInputSegmentType = 'year' | 'month' | 'day';
 
 export type DateInputSegmentTemplate =
-  | { type: DateInputSegmentType }
-  | { type: 'literal'; text: string };
+  { type: DateInputSegmentType } | { type: 'literal'; text: string };
 
 export interface DateInputSegmentsState {
   year: number | null;

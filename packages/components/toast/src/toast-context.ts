@@ -9,12 +9,7 @@ export type ToastType = 'foreground' | 'background';
 
 /** Where the Region is placed. The library only outputs it as `data-placement`; place it with CSS. */
 export type ToastPlacement =
-  | 'top-start'
-  | 'top'
-  | 'top-end'
-  | 'bottom-start'
-  | 'bottom'
-  | 'bottom-end';
+  'top-start' | 'top' | 'top-end' | 'bottom-start' | 'bottom' | 'bottom-end';
 
 export type ToastSwipeDirection = 'up' | 'down' | 'left' | 'right';
 
