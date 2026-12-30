@@ -8,6 +8,7 @@ on:
     paths:
       - apps/docs/src/**
       - apps/docs/scripts/i18n/**
+      - apps/docs/i18n/glossary.json
       # Props descriptions come from the JSDoc of the components
       - packages/components/*/src/**
   workflow_dispatch:

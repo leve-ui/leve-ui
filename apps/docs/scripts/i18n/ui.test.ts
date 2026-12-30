@@ -27,6 +27,8 @@ describe('uiStrings', () => {
     );
     mkdirSync(join(src, 'routes/ja'), { recursive: true });
     writeFileSync(join(src, 'routes/ja/b.tsx'), "t(locale, 'Generated')");
+    mkdirSync(join(src, 'routes/zh-cn'), { recursive: true });
+    writeFileSync(join(src, 'routes/zh-cn/c.tsx'), "t(locale, 'Generated ZH')");
     assert.deepEqual(uiStrings(src), [
       { text: 'On this page', where: 'src/components/a.tsx' },
       { text: "It's here", where: 'src/components/a.tsx' },

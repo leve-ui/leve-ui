@@ -1,5 +1,5 @@
 import { component$ } from '@builder.io/qwik';
-import { Link, useLocation } from '@builder.io/qwik-city';
+import { useLocation } from '@builder.io/qwik-city';
 import { Alert } from '@leve-ui/alert';
 import { css } from 'styled-system/css';
 import { LOCALE_REVIEWED, localizeHref, SOURCE_LOCALE, stripLocale } from '../../i18n/locales';
@@ -37,12 +37,14 @@ export const MachineTranslationNotice = component$(() => {
       <LuLanguages aria-hidden="true" />
       <Alert.Description>
         {t(locale, 'This page was translated by machine and may contain mistakes.')}{' '}
-        <Link
+        {/* Full page load so `<html lang>` updates back to English (same as LanguageSwitcher). */}
+        <a
           href={localizeHref(stripLocale(loc.url.pathname), SOURCE_LOCALE)}
+          hreflang={SOURCE_LOCALE}
           class={css({ color: 'accent-text', textDecoration: 'underline' })}
         >
           {t(locale, 'Read the English page')}
-        </Link>
+        </a>
       </Alert.Description>
     </Alert.Root>
   );
