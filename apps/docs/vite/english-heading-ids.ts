@@ -2,9 +2,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractHeadingIds } from '../scripts/slug';
-import { localeRouteDir, SOURCE_LOCALE } from '../src/i18n/locales';
+import { LOCALES, localeRouteDir, SOURCE_LOCALE } from '../src/i18n/locales';
 
 const SOURCE_ROUTE_DIR = localeRouteDir(SOURCE_LOCALE);
+const GENERATED_ROUTE_DIRS = new Set(
+  LOCALES.filter((l) => l !== SOURCE_LOCALE).map(localeRouteDir),
+);
 
 type HastNode = {
   type: string;
@@ -41,7 +44,7 @@ export function rehypeEnglishHeadingIds() {
 
     const rel = filePath.slice(ROUTES_DIR.length).replaceAll('\\', '/');
     const match = rel.match(/^\/([^/]+)(\/.*)$/);
-    if (!match || match[1] === SOURCE_ROUTE_DIR) return;
+    if (!match || !GENERATED_ROUTE_DIRS.has(match[1])) return;
 
     const englishPath = join(ROUTES_DIR, SOURCE_ROUTE_DIR, match[2]);
     if (!existsSync(englishPath)) return;
