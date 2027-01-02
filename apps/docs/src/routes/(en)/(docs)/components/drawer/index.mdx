@@ -34,6 +34,7 @@ import { Drawer } from '@leve-ui/drawer'; // or '@leve-ui/core'
 <Drawer.Root>
   <Drawer.Trigger />
   <Drawer.Content>
+    <Drawer.Handle />
     <Drawer.Title />
     <Drawer.Description />
     <Drawer.Close />
@@ -46,6 +47,7 @@ import { Drawer } from '@leve-ui/drawer'; // or '@leve-ui/core'
 | `Drawer.Root` | `<div>` | Wraps the parts and holds the open state, `modal` and `side`. |
 | `Drawer.Trigger` | `<button>` | The button that opens and closes the drawer. Use `as` to render another element or component. |
 | `Drawer.Content` | `<dialog>` | The panel. |
+| `Drawer.Handle` | `<div>` | Optional. A pointer drag handle for closing the drawer toward the edge specified by `side`. |
 | `Drawer.Title` | `<h2>` | The title that names the drawer. |
 | `Drawer.Description` | `<p>` | The description of the drawer. |
 | `Drawer.Close` | `<button>` | A button that closes the drawer. Use `as` to render another element or component. |
@@ -61,6 +63,18 @@ A component passed to `as` on `Drawer.Trigger` or `Drawer.Close` must spread the
 `modal` blocks the page: focus stays in the drawer, the page does not scroll, and clicking the backdrop closes it. `side="left"` sets `data-side="left"`.
 
 <Demo id="drawer/modal" collapsed />
+
+### Drag handle
+
+Add `Drawer.Handle` inside `Drawer.Content` to let users drag the drawer toward its closing edge. Dragging elsewhere inside `Drawer.Content` does not start a drag, so text selection, scrolling, and controls stay usable. Style the live offset and backdrop fade with `--leve-drawer-drag-x`, `--leve-drawer-drag-y`, and `--leve-drawer-drag-progress`, and turn off transitions while `[data-dragging]` is present.
+
+<Demo id="drawer/drag-handle" collapsed />
+
+### Sides
+
+Dragging follows `side` on `Drawer.Root`: `bottom` drags down, `top` drags up, `right` drags right, and `left` drags left, in both non-modal and `modal` modes.
+
+<Demo id="drawer/drag-sides" collapsed />
 
 ## API Reference
 
@@ -96,8 +110,31 @@ The trigger toggles the drawer: a non-modal drawer leaves it usable while open.
 | `data-leve-drawer-content` | Always present |
 | `data-state` | `"open"` \| `"closed"` |
 | `data-side` | `"top"` \| `"right"` \| `"bottom"` \| `"left"` |
+| `data-drag` | `"move"` \| `"cancel"` \| `"end"` while or after dragging `Drawer.Handle` |
+| `data-dragging` | Present while actively dragging (`data-drag="move"`) |
+
+| CSS variable | Value |
+| --- | --- |
+| `--leve-drawer-drag-x` | Live horizontal drag offset in `px` while `data-drag="move"` |
+| `--leve-drawer-drag-y` | Live vertical drag offset in `px` while `data-drag="move"` |
+| `--leve-drawer-drag-progress` | Normalized drag distance (`0`–`1`) along the closing axis while `data-drag="move"` |
 
 A non-modal drawer matches `:popover-open` while it is shown, and a modal drawer has the `open` attribute. Use them with `@starting-style` to animate the drawer when it appears.
+
+### Handle
+
+<PropsTable component="drawer" part="Handle" />
+
+| Data attribute | Value |
+| --- | --- |
+| `data-leve-drawer-handle` | Always present |
+| `data-state` | `"open"` \| `"closed"` |
+| `data-side` | `"top"` \| `"right"` \| `"bottom"` \| `"left"` |
+| `data-drag` | `"move"` \| `"cancel"` \| `"end"` while or after dragging |
+| `data-dragging` | Present while actively dragging (`data-drag="move"`) |
+| `data-disabled` | Present when `disabled` |
+
+While enabled, `Drawer.Handle` sets `touch-action: none` inline so touch drags are not hijacked by page scrolling; pass your own `style` to override it. Interactive descendants inside the handle (such as `Drawer.Close`, buttons, links, and form fields) keep their normal behavior and do not start a drag.
 
 ### Title
 
@@ -132,6 +169,7 @@ There is no WAI-ARIA APG pattern for non-modal dialogs. A non-modal drawer is a 
 - `Drawer.Trigger` renders `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls` pointing to the Content.
 - When the drawer opens, focus moves to its first focusable element. When it closes, focus returns to the element that was focused before it opened, or to the Trigger. If a non-modal drawer closes while focus is elsewhere on the page, focus does not move.
 - A non-modal drawer does not trap focus or stop the page from scrolling, and does not close when the page is clicked. A modal drawer does all three.
+- For WCAG 2.5.7 (Dragging Movements), `Drawer.Handle` is strictly an optional pointer drag surface and is not in the tab order. Always provide single-pointer and keyboard alternatives such as `Drawer.Close` and `Escape`.
 - If `Drawer.Close` only contains an icon, give it an `aria-label`.
 
 ### Keyboard Interactions

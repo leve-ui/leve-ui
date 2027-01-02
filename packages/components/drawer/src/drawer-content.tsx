@@ -6,10 +6,9 @@ import {
   Slot,
   useComputed$,
   useContext,
-  useSignal,
   useVisibleTask$,
 } from '@builder.io/qwik';
-import { openDialogElement } from '@leve-ui/utils';
+import { dataAttr, openDialogElement, stopPointerDrag, withCssVars } from '@leve-ui/utils';
 import { drawerContextId } from './drawer-context';
 
 export type DrawerContentProps = PropsOf<'dialog'> & {
@@ -39,16 +38,22 @@ const DrawerController = component$<{
       const modal = track(() => context.modal.value);
       const dialog = dialogRef.value;
       if (!dialog || !open) return;
-      cleanup(
-        openDialogElement(dialog, {
-          modal,
-          open: context.open,
-          setOpen$: context.setOpen$,
-          triggerId: context.ids.trigger,
-          closeOnEscape,
-          closeOnOutsideClick,
-        }),
-      );
+      const dispose = openDialogElement(dialog, {
+        modal,
+        open: context.open,
+        setOpen$: context.setOpen$,
+        triggerId: context.ids.trigger,
+        closeOnEscape,
+        closeOnOutsideClick,
+      });
+      cleanup(() => {
+        const ownerEl = context.activeDragOwner.value;
+        if (ownerEl) {
+          stopPointerDrag(ownerEl);
+          context.activeDragOwner.value = undefined;
+        }
+        dispose();
+      });
     },
     { strategy: 'document-ready' },
   );
@@ -66,19 +71,22 @@ const DrawerController = component$<{
  *   Trigger（開く前にフォーカスがあった要素）に戻します。非モーダルで、閉じたときにフォーカスが
  *   ページの別の場所にあれば、フォーカスは動かしません。
  * - 位置は `data-side` を使って CSS で決めてください。
+ * - `Drawer.Handle` をドラッグしている間は `data-drag="move"`、`data-dragging`、
+ *   `--leve-drawer-drag-x`、`--leve-drawer-drag-y`、`--leve-drawer-drag-progress` を出力します。
  */
 export const DrawerContent = component$<DrawerContentProps>(
   ({ closeOnEscape, closeOnOutsideClick, ...props }) => {
     const context = useContext(drawerContextId);
-    const ref = useSignal<HTMLDialogElement>();
     // Read at event time, so that changes to the props apply while the drawer is open
     const closeOnEscapeSignal = useComputed$(() => closeOnEscape ?? true);
     const closeOnOutsideClickSignal = useComputed$(() => closeOnOutsideClick ?? true);
+    const drag = context.drag.value;
+    const isDragging = drag?.state === 'move';
 
     return (
       <dialog
         {...props}
-        ref={ref}
+        ref={context.contentRef}
         id={context.ids.content}
         tabIndex={props.tabIndex ?? -1}
         popover={context.modal.value ? undefined : 'manual'}
@@ -87,14 +95,22 @@ export const DrawerContent = component$<DrawerContentProps>(
           props['aria-labelledby'] ?? (props['aria-label'] ? undefined : context.ids.title)
         }
         aria-describedby={props['aria-describedby'] ?? context.ids.description}
+        // Expose live drag offset and progress as CSS custom properties while dragging (exception per component-architecture.md).
+        style={withCssVars(props.style, {
+          '--leve-drawer-drag-x': isDragging ? `${drag.x}px` : undefined,
+          '--leve-drawer-drag-y': isDragging ? `${drag.y}px` : undefined,
+          '--leve-drawer-drag-progress': isDragging ? String(drag.progress) : undefined,
+        })}
         data-leve-drawer-content=""
         data-state={context.open.value ? 'open' : 'closed'}
         data-side={context.side.value}
+        data-drag={drag?.state}
+        data-dragging={dataAttr(isDragging)}
       >
         <Slot />
         {context.open.value && (
           <DrawerController
-            dialogRef={ref}
+            dialogRef={context.contentRef}
             closeOnEscape={closeOnEscapeSignal}
             closeOnOutsideClick={closeOnOutsideClickSignal}
           />
