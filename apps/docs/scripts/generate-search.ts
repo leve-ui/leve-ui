@@ -7,7 +7,13 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LOCALES, type Locale, localeRouteDir, SOURCE_LOCALE } from '../src/i18n/locales.ts';
+import {
+  LOCALES,
+  type Locale,
+  localePathSegment,
+  localeRouteDir,
+  SOURCE_LOCALE,
+} from '../src/i18n/locales.ts';
 import { slugify, stripMarkdown } from './slug.ts';
 
 export type SearchSection = {
@@ -165,7 +171,7 @@ const englishIdsByHref = new Map(
 for (const locale of LOCALES) {
   const pages =
     locale === SOURCE_LOCALE ? sourcePages : buildIndexForLocale(locale, englishIdsByHref);
-  const outPath = join(PUBLIC_DIR, `search-index-${locale}.json`);
+  const outPath = join(PUBLIC_DIR, `search-index-${localePathSegment(locale)}.json`);
   writeFileSync(outPath, JSON.stringify(pages));
   console.log(`search: wrote ${pages.length} pages to ${relative(DOCS_ROOT, outPath)}`);
 }

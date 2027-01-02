@@ -10,7 +10,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { LOCALES, SOURCE_LOCALE } from '../../src/i18n/locales.ts';
+import { LOCALES, localeRouteDir, SOURCE_LOCALE } from '../../src/i18n/locales.ts';
 import type { ComponentDoc } from '../generate-props.ts';
 import { checkPlaceholders } from './segments.ts';
 
@@ -47,7 +47,11 @@ function* sourceFiles(dir: string, src: string): Generator<string> {
     const rel = relative(src, path).split(sep);
     // Generated code and the generated locales
     if (rel[0] === 'generated') continue;
-    if (rel[0] === 'routes' && LOCALES.some((l) => l !== SOURCE_LOCALE && rel[1] === l)) continue;
+    if (
+      rel[0] === 'routes' &&
+      LOCALES.some((l) => l !== SOURCE_LOCALE && rel[1] === localeRouteDir(l))
+    )
+      continue;
     if (entry.isDirectory()) yield* sourceFiles(path, src);
     else if (/\.tsx?$/.test(entry.name)) yield path;
   }

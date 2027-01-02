@@ -5,7 +5,7 @@
  *
  * Plain TypeScript without imports: also read by the Node scripts.
  */
-export const LOCALES = ['en', 'ja'] as const;
+export const LOCALES = ['en', 'ja', 'zh-CN'] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
@@ -14,11 +14,25 @@ export const SOURCE_LOCALE: Locale = 'en';
 export const OG_LOCALES: Record<Locale, string> = {
   en: 'en_US',
   ja: 'ja_JP',
+  'zh-CN': 'zh_CN',
 };
+
+const LOCALES_BY_LOWER = new Map<string, Locale>(
+  LOCALES.map((locale) => [locale.toLowerCase(), locale]),
+);
+
+function findLocale(value: string): Locale | undefined {
+  return LOCALES_BY_LOWER.get(value.toLowerCase());
+}
+
+/** URL path segment for a locale (always lowercase, e.g. `zh-CN` → `zh-cn`). */
+export function localePathSegment(locale: Locale): string {
+  return locale.toLowerCase();
+}
 
 /** Route directory name under src/routes (`(en)` for the default locale so it serves at `/`). */
 export function localeRouteDir(locale: Locale): string {
-  return locale === SOURCE_LOCALE ? `(${locale})` : locale;
+  return locale === SOURCE_LOCALE ? `(${locale})` : localePathSegment(locale);
 }
 
 export const LOCALE_STORAGE_KEY = 'leve-ui-locale';
@@ -29,11 +43,37 @@ export const LOCALE_STORAGE_KEY = 'leve-ui-locale';
  */
 export function matchLocale(languages: readonly string[]): Locale {
   for (const lang of languages) {
-    const normalized = lang.trim().toLowerCase();
+    const normalized = lang.trim().replaceAll('_', '-').toLowerCase();
     if (!normalized) continue;
-    if (isLocale(normalized)) return normalized;
-    const base = normalized.split('-')[0] ?? '';
-    if (isLocale(base)) return base;
+    const exact = findLocale(normalized);
+    if (exact) return exact;
+    const parts = normalized.split('-');
+    const primary = parts[0] ?? '';
+    if (primary === 'zh') {
+      const subtags: string[] = [];
+      for (const part of parts.slice(1)) {
+        // Stop at BCP-47 singleton extension subtags (e.g. `u`, `t`, `x`)
+        if (part.length === 1) break;
+        subtags.push(part);
+      }
+      let candidate: string | undefined;
+      if (subtags.includes('hans')) candidate = 'zh-CN';
+      else if (subtags.includes('hant')) candidate = 'zh-TW';
+      else if (subtags.some((s) => s === 'tw' || s === 'hk' || s === 'mo')) candidate = 'zh-TW';
+      else if (
+        subtags.length === 0 ||
+        subtags.some((s) => s === 'cn' || s === 'sg' || s === 'my')
+      ) {
+        candidate = 'zh-CN';
+      }
+      if (candidate) {
+        const matched = findLocale(candidate);
+        if (matched) return matched;
+      }
+      continue;
+    }
+    const base = findLocale(primary);
+    if (base) return base;
   }
   return SOURCE_LOCALE;
 }
@@ -42,6 +82,7 @@ export function matchLocale(languages: readonly string[]): Locale {
 export const LOCALE_NAMES: Record<Locale, string> = {
   en: 'English',
   ja: '日本語',
+  'zh-CN': '简体中文',
 };
 
 /**
@@ -51,32 +92,33 @@ export const LOCALE_NAMES: Record<Locale, string> = {
 export const LOCALE_REVIEWED: Record<Locale, boolean> = {
   en: true,
   ja: true,
+  'zh-CN': false,
 };
 
 export function isLocale(value: string): value is Locale {
   return (LOCALES as readonly string[]).includes(value);
 }
 
-/** The locale of a pathname (`/ja/overview/` → `ja`), English when it has none. */
+/** The locale of a pathname (`/ja/overview/` → `ja`, `/zh-cn/overview/` → `zh-CN`), English when it has none. */
 export function getLocale(pathname: string): Locale {
   const segment = pathname.split('/')[1] ?? '';
-  return isLocale(segment) ? segment : SOURCE_LOCALE;
+  return findLocale(segment) ?? SOURCE_LOCALE;
 }
 
-/** Removes the locale segment (`/ja/overview/` → `/overview/`). */
+/** Removes the locale segment (`/ja/overview/` → `/overview/`, `/zh-cn/overview/` → `/overview/`). */
 export function stripLocale(pathname: string): string {
   const segment = pathname.split('/')[1] ?? '';
-  return isLocale(segment) ? pathname.slice(segment.length + 1) || '/' : pathname;
+  return findLocale(segment) ? pathname.slice(segment.length + 1) || '/' : pathname;
 }
 
 /**
  * Prefixes a site-relative href with the locale when needed (`/overview/` → `/overview/` for `en`,
- * `/ja/overview/` for `ja`).
+ * `/ja/overview/` for `ja`, `/zh-cn/overview/` for `zh-CN`).
  * External links, anchors and hrefs that already have a locale are returned as is.
  */
 export function localizeHref(href: string, locale: Locale): string {
   if (!href.startsWith('/') || href.startsWith('//')) return href;
-  if (isLocale(href.split('/')[1] ?? '')) return href;
+  if (findLocale(href.split('/')[1] ?? '')) return href;
   if (locale === SOURCE_LOCALE) return href;
-  return `/${locale}${href}`;
+  return `/${localePathSegment(locale)}${href}`;
 }

@@ -22,6 +22,24 @@
         "part / parts (component parts)": "パーツ (never パート or part)",
         "prop / props": "prop / props (keep in English)"
       }
+    },
+    "zh-CN": {
+      "name": "Simplified Chinese (zh-CN)",
+      "style": [
+        "Use standard Mainland China Simplified Chinese (简体中文) for technical documentation in a clear, concise, neutral tone.",
+        "Use full-width Chinese punctuation (，、。：；（）) in Chinese prose.",
+        "Headings, table headers and navigation labels should be concise noun phrases without trailing punctuation.",
+        "Add a single half-width space between Chinese characters and Latin words, numbers, or inline placeholders (e.g. 使用 <x0/> 属性), except adjacent to full-width punctuation."
+      ],
+      "terms": {
+        "component / components": "组件 (never 元件)",
+        "part / parts (component parts)": "部件 (never 零件 or part)",
+        "prop / props": "prop / props (keep in English)",
+        "controlled / uncontrolled": "受控 / 非受控",
+        "accessibility": "无障碍 (prefer 无障碍 over 可访问性)",
+        "focus": "焦点",
+        "screen reader": "屏幕阅读器"
+      }
     }
   }
 }

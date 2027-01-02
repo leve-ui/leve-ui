@@ -174,6 +174,7 @@ const LanguageSwitcher = component$(() => {
             fontFamily: 'inherit',
             fontSize: '13px',
             fontWeight: '500',
+            whiteSpace: 'nowrap',
             cursor: 'pointer',
             transition: 'color 0.15s ease, background-color 0.15s ease',
             _hover: { color: 'fg-default', bg: 'bg-muted' },

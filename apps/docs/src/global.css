@@ -6,6 +6,15 @@
  */
 :root {
   color-scheme: light;
+  --font-body: var(--fonts-sans), sans-serif;
+}
+
+:root:lang(ja) {
+  --font-body: var(--fonts-sans), var(--fonts-ja), sans-serif;
+}
+
+:root:lang(zh-CN) {
+  --font-body: var(--fonts-sans), var(--fonts-zh-cn), sans-serif;
 }
 
 :root.dark {
@@ -20,7 +29,7 @@
 
 body {
   margin: 0;
-  font-family: var(--fonts-sans), var(--fonts-ja), sans-serif;
+  font-family: var(--font-body);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   background-color: var(--colors-bg-canvas);
@@ -28,6 +37,18 @@ body {
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
+}
+
+@layer base {
+  /* Scope explicit non-root lang elements (e.g. language switcher items) so CJK
+     labels use their script's glyphs without overriding monospace utilities. */
+  :not(html)[lang="ja" i] {
+    font-family: var(--fonts-sans), var(--fonts-ja), sans-serif;
+  }
+
+  :not(html)[lang="zh-CN" i] {
+    font-family: var(--fonts-sans), var(--fonts-zh-cn), sans-serif;
+  }
 }
 
 /* shiki dual themes (defaultColor: false): pick the colors for the current theme */
@@ -42,9 +63,10 @@ body {
 }
 
 /*
- * Headings are balanced so that a short last line is not left alone. Japanese
- * keeps the default line breaking (anywhere between characters), which works
- * the same in every browser and reads naturally in Japanese.
+ * Headings are balanced so that a short last line is not left alone. CJK
+ * languages (Japanese and Chinese) keep the default line breaking (anywhere
+ * between characters), which works the same in every browser and reads
+ * naturally in those scripts.
  */
 h1,
 h2,

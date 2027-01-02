@@ -12,7 +12,7 @@ import { useNavigate } from '@builder.io/qwik-city';
 import { Dialog } from '@leve-ui/core';
 import { css } from 'styled-system/css';
 import { docsNav } from '../../docs-nav';
-import { localizeHref } from '../../i18n/locales';
+import { localePathSegment, localizeHref } from '../../i18n/locales';
 import { loadLocaleMessages, t } from '../../i18n/translate';
 import { useLocale } from '../../i18n/use-locale';
 import { LuArrowRight, LuSearch, LuX } from '../icons';
@@ -142,7 +142,7 @@ export const DocsSearch = component$(() => {
 
     let pending = pendingFetches.get(locale);
     if (!pending) {
-      pending = fetch(`/search-index-${locale}.json`)
+      pending = fetch(`/search-index-${localePathSegment(locale)}.json`)
         .then(async (res) => {
           if (!res.ok) return null;
           const raw = (await res.json()) as SearchPage[];

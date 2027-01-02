@@ -49,6 +49,10 @@ export const designSemanticColors = Object.fromEntries(
 export const designFonts = {
   sans: { value: 'Roboto' },
   ja: { value: '"Noto Sans JP"' },
+  'zh-cn': {
+    value:
+      '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC"',
+  },
   mono: { value: '"Roboto Mono", monospace' },
 };
 
